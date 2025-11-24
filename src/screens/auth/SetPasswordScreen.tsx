@@ -1,0 +1,160 @@
+import { StyleSheet, Text, View, ScrollView } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store';
+import AuthWrapper from '../../components/layout/AuthWrapper';
+import CustomButton from '../../components/buttons/CustomButton';
+import { themeType } from '../../interface/theme.type';
+import { TSetPasswordScreenStackProps } from '../../interface/navigation.type';
+import CustomTextInput from '../../components/input/CustomTextInput';
+import { useSetPasswordMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+
+const SetPasswordScreen = ({
+  route,
+  navigation,
+}: TSetPasswordScreenStackProps) => {
+  const { userId } = route.params || {};
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const [passwordset, { isLoading }] = useSetPasswordMutation();
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const passwordSet = async () => {
+    const payload: any = {
+      userId: userId || '',
+      password: password || '',
+      confirmPassword: confirmPassword || '',
+    };
+    try {
+        const response = await passwordset(payload).unwrap();
+        console.log('response -----', response);
+
+        if (response?.success === true && response?.data?.userId) {
+        //   navigation.navigate('SetPasswordScreen', {
+        //     userId: response?.data?.userId,
+        //   });
+        }
+      } catch (error) {
+        console.log("error in set Password",error);
+        
+      }
+  };
+
+  const conditions = {
+    length: password.length >= 8,
+    uppercase: /[A-Z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[!@#$%^&*(),.?":{}|<>]/.test(password),
+  };
+
+  const allValid =
+    conditions.length &&
+    conditions.uppercase &&
+    conditions.number &&
+    conditions.special &&
+    password === confirmPassword;
+
+  return (
+    <AuthWrapper
+      title="Create Password"
+      subtitle="Choose a strong password for your account."
+      onBack={() => navigation.goBack()}
+    >
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40, paddingHorizontal: 15 }}
+      >
+        {/* PASSWORD INPUT */}
+        <CustomTextInput
+          label="Password"
+          placeholder="********"
+          mode="password"
+          value={password}
+          onChangeText={setPassword}
+          style={{ marginTop: 20 }}
+        />
+
+        {/* CONFIRM PASSWORD */}
+        <CustomTextInput
+          label="Confirm Password"
+          placeholder="********"
+          mode="password"
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+          style={{ marginTop: 20 }}
+        />
+
+        {/* VALIDATION SECTION */}
+        <Text style={styles.reqTitle}>Password must contain:</Text>
+
+        <View style={styles.requirementWrapper}>
+          {renderRequirement(
+            'At least 8 characters',
+            conditions.length,
+            themeColor,
+          )}
+          {renderRequirement('1 uppercase', conditions.uppercase, themeColor)}
+          {renderRequirement('1 number', conditions.number, themeColor)}
+          {renderRequirement(
+            '1 special character',
+            conditions.special,
+            themeColor,
+          )}
+        </View>
+
+        {/* BUTTON */}
+        <CustomButton
+          title="Continue"
+          onPress={passwordSet}
+          mainStyle={{
+            backgroundColor: allValid ? themeColor.secondery : '#ADADAD',
+            marginTop: 30,
+            borderRadius: 20,
+            opacity: allValid ? 1 : 0.5,
+          }}
+          loading={isLoading}
+        />
+      </ScrollView>
+    </AuthWrapper>
+  );
+};
+
+export default SetPasswordScreen;
+
+/** Requirement Row Component */
+const renderRequirement = (label: any, isValid: any, themeColor: any) => (
+  <View
+    style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 4 }}
+  >
+    <View
+      style={{
+        height: 18,
+        width: 18,
+        borderRadius: 9,
+        backgroundColor: isValid ? 'green' : '#D0D0D0',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: 10,
+      }}
+    >
+      <Text style={{ color: '#fff', fontSize: 12 }}>✓</Text>
+    </View>
+    <Text style={{ color: isValid ? themeColor.black : '#8A8A8A' }}>
+      {label}
+    </Text>
+  </View>
+);
+
+const createStyle = (theme: themeType) =>
+  StyleSheet.create({
+    reqTitle: {
+      marginTop: 20,
+      fontSize: 14,
+      fontWeight: '600',
+      color: theme.black,
+    },
+    requirementWrapper: {
+      marginTop: 10,
+    },
+  });

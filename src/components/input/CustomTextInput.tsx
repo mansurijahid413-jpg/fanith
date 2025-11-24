@@ -1,0 +1,190 @@
+import {
+  KeyboardTypeOptions,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TextStyle,
+  View,
+  ViewStyle,
+} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store';
+import ErrorText from '../layout/error/ErrorText';
+import { themeType } from '../../interface/theme.type';
+import { fontFamily } from '../../utils/fontIcon.utils';
+import {
+  CalenderIcon,
+  EyeClosed,
+  EyeOpen,
+  LockIcon,
+} from '../../assets/svg/AuthSvg';
+
+type params = {
+  name?: string;
+  placeholder: string;
+  errorMsg?: string;
+  label?: string;
+  mode?: 'text' | 'date' | 'password';
+  keyboardType?: KeyboardTypeOptions;
+  InputStyle?: TextStyle;
+  onChangeText: (e: string) => void;
+  isEditable?: boolean;
+  containerStyle?: ViewStyle;
+  style?: ViewStyle;
+  value: string;
+  onRightPress?: () => void;
+  isRequired?: boolean;
+  labelStyle?: TextStyle;
+  maxLength?: number;
+};
+
+export default function CustomTextInput({
+  name,
+  placeholder,
+  errorMsg = '',
+  label = '',
+  mode = 'text',
+  keyboardType,
+  InputStyle,
+  onChangeText,
+  isEditable = true,
+  containerStyle,
+  style,
+  value,
+  onRightPress,
+  isRequired = false,
+  labelStyle,
+  maxLength,
+  ...props
+}: params) {
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  const [secure, setSecure] = useState(mode === 'password');
+  const [isFocused, setIsFocused] = useState(false);
+
+  // Left Icon Render
+  const renderLeftIcon = () => {
+    if (mode === 'password') return <LockIcon width={20} height={20} />;
+    if (mode === 'date') return <CalenderIcon width={20} height={20} />;
+    return null;
+  };
+
+  // Right Icon Render
+  const renderRightIcon = () => {
+    if (mode === 'password') {
+      return (
+        <Pressable onPress={() => setSecure(!secure)}>
+          {secure ? (
+            <EyeClosed width={22} height={22} />
+          ) : (
+            <EyeOpen width={22} height={22} />
+          )}
+        </Pressable>
+      );
+    }
+
+    if (mode === 'date') {
+      return (
+        <Pressable onPress={onRightPress}>
+          <CalenderIcon width={22} height={22} />
+        </Pressable>
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <View style={[style]}>
+      {label !== '' && (
+        <Text style={[styles.label, labelStyle]}>
+          {label}
+          {isRequired && <Text style={{ color: themeColor.red }}>*</Text>}
+        </Text>
+      )}
+
+      <View
+        style={[
+          styles.container,
+          {
+            borderColor: isFocused ? themeColor.primary : 'transparent',
+          },
+          containerStyle,
+        ]}
+      >
+        {mode !== 'text' && (
+          <View style={styles.leftIcon}>{renderLeftIcon()}</View>
+        )}
+
+        {/* INPUT */}
+        <TextInput
+          {...props}
+          style={[
+            styles.textInput,
+            {
+              color: isEditable
+                ? themeColor.black
+                : themeColor.placeHolderColor,
+            },
+            InputStyle,
+          ]}
+          value={value}
+          placeholder={placeholder}
+          onChangeText={onChangeText}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          placeholderTextColor={'grey'}
+          secureTextEntry={secure}
+          keyboardType={keyboardType ?? 'default'}
+          editable={isEditable}
+          maxLength={maxLength}
+        />
+
+        {/* Right icon */}
+        <View style={styles.rightIcon}>{renderRightIcon()}</View>
+      </View>
+
+      {errorMsg ? <ErrorText errorMsg={errorMsg} /> : null}
+    </View>
+  );
+}
+
+const createStyle = (Colors: themeType) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      width: '100%',
+      borderRadius: 20,
+      paddingHorizontal: 14,
+      backgroundColor: Colors.primaryLight,
+      height: 52,
+    },
+    leftIcon: {
+      width: 24,
+      alignItems: 'flex-start',
+      marginRight: 10,
+    },
+    rightIcon: {
+      width: 30,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    textInput: {
+      flex: 1,
+      fontFamily: fontFamily.normalfont,
+      fontSize: 14,
+      height: 50,
+    },
+    label: {
+      color: Colors.black,
+      fontFamily: fontFamily.semifont,
+      fontSize: 13,
+      fontWeight: 700,
+      marginBottom: 5,
+      marginLeft: 5,
+    },
+  });

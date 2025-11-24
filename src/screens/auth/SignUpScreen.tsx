@@ -1,0 +1,312 @@
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Modal,
+} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { TSignUpScreenStackProps } from '../../interface/navigation.type';
+import { themeType } from '../../interface/theme.type';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store';
+import AuthWrapper from '../../components/layout/AuthWrapper';
+import CustomTextInput from '../../components/input/CustomTextInput';
+import { Formik } from 'formik';
+import {
+  signUpValidationSchema,
+  signUpInitialValues,
+} from '../../utils/form.utils';
+import {
+  formatDateToDDMMYYYY,
+  convertToCalendarFormat,
+  getMaxDate,
+  getMinDateForAdult,
+} from '../../utils/helper.utils';
+import { fontFamily } from '../../utils/fontIcon.utils';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import CustomMobileNumberInput from '../../components/input/CustomMobileNumberInput';
+import CustomButton from '../../components/buttons/CustomButton';
+import { useRegisterMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+
+const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  const [useEmail, setUseEmail] = useState(true);
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [tempDob, setTempDob] = useState('');
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [pickerDate, setPickerDate] = useState<Date>(new Date());
+  const [register, { isLoading }] = useRegisterMutation();
+
+  const handleSubmit = async (values: typeof signUpInitialValues) => {
+    const payload: any = {
+      username: values.userName,
+      referralCode: '',
+      fullName: values.fullName,
+      dateOfBirth: values.dateOfBirth,
+    };
+
+    let identifier = '';
+    let type = '';
+
+    if (values.email && !values.phoneNumber) {
+      payload.email = values.email;
+      identifier = values.email;
+      type = 'email';
+    } else if (values.phoneNumber && !values.email) {
+      payload.mobile = values.countryCode + values.phoneNumber;
+      identifier = values.countryCode + values.phoneNumber;
+      type = 'mobile';
+    }
+
+    try {
+      console.log('payload------->', payload);
+
+      const response = await register(payload).unwrap();
+      console.log('response -----', response);
+
+      if (response?.success === true && response?.data?.userId) {
+        navigation.navigate('VerifyOtpSCreen', { identifier, type });
+      }
+    } catch (error) {
+      console.error('Registration error:', error);
+    }
+  };
+
+  const openCalendar = (currentValue: string) => {
+    setTempDob(currentValue);
+    setShowCalendar(true);
+  };
+
+  return (
+    <AuthWrapper
+      title="Create Your Profile"
+      subtitle="Tell us a few details to get started."
+      onBack={() => navigation.goBack()}
+    >
+      <View style={styles.container}>
+        <Formik
+          initialValues={signUpInitialValues}
+          validationSchema={signUpValidationSchema}
+          onSubmit={handleSubmit}
+        >
+          {({
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            values,
+            errors,
+            touched,
+            setFieldValue,
+          }) => (
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.scrollContainer}
+            >
+              {/* Full Name */}
+              <CustomTextInput
+                label="Full Name"
+                placeholder="John Smith"
+                value={values.fullName}
+                onChangeText={handleChange('fullName')}
+                errorMsg={touched.fullName ? errors.fullName : ''}
+                isRequired
+                style={styles.inputWrapper}
+              />
+
+              {/* Email or Phone Number Toggle */}
+              {useEmail ? (
+                <>
+                  <CustomTextInput
+                    label="Email"
+                    placeholder="Johnsmith@gmail.com"
+                    value={values.email}
+                    onChangeText={handleChange('email')}
+                    keyboardType="email-address"
+                    errorMsg={touched.email ? errors.email : ''}
+                    style={styles.inputWrapper}
+                  />
+                  <Pressable
+                    onPress={() => {
+                      setUseEmail(false);
+                      setFieldValue('email', '');
+                    }}
+                    style={styles.toggleButton}
+                  >
+                    <Text style={styles.toggleText}>Use phone number</Text>
+                  </Pressable>
+                </>
+              ) : (
+                <>
+                  <CustomMobileNumberInput
+                    label="Phone Number"
+                    placeholder="00000 00000"
+                    value={values.phoneNumber}
+                    onChangeText={handleChange('phoneNumber')}
+                    onChangeFormattedText={text =>
+                      setFieldValue('formattedPhone', text)
+                    }
+                    errorMsg={touched.phoneNumber ? errors.phoneNumber : ''}
+                  />
+
+                  <Pressable
+                    onPress={() => {
+                      setUseEmail(true);
+                      setFieldValue('phoneNumber', '');
+                    }}
+                    style={[styles.toggleButton, { marginTop: 5 }]}
+                  >
+                    <Text style={styles.toggleText}>Use email instead</Text>
+                  </Pressable>
+                </>
+              )}
+
+              {/* Date of Birth */}
+              <CustomTextInput
+                label="Date of Birth"
+                placeholder="Date of Birth"
+                value={values.dateOfBirth}
+                mode="date"
+                isEditable={false}
+                onChangeText={() => {}}
+                onRightPress={() => {
+                  setPickerDate(
+                    values.dateOfBirth
+                      ? new Date(convertToCalendarFormat(values.dateOfBirth))
+                      : new Date(),
+                  );
+                  setShowDatePicker(true);
+                }}
+                errorMsg={touched.dateOfBirth ? errors.dateOfBirth : ''}
+                isRequired
+                style={styles.inputWrapper}
+              />
+
+              {/* Username */}
+              <CustomTextInput
+                label="User Name"
+                placeholder="JohnSmith_3231"
+                value={values.userName}
+                onChangeText={handleChange('userName')}
+                errorMsg={touched.userName ? errors.userName : ''}
+                isRequired
+                style={styles.inputWrapper}
+                maxLength={20}
+              />
+
+              <CustomButton
+                title="Continue"
+                onPress={() => handleSubmit()}
+                mainStyle={{
+                  backgroundColor: themeColor.secondery,
+                  borderRadius: 20,
+                }}
+                loading={isLoading}
+              />
+
+              {/* Calendar Modal */}
+              {showDatePicker && (
+                <DateTimePicker
+                  value={pickerDate}
+                  mode="date"
+                  display="spinner"
+                  maximumDate={new Date(getMaxDate())}
+                  minimumDate={new Date(getMinDateForAdult())}
+                  onChange={(event, selectedDate) => {
+                    if (event.type === 'dismissed') {
+                      setShowDatePicker(false);
+                      return;
+                    }
+
+                    const picked = selectedDate || pickerDate;
+                    setPickerDate(picked);
+
+                    const formattedDate = formatDateToDDMMYYYY(picked);
+                    setFieldValue('dateOfBirth', formattedDate);
+
+                    setShowDatePicker(false);
+                  }}
+                />
+              )}
+            </ScrollView>
+          )}
+        </Formik>
+      </View>
+    </AuthWrapper>
+  );
+};
+
+export default SignUpScreen;
+
+const createStyle = (theme: themeType) =>
+  StyleSheet.create({
+    scrollContainer: {
+      paddingBottom: 30,
+    },
+    container: {
+      paddingHorizontal: 15,
+    },
+    inputWrapper: {
+      marginBottom: 16,
+    },
+    toggleButton: {
+      alignSelf: 'flex-end',
+      marginBottom: 20,
+      marginTop: -10,
+    },
+    toggleText: {
+      color: theme.secondery,
+      fontFamily: fontFamily.semifont,
+      fontSize: 13,
+      textDecorationLine: 'underline',
+    },
+    continueButton: {
+      backgroundColor: theme.secondery,
+      borderRadius: 20,
+      height: 52,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: 20,
+    },
+    continueButtonText: {
+      color: theme.white,
+      fontFamily: fontFamily.semifont,
+      fontSize: 16,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    calendarContainer: {
+      backgroundColor: theme.white,
+      borderRadius: 20,
+      padding: 20,
+      width: '90%',
+      maxWidth: 400,
+    },
+    calendarTitle: {
+      fontSize: 18,
+      fontFamily: fontFamily.semifont,
+      color: theme.black,
+      marginBottom: 15,
+      textAlign: 'center',
+    },
+    closeButton: {
+      backgroundColor: theme.primary,
+      borderRadius: 15,
+      height: 45,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: 15,
+    },
+    closeButtonText: {
+      color: theme.white,
+      fontFamily: fontFamily.semifont,
+      fontSize: 14,
+    },
+  });

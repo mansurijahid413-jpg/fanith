@@ -1,0 +1,77 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+
+export const formatDateToDDMMYYYY = (date: Date | string): string => {
+  const dateObj = typeof date === 'string' ? new Date(date) : date;
+  
+  const day = String(dateObj.getDate()).padStart(2, '0');
+  const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const year = dateObj.getFullYear();
+  
+  return `${year}-${month}-${day}`;
+
+};
+
+/**
+ * Convert DD-MM-YYYY format to YYYY-MM-DD format for calendar
+ * @param dateString - Date string in DD-MM-YYYY format
+ * @returns Date string in YYYY-MM-DD format
+ */
+export const convertToCalendarFormat = (dateString: string): string => {
+  if (!dateString) return '';
+  
+  const [day, month, year] = dateString.split('-');
+  return `${year}-${month}-${day}`;
+
+};
+
+/**
+ * Get maximum date (today)
+ * @returns Date string in YYYY-MM-DD format
+ */
+export const getMaxDate = (): string => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  
+  return `${year}-${month}-${day}`;
+};
+
+
+export const getMinDateForAdult = (): string => {
+  const today = new Date();
+  const minDate = new Date(
+    today.getFullYear() - 100,
+    today.getMonth(),
+    today.getDate()
+  );
+  
+  const year = minDate.getFullYear();
+  const month = String(minDate.getMonth() + 1).padStart(2, '0');
+  const day = String(minDate.getDate()).padStart(2, '0');
+  
+  return `${year}-${month}-${day}`;
+};
+
+
+export const getMaxDateForAdult = (): string => {
+  const today = new Date();
+  const maxDate = new Date(
+    today.getFullYear() - 18,
+    today.getMonth(),
+    today.getDate()
+  );
+  
+  const year = maxDate.getFullYear();
+  const month = String(maxDate.getMonth() + 1).padStart(2, '0');
+  const day = String(maxDate.getDate()).padStart(2, '0');
+  
+  return `${year}-${month}-${day}`;
+};
+
+export const getAsyncStorage = async (key: string) => {
+  const data: any = await AsyncStorage.getItem(key);
+  const parsedData = JSON.parse(data);
+  return parsedData;
+};

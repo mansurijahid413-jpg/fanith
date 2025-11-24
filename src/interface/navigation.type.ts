@@ -1,0 +1,46 @@
+import {
+  NavigatorScreenParams,
+  CompositeScreenProps,
+} from '@react-navigation/native';
+import { StackScreenProps } from '@react-navigation/stack';
+
+export type TRootStack = {
+  SplashScreen: undefined;
+  CityList: undefined;
+  MainStack: NavigatorScreenParams<TMainStack>;
+  AuthStack: NavigatorScreenParams<TAuthStack>;
+};
+
+export type TMainStack = {};
+
+export type TAuthStack = {
+  InitialAuthScreen: undefined;
+  MianAuthScreen: undefined;
+  SignUpScreen: undefined;
+  VerifyOtpSCreen: { identifier?: string , type: string };
+  SetPasswordScreen: {userId?: string}
+};
+
+/* ---------------------- Auth Stacks ------------------------------ */
+
+export type TInitialAuthScreenStackProps = StackScreenProps<
+  TAuthStack,
+  'InitialAuthScreen'
+>;
+export type TMianAuthScreenStackProps = StackScreenProps<
+  TAuthStack,
+  'MianAuthScreen'
+>;
+export type TSignUpScreenStackProps = StackScreenProps<
+  TAuthStack,
+  'SignUpScreen'
+>;
+export type TVerifyOtpSCreenStackProps = StackScreenProps<
+  TAuthStack,
+  'VerifyOtpSCreen'
+>;
+
+export type TSetPasswordScreenStackProps = StackScreenProps<
+  TAuthStack,
+  'SetPasswordScreen'
+>;

@@ -1,0 +1,6 @@
+export const ASYNC_KEYS = Object.freeze({
+    ACCESS_TOKEN: 'ACCESS_TOKEN',
+    IS_LOGGEDIN: 'IS_LOGGEDIN',
+    FIRST_ON_APP: 'FRIST_ON_APP',
+    LANGUAGE: 'LANGUAGE',
+  });

@@ -1,0 +1,34 @@
+import { ENDPOINTS } from '../../config';
+import { baseApi } from '../baseApi';
+import { RegisterRequest, VerifyOtpRequest } from '../types/auth.type';
+
+export const authEndpoints = baseApi.injectEndpoints({
+  endpoints: builder => ({
+    getUser: builder.query<any, void>({
+      query: () => ENDPOINTS.auth.USER,
+    }),
+    register: builder.mutation<any, RegisterRequest>({
+      query: userData => ({
+        url: ENDPOINTS.auth.REGISTER,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
+    verifyOtp: builder.mutation<any, VerifyOtpRequest>({
+      query: userData => ({
+        url: ENDPOINTS.auth.VERIFY_OTP,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
+    setPassword: builder.mutation<any, any>({
+      query: userData => ({
+        url: ENDPOINTS.auth.CONFIRM_PASSWORD,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
+  }),
+});
+
+export const { useRegisterMutation , useVerifyOtpMutation , useSetPasswordMutation} = authEndpoints;
