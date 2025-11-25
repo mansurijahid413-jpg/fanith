@@ -11,14 +11,27 @@ export type TRootStack = {
   AuthStack: NavigatorScreenParams<TAuthStack>;
 };
 
-export type TMainStack = {};
+export type TBottomTabStack = {
+  HomeScreen: undefined;
+};
+
+export type TDrawerStack = {
+  TabStack: TBottomTabStack;
+};
+
+export type TMainStack = {
+  TabStack: TBottomTabStack;
+  DrawerStack: TDrawerStack;
+};
 
 export type TAuthStack = {
   InitialAuthScreen: undefined;
   MianAuthScreen: undefined;
   SignUpScreen: undefined;
-  VerifyOtpSCreen: { identifier?: string , type: string };
-  SetPasswordScreen: {userId?: string}
+  VerifyOtpSCreen: { identifier?: string; type: string };
+  SetPasswordScreen: { userId?: string };
+  LoginScreen: undefined;
+  UpdateProfilePhotoScreen: undefined;
 };
 
 /* ---------------------- Auth Stacks ------------------------------ */
@@ -43,4 +56,13 @@ export type TVerifyOtpSCreenStackProps = StackScreenProps<
 export type TSetPasswordScreenStackProps = StackScreenProps<
   TAuthStack,
   'SetPasswordScreen'
+>;
+export type TLoginScreenStackProps = StackScreenProps<
+  TAuthStack,
+  'LoginScreen'
+>;
+
+export type TUpdateProfilePhotoScreenStackProps = StackScreenProps<
+  TAuthStack,
+  'UpdateProfilePhotoScreen'
 >;

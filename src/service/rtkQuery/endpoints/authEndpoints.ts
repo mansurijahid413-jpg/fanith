@@ -28,7 +28,19 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: userData,
       }),
     }),
+    login: builder.mutation<any, any>({
+      query: userData => ({
+        url: ENDPOINTS.auth.LOGIN,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
   }),
 });
 
-export const { useRegisterMutation , useVerifyOtpMutation , useSetPasswordMutation} = authEndpoints;
+export const {
+  useRegisterMutation,
+  useVerifyOtpMutation,
+  useSetPasswordMutation,
+  useLoginMutation,
+} = authEndpoints;

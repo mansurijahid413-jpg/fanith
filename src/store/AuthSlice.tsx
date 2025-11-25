@@ -6,12 +6,14 @@ type initialStateType = {
   token?: string | null;
   user?: User;
   onBoarding?: boolean;
+  profilePhotoSkipped?: boolean;
 };
 
 const initialState: initialStateType = {
   token: null,
   user: {},
   onBoarding: true,
+  profilePhotoSkipped: false,
 };
 
 const authSlice = createSlice({
@@ -19,12 +21,15 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setUserData: (state, { payload }) => {
-      state.token = payload.token;
+      state.token = payload.accessToken;
       state.user = payload.user;
     },
     resetUser: state => {
       state.token = null;
       state.user = {};
+    },
+    setProfilePhotoSkipped: (state, { payload }) => {
+      state.profilePhotoSkipped = payload;
     },
   },
   extraReducers: builder => {
@@ -38,4 +43,4 @@ const authSlice = createSlice({
 });
 
 export const AuthManager = authSlice.reducer;
-export const { setUserData, resetUser } = authSlice.actions;
+export const { setUserData, resetUser, setProfilePhotoSkipped } = authSlice.actions;

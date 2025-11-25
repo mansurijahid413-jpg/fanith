@@ -29,19 +29,25 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import CustomMobileNumberInput from '../../components/input/CustomMobileNumberInput';
 import CustomButton from '../../components/buttons/CustomButton';
 import { useRegisterMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-
   const [useEmail, setUseEmail] = useState(true);
   const [showCalendar, setShowCalendar] = useState(false);
   const [tempDob, setTempDob] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [pickerDate, setPickerDate] = useState<Date>(new Date());
   const [register, { isLoading }] = useRegisterMutation();
+  const [apiError, setApiError] = useState<string>('');
 
-  const handleSubmit = async (values: typeof signUpInitialValues) => {
+  const handleSubmit = async (
+    values: typeof signUpInitialValues,
+    { setFieldError }: any
+  ) => {
+    setApiError('');
+
     const payload: any = {
       username: values.userName,
       referralCode: '',
@@ -54,7 +60,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
 
     if (values.email && !values.phoneNumber) {
       payload.email = values.email;
-      identifier = values.email;
+      identifier = values.email?.toLowerCase();
       type = 'email';
     } else if (values.phoneNumber && !values.email) {
       payload.mobile = values.countryCode + values.phoneNumber;
@@ -63,23 +69,31 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
     }
 
     try {
-      console.log('payload------->', payload);
-
       const response = await register(payload).unwrap();
-      console.log('response -----', response);
 
       if (response?.success === true && response?.data?.userId) {
         navigation.navigate('VerifyOtpSCreen', { identifier, type });
       }
-    } catch (error) {
-      console.error('Registration error:', error);
+    } catch (error: any) {
+      console.log('Registration error:', error);
+
+      const msg = error?.data?.message;
+
+      // ⭐ NEW: show API error under correct input
+      if (msg?.includes('Email')) {
+        setFieldError('email', msg);
+      } else if (msg?.includes('mobile') || msg?.includes('phone')) {
+        setFieldError('phoneNumber', msg);
+      }
+      else if (msg?.includes('Username')) {
+        setFieldError('userName', msg);
+      } else {
+        setApiError(msg || 'Registration failed');
+      }
     }
   };
 
-  const openCalendar = (currentValue: string) => {
-    setTempDob(currentValue);
-    setShowCalendar(true);
-  };
+
 
   return (
     <AuthWrapper
@@ -91,7 +105,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
         <Formik
           initialValues={signUpInitialValues}
           validationSchema={signUpValidationSchema}
-          onSubmit={handleSubmit}
+          onSubmit={(values, helpers) => handleSubmit(values, helpers)}
         >
           {({
             handleChange,
@@ -102,7 +116,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
             touched,
             setFieldValue,
           }) => (
-            <ScrollView
+            <KeyboardAwareScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.scrollContainer}
             >
@@ -122,17 +136,20 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                 <>
                   <CustomTextInput
                     label="Email"
-                    placeholder="Johnsmith@gmail.com"
+                    placeholder="johnsmith@gmail.com"
                     value={values.email}
-                    onChangeText={handleChange('email')}
+                    onChangeText={(text) => {
+                      handleChange('email')(text);
+                    }}
                     keyboardType="email-address"
                     errorMsg={touched.email ? errors.email : ''}
-                    style={styles.inputWrapper}
                   />
+
                   <Pressable
                     onPress={() => {
                       setUseEmail(false);
                       setFieldValue('email', '');
+                      setApiError('');
                     }}
                     style={styles.toggleButton}
                   >
@@ -146,16 +163,15 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                     placeholder="00000 00000"
                     value={values.phoneNumber}
                     onChangeText={handleChange('phoneNumber')}
-                    onChangeFormattedText={text =>
-                      setFieldValue('formattedPhone', text)
-                    }
                     errorMsg={touched.phoneNumber ? errors.phoneNumber : ''}
                   />
+
 
                   <Pressable
                     onPress={() => {
                       setUseEmail(true);
                       setFieldValue('phoneNumber', '');
+                      setApiError('');
                     }}
                     style={[styles.toggleButton, { marginTop: 5 }]}
                   >
@@ -171,7 +187,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                 value={values.dateOfBirth}
                 mode="date"
                 isEditable={false}
-                onChangeText={() => {}}
+                onChangeText={() => { }}
                 onRightPress={() => {
                   setPickerDate(
                     values.dateOfBirth
@@ -188,8 +204,8 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
               {/* Username */}
               <CustomTextInput
                 label="User Name"
-                placeholder="JohnSmith_3231"
-                value={values.userName}
+                placeholder="johnSmith_3231"
+                value={values.userName.trim()}
                 onChangeText={handleChange('userName')}
                 errorMsg={touched.userName ? errors.userName : ''}
                 isRequired
@@ -231,7 +247,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                   }}
                 />
               )}
-            </ScrollView>
+            </KeyboardAwareScrollView>
           )}
         </Formik>
       </View>
@@ -248,6 +264,8 @@ const createStyle = (theme: themeType) =>
     },
     container: {
       paddingHorizontal: 15,
+      marginTop: 10,
+      flex: 1,
     },
     inputWrapper: {
       marginBottom: 16,
@@ -255,7 +273,6 @@ const createStyle = (theme: themeType) =>
     toggleButton: {
       alignSelf: 'flex-end',
       marginBottom: 20,
-      marginTop: -10,
     },
     toggleText: {
       color: theme.secondery,

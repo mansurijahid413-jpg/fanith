@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, ScrollView } from 'react-native';
 import React, { useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import AuthWrapper from '../../components/layout/AuthWrapper';
 import CustomButton from '../../components/buttons/CustomButton';
@@ -8,6 +8,10 @@ import { themeType } from '../../interface/theme.type';
 import { TSetPasswordScreenStackProps } from '../../interface/navigation.type';
 import CustomTextInput from '../../components/input/CustomTextInput';
 import { useSetPasswordMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+import { setUserData } from '../../store/AuthSlice';
+import { ASYNC_KEYS } from '../../utils/content.utils';
+import { setAsyncStorage } from '../../utils/helper.utils';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 const SetPasswordScreen = ({
   route,
@@ -19,6 +23,7 @@ const SetPasswordScreen = ({
   const [passwordset, { isLoading }] = useSetPasswordMutation();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const dispatch = useDispatch();
 
   const passwordSet = async () => {
     const payload: any = {
@@ -27,18 +32,20 @@ const SetPasswordScreen = ({
       confirmPassword: confirmPassword || '',
     };
     try {
-        const response = await passwordset(payload).unwrap();
-        console.log('response -----', response);
+      const response = await passwordset(payload).unwrap();
+      console.log('response -----', response);
 
-        if (response?.success === true && response?.data?.userId) {
-        //   navigation.navigate('SetPasswordScreen', {
-        //     userId: response?.data?.userId,
-        //   });
-        }
-      } catch (error) {
-        console.log("error in set Password",error);
-        
+      if (response?.success === true && response?.data) {
+        dispatch(setUserData(response?.data));
+        await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
+
+        // Navigate to UpdateProfilePhotoScreen
+        navigation.navigate('UpdateProfilePhotoScreen');
       }
+    } catch (error) {
+      console.log("error in set Password", error);
+
+    }
   };
 
   const conditions = {
@@ -61,9 +68,8 @@ const SetPasswordScreen = ({
       subtitle="Choose a strong password for your account."
       onBack={() => navigation.goBack()}
     >
-      <ScrollView
+      <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40, paddingHorizontal: 15 }}
       >
         {/* PASSWORD INPUT */}
         <CustomTextInput
@@ -115,7 +121,7 @@ const SetPasswordScreen = ({
           }}
           loading={isLoading}
         />
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </AuthWrapper>
   );
 };

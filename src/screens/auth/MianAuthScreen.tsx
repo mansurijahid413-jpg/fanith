@@ -33,7 +33,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => {}}
+          onPress={() => { }}
         />
 
         <CustomButton
@@ -44,7 +44,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => {}}
+          onPress={() => { }}
         />
 
         <CustomButton
@@ -55,7 +55,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => {}}
+          onPress={() => { }}
         />
 
         {/* Divider */}
@@ -87,7 +87,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
         </Text>
 
         <Text style={styles.footerRow}>
-          Already have an account? <Text style={styles.link}>Sign In</Text>
+          Already have an account? <Text style={styles.link} onPress={() => navigation.replace('LoginScreen')}>Sign In</Text>
         </Text>
 
         <Text style={[styles.link, { marginTop: 5 }]}>Continue as Guest</Text>

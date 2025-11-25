@@ -8,8 +8,9 @@ import { VIDEOS } from '../../assets';
 import SafeAreaWrapper from '../../components/hoc/SafeAreaWrapper';
 import { TInitialAuthScreenStackProps } from '../../interface/navigation.type';
 import { themeType } from '../../interface/theme.type';
+import { fontFamily } from '../../utils/fontIcon.utils';
 
-const InitialAuthScreen = ({navigation}:TInitialAuthScreenStackProps) => {
+const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
 
@@ -18,6 +19,7 @@ const InitialAuthScreen = ({navigation}:TInitialAuthScreenStackProps) => {
   }, []);
 
   const onPressLogin = useCallback(() => {
+    navigation.navigate('LoginScreen')
   }, []);
 
   return (
@@ -92,11 +94,11 @@ const createStyles = (theme: themeType) =>
     },
 
     btnText: {
-      fontWeight: '600',
+      fontFamily: fontFamily.semifont
     },
 
     btnSecondaryText: {
-      fontWeight: '700',
       color: theme.text,
+      fontFamily: fontFamily.semifont
     },
   });

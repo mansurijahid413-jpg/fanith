@@ -7,6 +7,8 @@ import MianAuthScreen from '../screens/auth/MianAuthScreen';
 import SignUpScreen from '../screens/auth/SignUpScreen';
 import VerifyOtpSCreen from '../screens/auth/VerifyOtpSCreen';
 import SetPasswordScreen from '../screens/auth/SetPasswordScreen';
+import LoginScreen from '../screens/auth/LoginScreen';
+import UpdateProfilePhotoScreen from '../screens/auth/UpdateProfilePhotoScreen';
 
 const AuthNavigator = createNativeStackNavigator<TAuthStack>();
 
@@ -21,6 +23,8 @@ export default function AuthStack() {
       <AuthNavigator.Screen component={SignUpScreen} name="SignUpScreen" />
       <AuthNavigator.Screen component={VerifyOtpSCreen} name="VerifyOtpSCreen" />
       <AuthNavigator.Screen component={SetPasswordScreen} name="SetPasswordScreen" />
+      <AuthNavigator.Screen component={LoginScreen} name="LoginScreen" />
+      <AuthNavigator.Screen component={UpdateProfilePhotoScreen} name="UpdateProfilePhotoScreen" />
     </AuthNavigator.Navigator>
   );
 }

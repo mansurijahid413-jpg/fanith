@@ -68,7 +68,7 @@ export default function CustomTextInput({
   // Left Icon Render
   const renderLeftIcon = () => {
     if (mode === 'password') return <LockIcon width={20} height={20} />;
-    if (mode === 'date') return <CalenderIcon width={20} height={20} />;
+    if (mode === 'date') return <CalenderIcon width={20} height={20} fill={themeColor.text} />;
     return null;
   };
 
@@ -89,7 +89,7 @@ export default function CustomTextInput({
     if (mode === 'date') {
       return (
         <Pressable onPress={onRightPress}>
-          <CalenderIcon width={22} height={22} />
+          <CalenderIcon width={22} height={22} fill={themeColor.text} />
         </Pressable>
       );
     }
@@ -126,8 +126,8 @@ export default function CustomTextInput({
             styles.textInput,
             {
               color: isEditable
-                ? themeColor.black
-                : themeColor.placeHolderColor,
+                ? themeColor.text
+                : themeColor.gray,
             },
             InputStyle,
           ]}
@@ -178,9 +178,10 @@ const createStyle = (Colors: themeType) =>
       fontFamily: fontFamily.normalfont,
       fontSize: 14,
       height: 50,
+      color: Colors.text,
     },
     label: {
-      color: Colors.black,
+      color: Colors.text,
       fontFamily: fontFamily.semifont,
       fontSize: 13,
       fontWeight: 700,

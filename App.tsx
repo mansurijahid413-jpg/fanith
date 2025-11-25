@@ -5,7 +5,7 @@ import Application from './src/navigations/Applicaton';
 import { Provider, useDispatch } from 'react-redux';
 import { PersistGate } from 'redux-persist/lib/integration/react';
 import { persistor, store } from './src/store';
-
+import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { useColorScheme, Appearance } from 'react-native';
 import { setSystemTheme } from './src/store/ThemeSlice';
 
@@ -34,7 +34,9 @@ export default function App() {
       <SafeAreaProvider>
         <Provider store={store}>
           <PersistGate persistor={persistor}>
-            <ThemeInitializer />
+            <KeyboardProvider>
+              <ThemeInitializer />
+            </KeyboardProvider>
           </PersistGate>
         </Provider>
       </SafeAreaProvider>

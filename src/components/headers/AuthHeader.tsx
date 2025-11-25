@@ -37,7 +37,7 @@ const AuthHeader: React.FC<AuthHeaderProps> = ({
       {/* Left Back Button */}
       {showBack ? (
         <TouchableOpacity style={styles.backBtn} onPress={onBack}>
-          {backIcon ? backIcon : <BackArrow  fill={themeColor.text}/>}
+          {backIcon ? backIcon : <BackArrow fill={themeColor.text} />}
         </TouchableOpacity>
       ) : (
         <View style={{ width: 40 }} />
@@ -71,7 +71,7 @@ const createStyles = (theme: themeType) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       paddingHorizontal: 20,
-      paddingTop:10
+      paddingTop: 30
     },
 
     backBtn: {

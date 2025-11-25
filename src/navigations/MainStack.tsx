@@ -1,23 +1,28 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React, { useMemo } from 'react'
-import { TMianAuthScreenStackProps } from '../interface/navigation.type'
-import { useSelector } from 'react-redux';
-import { RootState } from '../store';
-import { themeType } from '../interface/theme.type';
+import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { TMainStack } from '../interface/navigation.type';
+import DrawerStack from '../screens/main/drawer/DrawerStack';
 
-const MainStack = () => {
-  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-  const styles = useMemo(() => createStyles(themeColor), [themeColor]);
+
+const MainNavigator = createNativeStackNavigator<TMainStack>();
+
+export default function MainStack() {
+
+
+
   return (
-    <View>
-      <Text>MainStack</Text>
-    </View>
-  )
+    <MainNavigator.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'fade_from_bottom',
+        // animationDuration: 600,
+      }}
+    >
+      <MainNavigator.Screen component={DrawerStack} name="DrawerStack" />
+
+    </MainNavigator.Navigator>
+  );
 }
 
-export default MainStack
-
-const createStyles = (theme: themeType) =>
-  StyleSheet.create({
-
-  })
+const styles = StyleSheet.create({});

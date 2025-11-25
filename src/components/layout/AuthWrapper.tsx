@@ -36,7 +36,7 @@ const AuthWrapper = ({
       statusBarColor={themeColor.primary}
     >
       <AuthHeader onBack={onBack} title={headerTitle} />
-      
+
       {/* Logo + Heading */}
       <View style={styles.topSection}>
         <Text style={styles.title}>{title}</Text>
@@ -68,7 +68,7 @@ const createStyles = (theme: themeType) =>
       color: theme.text,
     },
     subtitle: {
-      marginTop: 8,
+      marginTop: 3,
       color: theme.gray,
       fontSize: 14,
       textAlign: 'center',

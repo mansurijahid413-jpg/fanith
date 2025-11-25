@@ -1,15 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { Dimensions } from 'react-native';
 
 export const formatDateToDDMMYYYY = (date: Date | string): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
-  
+
   const day = String(dateObj.getDate()).padStart(2, '0');
   const month = String(dateObj.getMonth() + 1).padStart(2, '0');
   const year = dateObj.getFullYear();
-  
-  return `${year}-${month}-${day}`;
 
+  return `${year}-${month}-${day}`;
 };
 
 /**
@@ -19,10 +18,9 @@ export const formatDateToDDMMYYYY = (date: Date | string): string => {
  */
 export const convertToCalendarFormat = (dateString: string): string => {
   if (!dateString) return '';
-  
+
   const [day, month, year] = dateString.split('-');
   return `${year}-${month}-${day}`;
-
 };
 
 /**
@@ -34,39 +32,37 @@ export const getMaxDate = (): string => {
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, '0');
   const day = String(today.getDate()).padStart(2, '0');
-  
+
   return `${year}-${month}-${day}`;
 };
-
 
 export const getMinDateForAdult = (): string => {
   const today = new Date();
   const minDate = new Date(
     today.getFullYear() - 100,
     today.getMonth(),
-    today.getDate()
+    today.getDate(),
   );
-  
+
   const year = minDate.getFullYear();
   const month = String(minDate.getMonth() + 1).padStart(2, '0');
   const day = String(minDate.getDate()).padStart(2, '0');
-  
+
   return `${year}-${month}-${day}`;
 };
-
 
 export const getMaxDateForAdult = (): string => {
   const today = new Date();
   const maxDate = new Date(
-    today.getFullYear() - 18,
+    today.getFullYear() - 0,
     today.getMonth(),
-    today.getDate()
+    today.getDate(),
   );
-  
+
   const year = maxDate.getFullYear();
   const month = String(maxDate.getMonth() + 1).padStart(2, '0');
   const day = String(maxDate.getDate()).padStart(2, '0');
-  
+
   return `${year}-${month}-${day}`;
 };
 
@@ -75,3 +71,9 @@ export const getAsyncStorage = async (key: string) => {
   const parsedData = JSON.parse(data);
   return parsedData;
 };
+
+export const setAsyncStorage = async (key: string, value: any) => {
+  await AsyncStorage.setItem(key, JSON.stringify(value));
+};
+
+export const { width, height } = Dimensions.get('screen');
