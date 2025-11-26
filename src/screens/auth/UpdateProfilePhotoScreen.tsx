@@ -7,15 +7,18 @@ import AuthWrapper from '../../components/layout/AuthWrapper';
 import CustomButton from '../../components/buttons/CustomButton';
 import { TUpdateProfilePhotoScreenStackProps } from '../../interface/navigation.type';
 import { openGallery, openCamera, ImagePickerResult } from '../../components/media/ImagePickerComponent';
-import { setProfilePhotoSkipped, setUserData } from '../../store/AuthSlice';
+import { setProfilePhotoSkipped, setUserData, updateUser } from '../../store/AuthSlice';
 import { navigateAndSimpleReset } from '../../utils/navigation.utils';
 import { CameraIcon } from '../../assets/svg/AuthSvg';
+import { useProfileUpdateMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
 
-const UpdateProfilePhotoScreen = ({ navigation }: TUpdateProfilePhotoScreenStackProps) => {
+const UpdateProfilePhotoScreen = ({ navigation, route }: TUpdateProfilePhotoScreenStackProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const dispatch = useDispatch();
+    const { userId } = route.params || {}
+    const [profileUpdate, profileUpdateRes] = useProfileUpdateMutation();
 
     const [selectedImage, setSelectedImage] = useState<ImagePickerResult | null>(null);
     const [isUploading, setIsUploading] = useState(false);
@@ -58,27 +61,39 @@ const UpdateProfilePhotoScreen = ({ navigation }: TUpdateProfilePhotoScreenStack
             return;
         }
 
+        const currentUserId = user?.id || userId;
+
+        console.log("Full user object:", user);
+        console.log("userId from user?.id:", currentUserId);
+
+        if (!currentUserId) {
+            console.error('User ID not found in Redux state or route params');
+            return;
+        }
+
         setIsUploading(true);
         try {
-            // TODO: Upload image to server and update user profile
-            // For now, we'll just update the local state
-            // const formData = new FormData();
-            // formData.append('profilePhoto', {
-            //   uri: selectedImage.uri,
-            //   type: selectedImage.mime,
-            //   name: 'profile.jpg',
-            // });
+            const formData = new FormData();
+            formData.append('file', {
+                uri: selectedImage.uri,
+                type: selectedImage.mime,
+                name: 'profile.jpg',
+            } as any);
 
-            // const response = await uploadProfilePhoto(formData);
+            console.log("formdata------>", formData);
+            console.log("userId------>", currentUserId);
 
+            const response = await profileUpdate({
+                id: currentUserId,
+                formData: formData,
+            }).unwrap();
+            console.log("profile Upload res---->", response);
 
-            dispatch(setUserData({
-                ...user,
-                user: {
-                    ...user,
-                    profilePhoto: selectedImage.uri,
-                }
-            }));
+            if (response?.success && response?.data) {
+                dispatch(updateUser({
+                    profilePhoto: response.data.profilePhoto,
+                }));
+            }
 
             dispatch(setProfilePhotoSkipped(true));
             navigateAndSimpleReset('MainStack');
@@ -142,12 +157,12 @@ const UpdateProfilePhotoScreen = ({ navigation }: TUpdateProfilePhotoScreenStack
                         <CustomButton
                             title="Continue"
                             onPress={handleContinue}
-                            loading={isUploading}
                             mainStyle={{
                                 backgroundColor: themeColor.secondery,
                                 borderRadius: 20,
                                 marginBottom: 15,
                             }}
+                            loading={profileUpdateRes?.isLoading}
                         />
                     )}
 

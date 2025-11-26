@@ -5,6 +5,7 @@ export interface User {
   roles?: ['admin', 'customer'];
   defaultAddress?: string;
   addresses?: any;
+  username?: string;
   skipSync?: boolean;
   updatedAt?: Date | null;
   createdAt?: Date | null;

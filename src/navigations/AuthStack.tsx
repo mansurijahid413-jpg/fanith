@@ -9,6 +9,7 @@ import VerifyOtpSCreen from '../screens/auth/VerifyOtpSCreen';
 import SetPasswordScreen from '../screens/auth/SetPasswordScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
 import UpdateProfilePhotoScreen from '../screens/auth/UpdateProfilePhotoScreen';
+import ForgotPassOrUserNameScreen from '@/screens/auth/ForgotPassOrUserNameScreen';
 
 const AuthNavigator = createNativeStackNavigator<TAuthStack>();
 
@@ -25,6 +26,7 @@ export default function AuthStack() {
       <AuthNavigator.Screen component={SetPasswordScreen} name="SetPasswordScreen" />
       <AuthNavigator.Screen component={LoginScreen} name="LoginScreen" />
       <AuthNavigator.Screen component={UpdateProfilePhotoScreen} name="UpdateProfilePhotoScreen" />
+      <AuthNavigator.Screen component={ForgotPassOrUserNameScreen} name="ForgotPassOrUserNameScreen" />
     </AuthNavigator.Navigator>
   );
 }

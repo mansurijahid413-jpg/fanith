@@ -1,16 +1,35 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { useMemo } from 'react'
 import { themeType } from '../../interface/theme.type'
-
+import { useSelector } from 'react-redux';
+import SafeAreaWrapper from '../../components/hoc/SafeAreaWrapper';
+import { RootState } from '@/store';
+import MainHeader from '@/components/headers/MainHeader';
 const HomeScreen = () => {
+  const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   return (
-    <View>
-      <Text>HomeScreen</Text>
-    </View>
+    <SafeAreaWrapper
+      useSafeArea
+      StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+      style={styles.mainContainer}
+      statusBarColor={themeColor.primary}
+    >
+      <MainHeader
+        onSearchPress={() => console.log('Search pressed')}
+        onNotificationPress={() => console.log('Notification pressed')}
+      />
+    </SafeAreaWrapper>
   )
 }
 
 export default HomeScreen
 
 const createStyle = (themeColor: themeType) =>
-  StyleSheet.create({})
+  StyleSheet.create({
+    mainContainer: {
+      flex: 1,
+      backgroundColor: themeColor.primary,
+      rowGap: 10,
+    },
+  })

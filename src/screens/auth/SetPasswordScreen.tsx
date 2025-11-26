@@ -39,8 +39,7 @@ const SetPasswordScreen = ({
         dispatch(setUserData(response?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
 
-        // Navigate to UpdateProfilePhotoScreen
-        navigation.navigate('UpdateProfilePhotoScreen');
+        navigation.navigate('UpdateProfilePhotoScreen', { userId: response?.data?.user?.id });
       }
     } catch (error) {
       console.log("error in set Password", error);
@@ -70,6 +69,9 @@ const SetPasswordScreen = ({
     >
       <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
+        style={{
+          flex: 1, paddingHorizontal: 15,
+        }}
       >
         {/* PASSWORD INPUT */}
         <CustomTextInput

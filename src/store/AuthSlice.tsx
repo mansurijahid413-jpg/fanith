@@ -31,6 +31,9 @@ const authSlice = createSlice({
     setProfilePhotoSkipped: (state, { payload }) => {
       state.profilePhotoSkipped = payload;
     },
+    updateUser: (state, { payload }) => {
+      state.user = { ...state.user, ...payload };
+    },
   },
   extraReducers: builder => {
     builder.addMatcher(
@@ -43,4 +46,4 @@ const authSlice = createSlice({
 });
 
 export const AuthManager = authSlice.reducer;
-export const { setUserData, resetUser, setProfilePhotoSkipped } = authSlice.actions;
+export const { setUserData, resetUser, setProfilePhotoSkipped, updateUser } = authSlice.actions;

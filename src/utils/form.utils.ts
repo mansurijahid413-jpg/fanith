@@ -35,22 +35,6 @@ export const signUpValidationSchema = Yup.object().shape(
         // Check for yyyy-mm-dd format
         const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
         return dateRegex.test(value);
-      })
-      .test('is-18-years-old', 'You must be at least 18 years old', value => {
-        if (!value) return false;
-        // Parse yyyy-mm-dd
-        const [year, month, day] = value.split('-').map(Number);
-        const birthDate = new Date(year, month - 1, day);
-        const today = new Date();
-        let age = today.getFullYear() - birthDate.getFullYear();
-        const monthDiff = today.getMonth() - birthDate.getMonth();
-        if (
-          monthDiff < 0 ||
-          (monthDiff === 0 && today.getDate() < birthDate.getDate())
-        ) {
-          age--;
-        }
-        return age >= 18;
       }),
 
     userName: Yup.string()

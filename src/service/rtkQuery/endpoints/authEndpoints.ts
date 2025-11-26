@@ -35,6 +35,16 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: userData,
       }),
     }),
+    profileUpdate: builder.mutation<any, { id: string; formData: FormData }>({
+      query: ({ id, formData }) => ({
+        url: ENDPOINTS.auth.UPDATE_PROFILE_PHOTO(id),
+        method: 'POST',
+        body: formData,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }),
+    }),
   }),
 });
 
@@ -43,4 +53,5 @@ export const {
   useVerifyOtpMutation,
   useSetPasswordMutation,
   useLoginMutation,
+  useProfileUpdateMutation,
 } = authEndpoints;

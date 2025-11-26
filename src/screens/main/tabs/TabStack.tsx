@@ -2,6 +2,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import HomeScreen from '../HomeScreen';
+import FeedScreen from '../FeedScreen';
+import GameRoomScreen from '../GameRoomScreen';
+import FanPediaScreen from '../FanPediaScreen';
+import TeamPediaScreen from '../TeamPediaScreen';
+import UserPediaScreen from '../UserPediaScreen';
 import { TBottomTabStack } from '../../../interface/navigation.type';
 import CustomTabBar from './CustomTabBar';
 
@@ -25,7 +30,11 @@ export default function TabStack() {
             }}
         >
             <Tab.Screen name="HomeScreen" component={HomeScreen} />
-
+            <Tab.Screen name="FeedScreen" component={FeedScreen} />
+            <Tab.Screen name="GameRoomScreen" component={GameRoomScreen} />
+            <Tab.Screen name="FanPediaScreen" component={FanPediaScreen} />
+            <Tab.Screen name="TeamPediaScreen" component={TeamPediaScreen} />
+            <Tab.Screen name="UserPediaScreen" component={UserPediaScreen} />
         </Tab.Navigator>
     );
 }

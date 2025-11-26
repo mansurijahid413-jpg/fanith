@@ -10,7 +10,7 @@ import {
 import React, { useMemo } from 'react';
 import { TLoginScreenStackProps } from '../../interface/navigation.type';
 import { themeType } from '../../interface/theme.type';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import AuthWrapper from '../../components/layout/AuthWrapper';
 import CustomTextInput from '../../components/input/CustomTextInput';
@@ -24,10 +24,15 @@ import { fontFamily } from '../../utils/fontIcon.utils';
 import { AppleIcon, GoogleIcon, MicrosoftIcon } from '../../assets/svg/AuthSvg';
 import { useLoginMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { setUserData } from '@/store/AuthSlice';
+import { setAsyncStorage } from '@/utils/helper.utils';
+import { ASYNC_KEYS } from '@/utils/content.utils';
+import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 
 const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const dispatch = useDispatch();
     const [loginMutation, loginres] = useLoginMutation();
 
     const handleLogin = async (
@@ -42,8 +47,16 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         };
 
         try {
+            console.log("payload login ----->", payload);
+
             const res = await loginMutation(payload).unwrap();
             console.log("Login success:", res);
+
+            if (res?.success && res?.data) {
+                dispatch(setUserData(res?.data));
+                await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+                navigateAndSimpleReset('MainStack');
+            }
         } catch (error: any) {
             console.log("Login API error:", error);
 
@@ -59,14 +72,11 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                 setFieldError("identifier", error?.data?.message);
                 return;
             }
-
-            // ⭐ PASSWORD Errors
             if (msg.includes("password") || msg.includes("incorrect")) {
                 setFieldError("password", error?.data?.message);
                 return;
             }
 
-            // ⭐ Fallback (optional)
             setFieldError("identifier", error?.data?.message || "Login failed");
         }
     };
@@ -74,12 +84,10 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
 
     const handleGoogleLogin = () => {
         console.log('Google Login Pressed');
-        // TODO: Implement Google login
     };
 
     const handleForgotPassword = () => {
         console.log('Forgot Password Pressed');
-        // TODO: Navigate to forgot password screen
     };
 
     const handleSignUp = () => {
@@ -142,7 +150,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                             {/* Forgot Password */}
                             <View style={styles.forgotCredentialsContainer}>
                                 <Pressable
-                                    onPress={handleForgotPassword}
+                                    onPress={() => navigation.navigate('ForgotPassOrUserNameScreen', { type: 'password' })}
                                     style={styles.forgotPasswordButton}
                                 >
                                     <Text style={styles.forgotPasswordText}>
@@ -150,7 +158,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                                     </Text>
                                 </Pressable>
                                 <Pressable
-                                    onPress={() => console.log('Forgot Username Pressed')}
+                                    onPress={() => navigation.navigate('ForgotPassOrUserNameScreen', { type: 'username' })}
                                     style={styles.forgotPasswordButton}
                                 >
                                     <Text style={styles.forgotPasswordText}>
@@ -170,6 +178,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                                     borderRadius: 20,
                                     marginTop: 10,
                                 }}
+                                loading={loginres.isLoading}
                             />
 
                             {/* Sign Up Link */}

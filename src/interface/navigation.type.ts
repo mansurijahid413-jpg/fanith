@@ -13,6 +13,11 @@ export type TRootStack = {
 
 export type TBottomTabStack = {
   HomeScreen: undefined;
+  FeedScreen: undefined;
+  GameRoomScreen: undefined;
+  FanPediaScreen: undefined;
+  TeamPediaScreen: undefined;
+  UserPediaScreen: undefined;
 };
 
 export type TDrawerStack = {
@@ -31,7 +36,8 @@ export type TAuthStack = {
   VerifyOtpSCreen: { identifier?: string; type: string };
   SetPasswordScreen: { userId?: string };
   LoginScreen: undefined;
-  UpdateProfilePhotoScreen: undefined;
+  UpdateProfilePhotoScreen: { userId?: string };
+  ForgotPassOrUserNameScreen: { type: string };
 };
 
 /* ---------------------- Auth Stacks ------------------------------ */
@@ -65,4 +71,8 @@ export type TLoginScreenStackProps = StackScreenProps<
 export type TUpdateProfilePhotoScreenStackProps = StackScreenProps<
   TAuthStack,
   'UpdateProfilePhotoScreen'
+>;
+export type TForgotPassOrUserNameScreenStackProps = StackScreenProps<
+  TAuthStack,
+  'ForgotPassOrUserNameScreen'
 >;

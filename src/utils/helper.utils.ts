@@ -1,5 +1,7 @@
+import { RootState } from '@/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Dimensions } from 'react-native';
+import { useSelector } from 'react-redux';
 
 export const formatDateToDDMMYYYY = (date: Date | string): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
@@ -77,3 +79,8 @@ export const setAsyncStorage = async (key: string, value: any) => {
 };
 
 export const { width, height } = Dimensions.get('screen');
+
+export const getToken = async () => {
+  const { token } = useSelector((state: RootState) => state.AuthManager);
+  return token;
+};

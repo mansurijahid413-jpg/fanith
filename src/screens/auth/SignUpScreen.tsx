@@ -59,7 +59,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
     let type = '';
 
     if (values.email && !values.phoneNumber) {
-      payload.email = values.email;
+      payload.email = values.email?.toLowerCase();
       identifier = values.email?.toLowerCase();
       type = 'email';
     } else if (values.phoneNumber && !values.email) {
@@ -69,6 +69,8 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
     }
 
     try {
+      console.log("signup paulkosd----->", payload);
+
       const response = await register(payload).unwrap();
 
       if (response?.success === true && response?.data?.userId) {

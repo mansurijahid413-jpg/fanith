@@ -7,5 +7,6 @@ export const ENDPOINTS = {
     VERIFY_OTP: 'auth/verify-otp',
     CONFIRM_PASSWORD: 'auth/set-password',
     LOGIN: 'auth/login',
+    UPDATE_PROFILE_PHOTO: (id: string | any) => `users/${id}/profile-photo`,
   },
 };
