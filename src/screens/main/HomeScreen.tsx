@@ -6,6 +6,7 @@ import SafeAreaWrapper from '../../components/hoc/SafeAreaWrapper';
 import { RootState } from '@/store';
 import MainHeader from '@/components/headers/MainHeader';
 import LiveMatches from '@/components/layout/liveMatchLayout/LiveMatches';
+import HotFeedComponent from '@/components/layout/liveMatchLayout/HotFeedComponent';
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -21,6 +22,7 @@ const HomeScreen = () => {
         onNotificationPress={() => console.log('Notification pressed')}
       />
       <LiveMatches />
+      <HotFeedComponent />
     </SafeAreaWrapper>
   )
 }

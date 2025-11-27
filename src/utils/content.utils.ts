@@ -162,3 +162,42 @@ export const matches = [
     isLive: true,
   },
 ];
+
+export const hotFeedData = [
+  {
+    id: '1',
+    image: IMAGES.playerImage,
+    description: '"Kohli\'s average in run-chases this 68.5.....',
+    hashtags: ['#viratkohli', '#RCB'],
+    user: {
+      name: 'Virat Kohli',
+      handle: '@virat.kohli',
+      avatar: IMAGES.rcb,
+      time: '2h ago',
+    },
+  },
+  {
+    id: '2',
+    image: IMAGES.playerImage,
+    description: 'Mumbai Indians are ready for the next challenge...',
+    hashtags: ['#OneFamily', '#MumbaiIndians'],
+    user: {
+      name: 'Rohit Sharma',
+      handle: '@rohit.sharma',
+      avatar: IMAGES.mi,
+      time: '5h ago',
+    },
+  },
+  {
+    id: '3',
+    image: IMAGES.playerImage,
+    description: 'Another intense training session before the big game.',
+    hashtags: ['#PlayBold', '#IPL2024'],
+    user: {
+      name: 'RCB Official',
+      handle: '@rcbtweets',
+      avatar: IMAGES.rcb,
+      time: '1d ago',
+    },
+  },
+];

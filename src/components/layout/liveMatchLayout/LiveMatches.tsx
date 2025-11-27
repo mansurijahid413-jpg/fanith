@@ -62,7 +62,6 @@ export default LiveMatches;
 const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         container: {
-            marginTop: 20,
         },
         headerRow: {
             flexDirection: 'row',

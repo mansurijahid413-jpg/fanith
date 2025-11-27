@@ -8,7 +8,7 @@ import { themeType } from '../../interface/theme.type';
 import { TSetPasswordScreenStackProps } from '../../interface/navigation.type';
 import CustomTextInput from '../../components/input/CustomTextInput';
 import { useResetPasswordMutation, useSetPasswordMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
-import { setUserData } from '../../store/AuthSlice';
+import { setProfilePhotoSkipped, setUserData } from '../../store/AuthSlice';
 import { ASYNC_KEYS } from '../../utils/content.utils';
 import { setAsyncStorage } from '../../utils/helper.utils';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
@@ -66,7 +66,9 @@ const SetPasswordScreen = ({
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
 
         if (response?.data?.user?.profilePhoto) {
+          dispatch(setProfilePhotoSkipped(true));
           navigateAndSimpleReset('MainStack');
+
 
         } else {
           navigation.navigate('UpdateProfilePhotoScreen', { userId: response?.data?.user?.id });

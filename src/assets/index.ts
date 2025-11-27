@@ -5,4 +5,5 @@ export const VIDEOS = {
 export const IMAGES = {
   rcb: require('../assets/images/rcbLogo.png'),
   mi: require('../assets/images/miLogo.png'),
+  playerImage: require('../assets/images/player.png'),
 };
