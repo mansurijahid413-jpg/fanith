@@ -20,4 +20,5 @@ export interface themeType {
   brown: string;
   lightGray: string;
   lightBlack: string;
+  cardBg: string;
 }

@@ -1,4 +1,11 @@
-import { StyleSheet, View } from 'react-native'
+import {
+    StyleSheet,
+    View,
+    Text,
+    TouchableOpacity,
+    Alert,
+    Clipboard,
+} from 'react-native'
 import React, { useMemo, useState } from 'react'
 import { TForgotPassOrUserNameScreenStackProps } from '@/interface/navigation.type'
 import { themeType } from '@/interface/theme.type'
@@ -8,24 +15,168 @@ import AuthWrapper from '@/components/layout/AuthWrapper'
 import CustomTextInput from '@/components/input/CustomTextInput'
 import CustomButton from '@/components/buttons/CustomButton'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
+import { useForgotPasswordMutation, useForgotUsernameMutation, useVerifyPasswordOtpMutation, useVerifyUsernameOtpMutation } from '@/service/rtkQuery/endpoints/authEndpoints'
+import { OtpInput } from 'react-native-otp-entry'
+import { useToastMessage } from '@/hooks/useToastMessage'
 
 const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserNameScreenStackProps) => {
-    const { type } = route.params || {};
-    const { themeColor } = useSelector(
-        (state: RootState) => state.ThemeManager,
-    );
+    const { type } = route.params || {}; // username / password
+    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-    const [inputValue, setInputValue] = useState('');
 
-    const handleSend = () => {
-        console.log('Input Value:', inputValue);
-        console.log('Type:', type);
+    const [inputValue, setInputValue] = useState('');
+    const [otp, setOtp] = useState('');
+    const [step, setStep] = useState<'input' | 'otp' | 'username'>('input');
+    const [identifierType, setIdentifierType] = useState<'email' | 'phone' | null>(null);
+    const [recoveredUsername, setRecoveredUsername] = useState('');
+    const [copied, setCopied] = useState(false);
+    const { showSuccess, showError } = useToastMessage();
+    const [forgotUsername, { isLoading: isForgotLoading }] = useForgotUsernameMutation();
+    const [verifyOtp, { isLoading: isVerifyLoading }] = useVerifyUsernameOtpMutation();
+
+    const [forgotPassword, { isLoading: isForgotPasswordLoading }] = useForgotPasswordMutation();
+    const [verifyPasswordOtp, { isLoading: isVerifyPasswordLoading }] = useVerifyPasswordOtpMutation();
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^[0-9]{10,15}$/;
+
+    const handleSend = async () => {
+        let currentType: 'email' | 'phone' | null = null;
+
+        if (emailRegex.test(inputValue)) {
+            currentType = 'email';
+        } else if (phoneRegex.test(inputValue)) {
+            currentType = 'phone';
+        } else {
+            Alert.alert('Invalid Input', 'Please enter a valid email or phone number.');
+            return;
+        }
+
+        setIdentifierType(currentType);
+
+        try {
+            console.log("identifier", inputValue, currentType);
+            const res = await forgotUsername({
+                identifier: currentType === 'email' ? inputValue.toLowerCase() : inputValue,
+                type: currentType
+            }).unwrap();
+
+            if (res?.success) {
+                setStep('otp');
+            } else {
+                Alert.alert('Error', res?.message || 'Something went wrong.');
+            }
+        } catch (error: any) {
+            Alert.alert('Error', error?.data?.message || 'Failed to send request.');
+        }
+    };
+
+
+    const handlePasswordSend = async () => {
+        let currentType: 'email' | 'phone' | null = null;
+
+        if (emailRegex.test(inputValue)) {
+            currentType = 'email';
+        } else if (phoneRegex.test(inputValue)) {
+            currentType = 'phone';
+        } else {
+            Alert.alert('Invalid Input', 'Please enter a valid email or phone number.');
+            return;
+        }
+
+        setIdentifierType(currentType);
+
+        try {
+            console.log("identifier", inputValue.toLowerCase(), currentType);
+            const res = await forgotPassword({
+                identifier: currentType === 'email' ? inputValue.toLowerCase() : inputValue,
+                type: currentType
+            }).unwrap();
+            console.log("res", res);
+
+            if (res?.success) {
+                setStep('otp');
+            } else {
+                Alert.alert('Error', res?.message || 'Something went wrong.');
+            }
+        } catch (error: any) {
+            Alert.alert('Error', error?.data?.message || 'Failed to send request.');
+        }
+    };
+
+    const handleVerifyOtp = async () => {
+        if (otp.length !== 6) {
+            Alert.alert('Invalid OTP', 'Please enter a 6-digit OTP.');
+            return;
+        }
+        if (!identifierType) return;
+
+        try {
+            const res = await verifyOtp({
+                identifier: identifierType === 'email'
+                    ? inputValue.toLowerCase()
+                    : inputValue,
+                code: otp,
+                type: identifierType,
+            }).unwrap();
+
+            if (res?.success && res?.data?.username) {
+                setRecoveredUsername(res.data.username);
+                setStep('username'); // Show username UI
+            } else {
+                Alert.alert('Error', res?.message || 'Verification failed.');
+            }
+        } catch (error: any) {
+            Alert.alert('Error', error?.data?.message || 'Verification failed.');
+        }
+    };
+
+    const handleVerifyPasswordOtp = async () => {
+        console.log("calledlhjfjbdkfhdjk");
+
+        if (otp.length !== 6) {
+            Alert.alert('Invalid OTP', 'Please enter a 6-digit OTP.');
+            return;
+        }
+        if (!identifierType) return;
+
+        try {
+            console.log("identifier", identifierType === 'email'
+                ? inputValue.toLowerCase()
+                : inputValue);
+
+            const res = await verifyPasswordOtp({
+                identifier: identifierType === 'email'
+                    ? inputValue.toLowerCase()
+                    : inputValue,
+                code: otp,
+                type: identifierType,
+            }).unwrap();
+
+            console.log("res-------- passss--->", res);
+
+
+            if (res?.success && res?.data) {
+                navigation.navigate('SetPasswordScreen', { userId: res.data.userId, isForgot: true });
+
+            } else {
+                // showError(res?.message || 'Verification failed.');
+            }
+        } catch (error: any) {
+            showError(error?.data?.message || 'Verification failed.');
+        }
     };
 
     return (
         <AuthWrapper
-            title={`Forgot ${type === 'password' ? 'Password' : 'Username'}`}
-            subtitle={`${type === 'username' ? 'We’ll help you recover your username.' : 'We’ll send a code to help you reset your password.'}`}
+            title={step === 'username' ? 'Your Username' : `Forgot ${type === 'password' ? 'Password' : 'Username'}`}
+            subtitle={
+                step === 'username'
+                    ? `@${recoveredUsername}`
+                    : type === 'username'
+                        ? 'We’ll help you recover your username.'
+                        : 'We’ll send a code to help you reset your password.'
+            }
             onBack={() => navigation.goBack()}
         >
             <KeyboardAwareScrollView
@@ -33,20 +184,88 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
                 contentContainerStyle={styles.scrollContainer}
             >
                 <View style={styles.container}>
-                    <CustomTextInput
-                        label="Phone Number or Email"
-                        placeholder="Enter phone number or email"
-                        value={inputValue}
-                        onChangeText={setInputValue}
-                        style={styles.inputWrapper}
-                    />
 
-                    <CustomButton
-                        title={`Send ${type === 'password' ? 'Code' : 'Username'}`}
-                        onPress={handleSend}
-                        mainStyle={styles.button}
-                    />
+                    {/* ---------------- STEP 1 : INPUT ---------------- */}
+                    {step === 'input' && (
+                        <>
+                            <CustomTextInput
+                                label="Phone Number or Email"
+                                placeholder="Enter phone number or email"
+                                value={inputValue}
+                                onChangeText={setInputValue}
+                                style={styles.inputWrapper}
+                            />
+
+                            <CustomButton
+                                title={isForgotLoading ? 'Sending...' :
+                                    type === 'password' ? 'Send Code' : 'Send Username'}
+                                onPress={type === 'password' ? handlePasswordSend : handleSend}
+                                disable={isForgotLoading}
+                                loading={isForgotPasswordLoading}
+                                mainStyle={styles.verifyButton}
+                            />
+                        </>
+                    )}
+                    {/* ---------------- STEP 3 : SHOW USERNAME ---------------- */}
+                    {step === 'username' && (
+                        <View style={{ width: '100%', alignItems: 'center', marginTop: 30 }}>
+
+                            <TouchableOpacity
+                                style={styles.usernameBox}
+                                onPress={() => {
+                                    Clipboard.setString(recoveredUsername);
+                                    // Vibration.vibrate(70);
+                                    setCopied(true);
+                                    showSuccess('Copied!');
+                                    setTimeout(() => setCopied(false), 1500);
+                                }}
+
+                            >
+                                <Text style={styles.usernameText}>
+                                    {copied ? 'Copied!' : `@${recoveredUsername}`}
+                                </Text>
+                            </TouchableOpacity>
+
+                            <CustomButton
+                                title="Continue to Login"
+                                onPress={() => navigation.goBack()}
+                                mainStyle={styles.verifyButton}
+                            />
+                        </View>
+                    )}
                 </View>
+                {step === 'otp' && (
+                    <View style={styles.modalOverlay}>
+                        <View style={styles.modalContent}>
+
+                            <OtpInput
+                                numberOfDigits={6}
+                                focusColor={themeColor.secondery}
+                                focusStickBlinkingDuration={500}
+                                onTextChange={setOtp}
+                                theme={{
+                                    containerStyle: styles.otpContainer,
+                                    pinCodeContainerStyle: styles.pinCodeContainer,
+                                    pinCodeTextStyle: styles.pinCodeText,
+                                }}
+                            />
+
+                            <Text style={styles.resendText}>Didn't Receive the code?</Text>
+
+                            <TouchableOpacity>
+                                <Text style={styles.resendLink}>Resend OTP (30 s)</Text>
+                            </TouchableOpacity>
+
+                            <CustomButton
+                                title={isVerifyLoading ? 'Verifying...' : 'Verify'}
+                                onPress={type === 'username' ? handleVerifyOtp : handleVerifyPasswordOtp}
+                                mainStyle={styles.verifyButton}
+                                disable={isVerifyLoading}
+                                loading={isVerifyPasswordLoading}
+                            />
+                        </View>
+                    </View>
+                )}
             </KeyboardAwareScrollView>
         </AuthWrapper>
     )
@@ -54,6 +273,7 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
 
 export default ForgotPassOrUserNameScreen
 
+// ---------------- STYLES ----------------
 const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         scrollContainer: {
@@ -62,6 +282,8 @@ const createStyle = (themeColor: themeType) =>
         container: {
             paddingHorizontal: 15,
             marginTop: 20,
+            flex: 1,
+
         },
         inputWrapper: {
             marginBottom: 20,
@@ -69,5 +291,75 @@ const createStyle = (themeColor: themeType) =>
         button: {
             backgroundColor: themeColor.secondery,
             borderRadius: 20,
-        }
-    })
+        },
+        otpContainer: {
+            width: '100%',
+            marginBottom: 20,
+        },
+        pinCodeContainer: {
+            backgroundColor: themeColor.primary,
+            borderColor: themeColor.primaryLight,
+            borderRadius: 10,
+            width: 45,
+            height: 50,
+        },
+        pinCodeText: {
+            color: themeColor.text,
+        },
+        resendLink: {
+            color: themeColor.secondery,
+            marginTop: 10,
+            marginBottom: 20,
+        },
+        verifyButton: {
+            backgroundColor: themeColor.secondery,
+            width: '100%',
+            borderRadius: 20,
+        },
+        modalTitle: {
+            fontSize: 24,
+            fontWeight: 'bold',
+            color: themeColor.text,
+            marginBottom: 10,
+        },
+        modalSubtitle: {
+            color: '#AAAAAA',
+            marginBottom: 20,
+        },
+        usernameBox: {
+            backgroundColor: '#D5D5D5',
+            width: '100%',
+            padding: 15,
+            borderRadius: 12,
+            alignItems: 'center',
+            marginBottom: 20,
+        },
+        usernameText: {
+            color: '#000',
+            fontSize: 18,
+            fontWeight: '600',
+        },
+        modalOverlay: {
+            flex: 1,
+            justifyContent: 'flex-end',
+            alignItems: 'center',
+        },
+        modalContent: {
+            width: '100%',
+            backgroundColor: themeColor.primary,
+            borderTopRightRadius: 20,
+            borderTopLeftRadius: 20,
+            padding: 20,
+            alignItems: 'center',
+            rowGap: 20,
+            borderTopWidth: 1,
+            borderRightWidth: 1,
+            borderLeftWidth: 1,
+            borderColor: themeColor.text,
+        },
+        resendText: {
+            color: themeColor.text,
+            marginBottom: 5,
+        },
+
+    });

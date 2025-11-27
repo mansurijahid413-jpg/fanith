@@ -19,6 +19,7 @@ const LightThemeColors = {
   brown: '#301230',
   lightGray: '#ccc',
   lightBlack: 'rgba(0, 0, 0, 0.6)',
+  cardBg: 'rgba(217, 217, 217, 1)',
 };
 const DarkThemeColors = {
   backgroundColor: '#EEEEEE',
@@ -41,6 +42,7 @@ const DarkThemeColors = {
   brown: '#301230',
   lightGray: '#ccc',
   lightBlack: 'rgba(255, 255, 255, 0.6)',
+  cardBg: 'rgba(48, 51, 56, 0.79)',
 };
 
 export { LightThemeColors, DarkThemeColors };

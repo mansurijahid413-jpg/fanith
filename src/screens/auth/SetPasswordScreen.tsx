@@ -7,20 +7,22 @@ import CustomButton from '../../components/buttons/CustomButton';
 import { themeType } from '../../interface/theme.type';
 import { TSetPasswordScreenStackProps } from '../../interface/navigation.type';
 import CustomTextInput from '../../components/input/CustomTextInput';
-import { useSetPasswordMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+import { useResetPasswordMutation, useSetPasswordMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
 import { setUserData } from '../../store/AuthSlice';
 import { ASYNC_KEYS } from '../../utils/content.utils';
 import { setAsyncStorage } from '../../utils/helper.utils';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 
 const SetPasswordScreen = ({
   route,
   navigation,
 }: TSetPasswordScreenStackProps) => {
-  const { userId } = route.params || {};
+  const { userId, isForgot } = route.params || {};
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [passwordset, { isLoading }] = useSetPasswordMutation();
+  const [resetPassword, { isLoading: resetLoading }] = useResetPasswordMutation();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const dispatch = useDispatch();
@@ -40,6 +42,35 @@ const SetPasswordScreen = ({
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
 
         navigation.navigate('UpdateProfilePhotoScreen', { userId: response?.data?.user?.id });
+      }
+    } catch (error) {
+      console.log("error in set Password", error);
+
+    }
+  };
+
+  const resetPasswordHandler = async () => {
+    const payload: any = {
+      userId: userId || '',
+      password: password || '',
+      confirmPassword: confirmPassword || '',
+    };
+    console.log("payload", payload);
+
+    try {
+      const response = await resetPassword(payload).unwrap();
+      console.log('response -----', response);
+
+      if (response?.success === true && response?.data) {
+        dispatch(setUserData(response?.data));
+        await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
+
+        if (response?.data?.user?.profilePhoto) {
+          navigateAndSimpleReset('MainStack');
+
+        } else {
+          navigation.navigate('UpdateProfilePhotoScreen', { userId: response?.data?.user?.id });
+        }
       }
     } catch (error) {
       console.log("error in set Password", error);
@@ -114,7 +145,7 @@ const SetPasswordScreen = ({
         {/* BUTTON */}
         <CustomButton
           title="Continue"
-          onPress={passwordSet}
+          onPress={isForgot ? resetPasswordHandler : passwordSet}
           mainStyle={{
             backgroundColor: allValid ? themeColor.secondery : '#ADADAD',
             marginTop: 30,

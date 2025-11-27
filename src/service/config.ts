@@ -5,8 +5,13 @@ export const ENDPOINTS = {
     USER: 'user/profile',
     REGISTER: 'auth/register',
     VERIFY_OTP: 'auth/verify-otp',
+    VERIFY_USERNAME: 'auth/verify-username-otp',
+    VERIFY_PASSWORD: 'auth/verify-reset-otp',
     CONFIRM_PASSWORD: 'auth/set-password',
     LOGIN: 'auth/login',
     UPDATE_PROFILE_PHOTO: (id: string | any) => `users/${id}/profile-photo`,
+    FORGOT_PASSWORD: 'auth/forgot-password',
+    FORGOT_USERNAME: 'auth/forgot-username',
+    RESET_PASSWORD: 'auth/reset-password',
   },
 };

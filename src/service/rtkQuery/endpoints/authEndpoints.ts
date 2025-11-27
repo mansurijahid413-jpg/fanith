@@ -45,6 +45,41 @@ export const authEndpoints = baseApi.injectEndpoints({
         },
       }),
     }),
+    forgotPassword: builder.mutation<any, any>({
+      query: userData => ({
+        url: ENDPOINTS.auth.FORGOT_PASSWORD,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
+    forgotUsername: builder.mutation<any, any>({
+      query: userData => ({
+        url: ENDPOINTS.auth.FORGOT_USERNAME,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
+    verifyUsernameOtp: builder.mutation<any, VerifyOtpRequest>({
+      query: userData => ({
+        url: ENDPOINTS.auth.VERIFY_USERNAME,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
+    verifyPasswordOtp: builder.mutation<any, VerifyOtpRequest>({
+      query: userData => ({
+        url: ENDPOINTS.auth.VERIFY_PASSWORD,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
+    resetPassword: builder.mutation<any, any>({
+      query: userData => ({
+        url: ENDPOINTS.auth.RESET_PASSWORD,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
   }),
 });
 
@@ -54,4 +89,9 @@ export const {
   useSetPasswordMutation,
   useLoginMutation,
   useProfileUpdateMutation,
+  useForgotPasswordMutation,
+  useForgotUsernameMutation,
+  useVerifyUsernameOtpMutation,
+  useVerifyPasswordOtpMutation,
+  useResetPasswordMutation,
 } = authEndpoints;

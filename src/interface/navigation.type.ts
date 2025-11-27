@@ -34,7 +34,7 @@ export type TAuthStack = {
   MianAuthScreen: undefined;
   SignUpScreen: undefined;
   VerifyOtpSCreen: { identifier?: string; type: string };
-  SetPasswordScreen: { userId?: string };
+  SetPasswordScreen: { userId?: string; isForgot?: boolean };
   LoginScreen: undefined;
   UpdateProfilePhotoScreen: { userId?: string };
   ForgotPassOrUserNameScreen: { type: string };

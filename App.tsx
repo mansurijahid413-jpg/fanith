@@ -8,6 +8,7 @@ import { persistor, store } from './src/store';
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { useColorScheme, Appearance } from 'react-native';
 import { setSystemTheme } from './src/store/ThemeSlice';
+import { ToastProvider } from 'react-native-toast-notifications';
 
 function ThemeInitializer() {
   const systemTheme = useColorScheme();
@@ -35,7 +36,9 @@ export default function App() {
         <Provider store={store}>
           <PersistGate persistor={persistor}>
             <KeyboardProvider>
-              <ThemeInitializer />
+              <ToastProvider>
+                <ThemeInitializer />
+              </ToastProvider>
             </KeyboardProvider>
           </PersistGate>
         </Provider>

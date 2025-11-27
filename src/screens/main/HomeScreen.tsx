@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import SafeAreaWrapper from '../../components/hoc/SafeAreaWrapper';
 import { RootState } from '@/store';
 import MainHeader from '@/components/headers/MainHeader';
+import LiveMatches from '@/components/layout/liveMatchLayout/LiveMatches';
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -19,6 +20,7 @@ const HomeScreen = () => {
         onSearchPress={() => console.log('Search pressed')}
         onNotificationPress={() => console.log('Notification pressed')}
       />
+      <LiveMatches />
     </SafeAreaWrapper>
   )
 }

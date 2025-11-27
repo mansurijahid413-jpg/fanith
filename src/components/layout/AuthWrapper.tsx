@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, ViewStyle } from 'react-native';
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
@@ -13,6 +13,7 @@ interface AuthWrapperProps {
   onBack: () => void;
   headerTitle?: string;
   children: React.ReactNode;
+  mainStyle?: ViewStyle
 }
 
 const AuthWrapper = ({
@@ -21,6 +22,7 @@ const AuthWrapper = ({
   onBack,
   headerTitle = 'Fanith',
   children,
+  mainStyle
 }: AuthWrapperProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
@@ -32,7 +34,7 @@ const AuthWrapper = ({
     <SafeAreaWrapper
       useSafeArea
       StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
-      style={styles.mainContainer}
+      style={[styles.mainContainer, mainStyle]}
       statusBarColor={themeColor.primary}
     >
       <AuthHeader onBack={onBack} title={headerTitle} />

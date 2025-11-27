@@ -1,3 +1,4 @@
+import { IMAGES } from '@/assets';
 import {
   FanDomIcon,
   EngegementIcon,
@@ -84,5 +85,80 @@ export const PUBLIC_PROFILE_ITEMS: DrawerMenuItem[] = [
     id: 'direct-messaging',
     label: 'Direct Messaging',
     icon: MessageIcon,
+  },
+];
+
+export const matches = [
+  {
+    id: '1',
+    teamA: {
+      logo: IMAGES.rcb,
+      runs: 98,
+      wickets: 4,
+      oversPlayed: '10.4 / 20',
+    },
+    teamB: {
+      logo: IMAGES.mi,
+      runs: 152,
+      wickets: 0,
+      oversPlayed: '20 / 20',
+    },
+    leagueName: 'Premier League',
+    weekday: 'Weekday 28',
+    isLive: true,
+  },
+  {
+    id: '2',
+    teamA: {
+      logo: IMAGES.rcb,
+      runs: 98,
+      wickets: 4,
+      oversPlayed: '10.4 / 20',
+    },
+    teamB: {
+      logo: IMAGES.mi,
+      runs: 152,
+      wickets: 0,
+      oversPlayed: '20 / 20',
+    },
+    leagueName: 'Premier League',
+    weekday: 'Weekday 28',
+    isLive: true,
+  },
+  {
+    id: '3',
+    teamA: {
+      logo: IMAGES.rcb,
+      runs: 98,
+      wickets: 4,
+      oversPlayed: '10.4 / 20',
+    },
+    teamB: {
+      logo: IMAGES.mi,
+      runs: 152,
+      wickets: 0,
+      oversPlayed: '20 / 20',
+    },
+    leagueName: 'Premier League',
+    weekday: 'Weekday 28',
+    isLive: true,
+  },
+  {
+    id: '4',
+    teamA: {
+      logo: IMAGES.rcb,
+      runs: 98,
+      wickets: 4,
+      oversPlayed: '10.4 / 20',
+    },
+    teamB: {
+      logo: IMAGES.mi,
+      runs: 152,
+      wickets: 0,
+      oversPlayed: '20 / 20',
+    },
+    leagueName: 'Premier League',
+    weekday: 'Weekday 28',
+    isLive: true,
   },
 ];

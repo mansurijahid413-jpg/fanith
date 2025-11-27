@@ -104,9 +104,9 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
         },
         greetingText: {
-            fontSize: 24,
+            fontSize: 20,
             color: themeColor.text,
-            fontFamily: fontFamily.boldfont,
+            fontFamily: fontFamily.semifont,
             marginBottom: 2,
             lineHeight: 32
         },
