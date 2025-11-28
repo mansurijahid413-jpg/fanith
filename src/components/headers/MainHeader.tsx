@@ -75,8 +75,8 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
             justifyContent: 'space-between',
             paddingHorizontal: 16,
-            paddingVertical: 12,
-            backgroundColor: 'transparent',
+            paddingTop: 12,
+            paddingBottom: 0,
         },
         leftSection: {
             flexDirection: 'row',
@@ -87,14 +87,14 @@ const createStyle = (themeColor: themeType) =>
             marginRight: 12,
         },
         avatar: {
-            width: 50,
-            height: 50,
+            width: 40,
+            height: 40,
             borderRadius: 25,
             backgroundColor: themeColor.primaryLight,
         },
         defaultAvatarWrapper: {
-            width: 50,
-            height: 50,
+            width: 40,
+            height: 40,
             borderRadius: 25,
             backgroundColor: themeColor.primaryLight,
             alignItems: 'center',
@@ -104,7 +104,7 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
         },
         greetingText: {
-            fontSize: 20,
+            fontSize: 19,
             color: themeColor.text,
             fontFamily: fontFamily.semifont,
             marginBottom: 2,

@@ -2,9 +2,9 @@ import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { width } from '@/utils/helper.utils';
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Carousel from 'react-native-reanimated-carousel';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSelector } from 'react-redux';
 import HomeFeedCard, { FeedItem } from './HomeFeedCard';
 import { hotFeedData } from '@/utils/content.utils';
@@ -12,6 +12,7 @@ import { hotFeedData } from '@/utils/content.utils';
 const HotFeedComponent = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const ref = useRef<ICarouselInstance>(null);
 
     return (
         <View style={styles.container}>
@@ -20,23 +21,33 @@ const HotFeedComponent = () => {
                 <Carousel
                     loop
                     width={width}
-                    style={{ width: width - 20 }}
-                    height={220}
-                    autoPlay={false}
+                    height={150}
+                    autoPlay
+                    autoPlayInterval={2500}
                     data={hotFeedData}
+                    ref={ref}
                     scrollAnimationDuration={1000}
-                    renderItem={({ item }: { item: FeedItem }) => (
-                        <HomeFeedCard
-                            item={item}
-                            onPress={() => console.log('Feed item pressed:', item.id)}
-                        />
+                    renderItem={({ item }) => (
+                        <HomeFeedCard item={item} onPress={() => console.log(item.id)} />
                     )}
                     mode="parallax"
                     modeConfig={{
                         parallaxScrollingScale: 0.9,
-                        parallaxScrollingOffset: 60,
+                        parallaxScrollingOffset: 110,
+                        parallaxAdjacentItemScale: 0.6,
+                    }}
+                    vertical={false}
+                    // onConfigurePanGesture={(panGesture) => {
+                    //     panGesture.activeOffsetX = [-20, 20];
+                    // }}
+
+                    onConfigurePanGesture={(g) => {
+                        "worklet"
+                        g.activeOffsetY([-999999, 999999])
+                        g.activeOffsetX([-20, 20])
                     }}
                 />
+
             </View>
         </View>
     );

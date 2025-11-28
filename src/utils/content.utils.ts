@@ -201,3 +201,174 @@ export const hotFeedData = [
     },
   },
 ];
+
+export const fanTribeLeaderBoardData = [
+  {
+    id: '1',
+    teamName: 'Mumbai Indians',
+    teamLogo: IMAGES.mi,
+    fanTribePoints: 10,
+    iplPoints: 20,
+  },
+  {
+    id: '2',
+    teamName: 'Mumbai Indians',
+    teamLogo: IMAGES.mi,
+    fanTribePoints: 10,
+    iplPoints: 20,
+  },
+  {
+    id: '3',
+    teamName: 'Mumbai Indians',
+    teamLogo: IMAGES.mi,
+    fanTribePoints: 10,
+    iplPoints: 20,
+  },
+];
+
+export const gameRoomData = [
+  {
+    id: '1',
+    status: 'ONGOING',
+    teamA: {
+      name: 'RCB',
+      logo: IMAGES.rcb,
+      score: '98/4',
+      overs: '(10.4 / 20)',
+    },
+    teamB: {
+      name: 'MI',
+      logo: IMAGES.mi,
+      score: '238/20',
+      overs: '(20 / 20)',
+    },
+    matchTitle: 'RCB V/S MI',
+    timer: '3',
+  },
+  {
+    id: '2',
+    status: 'ONGOING',
+    teamA: {
+      name: 'RCB',
+      logo: IMAGES.rcb,
+      score: '98/4',
+      overs: '(10.4 / 20)',
+    },
+    teamB: {
+      name: 'MI',
+      logo: IMAGES.mi,
+      score: '238/20',
+      overs: '(20 / 20)',
+    },
+    matchTitle: 'RCB V/S MI',
+    timer: '3',
+  },
+  {
+    id: '3',
+    status: 'UPCOMING',
+    teamA: {
+      name: 'RCB',
+      logo: IMAGES.rcb,
+      score: '-',
+      overs: '-',
+    },
+    teamB: {
+      name: 'MI',
+      logo: IMAGES.mi,
+      score: '-',
+      overs: '-',
+    },
+    matchTitle: 'RCB V/S MI',
+    timer: '24h',
+  },
+  {
+    id: '4',
+    status: 'PREVIOUS',
+    teamA: {
+      name: 'RCB',
+      logo: IMAGES.rcb,
+      score: '150/8',
+      overs: '(20 / 20)',
+    },
+    teamB: {
+      name: 'MI',
+      logo: IMAGES.mi,
+      score: '152/4',
+      overs: '(18.2 / 20)',
+    },
+    matchTitle: 'RCB V/S MI',
+    timer: 'Ended',
+  },
+  {
+    id: '5',
+    status: 'ONGOING',
+    teamA: {
+      name: 'RCB',
+      logo: IMAGES.rcb,
+      score: '98/4',
+      overs: '(10.4 / 20)',
+    },
+    teamB: {
+      name: 'MI',
+      logo: IMAGES.mi,
+      score: '238/20',
+      overs: '(20 / 20)',
+    },
+    matchTitle: 'RCB V/S MI',
+    timer: '3',
+  },
+  {
+    id: '6',
+    status: 'ONGOING',
+    teamA: {
+      name: 'RCB',
+      logo: IMAGES.rcb,
+      score: '98/4',
+      overs: '(10.4 / 20)',
+    },
+    teamB: {
+      name: 'MI',
+      logo: IMAGES.mi,
+      score: '238/20',
+      overs: '(20 / 20)',
+    },
+    matchTitle: 'RCB V/S MI',
+    timer: '3',
+  },
+  {
+    id: '7',
+    status: 'UPCOMING',
+    teamA: {
+      name: 'RCB',
+      logo: IMAGES.rcb,
+      score: '-',
+      overs: '-',
+    },
+    teamB: {
+      name: 'MI',
+      logo: IMAGES.mi,
+      score: '-',
+      overs: '-',
+    },
+    matchTitle: 'RCB V/S MI',
+    timer: '24h',
+  },
+  {
+    id: '8',
+    status: 'PREVIOUS',
+    teamA: {
+      name: 'RCB',
+      logo: IMAGES.rcb,
+      score: '150/8',
+      overs: '(20 / 20)',
+    },
+    teamB: {
+      name: 'MI',
+      logo: IMAGES.mi,
+      score: '152/4',
+      overs: '(18.2 / 20)',
+    },
+    matchTitle: 'RCB V/S MI',
+    timer: 'Ended',
+  },
+];

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { ScrollView, StyleSheet, Text, View } from 'react-native'
 import React, { useMemo } from 'react'
 import { themeType } from '../../interface/theme.type'
 import { useSelector } from 'react-redux';
@@ -7,6 +7,7 @@ import { RootState } from '@/store';
 import MainHeader from '@/components/headers/MainHeader';
 import LiveMatches from '@/components/layout/liveMatchLayout/LiveMatches';
 import HotFeedComponent from '@/components/layout/liveMatchLayout/HotFeedComponent';
+import FanTribeLeaderBoardComponent from '@/components/layout/liveMatchLayout/FanTribeLeaderBoardComponent';
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -21,8 +22,11 @@ const HomeScreen = () => {
         onSearchPress={() => console.log('Search pressed')}
         onNotificationPress={() => console.log('Notification pressed')}
       />
-      <LiveMatches />
-      <HotFeedComponent />
+      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        <LiveMatches />
+        <HotFeedComponent />
+        <FanTribeLeaderBoardComponent />
+      </ScrollView>
     </SafeAreaWrapper>
   )
 }
@@ -35,5 +39,9 @@ const createStyle = (themeColor: themeType) =>
       flex: 1,
       backgroundColor: themeColor.primary,
       rowGap: 10,
+    },
+    scrollView: {
+      flex: 1,
+      marginBottom: 60,
     },
   })

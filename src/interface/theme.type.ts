@@ -21,4 +21,5 @@ export interface themeType {
   lightGray: string;
   lightBlack: string;
   cardBg: string;
+  gameRoomTab: string;
 }

@@ -70,14 +70,14 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primaryLight,
             borderRadius: 16,
             overflow: 'hidden',
-            width: '95%',
+            width: '90%',
             alignSelf: 'center',
             height: 150,
         },
 
         /* LEFT IMAGE AREA (40% width) */
         leftImageContainer: {
-            width: '40%',
+            width: '50%',
             height: '100%',
         },
         mainImage: {
@@ -88,13 +88,13 @@ const createStyle = (themeColor: themeType) =>
 
         /* RIGHT CONTENT AREA (60% width) */
         rightContent: {
-            width: '60%',
+            width: '50%',
             padding: 12,
             justifyContent: 'space-between',
         },
 
         description: {
-            color: themeColor.white,
+            color: themeColor.text,
             fontFamily: fontFamily.mediumfont,
             fontSize: 14,
             lineHeight: 20,
@@ -110,7 +110,7 @@ const createStyle = (themeColor: themeType) =>
             marginVertical: 6,
         },
         hashtag: {
-            color: themeColor.white,
+            color: themeColor.text,
             fontFamily: fontFamily.semifont,
             fontSize: 12,
             marginRight: 5,
@@ -129,12 +129,12 @@ const createStyle = (themeColor: themeType) =>
             borderColor: themeColor.white,
         },
         userName: {
-            color: themeColor.white,
+            color: themeColor.text,
             fontFamily: fontFamily.boldfont,
             fontSize: 14,
         },
         userHandle: {
-            color: '#BDBDBD',
+            color: themeColor.extraLightText,
             fontFamily: fontFamily.normalfont,
             fontSize: 12,
             marginTop: 2,
