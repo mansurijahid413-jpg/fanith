@@ -37,7 +37,7 @@ const AuthWrapper = ({
       style={[styles.mainContainer, mainStyle]}
       statusBarColor={themeColor.primary}
     >
-      <AuthHeader onBack={onBack} title={headerTitle} />
+      <AuthHeader onBack={onBack} title={headerTitle} showBack={false} />
 
       {/* Logo + Heading */}
       <View style={styles.topSection}>

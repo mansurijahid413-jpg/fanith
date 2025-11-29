@@ -67,7 +67,7 @@ export default function CustomTextInput({
 
   // Left Icon Render
   const renderLeftIcon = () => {
-    if (mode === 'password') return <LockIcon width={20} height={20} />;
+    if (mode === 'password') return <LockIcon width={20} height={20} fill={themeColor.text} />;
     if (mode === 'date') return <CalenderIcon width={20} height={20} fill={themeColor.text} />;
     return null;
   };
@@ -78,9 +78,9 @@ export default function CustomTextInput({
       return (
         <Pressable onPress={() => setSecure(!secure)}>
           {secure ? (
-            <EyeClosed width={22} height={22} />
+            <EyeClosed width={22} height={22} fill={themeColor.text} />
           ) : (
-            <EyeOpen width={22} height={22} />
+            <EyeOpen width={22} height={22} fill={themeColor.text} />
           )}
         </Pressable>
       );
