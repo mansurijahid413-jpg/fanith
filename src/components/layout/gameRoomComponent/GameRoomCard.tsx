@@ -4,8 +4,9 @@ import { themeType } from '../../../interface/theme.type'
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { GameRoomCardSvg, VSIcon } from '@/assets/svg/GameRoomComponentSvg';
+import { GameRoomCardSvg, GameRoomCardSvg2, RedDivider, VSIcon } from '@/assets/svg/GameRoomComponentSvg';
 import GameRoomButton from '@/components/buttons/GameRoomButton';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface GameRoomCardProps {
     item: {
@@ -34,8 +35,10 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
     return (
         <View style={styles.container}>
+
+
             <View style={styles.svgContainer}>
-                <GameRoomCardSvg width="100%" height="100%" stroke={themeColor.text} />
+                <GameRoomCardSvg width="100%" height="100%" stroke={themeColor.text} isDarkTheme={isDarkTheme} />
             </View>
 
             <View style={styles.contentContainer}>
@@ -55,7 +58,6 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
                     {/* VS Section */}
                     <View style={styles.vsSection}>
-                        {/* <Text style={styles.timerIcon}>⏱️ {item.timer}</Text> */}
                         <VSIcon fill={isDarkTheme ? themeColor.white : themeColor.secondery} />
                     </View>
 
@@ -66,11 +68,8 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
                         <Text style={styles.overs}>{item.teamB.overs}</Text>
                     </View>
                 </View>
+                <RedDivider color={themeColor.secondery} />
 
-                {/* Button */}
-                {/* <TouchableOpacity style={styles.button}>
-                    <Text style={styles.buttonText}>Enter Chat room</Text>
-                </TouchableOpacity> */}
                 <GameRoomButton
                     title="ENTER CHAT ROOM"
                     onPress={() => console.log("Enter pressed")}
@@ -168,5 +167,21 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.white,
             fontFamily: fontFamily.mediumfont,
             fontSize: 14,
+        },
+        gradientBG: {
+            width: 323,
+            height: 248,
+            alignSelf: 'center',
+            marginVertical: 10,
+            justifyContent: 'center',
+            alignItems: 'center',
+            borderRadius: 12,
+            overflow: 'hidden',
+        },
+        devider: {
+            width: '70%',
+            height: 1,
+            backgroundColor: themeColor.secondery,
+            alignSelf: 'center',
         },
     })

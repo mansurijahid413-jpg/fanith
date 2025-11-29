@@ -6,4 +6,6 @@ export const IMAGES = {
   rcb: require('../assets/images/rcbLogo.png'),
   mi: require('../assets/images/miLogo.png'),
   playerImage: require('../assets/images/player.png'),
+  normalUser: require('../assets/images/normalUser.png'),
+  viratKohliImg: require('../assets/images/viratKohliImg.png'),
 };

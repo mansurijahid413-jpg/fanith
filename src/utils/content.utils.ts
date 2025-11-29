@@ -372,3 +372,65 @@ export const gameRoomData = [
     timer: 'Ended',
   },
 ];
+
+export const topFanithData = [
+  {
+    id: '1',
+    name: 'John Deo',
+    points: '22pts',
+    image: IMAGES.normalUser,
+  },
+  {
+    id: '2',
+    name: 'John Deo',
+    points: '22pts',
+    image: IMAGES.normalUser,
+  },
+  {
+    id: '3',
+    name: 'John Deo',
+    points: '22pts',
+    image: IMAGES.normalUser,
+  },
+  {
+    id: '4',
+    name: 'John Deo',
+    points: '22pts',
+    image: IMAGES.normalUser,
+  },
+];
+
+export const trendingPlayerData = [
+  {
+    id: '1',
+    image: IMAGES.viratKohliImg,
+    name: 'Virat Kohli',
+    teamName: 'Royal Challengers Bengaluru',
+    isCapHolder: true,
+    capColor: 'orange',
+    runs: 102,
+    strikeRate: 168.4,
+    fantasyPoints: 102,
+  },
+  {
+    id: '2',
+    image: IMAGES.viratKohliImg,
+    name: 'Virat Kohli',
+    teamName: 'Royal Challengers Bengaluru',
+    isCapHolder: true,
+    capColor: 'purple',
+    wickets: 3,
+    average: 12.5,
+    fantasyPoints: 85,
+  },
+  {
+    id: '3',
+    image: IMAGES.viratKohliImg,
+    name: 'Virat Kohli',
+    teamName: 'Royal Challengers Bengaluru',
+    isCapHolder: false,
+    runs: 50,
+    strikeRate: 140.2,
+    fantasyPoints: 60,
+  },
+];

@@ -56,7 +56,6 @@ const createStyle = (themeColor: themeType) =>
         },
         tabContainer: {
             paddingHorizontal: 20,
-            marginBottom: 10,
         },
         listContent: {
             paddingBottom: 60,

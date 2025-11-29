@@ -37,9 +37,6 @@ const HotFeedComponent = () => {
                         parallaxAdjacentItemScale: 0.6,
                     }}
                     vertical={false}
-                    // onConfigurePanGesture={(panGesture) => {
-                    //     panGesture.activeOffsetX = [-20, 20];
-                    // }}
 
                     onConfigurePanGesture={(g) => {
                         "worklet"

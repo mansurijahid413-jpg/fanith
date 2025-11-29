@@ -1,31 +1,68 @@
+import { RootState } from "@/store";
 import * as React from "react";
-import Svg, { SvgProps, Path, Mask, G, Line, Defs, LinearGradient, Stop } from "react-native-svg";
-export const GameRoomCardSvg = (props: SvgProps) => (
-    <Svg
-        width={400}
-        height={248}
-        viewBox="0 0 330 248"
-        fill="none"
-        {...props}
-    >
+import Svg, { SvgProps, Path, Mask, G, Line, Defs, LinearGradient, Stop, Rect } from "react-native-svg";
+import { useSelector } from "react-redux";
+
+interface GameRoomCardSvgProps extends SvgProps {
+    isDarkTheme?: boolean;
+    primary?: string;
+    secondary?: string;
+}
+
+
+export const GameRoomCardSvg = ({
+    isDarkTheme,
+    primary,
+    secondary,
+    ...props
+}: GameRoomCardSvgProps) => (
+    <Svg width={400} height={248} viewBox="0 0 330 248" fill="none" {...props}>
+
+        {/* MAIN SHAPE */}
         <Path
             d="M93.8506 11L102.712 21.9346L102.862 22.1201H222.668L222.817 21.9277L231.319 11H299.731L322.5 32.2617V236.167L311.262 247H0.5V21.832L11.7383 11H93.8506Z"
             stroke={props.stroke || "white"}
+            fill={
+                isDarkTheme
+                    ? "url(#paint0_linear_1305_3441)" // show gradient in dark mode
+                    : "transparent" // or any solid color
+            }
         />
+
         <Path
             d="M248.217 10.7109L234.145 0.5H89.0873L75.0547 10.6818"
             stroke={props.stroke || "white"}
         />
+
         <Path
             d="M236.711 10.0996H231.298L222.277 19.9905H227.69L236.711 10.0996Z"
             fill={props.fill || "#9E1D1D"}
         />
+
         <Path
             d="M89.4883 10.0996H94.9009L103.922 19.9905H98.5093L89.4883 10.0996Z"
             fill={props.fill || "#9E1D1D"}
         />
+
+        {isDarkTheme && (
+            <Defs>
+                <LinearGradient
+                    id="paint0_linear_1305_3441"
+                    x1={0}
+                    y1={20}
+                    x2={277.5}
+                    y2={256.5}
+                    gradientUnits="userSpaceOnUse"
+                >
+                    <Stop offset={0.508249} stopColor={primary || "#000"} stopOpacity={0.3} />
+                    <Stop offset={0.608249} stopColor={secondary || "#9E1D1D"} stopOpacity={0.3} />
+                </LinearGradient>
+            </Defs>
+        )}
     </Svg>
 );
+
+
 
 
 export const GameRoomTopTabSvg = (props: SvgProps) => (
@@ -133,6 +170,117 @@ export const GameRoomButtonSvg = (props: SvgProps) => (
                 <Stop offset={1} stopColor={props.fill || "#9E1D1D"} />
             </LinearGradient>
         </Defs>
+    </Svg>
+);
+
+
+
+
+
+export const GameRoomCardSvg2 = (props: SvgProps, primary?: any, secondary?: any) => {
+    const { isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    return (
+        <Svg
+            width={323}
+            height={248}
+            viewBox="0 0 323 248"
+            fill="none"
+            {...props}
+        >
+            <Path
+                d="M89.4882 0.5L67.8379 16.2091V37.7364H256.196V16.2091L234.546 0.5H89.4882Z"
+                fill="#0C0F14"
+            />
+            <Path
+                d="M93.8506 11L102.712 21.9346L102.862 22.1201H222.668L222.817 21.9277L231.319 11H299.731L322.5 32.2617V236.167L311.262 247H0.5V21.832L11.7383 11H93.8506Z"
+                fill="url(#paint0_linear_1305_3441)"
+                stroke="white"
+            />
+            <Path
+                d="M248.217 10.7109L234.145 0.5H89.0873L75.0547 10.6818"
+                stroke="white"
+            />
+            <Path
+                d="M236.711 10.0996H231.298L222.277 19.9905H227.69L236.711 10.0996Z"
+                fill="#9E1D1D"
+            />
+            <Path
+                d="M89.4883 10.0996H94.9009L103.922 19.9905H98.5093L89.4883 10.0996Z"
+                fill="#9E1D1D"
+            />
+            <Defs>
+                <LinearGradient
+                    id="paint0_linear_1305_3441"
+                    x1={-8.2878e-7}
+                    y1={20}
+                    x2={277.5}
+                    y2={256.5}
+                    gradientUnits="userSpaceOnUse"
+                >
+                    <Stop offset={0.508249} stopColor={primary || "#000000"} stopOpacity={0.3} />
+                    <Stop offset={0.608249} stopColor={secondary || "#9E1D1D"} stopOpacity={0.3} />
+                </LinearGradient>
+            </Defs>
+        </Svg>
+    );
+};
+
+
+// export const RedDivider = ({ color = "#A52A2A" }) => {
+//     return (
+//         <Svg width="100%" height="20">
+//             <Line
+//                 x1="15%"
+//                 y1="10"
+//                 x2="85%"
+//                 y2="10"
+//                 stroke={color}
+//                 strokeWidth="2"
+//                 strokeLinecap='round'
+//             />
+//         </Svg>
+//     );
+// };
+
+
+export const RedDivider = (props: SvgProps) => (
+    <Svg
+        width="85%"
+        height={4}
+        viewBox="0 0 247 4"
+        fill="none"
+        style={{ alignSelf: 'center' }}
+        {...props}
+    >
+        <Line
+            y1={1.63965}
+            x2={246.814}
+            y2={1.63965}
+            stroke={props.stroke || "#9E1D1D"}
+            strokeOpacity={1}
+            strokeWidth={1.3}
+
+        />
+        <Rect width={0.721678} height={3.20945} fill={props.fill || "#9E1D1D"} strokeWidth={2} />
+        <Rect
+            x={0.18042}
+            y={0.18042}
+            width={0.360839}
+            height={2.84861}
+            stroke={props.stroke || "#9E1D1D"}
+            strokeOpacity={1}
+            strokeWidth={2}
+        />
+        <Rect x={246.092} width={0.721678} height={3.20945} fill={props.fill || "#9E1D1D"} />
+        <Rect
+            x={246.272}
+            y={0.18042}
+            width={0.360839}
+            height={2.84861}
+            stroke={props.stroke || "#9E1D1D"}
+            strokeOpacity={1}
+            strokeWidth={2}
+        />
     </Svg>
 );
 
