@@ -19,7 +19,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { SocialIcon } from '@/assets/svg/DrawerIcon';
-import { setUserData } from '@/store/AuthSlice';
+import { setGuest, setUserData } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 
@@ -95,6 +95,7 @@ const CustomDrawerContent = ({ navigation }: any) => {
                     activeOpacity={0.7}
                     onPress={async () => {
                         dispatch(setUserData({}));
+                        dispatch(setGuest(false));
                         await setAsyncStorage(
                             ASYNC_KEYS.ACCESS_TOKEN,
                             '',

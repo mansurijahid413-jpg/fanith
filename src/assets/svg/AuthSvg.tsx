@@ -10,6 +10,7 @@ import Svg, {
   G,
   ClipPath,
   Mask,
+  Polyline,
 } from 'react-native-svg';
 export const AppLogo = (props: SvgProps) => (
   <Svg width={52} height={31} viewBox="0 0 52 31" fill="none" {...props}>
@@ -208,4 +209,53 @@ export const CameraIcon = (props: SvgProps) => (
     />
   </Svg>
 );
+
+
+export const CopyIcon = (props: SvgProps) => (
+  <Svg
+    width="20px"
+    height="20px"
+    viewBox="0 0 16 16"
+    fill={props.fill || "#000000"}
+    {...props}
+  >
+    <Path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M4 4l1-1h5.414L14 6.586V14l-1 1H5l-1-1V4zm9 3l-3-3H5v10h8V7z"
+    />
+    <Path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M3 1L2 2v10l1 1V2h6.414l-1-1H3z"
+    />
+  </Svg>
+);
+
+
+
+export const CheckIconCopy = (props: SvgProps) => (
+  <Svg
+    fill={props.fill || "#000000"}
+    width="20px"
+    height="20px"
+    viewBox="0 0 24 24"
+    id="check"
+    data-name="Line Color"
+    {...props}
+  >
+    <Polyline
+      id="primary"
+      points="5 12 10 17 19 8"
+      style={{
+        fill: "none",
+        stroke: "rgb(0, 0, 0)",
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        strokeWidth: 2,
+      }}
+    />
+  </Svg>
+);
+
 

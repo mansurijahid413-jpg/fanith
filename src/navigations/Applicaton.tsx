@@ -14,8 +14,8 @@ import { RootState } from '../store';
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
 export default function Application() {
-  const { user, profilePhotoSkipped } = useSelector((state: RootState) => state.AuthManager);
-  console.log("user-------->", user);
+  const { user, profilePhotoSkipped, isGuest } = useSelector((state: RootState) => state.AuthManager);
+  console.log("isGuest--------d>", isGuest);
   useEffect(() => {
     const checkToken = async () => {
       const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);

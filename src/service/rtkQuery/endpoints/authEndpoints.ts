@@ -80,6 +80,13 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: userData,
       }),
     }),
+    guestOnboarding: builder.mutation<any, any>({
+      query: userData => ({
+        url: ENDPOINTS.auth.GUEST_ONBOARDING,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
   }),
 });
 
@@ -94,4 +101,5 @@ export const {
   useVerifyUsernameOtpMutation,
   useVerifyPasswordOtpMutation,
   useResetPasswordMutation,
+  useGuestOnboardingMutation,
 } = authEndpoints;

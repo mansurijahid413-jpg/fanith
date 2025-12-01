@@ -81,10 +81,9 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
 
       const msg = error?.data?.message;
 
-      // ⭐ NEW: show API error under correct input
       if (msg?.includes('Email')) {
         setFieldError('email', msg);
-      } else if (msg?.includes('mobile') || msg?.includes('phone')) {
+      } else if (msg?.includes('Mobile') || msg?.includes('phone') || msg?.includes('number')) {
         setFieldError('phoneNumber', msg);
       }
       else if (msg?.includes('Username')) {

@@ -6,7 +6,7 @@ import { LightThemeColors } from '../../utils/theme.utils';
 interface SafeAreaWrapperProps {
   children: React.ReactNode;
   useSafeArea?: boolean;
-  style?: ViewStyle;
+  style?: ViewStyle | any;
   statusBarColor?: string;
   StatusBarStyle?: 'default' | 'light-content' | 'dark-content';
 }

@@ -5,6 +5,7 @@ import { fontFamily } from '../../utils/fontIcon.utils';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import ErrorText from '../layout/error/ErrorText';
+import { themeType } from '@/interface/theme.type';
 
 type Props = {
   label?: string;
@@ -77,6 +78,7 @@ export default function CustomMobileNumberInput({
           countryPickerButtonStyle={styles.countryButton}
           containerStyle={styles.phoneContainer}
           textContainerStyle={styles.textContainer}
+          disableArrowIcon={false}
         />
       </View>
 
@@ -85,10 +87,10 @@ export default function CustomMobileNumberInput({
   );
 }
 
-const createStyle = (Colors: any) =>
+const createStyle = (Colors: themeType) =>
   StyleSheet.create({
     label: {
-      color: Colors.black,
+      color: Colors.text,
       fontFamily: fontFamily.semifont,
       fontSize: 13,
       fontWeight: '700',
@@ -117,7 +119,7 @@ const createStyle = (Colors: any) =>
     },
     textInput: {
       flex: 1,
-      color: Colors.black,
+      color: Colors.text,
       fontFamily: fontFamily.normalfont,
       fontSize: 14,
       height: 50,
@@ -132,6 +134,6 @@ const createStyle = (Colors: any) =>
     codeText: {
       fontSize: 14,
       fontFamily: fontFamily.normalfont,
-      color: Colors.black,
+      color: Colors.text,
     },
   });

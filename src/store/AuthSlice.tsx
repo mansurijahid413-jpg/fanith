@@ -7,6 +7,7 @@ type initialStateType = {
   user?: User;
   onBoarding?: boolean;
   profilePhotoSkipped?: boolean;
+  isGuest?: boolean;
 };
 
 const initialState: initialStateType = {
@@ -14,6 +15,7 @@ const initialState: initialStateType = {
   user: {},
   onBoarding: true,
   profilePhotoSkipped: false,
+  isGuest: false,
 };
 
 const authSlice = createSlice({
@@ -23,10 +25,12 @@ const authSlice = createSlice({
     setUserData: (state, { payload }) => {
       state.token = payload.accessToken;
       state.user = payload.user;
+      state.isGuest = false;
     },
     resetUser: state => {
       state.token = null;
       state.user = {};
+      state.isGuest = false;
     },
     setProfilePhotoSkipped: (state, { payload }) => {
       state.profilePhotoSkipped = payload;
@@ -34,16 +38,27 @@ const authSlice = createSlice({
     updateUser: (state, { payload }) => {
       state.user = { ...state.user, ...payload };
     },
+
+    setGuest: (state, { payload }) => {
+      state.isGuest = payload;
+    },
   },
   extraReducers: builder => {
     builder.addMatcher(
       authEndpoints.endpoints.getUser.matchFulfilled,
       (state, { payload }) => {
         state.user = payload?.data;
+        state.isGuest = false;
       },
     );
   },
 });
 
 export const AuthManager = authSlice.reducer;
-export const { setUserData, resetUser, setProfilePhotoSkipped, updateUser } = authSlice.actions;
+export const {
+  setUserData,
+  resetUser,
+  setProfilePhotoSkipped,
+  updateUser,
+  setGuest,
+} = authSlice.actions;

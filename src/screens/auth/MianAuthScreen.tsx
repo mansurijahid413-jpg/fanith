@@ -1,17 +1,44 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import React, { useMemo } from 'react';
 import { TMianAuthScreenStackProps } from '../../interface/navigation.type';
 import { RootState } from '../../store';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { themeType } from '../../interface/theme.type';
 import CustomButton from '../../components/buttons/CustomButton';
 import { AppleIcon, GoogleIcon, MicrosoftIcon } from '../../assets/svg/AuthSvg';
 import AuthWrapper from '../../components/layout/AuthWrapper';
+import { useGuestOnboardingMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { setUserData, setGuest } from '@/store/AuthSlice';
+import { setAsyncStorage } from '@/utils/helper.utils';
+import { ASYNC_KEYS } from '@/utils/content.utils';
+import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 
 const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-
+  const [guestSignIn, guestSignInres] = useGuestOnboardingMutation();
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
+  const dispatch = useDispatch();
+  const guestLogin = async () => {
+    const payload = {
+      // deviceId: DeviceInfo.getUniqueId(), // Assuming react-native-device-info is installed and imported as DeviceInfo
+      platform: Platform.OS,
+      // deviceModel: DeviceInfo.getModel(), // Assuming react-native-device-info is installed and imported as DeviceInfo
+      deviceId: '',
+      deviceModel: '',
+    };
+
+    try {
+      const res = await guestSignIn(payload).unwrap();
+      if (res?.success && res?.data) {
+        dispatch(setUserData(res?.data));
+        await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+        dispatch(setGuest(true));
+        navigateAndSimpleReset('MainStack');
+      }
+    } catch (error) {
+      console.log("Login error:", error);
+    }
+  }
 
   return (
     <AuthWrapper
@@ -90,7 +117,13 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
           Already have an account? <Text style={styles.link} onPress={() => navigation.replace('LoginScreen')}>Sign In</Text>
         </Text>
 
-        <Text style={[styles.link, { marginTop: 5 }]}>Continue as Guest</Text>
+        <Pressable onPress={guestLogin}>
+          {guestSignInres.isLoading ? (
+            <ActivityIndicator size="small" color={themeColor.secondery} />
+          ) : (
+            <Text style={[styles.link, { marginTop: 5 }]}>Continue as Guest</Text>
+          )}
+        </Pressable>
       </View>
     </AuthWrapper>
   );

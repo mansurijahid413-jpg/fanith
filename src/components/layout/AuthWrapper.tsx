@@ -6,14 +6,16 @@ import SafeAreaWrapper from '../hoc/SafeAreaWrapper';
 import AuthHeader from '../headers/AuthHeader';
 import { themeType } from '../../interface/theme.type';
 
-
 interface AuthWrapperProps {
   title: string;
   subtitle: string;
   onBack: () => void;
   headerTitle?: string;
   children: React.ReactNode;
-  mainStyle?: ViewStyle
+  mainStyle?: ViewStyle;
+  showBack?: boolean;
+  showSkip?: boolean;
+  onSkip?: () => void;
 }
 
 const AuthWrapper = ({
@@ -22,7 +24,10 @@ const AuthWrapper = ({
   onBack,
   headerTitle = 'Fanith',
   children,
-  mainStyle
+  mainStyle,
+  showBack = false,
+  showSkip = false,
+  onSkip,
 }: AuthWrapperProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
@@ -37,7 +42,7 @@ const AuthWrapper = ({
       style={[styles.mainContainer, mainStyle]}
       statusBarColor={themeColor.primary}
     >
-      <AuthHeader onBack={onBack} title={headerTitle} showBack={false} />
+      <AuthHeader onBack={onBack} title={headerTitle} showBack={showBack} showSkip={showSkip} onSkip={onSkip} />
 
       {/* Logo + Heading */}
       <View style={styles.topSection}>

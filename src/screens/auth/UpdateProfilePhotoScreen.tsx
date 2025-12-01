@@ -104,11 +104,17 @@ const UpdateProfilePhotoScreen = ({ navigation, route }: TUpdateProfilePhotoScre
         }
     };
 
+
+    console.log("selectedImage", selectedImage);
+
+
     return (
         <AuthWrapper
             title="Add Profile Photo"
             subtitle="This helps players recognize you."
             onBack={() => navigation.goBack()}
+            showSkip={!selectedImage ? false : true}
+            onSkip={handleSkip}
         >
             <View style={styles.container}>
                 <TouchableOpacity
@@ -128,7 +134,6 @@ const UpdateProfilePhotoScreen = ({ navigation, route }: TUpdateProfilePhotoScre
                     </View>
                 </TouchableOpacity>
 
-                {/* Buttons */}
                 <View style={styles.buttonContainer}>
                     <CustomButton
                         title="Upload Photo"
@@ -165,10 +170,11 @@ const UpdateProfilePhotoScreen = ({ navigation, route }: TUpdateProfilePhotoScre
                             loading={profileUpdateRes?.isLoading}
                         />
                     )}
-
-                    <TouchableOpacity onPress={handleSkip}>
-                        <Text style={styles.skipText}>Skip for Now</Text>
-                    </TouchableOpacity>
+                    {!selectedImage && (
+                        <TouchableOpacity onPress={handleSkip}>
+                            <Text style={styles.skipText}>Skip for Now</Text>
+                        </TouchableOpacity>
+                    )}
                 </View>
             </View>
         </AuthWrapper>

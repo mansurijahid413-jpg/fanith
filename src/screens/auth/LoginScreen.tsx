@@ -150,19 +150,19 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                             {/* Forgot Password */}
                             <View style={styles.forgotCredentialsContainer}>
                                 <Pressable
-                                    onPress={() => navigation.navigate('ForgotPassOrUserNameScreen', { type: 'password' })}
-                                    style={styles.forgotPasswordButton}
-                                >
-                                    <Text style={styles.forgotPasswordText}>
-                                        Forgot Password?
-                                    </Text>
-                                </Pressable>
-                                <Pressable
                                     onPress={() => navigation.navigate('ForgotPassOrUserNameScreen', { type: 'username' })}
                                     style={styles.forgotPasswordButton}
                                 >
                                     <Text style={styles.forgotPasswordText}>
                                         Forgot Username?
+                                    </Text>
+                                </Pressable>
+                                <Pressable
+                                    onPress={() => navigation.navigate('ForgotPassOrUserNameScreen', { type: 'password' })}
+                                    style={styles.forgotPasswordButton}
+                                >
+                                    <Text style={styles.forgotPasswordText}>
+                                        Forgot Password?
                                     </Text>
                                 </Pressable>
                             </View>

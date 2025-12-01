@@ -13,5 +13,6 @@ export const ENDPOINTS = {
     FORGOT_PASSWORD: 'auth/forgot-password',
     FORGOT_USERNAME: 'auth/forgot-username',
     RESET_PASSWORD: 'auth/reset-password',
+    GUEST_ONBOARDING: 'auth/guest',
   },
 };

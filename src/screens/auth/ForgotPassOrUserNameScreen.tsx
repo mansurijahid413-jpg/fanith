@@ -18,6 +18,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { useForgotPasswordMutation, useForgotUsernameMutation, useVerifyPasswordOtpMutation, useVerifyUsernameOtpMutation } from '@/service/rtkQuery/endpoints/authEndpoints'
 import { OtpInput } from 'react-native-otp-entry'
 import { useToastMessage } from '@/hooks/useToastMessage'
+import { CheckIcon, CheckIconCopy, CopyIcon } from '@/assets/svg/AuthSvg'
 
 const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserNameScreenStackProps) => {
     const { type } = route.params || {}; // username / password
@@ -222,8 +223,11 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
 
                             >
                                 <Text style={styles.usernameText}>
-                                    {copied ? 'Copied!' : `@${recoveredUsername}`}
+                                    {copied ? `@${recoveredUsername}` : `@${recoveredUsername}`}
                                 </Text>
+                                <View style={styles.copyIconContainer}>
+                                    {copied ? <CheckIconCopy fill={themeColor.secondery} /> : <CopyIcon fill={themeColor.secondery} />}
+                                </View>
                             </TouchableOpacity>
 
                             <CustomButton
@@ -333,6 +337,8 @@ const createStyle = (themeColor: themeType) =>
             borderRadius: 12,
             alignItems: 'center',
             marginBottom: 20,
+            flexDirection: 'row',
+            justifyContent: 'space-between',
         },
         usernameText: {
             color: '#000',
@@ -361,5 +367,6 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
             marginBottom: 5,
         },
-
+        copyIconContainer: {
+        },
     });
