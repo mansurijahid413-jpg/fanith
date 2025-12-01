@@ -27,6 +27,7 @@ export type TDrawerStack = {
 export type TMainStack = {
   TabStack: TBottomTabStack;
   DrawerStack: TDrawerStack;
+  TeamPediaPointTableScreen: undefined;
 };
 
 export type TAuthStack = {
@@ -75,4 +76,8 @@ export type TUpdateProfilePhotoScreenStackProps = StackScreenProps<
 export type TForgotPassOrUserNameScreenStackProps = StackScreenProps<
   TAuthStack,
   'ForgotPassOrUserNameScreen'
+>;
+export type TTeamPediaPointTableScreenStackProps = StackScreenProps<
+  TMainStack,
+  'TeamPediaPointTableScreen'
 >;

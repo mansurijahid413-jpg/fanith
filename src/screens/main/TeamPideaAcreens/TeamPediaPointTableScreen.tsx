@@ -1,0 +1,67 @@
+// src/screens/teamPedia/TeamPediaPointTableScreen.tsx
+
+import React, { useMemo } from 'react';
+import { View, FlatList, Text, StyleSheet } from 'react-native';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import { themeType } from '@/interface/theme.type';
+import { teamPointTableData } from '@/utils/content.utils';
+import TeamPointRow from '@/components/layout/teamPediaComponent/TeamPointRow';
+interface TeamPediaPointTableScreenProps {
+  navigation?: any;
+}
+
+const TeamPediaPointTableScreen = ({
+  navigation,
+}: TeamPediaPointTableScreenProps) => {
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  return (
+    <View style={styles.main}>
+      <FlatList
+        data={teamPointTableData}
+        keyExtractor={item => item.id}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled={true}
+        stickyHeaderIndices={[0]}
+        ListHeaderComponent={
+          <View style={styles.headerRow}>
+            <Text style={styles.headerText}>Sr</Text>
+            <Text style={[styles.headerText, { flex: 1.5 }]}>Team</Text>
+            <Text style={styles.headerText}>M</Text>
+            <Text style={styles.headerText}>W</Text>
+            <Text style={styles.headerText}>L</Text>
+            <Text style={styles.headerText}>NRR</Text>
+            <Text style={styles.headerText}>Pts</Text>
+          </View>
+        }
+        renderItem={({ item }) => <TeamPointRow item={item} />}
+      />
+    </View>
+  );
+};
+
+export default TeamPediaPointTableScreen;
+
+const createStyle = (themeColor: themeType) =>
+  StyleSheet.create({
+    main: {
+      flex: 1,
+      paddingHorizontal: 16,
+      gap: 12,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      paddingVertical: 10,
+      paddingHorizontal: 4,
+      backgroundColor: themeColor.primary,
+    },
+    headerText: {
+      flex: 1,
+      color: themeColor.text,
+      fontSize: 13,
+      fontWeight: '600',
+      textAlign: 'center',
+    },
+  });

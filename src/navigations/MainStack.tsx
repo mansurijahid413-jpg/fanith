@@ -3,14 +3,11 @@ import React, { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TMainStack } from '../interface/navigation.type';
 import DrawerStack from '../screens/main/drawer/DrawerStack';
-
+import TeamPediaPointTableScreen from '@/screens/main/TeamPideaAcreens/TeamPediaPointTableScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
 export default function MainStack() {
-
-
-
   return (
     <MainNavigator.Navigator
       screenOptions={{
@@ -20,7 +17,10 @@ export default function MainStack() {
       }}
     >
       <MainNavigator.Screen component={DrawerStack} name="DrawerStack" />
-
+      <MainNavigator.Screen
+        component={TeamPediaPointTableScreen}
+        name="TeamPediaPointTableScreen"
+      />
     </MainNavigator.Navigator>
   );
 }

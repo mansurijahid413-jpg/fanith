@@ -34,7 +34,6 @@ const SafeAreaWrapper = ({
   );
 };
 
-
 const styles = StyleSheet.create({
   outer: {
     flex: 1,
