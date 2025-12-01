@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
+import { fontFamily } from '@/utils/fontIcon.utils';
 
 interface Props {
   data: any[];
@@ -12,37 +13,40 @@ const TopThreeLeaderboard = ({ data }: Props) => {
 
   return (
     <View style={styles.wrapper}>
-      {/* LEFT — 2nd */}
-      <View
-        style={[
-          styles.cardSmall,
-          { backgroundColor: second.teamColor || '#3A3A3A' },
-        ]}
-      >
+      <View style={styles.column}>
         <Image source={second.logo} style={styles.logoSmall} />
-        <Text style={styles.points}>{second.pts} pts</Text>
+        <View
+          style={[
+            styles.cardSmall,
+            { backgroundColor: second.teamColor || '#3A3A3A' },
+          ]}
+        >
+          <Text style={styles.points}>{second.pts} Pts</Text>
+        </View>
       </View>
 
-      {/* CENTER — 1st */}
-      <View
-        style={[
-          styles.cardLarge,
-          { backgroundColor: first.teamColor || '#3A3A3A' },
-        ]}
-      >
+      <View style={styles.column}>
         <Image source={first.logo} style={styles.logoLarge} />
-        <Text style={styles.points}>{first.pts} pts</Text>
+        <View
+          style={[
+            styles.cardLarge,
+            { backgroundColor: first.teamColor || '#3A3A3A' },
+          ]}
+        >
+          <Text style={styles.points}>{first.pts} Pts</Text>
+        </View>
       </View>
 
-      {/* RIGHT — 3rd */}
-      <View
-        style={[
-          styles.cardSmall,
-          { backgroundColor: third.teamColor || '#3A3A3A' },
-        ]}
-      >
+      <View style={styles.column}>
         <Image source={third.logo} style={styles.logoSmall} />
-        <Text style={styles.points}>{third.pts} pts</Text>
+        <View
+          style={[
+            styles.cardMedium,
+            { backgroundColor: third.teamColor || '#3A3A3A' },
+          ]}
+        >
+          <Text style={styles.points}>{third.pts} Pts</Text>
+        </View>
       </View>
     </View>
   );
@@ -53,43 +57,61 @@ export default TopThreeLeaderboard;
 const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
+    justifyContent: 'center',
     alignItems: 'flex-end',
-    marginBottom: 20,
   },
-
+  column: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
   /* CENTER (Rank 1) */
   cardLarge: {
-    width: 110,
-    height: 130,
-    borderRadius: 16,
-    justifyContent: 'center',
+    width: 100,
+    height: 120,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    justifyContent: 'flex-start',
     alignItems: 'center',
+    paddingTop: 10,
   },
   logoLarge: {
-    width: 60,
-    height: 60,
+    width: 70,
+    height: 70,
     resizeMode: 'contain',
+    marginBottom: 2,
   },
 
-  /* LEFT & RIGHT (Rank 2,3) */
+  /* LEFT (Rank 2) */
   cardSmall: {
     width: 90,
-    height: 100,
-    borderRadius: 16,
-    justifyContent: 'center',
+    height: 90,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    justifyContent: 'flex-start',
     alignItems: 'center',
+    paddingTop: 10,
+  },
+  /* RIGHT (Rank 3) */
+  cardMedium: {
+    width: 90,
+    height: 70,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    justifyContent: 'flex-start',
+    alignItems: 'center',
+    paddingTop: 10,
   },
   logoSmall: {
-    width: 45,
-    height: 45,
+    width: 50,
+    height: 50,
     resizeMode: 'contain',
+    marginBottom: 2,
   },
 
   points: {
     color: 'white',
-    fontSize: 16,
-    fontWeight: '700',
-    marginTop: 6,
+    fontSize: 14,
+    fontFamily: fontFamily.boldfont,
+    marginTop: 4,
   },
 });

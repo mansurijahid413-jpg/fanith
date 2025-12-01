@@ -7,6 +7,8 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { teamPointTableData } from '@/utils/content.utils';
 import TeamPointRow from '@/components/layout/teamPediaComponent/TeamPointRow';
+import { SearchIcon } from '@/assets/svg/MainSvg';
+import { fontFamily } from '@/utils/fontIcon.utils';
 interface TeamPediaPointTableScreenProps {
   navigation?: any;
 }
@@ -19,6 +21,10 @@ const TeamPediaPointTableScreen = ({
 
   return (
     <View style={styles.main}>
+      <View style={styles.headerContainer}>
+        <Text style={styles.title}>Choose your Team</Text>
+        <SearchIcon width={24} height={24} fill={themeColor.text} />
+      </View>
       <FlatList
         data={teamPointTableData}
         keyExtractor={item => item.id}
@@ -63,5 +69,17 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 13,
       fontWeight: '600',
       textAlign: 'center',
+    },
+    title: {
+      color: themeColor.text,
+      fontSize: 20,
+      fontFamily: fontFamily.boldfont,
+    },
+    headerContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      columnGap: 10,
+      marginVertical: 15,
     },
   });

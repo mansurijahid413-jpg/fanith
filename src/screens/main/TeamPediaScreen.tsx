@@ -30,13 +30,9 @@ const TeamPediaScreen = () => {
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
       />
-
-      {/* ✅ Sticky Tabs */}
       <View style={styles.stickyTabsContainer}>
         <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} />
       </View>
-
-      {/* Scrollable Content */}
       <View style={{ flex: 1, marginBottom: 60 }}>
         {activeTab === 0 && <TeamPediaPointTableScreen />}
         {activeTab === 1 && <TeamPediaLeaderBoard />}
@@ -52,8 +48,6 @@ const createStyle = (themeColor: themeType) =>
       flex: 1,
       backgroundColor: themeColor.primary,
     },
-
-    // ⭐ Keeps tab fixed on top
     stickyTabsContainer: {
       zIndex: 10,
       backgroundColor: themeColor.primary,
