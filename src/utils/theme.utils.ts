@@ -1,5 +1,5 @@
-const LightThemeColors = {
-  backgroundColor: '#EEEEEE',
+export const LightThemeColors = {
+  backgroundColor: '#eeeeeeff',
   primary: '#FFFFFF',
   secondery: '#9E1D1D',
   primaryLight: '#D9D9D9',
@@ -8,7 +8,7 @@ const LightThemeColors = {
   red: 'red',
   gray: 'gray',
   text: 'black',
-  lightText: ' rgba(255, 255, 255, 0.6)',
+  lightText: 'rgba(255, 255, 255, 0.6)',
   extraLightText: '#999696',
   borderColor: 'rgba(0,0,0,0.3)',
   placeHolderColor: 'rgba(0,0,0,0.6)',
@@ -18,12 +18,14 @@ const LightThemeColors = {
   lightGreen: '#34A853',
   brown: '#301230',
   lightGray: '#ccc',
-  lightBlack: 'rgba(0, 0, 0, 0.6)',
+  lightBlack: 'rgba(0,0,0,0.6)',
   cardBg: 'rgba(217, 217, 217, 1)',
   gameRoomTab: '#FFFFFF',
   golderColor: '#D7BF58',
+  tertiary: '#D9D9D9',
 };
-const DarkThemeColors = {
+
+export const DarkThemeColors = {
   backgroundColor: '#EEEEEE',
   primary: '#0C0F14',
   secondery: '#9E1D1D',
@@ -33,7 +35,7 @@ const DarkThemeColors = {
   red: 'red',
   gray: 'gray',
   text: '#ffffff',
-  lightText: ' rgba(255, 255, 255, 0.6)',
+  lightText: 'rgba(255, 255, 255, 0.6)',
   extraLightText: '#999696',
   borderColor: 'rgba(0,0,0,0.3)',
   placeHolderColor: 'rgba(0,0,0,0.6)',
@@ -47,6 +49,5 @@ const DarkThemeColors = {
   cardBg: 'rgba(48, 51, 56, 0.79)',
   gameRoomTab: '#303338',
   golderColor: '#D7BF58',
+  tertiary: '#303338',
 };
-
-export { LightThemeColors, DarkThemeColors };

@@ -20,7 +20,7 @@ const themeSlice = createSlice({
       state.themeColor = {
         ...state.themeColor,
         primary: payload.primary_color,
-        secondary: payload.secondary_color,
+        secondery: payload.secondery_color,
         tertiary: payload.tertiary_color,
       };
     },
@@ -32,7 +32,6 @@ const themeSlice = createSlice({
 
     setSystemTheme: (state, { payload }) => {
       const isDark = payload === 'dark';
-
       state.isDarkTheme = isDark;
       state.themeColor = isDark ? DarkThemeColors : LightThemeColors;
     },

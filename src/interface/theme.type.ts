@@ -11,10 +11,10 @@ export interface themeType {
   text: string;
   lightText: string;
   borderColor: string;
+  extraLightText: string;
   placeHolderColor: string;
   backgroundColor2: string;
   lightOrange: string;
-  extraLightText: string;
   green: string;
   lightGreen: string;
   brown: string;
