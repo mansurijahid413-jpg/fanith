@@ -3,9 +3,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Application from './src/navigations/Applicaton';
 import { Provider, useDispatch } from 'react-redux';
-import { PersistGate } from 'redux-persist/lib/integration/react';
-import { persistor, store } from './src/store';
-import { KeyboardProvider } from 'react-native-keyboard-controller'
+import { store } from './src/store';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useColorScheme, Appearance } from 'react-native';
 import { setSystemTheme } from './src/store/ThemeSlice';
 import { ToastProvider } from 'react-native-toast-notifications';
@@ -34,13 +33,11 @@ export default function App() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <Provider store={store}>
-          <PersistGate persistor={persistor}>
-            <KeyboardProvider>
-              <ToastProvider>
-                <ThemeInitializer />
-              </ToastProvider>
-            </KeyboardProvider>
-          </PersistGate>
+          <KeyboardProvider>
+            <ToastProvider>
+              <ThemeInitializer />
+            </ToastProvider>
+          </KeyboardProvider>
         </Provider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

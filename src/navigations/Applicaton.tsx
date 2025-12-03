@@ -35,7 +35,7 @@ export default function Application() {
           navigateAndSimpleReset('MainStack');
         }
       } else {
-        navigateAndSimpleReset('AuthStack');
+        navigateAndSimpleReset('MainStack');
       }
     };
     checkToken();
