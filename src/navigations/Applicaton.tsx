@@ -17,7 +17,7 @@ import { RootState } from '../store';
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
 export default function Application() {
-  const { user, profilePhotoSkipped, isGuest } = useSelector(
+  const { profilePhotoSkipped } = useSelector(
     (state: RootState) => state.AuthManager,
   );
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function Application() {
           navigateAndSimpleReset('MainStack');
         }
       } else {
-        navigateAndSimpleReset('MainStack');
+        navigateAndSimpleReset('AuthStack');
       }
     };
     checkToken();

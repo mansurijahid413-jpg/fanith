@@ -1,32 +1,32 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, memo, useCallback } from 'react';
+import { Appearance, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Application from './src/navigations/Applicaton';
 import { Provider, useDispatch } from 'react-redux';
-import { store } from './src/store';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { useColorScheme, Appearance } from 'react-native';
-import { setSystemTheme } from './src/store/ThemeSlice';
 import { ToastProvider } from 'react-native-toast-notifications';
 
-function ThemeInitializer() {
+import Application from './src/navigations/Applicaton';
+import { store } from './src/store';
+import { setSystemTheme } from './src/store/ThemeSlice';
+
+const ThemeInitializer = memo(() => {
   const systemTheme = useColorScheme();
   const dispatch = useDispatch();
 
   useEffect(() => {
     dispatch(setSystemTheme(systemTheme));
-  }, [systemTheme]);
+  }, [systemTheme, dispatch]);
 
   useEffect(() => {
-    const sub = Appearance.addChangeListener(({ colorScheme }) => {
+    const subscription = Appearance.addChangeListener(({ colorScheme }) => {
       dispatch(setSystemTheme(colorScheme));
     });
-
-    return () => sub.remove();
-  }, []);
+    return () => subscription.remove();
+  }, [dispatch]);
 
   return <Application />;
-}
+});
 
 export default function App() {
   return (
