@@ -34,7 +34,7 @@ export type TMainStack = {
 
 export type TAuthStack = {
   InitialAuthScreen: undefined;
-  MianAuthScreen: undefined;
+  MainAuthScreen: undefined;
   SignUpScreen: undefined;
   VerifyOtpSCreen: { identifier?: string; type: string };
   SetPasswordScreen: { userId?: string; isForgot?: boolean };
@@ -49,9 +49,9 @@ export type TInitialAuthScreenStackProps = StackScreenProps<
   TAuthStack,
   'InitialAuthScreen'
 >;
-export type TMianAuthScreenStackProps = StackScreenProps<
+export type TMainAuthScreenStackProps = StackScreenProps<
   TAuthStack,
-  'MianAuthScreen'
+  'MainAuthScreen'
 >;
 export type TSignUpScreenStackProps = StackScreenProps<
   TAuthStack,

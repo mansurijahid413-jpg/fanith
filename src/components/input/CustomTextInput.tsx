@@ -119,7 +119,6 @@ export default function CustomTextInput({
           <View style={styles.leftIcon}>{renderLeftIcon()}</View>
         )}
 
-        {/* INPUT */}
         <TextInput
           {...props}
           style={[

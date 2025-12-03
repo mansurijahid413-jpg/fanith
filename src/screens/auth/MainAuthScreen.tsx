@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import React, { useMemo } from 'react';
-import { TMianAuthScreenStackProps } from '../../interface/navigation.type';
+import { TMainAuthScreenStackProps } from '../../interface/navigation.type';
 import { RootState } from '../../store';
 import { useDispatch, useSelector } from 'react-redux';
 import { themeType } from '../../interface/theme.type';
@@ -21,7 +21,7 @@ import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 
-const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
+const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const [guestSignIn, guestSignInres] = useGuestOnboardingMutation();
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
@@ -29,9 +29,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
   const dispatch = useDispatch();
   const guestLogin = async () => {
     const payload = {
-      // deviceId: DeviceInfo.getUniqueId(), // Assuming react-native-device-info is installed and imported as DeviceInfo
       platform: Platform.OS,
-      // deviceModel: DeviceInfo.getModel(), // Assuming react-native-device-info is installed and imported as DeviceInfo
       deviceId: '',
       deviceModel: '',
     };
@@ -61,7 +59,6 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
         Sign up with
       </Text>
 
-      {/* Auth Buttons */}
       <View style={styles.btnContainer}>
         <CustomButton
           title="Continue with Google"
@@ -96,14 +93,12 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
           onPress={() => {}}
         />
 
-        {/* Divider */}
         <View style={styles.dividerRow}>
           <View style={styles.line} />
           <Text style={styles.orText}>OR</Text>
           <View style={styles.line} />
         </View>
 
-        {/* Create Account Button */}
         <CustomButton
           title="Create Account"
           mainStyle={[
@@ -116,7 +111,6 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
         />
       </View>
 
-      {/* Footer Links */}
       <View style={styles.bottomText}>
         <Text style={styles.infoText}>
           By creating an account, you agree to our{' '}
@@ -138,7 +132,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
           {guestSignInres.isLoading ? (
             <ActivityIndicator size="small" color={themeColor.secondery} />
           ) : (
-            <Text style={[styles.link, { marginTop: 5 }]}>
+            <Text style={[styles.link, { marginTop: 20 }]}>
               Continue as Guest
             </Text>
           )}
@@ -148,19 +142,18 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
   );
 };
 
-export default MianAuthScreen;
+export default MainAuthScreen;
 
 const createStyles = (theme: themeType) =>
   StyleSheet.create({
     subtitle: {
-      marginTop: 8,
+      marginTop: 35,
       color: theme.gray,
       fontSize: 14,
       textAlign: 'center',
     },
     btnContainer: {
       paddingHorizontal: 20,
-      marginTop: 30,
     },
     socialBtn: {
       backgroundColor: theme.primaryLight,
@@ -204,7 +197,7 @@ const createStyles = (theme: themeType) =>
       fontWeight: '600',
     },
     footerRow: {
-      marginTop: 20,
+      marginTop: 30,
       color: theme.text,
       fontSize: 14,
     },

@@ -15,11 +15,11 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
 
   const onPressSignUp = useCallback(() => {
-    navigation.navigate('MianAuthScreen')
+    navigation.navigate('MainAuthScreen');
   }, []);
 
   const onPressLogin = useCallback(() => {
-    navigation.navigate('LoginScreen')
+    navigation.navigate('LoginScreen');
   }, []);
 
   return (
@@ -94,11 +94,11 @@ const createStyles = (theme: themeType) =>
     },
 
     btnText: {
-      fontFamily: fontFamily.semifont
+      fontFamily: fontFamily.semifont,
     },
 
     btnSecondaryText: {
       color: theme.text,
-      fontFamily: fontFamily.semifont
+      fontFamily: fontFamily.semifont,
     },
   });
