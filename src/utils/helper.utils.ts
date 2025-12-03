@@ -84,3 +84,17 @@ export const getToken = async () => {
   const { token } = useSelector((state: RootState) => state.AuthManager);
   return token;
 };
+
+export const fontSizes = {
+  FONT10: 10,
+  FONT12: 12,
+  FONT14: 14,
+  FONT16: 16,
+  FONT18: 18,
+  FONT20: 20,
+  FONT22: 22,
+  FONT24: 24,
+  FONT26: 26,
+  FONT28: 28,
+  FONT30: 30,
+};

@@ -22,7 +22,7 @@ export const LightThemeColors = {
   cardBg: 'rgba(217, 217, 217, 1)',
   gameRoomTab: '#FFFFFF',
   golderColor: '#D7BF58',
-  tertiary: '#D9D9D9',
+  tertiary: '#000000',
 };
 
 export const DarkThemeColors = {
@@ -49,5 +49,5 @@ export const DarkThemeColors = {
   cardBg: 'rgba(48, 51, 56, 0.79)',
   gameRoomTab: '#303338',
   golderColor: '#D7BF58',
-  tertiary: '#303338',
+  tertiary: '#999696',
 };

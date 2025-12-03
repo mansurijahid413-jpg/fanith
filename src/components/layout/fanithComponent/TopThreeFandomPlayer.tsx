@@ -1,0 +1,118 @@
+import { StyleSheet, Text, View, Image } from 'react-native';
+import React, { useMemo } from 'react';
+import { themeType } from '@/interface/theme.type';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import { fontSizes, width } from '@/utils/helper.utils';
+import { BronzeMedal, GoldMedal, SilverMedal } from '@/assets/svg/FanithSvg';
+
+interface PlayerProps {
+  id: string;
+  name: string;
+  points: string;
+  rank: number;
+  image: any;
+}
+
+interface TopThreeProps {
+  data: PlayerProps[];
+}
+
+const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  const renderPlayer = (item: PlayerProps, rank: number) => {
+    let size = 70;
+    let MedalIcon = BronzeMedal;
+
+    if (rank === 1) {
+      MedalIcon = GoldMedal;
+      size = 90;
+    } else if (rank === 2) {
+      MedalIcon = SilverMedal;
+    }
+
+    return (
+      <View
+        style={[styles.playerContainer, rank === 1 && { paddingBottom: 20 }]}
+      >
+        <View>
+          <Image
+            source={item.image}
+            style={[
+              styles.avatar,
+              {
+                width: size,
+                height: size,
+                borderRadius: size / 2,
+              },
+            ]}
+          />
+
+          <View style={styles.medalWrapper}>
+            <MedalIcon width={32} height={32} />
+          </View>
+        </View>
+
+        <Text style={styles.nameText} numberOfLines={1}>
+          {item.name}
+        </Text>
+        <Text style={styles.pointsText}>{item.points}</Text>
+      </View>
+    );
+  };
+
+  const rank1 = data.find(d => d.rank === 1) || data[0];
+  const rank2 = data.find(d => d.rank === 2) || data[1];
+  const rank3 = data.find(d => d.rank === 3) || data[2];
+
+  return (
+    <View style={styles.container}>
+      {rank2 && renderPlayer(rank2, 2)}
+      {rank1 && renderPlayer(rank1, 1)}
+      {rank3 && renderPlayer(rank3, 3)}
+    </View>
+  );
+};
+
+export default TopThreeFandomPlayer;
+
+const createStyle = (themeColor: themeType) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      justifyContent: 'space-around',
+      alignItems: 'flex-end',
+      paddingVertical: 20,
+      paddingHorizontal: 10,
+    },
+    playerContainer: {
+      alignItems: 'center',
+      width: width * 0.28,
+    },
+    avatar: {
+      marginBottom: 10,
+      borderWidth: 2,
+      borderColor: themeColor.secondery,
+    },
+    nameText: {
+      color: themeColor.text,
+      fontSize: fontSizes.FONT14,
+      fontWeight: '700',
+      marginTop: 22,
+      textAlign: 'center',
+    },
+    pointsText: {
+      color: themeColor.tertiary,
+      fontSize: fontSizes.FONT12,
+      fontWeight: '400',
+      textAlign: 'center',
+      marginTop: 2,
+    },
+    medalWrapper: {
+      position: 'absolute',
+      alignSelf: 'center',
+      bottom: -22,
+    },
+  });

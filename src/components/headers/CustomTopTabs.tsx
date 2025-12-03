@@ -18,6 +18,7 @@ interface Props {
   onTabChange?: (index: number) => void;
   initialIndex?: number;
   style?: ViewStyle;
+  deviceWidth?: any;
 }
 
 const CustomTopTabs: React.FC<Props> = ({
@@ -25,6 +26,7 @@ const CustomTopTabs: React.FC<Props> = ({
   onTabChange,
   initialIndex = 0,
   style,
+  deviceWidth = width,
 }) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
@@ -81,12 +83,15 @@ const CustomTopTabs: React.FC<Props> = ({
           styles.underline,
           {
             backgroundColor: themeColor.text,
-            width: width / tabs.length,
+            width: deviceWidth / tabs.length,
             transform: [
               {
                 translateX: underlineAnim.interpolate({
                   inputRange: [0, tabs.length - 1],
-                  outputRange: [0, (tabs.length - 1) * (width / tabs.length)],
+                  outputRange: [
+                    0,
+                    (tabs.length - 1) * (deviceWidth / tabs.length),
+                  ],
                 }),
               },
             ],
@@ -117,10 +122,10 @@ const createStyle = (themeColor: themeType) =>
     tabText: {
       fontSize: 17,
       fontFamily: fontFamily.semifont,
-      // color: themeColor.red,
     },
     underline: {
       height: 3,
       borderRadius: 20,
+      zIndex: 1,
     },
   });

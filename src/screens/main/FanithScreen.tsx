@@ -1,14 +1,64 @@
 import { StyleSheet, Text, View } from 'react-native';
-import React from 'react';
+import React, { useMemo, useState } from 'react';
+import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
+import { themeType } from '@/interface/theme.type';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import StackHeader from '@/components/headers/StackHeader';
+import CustomTopTabs from '@/components/headers/CustomTopTabs';
+import { width } from '@/utils/helper.utils';
+import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
+const tabsArray = ['TODAY', 'OVERALL'];
 
 const FanithScreen = () => {
+  const { themeColor, isDarkTheme } = useSelector(
+    (state: RootState) => state.ThemeManager,
+  );
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const [activeTab, setActiveTab] = useState(0);
   return (
-    <View>
-      <Text>FanithScreen</Text>
-    </View>
+    <SafeAreaWrapper
+      useSafeArea
+      StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+      style={styles.mainContainer}
+      statusBarColor={themeColor.primaryLight}
+    >
+      <StackHeader
+        title="Fandom Leaderboard"
+        titleColor={themeColor.text}
+        titleStyle={{ textAlign: 'left' }}
+      />
+      <CustomTopTabs
+        tabs={tabsArray}
+        onTabChange={i => setActiveTab(i)}
+        style={{
+          width: width * 0.7,
+          alignSelf: 'center',
+          borderBottomWidth: 0,
+        }}
+        deviceWidth={width * 0.7}
+      />
+      <View
+        style={{
+          height: 1,
+          backgroundColor: themeColor.tertiary,
+          bottom: 2,
+        }}
+      />
+      <View style={{ flex: 1, marginBottom: 60 }}>
+        {activeTab === 0 && <FandomLeaderBoard />}
+        {activeTab === 1 && <FandomLeaderBoard />}
+      </View>
+    </SafeAreaWrapper>
   );
 };
 
 export default FanithScreen;
 
-const styles = StyleSheet.create({});
+const createStyle = (themeColor: themeType) =>
+  StyleSheet.create({
+    mainContainer: {
+      flex: 1,
+      backgroundColor: themeColor.primaryLight,
+    },
+  });

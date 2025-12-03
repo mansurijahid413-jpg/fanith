@@ -130,7 +130,7 @@ export default function CustomTabBar({ state, navigation }: any) {
         </View>
 
         {/* ---------- FANPEDIA TABS ---------- */}
-        <View style={styles.tabRow}>
+        <View style={[styles.tabRow, { columnGap: 5 }]}>
           <Pressable onPress={handleBackPress} style={styles.fixedButton}>
             <BackIcon width={24} height={24} />
           </Pressable>
@@ -214,7 +214,7 @@ const createStyle = (theme: themeType) =>
     },
 
     fixedButton: {
-      width: 50,
+      width: 30,
       alignItems: 'center',
       justifyContent: 'center',
       height: 60,

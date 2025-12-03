@@ -617,3 +617,90 @@ export const teamDetailData = {
   fans: '275K',
   posts: '27',
 };
+
+export const fandomLeaderBoardData = {
+  topThree: [
+    {
+      id: '1',
+      name: 'Bryan Wolf',
+      points: '43 pts',
+      rank: 1,
+      image: IMAGES.normalUser,
+    },
+    {
+      id: '2',
+      name: 'Meghan Jes',
+      points: '40 pts',
+      rank: 2,
+      image: IMAGES.normalUser,
+    },
+    {
+      id: '3',
+      name: 'Alex Turner',
+      points: '38 pts',
+      rank: 3,
+      image: IMAGES.normalUser,
+    },
+  ],
+  list: [
+    {
+      id: '4',
+      name: 'Marsha Fisher',
+      points: '36 pts',
+      rank: 4,
+      image: IMAGES.normalUser,
+    },
+    {
+      id: '5',
+      name: 'Juanita Cormier',
+      points: '35 pts',
+      rank: 5,
+      image: IMAGES.normalUser,
+    },
+    {
+      id: '6',
+      name: 'Juanita Cormier',
+      points: '35 pts',
+      rank: 6,
+      image: IMAGES.normalUser,
+    },
+    {
+      id: '7',
+      name: 'Tamara Schmidt',
+      points: '33 pts',
+      rank: 7,
+      image: IMAGES.normalUser,
+    },
+    {
+      id: '8',
+      name: 'Ricardo Veum',
+      points: '32 pts',
+      rank: 8,
+      image: IMAGES.normalUser,
+    },
+    {
+      id: '9',
+      name: 'Gary Sanford',
+      points: '31 pts',
+      rank: 9,
+      image: IMAGES.normalUser,
+    },
+    {
+      id: '10',
+      name: 'Becky Bartell',
+      points: '30 pts',
+      rank: 10,
+      image: IMAGES.normalUser,
+    },
+  ],
+};
+
+export const staticUserdata = {
+  teamName: 'test name',
+  teamLogo: IMAGES.normalUser,
+  teamBackgroundImg: IMAGES.teamBackgroundImg,
+  status: 'testnkjb',
+  fans: '275',
+  posts: '27',
+  iAmFan: '200',
+};

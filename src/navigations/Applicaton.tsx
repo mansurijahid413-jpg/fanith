@@ -17,13 +17,18 @@ import { RootState } from '../store';
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
 export default function Application() {
-  const { profilePhotoSkipped } = useSelector(
+  const { profilePhotoSkipped, user } = useSelector(
     (state: RootState) => state.AuthManager,
   );
+
+  console.log('user', user);
+
   useEffect(() => {
     const checkToken = async () => {
       const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
       if (token) {
+        console.log('token', token);
+
         if (!profilePhotoSkipped) {
           navigateAndSimpleReset('AuthStack');
           setTimeout(() => {

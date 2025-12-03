@@ -1,0 +1,166 @@
+import {
+  Dimensions,
+  Image,
+  ImageBackground,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import React from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import { themeType } from '@/interface/theme.type';
+import { fontFamily } from '@/utils/fontIcon.utils';
+import CustomButton from '@/components/buttons/CustomButton';
+
+const { width } = Dimensions.get('window');
+
+const ProfileDetailHeader = ({ item }: { item?: any }) => {
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = createStyle(themeColor);
+
+  return (
+    <View style={styles.container}>
+      {/* Banner Image */}
+      <ImageBackground
+        source={item.teamBackgroundImg}
+        style={styles.bannerImage}
+        resizeMode="cover"
+      />
+
+      {/* Profile Section */}
+      <View style={styles.profileSection}>
+        {/* Left Side - Profile Image and Name */}
+        <View style={styles.leftSection}>
+          <View style={styles.profileImageWrapper}>
+            <Image
+              source={item.teamLogo}
+              style={styles.profileImage}
+              resizeMode="cover"
+            />
+          </View>
+
+          <View style={styles.nameWrapper}>
+            <Text style={styles.nameText}>{item.teamName}</Text>
+            <Text style={styles.usernameText}>{item.status}</Text>
+          </View>
+        </View>
+
+        {/* Right Side - Stats and Button */}
+        <View style={styles.rightSection}>
+          <View style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{item.posts}</Text>
+              <Text style={styles.statLabel}>Post</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{item.fans}K</Text>
+              <Text style={styles.statLabel}>My Fan</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Text style={styles.statValue}>{item.iAmFan}K</Text>
+              <Text style={styles.statLabel}>I'm Fan</Text>
+            </View>
+          </View>
+
+          <CustomButton
+            title="Message"
+            mainStyle={styles.messageButton}
+            textStyle={styles.messageButtonText}
+            onPress={() => {}}
+          />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default ProfileDetailHeader;
+
+const createStyle = (themeColor: themeType) =>
+  StyleSheet.create({
+    container: {
+      width: '100%',
+      backgroundColor: themeColor.primary,
+      paddingBottom: 20,
+    },
+    bannerImage: {
+      width: '100%',
+      height: 180,
+    },
+    profileSection: {
+      flexDirection: 'row',
+      paddingHorizontal: 15,
+      marginTop: -45,
+      alignItems: 'flex-start',
+    },
+    /* Left Section */
+    leftSection: {
+      alignItems: 'flex-start',
+    },
+    profileImageWrapper: {
+      width: 100,
+      height: 100,
+      borderRadius: 50,
+      overflow: 'hidden',
+      borderWidth: 2,
+      borderColor: themeColor.text,
+      backgroundColor: themeColor.primary,
+    },
+    profileImage: {
+      width: '100%',
+      height: '100%',
+    },
+    nameWrapper: {
+      marginTop: 10,
+    },
+    nameText: {
+      fontSize: 18,
+      fontFamily: fontFamily.mediumfont,
+      color: themeColor.text,
+      marginBottom: 2,
+    },
+    usernameText: {
+      fontSize: 14,
+      fontFamily: fontFamily.normalfont,
+      color: themeColor.lightBlack,
+    },
+    /* Right Section */
+    rightSection: {
+      flex: 1,
+      marginLeft: 15,
+      paddingTop: 50,
+      alignItems: 'center',
+    },
+    /* Stats */
+    statsRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-around',
+      columnGap: 40,
+    },
+    statItem: {
+      alignItems: 'center',
+    },
+    statValue: {
+      fontSize: 16,
+      fontFamily: fontFamily.mediumfont,
+      color: themeColor.text,
+      lineHeight: 20,
+    },
+    statLabel: {
+      fontSize: 14,
+      color: themeColor.text,
+      fontFamily: fontFamily.normalfont,
+    },
+    messageButton: {
+      width: '90%',
+      height: 48,
+      borderRadius: 12,
+      marginTop: 15,
+    },
+    messageButtonText: {
+      fontSize: 16,
+      fontFamily: fontFamily.mediumfont,
+      color: themeColor.white,
+    },
+  });

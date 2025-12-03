@@ -5,6 +5,7 @@ import { TMainStack } from '../interface/navigation.type';
 import DrawerStack from '../screens/main/drawer/DrawerStack';
 import TeamPediaPointTableScreen from '@/screens/main/TeamPideaAcreens/TeamPediaPointTableScreen';
 import TeamPediaDetailScreen from '@/screens/main/TeamPideaAcreens/TeamPediaDetailScreen';
+import ProfileDetailScreen from '@/screens/main/drawer/ProfileDetailScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -24,6 +25,10 @@ export default function MainStack() {
       <MainNavigator.Screen
         component={TeamPediaDetailScreen}
         name="TeamPediaDetailScreen"
+      />
+      <MainNavigator.Screen
+        component={ProfileDetailScreen}
+        name="ProfileDetailScreen"
       />
     </MainNavigator.Navigator>
   );

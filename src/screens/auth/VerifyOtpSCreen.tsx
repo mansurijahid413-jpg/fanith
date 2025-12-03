@@ -47,6 +47,7 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
         console.log('payload -----', payload);
 
         const response = await verify(payload).unwrap();
+        console.log('res-------->', response);
 
         if (response?.success === true && response?.data?.userId) {
           navigation.navigate('SetPasswordScreen', {
@@ -54,7 +55,7 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
           });
         }
       } catch (error) {
-        console.log("error -----", error);
+        console.log('error -----', error);
       }
     } else {
       Alert.alert('Error', 'Please enter a complete 4-digit code');
