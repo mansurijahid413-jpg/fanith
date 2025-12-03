@@ -18,6 +18,7 @@ export type TBottomTabStack = {
   FanPediaScreen: undefined;
   TeamPediaScreen: undefined;
   UserPediaScreen: undefined;
+  FanithScreen: undefined;
 };
 
 export type TDrawerStack = {
@@ -28,6 +29,7 @@ export type TMainStack = {
   TabStack: TBottomTabStack;
   DrawerStack: TDrawerStack;
   TeamPediaPointTableScreen: undefined;
+  TeamPediaDetailScreen: { teamId: string };
 };
 
 export type TAuthStack = {
@@ -80,4 +82,8 @@ export type TForgotPassOrUserNameScreenStackProps = StackScreenProps<
 export type TTeamPediaPointTableScreenStackProps = StackScreenProps<
   TMainStack,
   'TeamPediaPointTableScreen'
+>;
+export type TTeamPediaDetailScreenStackProps = StackScreenProps<
+  TMainStack,
+  'TeamPediaDetailScreen'
 >;

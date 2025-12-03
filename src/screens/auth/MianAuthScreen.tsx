@@ -1,4 +1,11 @@
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import React, { useMemo } from 'react';
 import { TMianAuthScreenStackProps } from '../../interface/navigation.type';
 import { RootState } from '../../store';
@@ -12,11 +19,13 @@ import { setUserData, setGuest } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { useToastMessage } from '@/hooks/useToastMessage';
 
 const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const [guestSignIn, guestSignInres] = useGuestOnboardingMutation();
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
+  const { showError, showSuccess, showInfo } = useToastMessage();
   const dispatch = useDispatch();
   const guestLogin = async () => {
     const payload = {
@@ -33,12 +42,14 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(true));
+        showSuccess(res?.message);
         navigateAndSimpleReset('MainStack');
       }
-    } catch (error) {
-      console.log("Login error:", error);
+    } catch (error: any) {
+      console.log('Login error:', error);
+      showError(error?.data?.message || 'Something went wrong');
     }
-  }
+  };
 
   return (
     <AuthWrapper
@@ -60,7 +71,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => { }}
+          onPress={() => {}}
         />
 
         <CustomButton
@@ -71,7 +82,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => { }}
+          onPress={() => {}}
         />
 
         <CustomButton
@@ -82,7 +93,7 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => { }}
+          onPress={() => {}}
         />
 
         {/* Divider */}
@@ -114,14 +125,22 @@ const MianAuthScreen = ({ navigation }: TMianAuthScreenStackProps) => {
         </Text>
 
         <Text style={styles.footerRow}>
-          Already have an account? <Text style={styles.link} onPress={() => navigation.replace('LoginScreen')}>Sign In</Text>
+          Already have an account?{' '}
+          <Text
+            style={styles.link}
+            onPress={() => navigation.replace('LoginScreen')}
+          >
+            Sign In
+          </Text>
         </Text>
 
         <Pressable onPress={guestLogin}>
           {guestSignInres.isLoading ? (
             <ActivityIndicator size="small" color={themeColor.secondery} />
           ) : (
-            <Text style={[styles.link, { marginTop: 5 }]}>Continue as Guest</Text>
+            <Text style={[styles.link, { marginTop: 5 }]}>
+              Continue as Guest
+            </Text>
           )}
         </Pressable>
       </View>

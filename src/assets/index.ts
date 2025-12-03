@@ -8,4 +8,5 @@ export const IMAGES = {
   playerImage: require('../assets/images/player.png'),
   normalUser: require('../assets/images/normalUser.png'),
   viratKohliImg: require('../assets/images/viratKohliImg.png'),
+  teamBackgroundImg: require('../assets/images/teamBackgroundImg.png'),
 };

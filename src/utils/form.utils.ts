@@ -1,6 +1,5 @@
 import * as Yup from 'yup';
 
-// Validation schema for Sign Up
 export const signUpValidationSchema = Yup.object().shape(
   {
     fullName: Yup.string()
@@ -9,7 +8,6 @@ export const signUpValidationSchema = Yup.object().shape(
       .max(50, 'Full name must not exceed 50 characters')
       .required('Full name is required'),
 
-    // Either email or phone number is required
     email: Yup.string()
       .email('Please enter a valid email')
       .when('phoneNumber', {
@@ -32,7 +30,6 @@ export const signUpValidationSchema = Yup.object().shape(
       .required('Date of birth is required')
       .test('is-valid-date', 'Please enter a valid date', value => {
         if (!value) return false;
-        // Check for yyyy-mm-dd format
         const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
         return dateRegex.test(value);
       }),
@@ -46,11 +43,15 @@ export const signUpValidationSchema = Yup.object().shape(
         'Username can only contain letters, numbers, and underscores',
       )
       .required('Username is required'),
+
+    referralCode: Yup.string()
+      .trim()
+      .max(20, 'Referral code must not exceed 20 characters')
+      .optional(),
   },
   [['email', 'phoneNumber']],
 );
 
-// Initial values
 export const signUpInitialValues = {
   fullName: '',
   email: '',
@@ -58,9 +59,9 @@ export const signUpInitialValues = {
   countryCode: '+91',
   dateOfBirth: '',
   userName: '',
+  referralCode: '',
 };
 
-// Validation schema for Login
 export const loginValidationSchema = Yup.object().shape({
   identifier: Yup.string()
     .required('Email, phone number, or username is required')
@@ -88,7 +89,6 @@ export const loginValidationSchema = Yup.object().shape({
     .required('Password is required'),
 });
 
-// Login initial values
 export const loginInitialValues = {
   identifier: '',
   password: '',

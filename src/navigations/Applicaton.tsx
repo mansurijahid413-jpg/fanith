@@ -2,7 +2,10 @@ import React, { useEffect } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { TRootStack } from '../interface/navigation.type';
-import { navigateAndSimpleReset, navigationRef } from '../utils/navigation.utils';
+import {
+  navigateAndSimpleReset,
+  navigationRef,
+} from '../utils/navigation.utils';
 import SplashScreen from '../screens/splash/SplashScreen';
 import AuthStack from './AuthStack';
 import MainStack from './MainStack';
@@ -14,8 +17,9 @@ import { RootState } from '../store';
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
 export default function Application() {
-  const { user, profilePhotoSkipped, isGuest } = useSelector((state: RootState) => state.AuthManager);
-  console.log("isGuest--------d>", isGuest);
+  const { user, profilePhotoSkipped, isGuest } = useSelector(
+    (state: RootState) => state.AuthManager,
+  );
   useEffect(() => {
     const checkToken = async () => {
       const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);

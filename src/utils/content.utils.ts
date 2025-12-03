@@ -608,3 +608,12 @@ export const fanTribeTabBoardData = [
     pts: 36,
   },
 ];
+
+export const teamDetailData = {
+  teamName: 'Royal Challanger Bengluru',
+  teamLogo: IMAGES.rcb,
+  teamBackgroundImg: IMAGES.teamBackgroundImg,
+  status: 'Winner of IPL 2025.',
+  fans: '275K',
+  posts: '27',
+};

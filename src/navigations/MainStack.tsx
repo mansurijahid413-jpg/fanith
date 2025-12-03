@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TMainStack } from '../interface/navigation.type';
 import DrawerStack from '../screens/main/drawer/DrawerStack';
 import TeamPediaPointTableScreen from '@/screens/main/TeamPideaAcreens/TeamPediaPointTableScreen';
+import TeamPediaDetailScreen from '@/screens/main/TeamPideaAcreens/TeamPediaDetailScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -13,13 +14,16 @@ export default function MainStack() {
       screenOptions={{
         headerShown: false,
         animation: 'fade_from_bottom',
-        // animationDuration: 600,
       }}
     >
       <MainNavigator.Screen component={DrawerStack} name="DrawerStack" />
       <MainNavigator.Screen
         component={TeamPediaPointTableScreen}
         name="TeamPediaPointTableScreen"
+      />
+      <MainNavigator.Screen
+        component={TeamPediaDetailScreen}
+        name="TeamPediaDetailScreen"
       />
     </MainNavigator.Navigator>
   );

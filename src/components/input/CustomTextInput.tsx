@@ -65,14 +65,14 @@ export default function CustomTextInput({
   const [secure, setSecure] = useState(mode === 'password');
   const [isFocused, setIsFocused] = useState(false);
 
-  // Left Icon Render
   const renderLeftIcon = () => {
-    if (mode === 'password') return <LockIcon width={20} height={20} fill={themeColor.text} />;
-    if (mode === 'date') return <CalenderIcon width={20} height={20} fill={themeColor.text} />;
+    if (mode === 'password')
+      return <LockIcon width={20} height={20} fill={themeColor.text} />;
+    if (mode === 'date')
+      return <CalenderIcon width={20} height={20} fill={themeColor.text} />;
     return null;
   };
 
-  // Right Icon Render
   const renderRightIcon = () => {
     if (mode === 'password') {
       return (
@@ -125,9 +125,7 @@ export default function CustomTextInput({
           style={[
             styles.textInput,
             {
-              color: isEditable
-                ? themeColor.text
-                : themeColor.gray,
+              color: isEditable ? themeColor.text : themeColor.gray,
             },
             InputStyle,
           ]}

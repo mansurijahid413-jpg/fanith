@@ -24,6 +24,8 @@ import {
   HomeActiveIcon,
   FeedActiveIcon,
   GameRoomActiveIcon,
+  FanithIcon,
+  FanithActiveIcon,
 } from '../../../assets/svg/MainSvg';
 
 export default function CustomTabBar({ state, navigation }: any) {
@@ -77,6 +79,12 @@ export default function CustomTabBar({ state, navigation }: any) {
       label: 'FanPedia',
       Icon: FanPidiaIcon,
       activeIcon: FanPidiaIcon,
+    },
+    {
+      name: 'FanithScreen',
+      label: 'Fanith',
+      Icon: FanithIcon,
+      activeIcon: FanithActiveIcon,
     },
   ];
 

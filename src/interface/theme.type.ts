@@ -22,4 +22,5 @@ export interface themeType {
   lightBlack: string;
   cardBg: string;
   gameRoomTab: string;
+  golderColor: string;
 }

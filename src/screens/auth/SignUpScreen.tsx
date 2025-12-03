@@ -44,7 +44,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
 
   const handleSubmit = async (
     values: typeof signUpInitialValues,
-    { setFieldError }: any
+    { setFieldError }: any,
   ) => {
     setApiError('');
 
@@ -69,7 +69,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
     }
 
     try {
-      console.log("signup paulkosd----->", payload);
+      console.log('signup paulkosd----->', payload);
 
       const response = await register(payload).unwrap();
 
@@ -83,18 +83,19 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
 
       if (msg?.includes('Email')) {
         setFieldError('email', msg);
-      } else if (msg?.includes('Mobile') || msg?.includes('phone') || msg?.includes('number')) {
+      } else if (
+        msg?.includes('Mobile') ||
+        msg?.includes('phone') ||
+        msg?.includes('number')
+      ) {
         setFieldError('phoneNumber', msg);
-      }
-      else if (msg?.includes('Username')) {
+      } else if (msg?.includes('Username')) {
         setFieldError('userName', msg);
       } else {
         setApiError(msg || 'Registration failed');
       }
     }
   };
-
-
 
   return (
     <AuthWrapper
@@ -139,7 +140,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                     label="Email"
                     placeholder="johnsmith@gmail.com"
                     value={values.email}
-                    onChangeText={(text) => {
+                    onChangeText={text => {
                       handleChange('email')(text);
                     }}
                     keyboardType="email-address"
@@ -167,7 +168,6 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                     errorMsg={touched.phoneNumber ? errors.phoneNumber : ''}
                   />
 
-
                   <Pressable
                     onPress={() => {
                       setUseEmail(true);
@@ -188,7 +188,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                 value={values.dateOfBirth}
                 mode="date"
                 isEditable={false}
-                onChangeText={() => { }}
+                onChangeText={() => {}}
                 onRightPress={() => {
                   setPickerDate(
                     values.dateOfBirth
@@ -210,6 +210,16 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                 onChangeText={handleChange('userName')}
                 errorMsg={touched.userName ? errors.userName : ''}
                 isRequired
+                style={styles.inputWrapper}
+                maxLength={20}
+              />
+
+              <CustomTextInput
+                label="Referal Code (Optional)"
+                placeholder="*********"
+                value={values.referralCode.trim()}
+                onChangeText={handleChange('referralCode')}
+                errorMsg={touched.referralCode ? errors.referralCode : ''}
                 style={styles.inputWrapper}
                 maxLength={20}
               />

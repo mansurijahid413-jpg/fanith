@@ -38,7 +38,6 @@ export default function CustomMobileNumberInput({
 
   return (
     <View style={[style]}>
-      {/* LABEL */}
       {label !== '' && (
         <Text style={styles.label}>
           {label}
@@ -46,7 +45,6 @@ export default function CustomMobileNumberInput({
         </Text>
       )}
 
-      {/* CONTAINER */}
       <View
         style={[
           styles.inputWrapper,

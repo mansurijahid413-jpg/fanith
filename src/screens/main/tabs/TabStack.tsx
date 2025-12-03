@@ -9,34 +9,35 @@ import TeamPediaScreen from '../TeamPediaScreen';
 import UserPediaScreen from '../UserPediaScreen';
 import { TBottomTabStack } from '../../../interface/navigation.type';
 import CustomTabBar from './CustomTabBar';
-
+import FanithScreen from '../FanithScreen';
 const Tab = createBottomTabNavigator<TBottomTabStack>();
 
 export default function TabStack() {
-    return (
-        <Tab.Navigator
-            tabBar={props => <CustomTabBar {...props} />}
-            screenOptions={{
-                headerShown: false,
-                tabBarStyle: {
-                    display: 'none',
-                    shadowColor: 'transparent',
-                    borderTopWidth: 0,
-                },
-                tabBarItemStyle: {
-                    paddingVertical: 5,
-                },
-                tabBarHideOnKeyboard: true,
-            }}
-        >
-            <Tab.Screen name="HomeScreen" component={HomeScreen} />
-            <Tab.Screen name="FeedScreen" component={FeedScreen} />
-            <Tab.Screen name="GameRoomScreen" component={GameRoomScreen} />
-            <Tab.Screen name="FanPediaScreen" component={FanPediaScreen} />
-            <Tab.Screen name="TeamPediaScreen" component={TeamPediaScreen} />
-            <Tab.Screen name="UserPediaScreen" component={UserPediaScreen} />
-        </Tab.Navigator>
-    );
+  return (
+    <Tab.Navigator
+      tabBar={props => <CustomTabBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          display: 'none',
+          shadowColor: 'transparent',
+          borderTopWidth: 0,
+        },
+        tabBarItemStyle: {
+          paddingVertical: 5,
+        },
+        tabBarHideOnKeyboard: true,
+      }}
+    >
+      <Tab.Screen name="HomeScreen" component={HomeScreen} />
+      <Tab.Screen name="FeedScreen" component={FeedScreen} />
+      <Tab.Screen name="GameRoomScreen" component={GameRoomScreen} />
+      <Tab.Screen name="FanPediaScreen" component={FanPediaScreen} />
+      <Tab.Screen name="TeamPediaScreen" component={TeamPediaScreen} />
+      <Tab.Screen name="UserPediaScreen" component={UserPediaScreen} />
+      <Tab.Screen name="FanithScreen" component={FanithScreen} />
+    </Tab.Navigator>
+  );
 }
 
 const styles = StyleSheet.create({});

@@ -10,59 +10,57 @@ import HomeFeedCard, { FeedItem } from './HomeFeedCard';
 import { hotFeedData } from '@/utils/content.utils';
 
 const HotFeedComponent = () => {
-    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-    const ref = useRef<ICarouselInstance>(null);
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const ref = useRef<ICarouselInstance>(null);
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.title}>What’s Hot In The Feed</Text>
-            <View style={{ alignItems: 'center' }}>
-                <Carousel
-                    loop
-                    width={width}
-                    height={150}
-                    autoPlay
-                    autoPlayInterval={2500}
-                    data={hotFeedData}
-                    ref={ref}
-                    scrollAnimationDuration={1000}
-                    renderItem={({ item }) => (
-                        <HomeFeedCard item={item} onPress={() => console.log(item.id)} />
-                    )}
-                    mode="parallax"
-                    modeConfig={{
-                        parallaxScrollingScale: 0.9,
-                        parallaxScrollingOffset: 110,
-                        parallaxAdjacentItemScale: 0.6,
-                    }}
-                    vertical={false}
-
-                    onConfigurePanGesture={(g) => {
-                        "worklet"
-                        g.activeOffsetY([-999999, 999999])
-                        g.activeOffsetX([-20, 20])
-                    }}
-                />
-
-            </View>
-        </View>
-    );
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>What’s Hot In The Feed</Text>
+      <View style={{ alignItems: 'center' }}>
+        <Carousel
+          loop
+          width={width}
+          height={150}
+          autoPlay
+          autoPlayInterval={2500}
+          data={hotFeedData}
+          ref={ref}
+          scrollAnimationDuration={1000}
+          renderItem={({ item }) => (
+            <HomeFeedCard item={item} onPress={() => console.log(item.id)} />
+          )}
+          mode="parallax"
+          modeConfig={{
+            parallaxScrollingScale: 0.9,
+            parallaxScrollingOffset: 110,
+            parallaxAdjacentItemScale: 0.6,
+          }}
+          vertical={false}
+          onConfigurePanGesture={g => {
+            'worklet';
+            g.activeOffsetY([-999999, 999999]);
+            g.activeOffsetX([-20, 20]);
+          }}
+        />
+      </View>
+    </View>
+  );
 };
 
 export default HotFeedComponent;
 
 const createStyle = (themeColor: themeType) =>
-    StyleSheet.create({
-        container: {
-            marginVertical: 5,
-            width: width
-        },
-        title: {
-            fontSize: 18,
-            fontFamily: fontFamily.boldfont,
-            color: themeColor.text,
-            marginBottom: 5,
-            paddingHorizontal: 20,
-        },
-    });
+  StyleSheet.create({
+    container: {
+      marginVertical: 5,
+      width: width,
+    },
+    title: {
+      fontSize: 18,
+      fontFamily: fontFamily.boldfont,
+      color: themeColor.text,
+      marginBottom: 5,
+      paddingHorizontal: 20,
+    },
+  });

@@ -1,5 +1,3 @@
-// src/screens/teamPedia/TeamPediaPointTableScreen.tsx
-
 import React, { useMemo } from 'react';
 import { View, FlatList, Text, StyleSheet } from 'react-native';
 import { useSelector } from 'react-redux';
@@ -9,13 +7,9 @@ import { teamPointTableData } from '@/utils/content.utils';
 import TeamPointRow from '@/components/layout/teamPediaComponent/TeamPointRow';
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
-interface TeamPediaPointTableScreenProps {
-  navigation?: any;
-}
+import { navigate } from '@/utils/navigation.utils';
 
-const TeamPediaPointTableScreen = ({
-  navigation,
-}: TeamPediaPointTableScreenProps) => {
+const TeamPediaPointTableScreen = () => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -42,7 +36,14 @@ const TeamPediaPointTableScreen = ({
             <Text style={styles.headerText}>Pts</Text>
           </View>
         }
-        renderItem={({ item }) => <TeamPointRow item={item} />}
+        renderItem={({ item }) => (
+          <TeamPointRow
+            item={item}
+            onPress={() => {
+              navigate('TeamPediaDetailScreen', { teamId: item.id });
+            }}
+          />
+        )}
       />
     </View>
   );
