@@ -129,7 +129,7 @@ const createStyle = (themeColor: themeType) =>
     rightSection: {
       flex: 1,
       marginLeft: 15,
-      paddingTop: 50,
+      paddingTop: 60,
       alignItems: 'center',
     },
     /* Stats */

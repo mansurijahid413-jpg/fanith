@@ -31,6 +31,7 @@ export type TMainStack = {
   TeamPediaPointTableScreen: undefined;
   TeamPediaDetailScreen: { teamId: string };
   ProfileDetailScreen: undefined;
+  ProfileEngagement: undefined;
 };
 
 export type TAuthStack = {
@@ -91,4 +92,8 @@ export type TTeamPediaDetailScreenStackProps = StackScreenProps<
 export type TProfileDetailScreenStackProps = StackScreenProps<
   TMainStack,
   'ProfileDetailScreen'
+>;
+export type TProfileEngagementStackProps = StackScreenProps<
+  TMainStack,
+  'ProfileEngagement'
 >;

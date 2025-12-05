@@ -792,3 +792,38 @@ export const staticUserdata = {
   posts: '27',
   iAmFan: '200',
 };
+
+export interface PointsCategoryItem {
+  id: string;
+  title: string;
+  description: string;
+  points: number;
+  color: string;
+}
+
+export const fanithPointsData = {
+  totalPoints: 1450,
+  categories: [
+    {
+      id: 'engagement',
+      title: 'Engagement',
+      description: 'Likes, comments, posts.',
+      points: 750,
+      color: '#9E1D1D',
+    },
+    {
+      id: 'streaks',
+      title: 'Streaks',
+      description: 'Login & activity streaks.',
+      points: 450,
+      color: '#3B82F6',
+    },
+    {
+      id: 'fanpedia',
+      title: 'FanPedia',
+      description: 'Edits and contributions.',
+      points: 250,
+      color: '#FACC15',
+    },
+  ] as PointsCategoryItem[],
+};

@@ -1,16 +1,103 @@
-import { StyleSheet, Text, View } from 'react-native';
-import React, { useState } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Animated,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
+import React, { useState, useRef, useCallback, memo } from 'react';
 import { TProfileDetailScreenStackProps } from '@/interface/navigation.type';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { useMemo } from 'react';
 import { RootState } from '@/store';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import ProfileDetailHeader from '@/components/layout/profileCopmponent/ProfileDetailHeader';
 import { staticUserdata } from '@/utils/content.utils';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
+import ProfileFanithComponent from '@/components/layout/profileCopmponent/ProfileFanithComponent';
+import CustomButton from '@/components/buttons/CustomButton';
+import { fontFamily } from '@/utils/fontIcon.utils';
+import { BackArrow } from '@/assets/svg/AuthSvg';
+
 const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
+const STICKY_HEADER_THRESHOLD = 290;
+
+const StickyHeader = memo(({ 
+  themeColor, 
+  navigation, 
+  staticUserdata,
+  styles 
+}: any) => (
+  <Animated.View style={styles.stickyHeader}>
+    <View style={styles.stickyHeaderContent}>
+      <View style={styles.stickyLeftSection}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={{ marginRight: 10 }}
+          activeOpacity={0.7}
+        >
+          <BackArrow fill={themeColor.text} />
+        </TouchableOpacity>
+        <View style={styles.stickyProfileImageWrapper}>
+          <Image
+            source={staticUserdata.teamLogo}
+            style={styles.stickyProfileImage}
+            resizeMode="cover"
+          />
+        </View>
+        <View style={styles.stickyNameWrapper}>
+          <Text style={styles.stickyNameText} numberOfLines={1}>
+            {staticUserdata.teamName}
+          </Text>
+          <Text style={styles.stickyUsernameText} numberOfLines={1}>
+            {staticUserdata.status}
+          </Text>
+        </View>
+      </View>
+      <CustomButton
+        title="Message"
+        mainStyle={styles.stickyMessageButton}
+        textStyle={styles.stickyMessageButtonText}
+        onPress={() => {}}
+      />
+    </View>
+  </Animated.View>
+));
+
+StickyHeader.displayName = 'StickyHeader';
+
+// Memoized Sticky Tabs Component
+const StickyTabs = memo(({ 
+  activeTab, 
+  setActiveTab, 
+  tabsArray, 
+  styles 
+}: any) => (
+  <Animated.View style={styles.stickyTabs}>
+    <CustomTopTabs
+      tabs={tabsArray}
+      activeIndex={activeTab}
+      onTabChange={setActiveTab}
+    />
+  </Animated.View>
+));
+
+StickyTabs.displayName = 'StickyTabs';
+
+// Memoized Tab Content Component
+const TabContent = memo(({ activeTab, themeColor }: any) => {
+  if (activeTab === 0) return <ProfileFanithComponent />;
+  if (activeTab === 1) return <Text style={{ color: themeColor.text }}>FEED</Text>;
+  if (activeTab === 2) return <Text style={{ color: themeColor.text }}>STATS</Text>;
+  return null;
+});
+
+TabContent.displayName = 'TabContent';
 
 const ProfileDetailScreen = ({
   navigation,
@@ -18,8 +105,35 @@ const ProfileDetailScreen = ({
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
-  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const insets = useSafeAreaInsets();
+  const styles = useMemo(
+    () => createStyle(themeColor, insets.top),
+    [themeColor, insets.top],
+  );
   const [activeTab, setActiveTab] = useState(0);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [showStickyHeader, setShowStickyHeader] = useState(false);
+
+  // Memoize callback to prevent recreation
+  const handleTabChange = useCallback((index: number) => {
+    setActiveTab(index);
+  }, []);
+
+  // Optimized scroll handler
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    {
+      useNativeDriver: false,
+      listener: (event: any) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        const shouldShowSticky = offsetY > STICKY_HEADER_THRESHOLD;
+        
+        if (shouldShowSticky !== showStickyHeader) {
+          setShowStickyHeader(shouldShowSticky);
+        }
+      },
+    },
+  );
 
   return (
     <SafeAreaWrapper
@@ -33,24 +147,152 @@ const ProfileDetailScreen = ({
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
       />
-      <ProfileDetailHeader item={staticUserdata} />
-      <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} />
-      {activeTab === 0 && (
-        <Text style={{ color: themeColor.text }}>FANITH</Text>
+      
+      {/* Sticky Header */}
+      {showStickyHeader && (
+        <StickyHeader
+          themeColor={themeColor}
+          navigation={navigation}
+          staticUserdata={staticUserdata}
+          styles={styles}
+        />
       )}
-      {activeTab === 1 && <Text style={{ color: themeColor.text }}>FEED</Text>}
-      {activeTab === 2 && <Text style={{ color: themeColor.text }}>STATS</Text>}
+      
+      {/* Sticky Tabs */}
+      {showStickyHeader && (
+        <StickyTabs
+          activeTab={activeTab}
+          setActiveTab={handleTabChange}
+          tabsArray={tabsArray}
+          styles={styles}
+        />
+      )}
+      
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[
+          styles.contentContainer,
+          showStickyHeader && styles.contentContainerWithSticky,
+        ]}
+        showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={10}
+        updateCellsBatchingPeriod={50}
+        initialNumToRender={10}
+        windowSize={21}
+      >
+        <ProfileDetailHeader item={staticUserdata} />
+        {!showStickyHeader && (
+          <CustomTopTabs
+            tabs={tabsArray}
+            activeIndex={activeTab}
+            onTabChange={handleTabChange}
+          />
+        )}
+        <TabContent activeTab={activeTab} themeColor={themeColor} />
+      </ScrollView>
     </SafeAreaWrapper>
   );
 };
 
 export default ProfileDetailScreen;
 
-const createStyle = (themeColor: themeType) =>
+const createStyle = (themeColor: themeType, safeAreaTop: number) =>
   StyleSheet.create({
     mainContainer: {
       flex: 1,
       backgroundColor: themeColor.primary,
       rowGap: 10,
+    },
+    container: {
+      flex: 1,
+      backgroundColor: themeColor.primary,
+    },
+    contentContainer: {
+      paddingVertical: 16,
+      paddingTop: 20,
+    },
+    contentContainerWithSticky: {
+      paddingTop: 0,
+    },
+    stickyHeader: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 1000,
+      backgroundColor: themeColor.primary,
+      paddingVertical: 12,
+      paddingHorizontal: 15,
+      elevation: 4,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 3,
+    },
+    stickyTabs: {
+      position: 'absolute',
+      top: safeAreaTop + 84,
+      left: 0,
+      right: 0,
+      zIndex: 999,
+      backgroundColor: themeColor.primary,
+      elevation: 3,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.08,
+      shadowRadius: 2,
+    },
+    stickyHeaderContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    stickyLeftSection: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+    },
+    stickyProfileImageWrapper: {
+      width: 50,
+      height: 50,
+      borderRadius: 25,
+      overflow: 'hidden',
+      borderWidth: 2,
+      borderColor: themeColor.text,
+      backgroundColor: themeColor.primary,
+      marginRight: 12,
+    },
+    stickyProfileImage: {
+      width: '100%',
+      height: '100%',
+    },
+    stickyNameWrapper: {
+      flex: 1,
+      marginRight: 10,
+    },
+    stickyNameText: {
+      fontSize: 16,
+      fontFamily: fontFamily.mediumfont,
+      color: themeColor.text,
+      marginBottom: 2,
+    },
+    stickyUsernameText: {
+      fontSize: 12,
+      fontFamily: fontFamily.normalfont,
+      color: themeColor.lightBlack,
+    },
+    stickyMessageButton: {
+      height: 40,
+      borderRadius: 10,
+      paddingHorizontal: 20,
+      minWidth: 100,
+    },
+    stickyMessageButtonText: {
+      fontSize: 14,
+      fontFamily: fontFamily.mediumfont,
+      color: themeColor.white,
     },
   });
