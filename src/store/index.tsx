@@ -13,10 +13,12 @@ import {
 import { AuthManager } from './AuthSlice';
 import { ThemeManager } from './ThemeSlice';
 import { baseApi } from '../service/rtkQuery/baseApi';
+import ConfigSlice from './ConfigSlice';
 
 const rootReducer = combineReducers({
   AuthManager,
   ThemeManager,
+  ConfigSlice,
   [baseApi.reducerPath]: baseApi.reducer,
 });
 

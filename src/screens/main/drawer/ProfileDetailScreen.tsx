@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import { TProfileDetailScreenStackProps } from '@/interface/navigation.type';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
@@ -8,7 +8,9 @@ import { RootState } from '@/store';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import ProfileDetailHeader from '@/components/layout/profileCopmponent/ProfileDetailHeader';
-import { staticUserdata, teamDetailData } from '@/utils/content.utils';
+import { staticUserdata } from '@/utils/content.utils';
+import CustomTopTabs from '@/components/headers/CustomTopTabs';
+const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 
 const ProfileDetailScreen = ({
   navigation,
@@ -17,6 +19,8 @@ const ProfileDetailScreen = ({
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const [activeTab, setActiveTab] = useState(0);
+
   return (
     <SafeAreaWrapper
       useSafeArea
@@ -30,6 +34,12 @@ const ProfileDetailScreen = ({
         titleStyle={{ textAlign: 'left' }}
       />
       <ProfileDetailHeader item={staticUserdata} />
+      <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} />
+      {activeTab === 0 && (
+        <Text style={{ color: themeColor.text }}>FANITH</Text>
+      )}
+      {activeTab === 1 && <Text style={{ color: themeColor.text }}>FEED</Text>}
+      {activeTab === 2 && <Text style={{ color: themeColor.text }}>STATS</Text>}
     </SafeAreaWrapper>
   );
 };

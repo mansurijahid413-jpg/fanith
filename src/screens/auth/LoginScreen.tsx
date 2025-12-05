@@ -26,6 +26,7 @@ import { setUserData } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { hideLoading, showLoading } from '@/store/ConfigSlice';
 
 const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -45,6 +46,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     };
 
     try {
+      dispatch(showLoading());
       console.log('payload login ----->', payload);
 
       const res = await loginMutation(payload).unwrap();
@@ -76,6 +78,8 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
       }
 
       setFieldError('identifier', error?.data?.message || 'Login failed');
+    } finally {
+      dispatch(hideLoading());
     }
   };
 
@@ -173,7 +177,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                   borderRadius: 20,
                   marginTop: 10,
                 }}
-                loading={loginres.isLoading}
+                // loading={loginres.isLoading}
               />
 
               {/* Sign Up Link */}

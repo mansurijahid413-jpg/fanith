@@ -13,10 +13,12 @@ import { getAsyncStorage } from '../utils/helper.utils';
 import { ASYNC_KEYS } from '../utils/content.utils';
 import { useSelector } from 'react-redux';
 import { RootState } from '../store';
+import Loading from '@/components/layout/Loading';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
 export default function Application() {
+  const { isLoading } = useSelector((state: RootState) => state.ConfigSlice);
   const { profilePhotoSkipped, user } = useSelector(
     (state: RootState) => state.AuthManager,
   );
@@ -40,7 +42,7 @@ export default function Application() {
           navigateAndSimpleReset('MainStack');
         }
       } else {
-        navigateAndSimpleReset('AuthStack');
+        navigateAndSimpleReset('MainStack');
       }
     };
     checkToken();
@@ -48,6 +50,7 @@ export default function Application() {
 
   return (
     <>
+      {isLoading && <Loading />}
       <NavigationContainer ref={navigationRef}>
         <RootNavigator.Navigator screenOptions={{ headerShown: false }}>
           {/* <RootNavigator.Screen component={SplashScreen} name="SplashScreen" /> */}

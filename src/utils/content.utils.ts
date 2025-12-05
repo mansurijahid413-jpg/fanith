@@ -568,7 +568,6 @@ export const fanTribeTabBoardData = [
     teamShort: 'CSK',
     teamFull: 'Chennai Super Kings',
     logo: IMAGES.mi,
-
     pts: 36,
   },
   {
@@ -577,7 +576,6 @@ export const fanTribeTabBoardData = [
     teamShort: 'RCB',
     teamFull: 'Royal Challengers Bengaluru',
     logo: IMAGES.rcb,
-
     pts: 36,
   },
   {
@@ -586,7 +584,6 @@ export const fanTribeTabBoardData = [
     teamShort: 'DC',
     teamFull: 'Delhi Capitals',
     logo: IMAGES.mi,
-
     pts: 36,
   },
   {
@@ -595,7 +592,6 @@ export const fanTribeTabBoardData = [
     teamShort: 'KKR',
     teamFull: 'Kolkata Knight Riders',
     logo: IMAGES.rcb,
-
     pts: 36,
   },
   {
@@ -604,8 +600,100 @@ export const fanTribeTabBoardData = [
     teamShort: 'CSK',
     teamFull: 'Chennai Super Kings',
     logo: IMAGES.mi,
-
     pts: 36,
+  },
+];
+
+export const playerPediaBoardData = [
+  {
+    id: '1',
+    rank: 1,
+    name: 'Virat Kohli',
+    team: 'RCB',
+    points: 480,
+    image: IMAGES.viratKohliImg,
+    position: 'Batsman',
+  },
+  {
+    id: '2',
+    rank: 2,
+    name: 'MS Dhoni',
+    team: 'CSK',
+    points: 450,
+    image: IMAGES.normalUser,
+    position: 'Wicket Keeper',
+  },
+  {
+    id: '3',
+    rank: 3,
+    name: 'Rohit Sharma',
+    team: 'MI',
+    points: 440,
+    image: IMAGES.viratKohliImg,
+    position: 'Batsman',
+  },
+  {
+    id: '4',
+    rank: 4,
+    name: 'Hardik Pandya',
+    team: 'GT',
+    points: 410,
+    image: IMAGES.normalUser,
+    position: 'All Rounder',
+  },
+  {
+    id: '5',
+    rank: 5,
+    name: 'KL Rahul',
+    team: 'LSG',
+    points: 400,
+    image: IMAGES.viratKohliImg,
+    position: 'Batsman',
+  },
+  {
+    id: '6',
+    rank: 6,
+    name: 'Jasprit Bumrah',
+    team: 'MI',
+    points: 390,
+    image: IMAGES.normalUser,
+    position: 'Bowler',
+  },
+  {
+    id: '7',
+    rank: 7,
+    name: 'Rishabh Pant',
+    team: 'DC',
+    points: 375,
+    image: IMAGES.viratKohliImg,
+    position: 'Wicket Keeper',
+  },
+  {
+    id: '8',
+    rank: 8,
+    name: 'Andre Russell',
+    team: 'KKR',
+    points: 370,
+    image: IMAGES.normalUser,
+    position: 'All Rounder',
+  },
+  {
+    id: '9',
+    rank: 9,
+    name: 'Faf du Plessis',
+    team: 'RCB',
+    points: 350,
+    image: IMAGES.normalUser,
+    position: 'Batsman',
+  },
+  {
+    id: '10',
+    rank: 10,
+    name: 'Shubman Gill',
+    team: 'GT',
+    points: 340,
+    image: IMAGES.normalUser,
+    position: 'Batsman',
   },
 ];
 

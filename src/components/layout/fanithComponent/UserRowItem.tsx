@@ -7,11 +7,11 @@ import { fontSizes, width } from '@/utils/helper.utils';
 
 interface UserRowItemProps {
   item: {
-    id: string;
-    name: string;
-    points: string;
-    rank: number;
-    image: any;
+    id?: string;
+    name?: string;
+    points?: string;
+    rank?: number;
+    image?: any;
   };
   isCurrentUser?: boolean;
 }
