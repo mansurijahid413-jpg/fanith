@@ -7,6 +7,7 @@ import TeamPediaPointTableScreen from '@/screens/main/TeamPideaAcreens/TeamPedia
 import TeamPediaDetailScreen from '@/screens/main/TeamPideaAcreens/TeamPediaDetailScreen';
 import ProfileDetailScreen from '@/screens/main/drawer/ProfileDetailScreen';
 import ProfileEngagement from '@/screens/main/drawer/profileScreens/ProfileEngagement';
+import SettingScreen from '@/screens/main/drawer/profileScreens/SettingScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -35,6 +36,7 @@ export default function MainStack() {
         component={ProfileEngagement}
         name="ProfileEngagement"
       />
+      <MainNavigator.Screen component={SettingScreen} name="SettingScreen" />
     </MainNavigator.Navigator>
   );
 }

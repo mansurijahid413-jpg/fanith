@@ -12,6 +12,7 @@ import {
   MessageIcon,
 } from '@/assets/svg/DrawerIcon';
 import { FeedIcon } from '@/assets/svg/MainSvg';
+import { SING_SCREEN_SVG } from '@/assets/svg/SettingScreenSvg';
 
 export const ASYNC_KEYS = Object.freeze({
   ACCESS_TOKEN: 'ACCESS_TOKEN',
@@ -799,6 +800,7 @@ export interface PointsCategoryItem {
   description: string;
   points: number;
   color: string;
+  navigation: string;
 }
 
 export const fanithPointsData = {
@@ -810,6 +812,7 @@ export const fanithPointsData = {
       description: 'Likes, comments, posts.',
       points: 750,
       color: '#9E1D1D',
+      navigation: 'ProfileEngagement',
     },
     {
       id: 'streaks',
@@ -817,6 +820,7 @@ export const fanithPointsData = {
       description: 'Login & activity streaks.',
       points: 450,
       color: '#3B82F6',
+      navigation: 'ProfileEngagement',
     },
     {
       id: 'fanpedia',
@@ -824,6 +828,215 @@ export const fanithPointsData = {
       description: 'Edits and contributions.',
       points: 250,
       color: '#FACC15',
+      navigation: 'ProfileEngagement',
     },
   ] as PointsCategoryItem[],
 };
+
+// Profile Engagement Screen Data
+export interface BadgeItem {
+  id: string;
+  badgeText: string;
+}
+
+export interface ProgressBarData {
+  userName: string;
+  userImage: any;
+  level: string;
+  currentPoints: number;
+  nextLevelPoints: number;
+}
+
+export interface PointBreakdownItem {
+  id: string;
+  title: string;
+  points: number;
+}
+
+export interface RankingUser {
+  id: string;
+  rank: number;
+  name: string;
+  points: number;
+  image: any;
+  isCurrentUser?: boolean;
+}
+
+export const engagementBadgesData: BadgeItem[] = [
+  {
+    id: '1',
+    badgeText: 'Badge 1',
+  },
+  {
+    id: '2',
+    badgeText: 'Badge 2',
+  },
+  {
+    id: '3',
+    badgeText: 'Badge 3',
+  },
+  {
+    id: '4',
+    badgeText: 'Badge 4',
+  },
+];
+
+export const engagementProgressData: ProgressBarData = {
+  userName: 'Alex_madison',
+  userImage: IMAGES.normalUser,
+  level: 'Level 5 Fan',
+  currentPoints: 2500,
+  nextLevelPoints: 3000,
+};
+
+export const engagementPointsBreakdownData: PointBreakdownItem[] = [
+  {
+    id: '1',
+    title: 'Friend Referrals',
+    points: 36,
+  },
+  {
+    id: '2',
+    title: 'Trivia Wins',
+    points: 36,
+  },
+  {
+    id: '3',
+    title: 'Match Wins',
+    points: 36,
+  },
+  {
+    id: '4',
+    title: 'Friend Referrals',
+    points: 36,
+  },
+];
+
+export const engagementRankingData: RankingUser[] = [
+  {
+    id: '1',
+    rank: 1234,
+    name: 'Marsha Fisher',
+    points: 12000,
+    image: IMAGES.normalUser,
+  },
+  {
+    id: '2',
+    rank: 1235,
+    name: 'Tamara Schmidt',
+    points: 11500,
+    image: IMAGES.normalUser,
+  },
+  {
+    id: '3',
+    rank: 1236,
+    name: 'You',
+    points: 11000,
+    image: IMAGES.normalUser,
+    isCurrentUser: true,
+  },
+  {
+    id: '4',
+    rank: 1237,
+    name: 'Becky Bartell',
+    points: 10000,
+    image: IMAGES.normalUser,
+  },
+];
+
+// Settings Screen Data
+export interface SettingItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  rightText?: string;
+  onPress?: () => void;
+  icon?: any;
+}
+
+export interface SettingSection {
+  id: string;
+  sectionTitle: string;
+  data: SettingItem[];
+}
+
+export const settingsData: SettingSection[] = [
+  {
+    id: 'personalization',
+    sectionTitle: 'Personalization',
+    data: [
+      {
+        id: 'personalization-option',
+        title: 'Personalization option',
+        icon: SING_SCREEN_SVG.persnalizationIcon,
+      },
+    ],
+  },
+  {
+    id: 'referral',
+    sectionTitle: 'Referral',
+    data: [
+      {
+        id: 'referral-code',
+        title: 'Referral Code',
+        subtitle: 'ALEXD-2834',
+        rightText: 'Share',
+        icon: SING_SCREEN_SVG.RafferarlIcon,
+      },
+      {
+        id: 'successful-referral',
+        title: 'Successful Referral',
+        rightText: '5',
+        icon: SING_SCREEN_SVG.SuccessRafferal,
+      },
+    ],
+  },
+  {
+    id: 'account',
+    sectionTitle: 'Account',
+    data: [
+      {
+        id: 'update-profile',
+        title: 'Update Profile',
+        icon: SING_SCREEN_SVG.ProfileUpdate,
+      },
+      {
+        id: 'change-password',
+        title: 'Change Password',
+        icon: SING_SCREEN_SVG.ChangePassword,
+      },
+    ],
+  },
+  {
+    id: 'notification',
+    sectionTitle: 'Notification',
+    data: [
+      {
+        id: 'notifications-setting',
+        title: 'Notifications Setting',
+        icon: SING_SCREEN_SVG.notificationIcon,
+      },
+    ],
+  },
+  {
+    id: 'help-support',
+    sectionTitle: 'Help & Support',
+    data: [
+      {
+        id: 'help-centre',
+        title: 'Help Centre',
+        icon: SING_SCREEN_SVG.helpCenterIcon,
+      },
+      {
+        id: 'terms-service',
+        title: 'Terms & Service',
+        icon: SING_SCREEN_SVG.TermsAndService,
+      },
+      {
+        id: 'privacy-policy',
+        title: 'Privacy Policy',
+        icon: SING_SCREEN_SVG.privacyPolicyIcon,
+      },
+    ],
+  },
+];

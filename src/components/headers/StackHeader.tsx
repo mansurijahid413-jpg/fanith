@@ -1,11 +1,11 @@
 import {
-    StyleSheet,
-    Text,
-    View,
-    TouchableOpacity,
-    StyleProp,
-    ViewStyle,
-    TextStyle,
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  StyleProp,
+  ViewStyle,
+  TextStyle,
 } from 'react-native';
 import React, { useMemo } from 'react';
 import { navigateBack } from '@/utils/navigation.utils';
@@ -16,64 +16,113 @@ import { BackArrow } from '@/assets/svg/AuthSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
 interface StackHeaderProps {
-    title: string;
-    onBackPress?: () => void;
-    titleColor?: string;
-    style?: StyleProp<ViewStyle>;
-    titleStyle?: TextStyle;
-    showBackIcon?: boolean;
+  title: string;
+  secondaryText?: string; // ✅ Right side text
+  onBackPress?: () => void;
+  onRightIconPress?: () => void; // ✅ Right icon press
+  titleColor?: string;
+  style?: StyleProp<ViewStyle>;
+  titleStyle?: TextStyle;
+  secondaryTextStyle?: TextStyle;
+  showBackIcon?: boolean;
+  RightIcon?: React.ReactNode; // ✅ Right side icon
 }
 
 export default function StackHeader({
-    title,
-    onBackPress,
-    titleColor = '#333',
-    style,
-    titleStyle,
-    showBackIcon = true,
+  title,
+  secondaryText,
+  onBackPress,
+  onRightIconPress,
+  titleColor = '#333',
+  style,
+  titleStyle,
+  secondaryTextStyle,
+  showBackIcon = true,
+  RightIcon,
 }: StackHeaderProps) {
-    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-    return (
-        <View style={[styles.headerContainer, style]}>
-            {showBackIcon && (
-                <TouchableOpacity
-                    onPress={onBackPress ? onBackPress : () => navigateBack()}
-                    style={styles.backButton}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                >
-                    <BackArrow fill={themeColor.text} />
-                </TouchableOpacity>
-            )}
-            <Text style={[styles.title, titleStyle, { color: titleColor }]}>
-                {title}
-            </Text>
-            {showBackIcon && <View style={styles.rightSpace} />}
-        </View>
-    );
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  return (
+    <View style={[styles.headerContainer, style]}>
+      {/* ✅ DEFAULT BACK ICON (LEFT) */}
+      {showBackIcon && (
+        <TouchableOpacity
+          onPress={onBackPress ? onBackPress : () => navigateBack()}
+          style={styles.backButton}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <BackArrow fill={themeColor.text} />
+        </TouchableOpacity>
+      )}
+
+      {/* ✅ TITLE (LEFT) */}
+      <Text
+        numberOfLines={1}
+        style={[styles.title, titleStyle, { color: titleColor }]}
+      >
+        {title}
+      </Text>
+
+      {/* ✅ SECONDARY TEXT (RIGHT, BEFORE ICON) */}
+      {secondaryText && (
+        <Text
+          numberOfLines={1}
+          style={[styles.secondaryText, secondaryTextStyle]}
+        >
+          {secondaryText}
+        </Text>
+      )}
+
+      {/* ✅ RIGHT ICON */}
+      {RightIcon && (
+        <TouchableOpacity
+          onPress={onRightIconPress}
+          style={styles.rightButton}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          {RightIcon}
+        </TouchableOpacity>
+      )}
+    </View>
+  );
 }
 
 const createStyle = (themeColor: themeType) =>
-    StyleSheet.create({
-        headerContainer: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            height: 56,
-            paddingHorizontal: 8,
-        },
-        backButton: {
-            width: 40,
-            justifyContent: 'center',
-            alignItems: 'flex-start',
-        },
-        title: {
-            flex: 1,
-            fontSize: 20,
-            fontFamily: fontFamily.boldfont,
-            color: themeColor.text,
-            textAlign: 'center',
-        },
-        rightSpace: {
-            width: 40,
-        },
-    });
+  StyleSheet.create({
+    headerContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      height: 56,
+      paddingHorizontal: 8,
+      backgroundColor: themeColor.primary,
+    },
+
+    backButton: {
+      width: 40,
+      justifyContent: 'center',
+      alignItems: 'flex-start',
+      marginRight: 6,
+    },
+
+    title: {
+      flex: 1, // ✅ Pushes right content to the end
+      fontSize: 20,
+      fontFamily: fontFamily.boldfont,
+      textAlign: 'left',
+    },
+
+    secondaryText: {
+      fontSize: 14,
+      fontFamily: fontFamily.normalfont,
+      textAlign: 'right',
+      opacity: 0.8,
+      marginRight: 8,
+    },
+
+    rightButton: {
+      width: 40,
+      justifyContent: 'center',
+      alignItems: 'flex-end',
+    },
+  });

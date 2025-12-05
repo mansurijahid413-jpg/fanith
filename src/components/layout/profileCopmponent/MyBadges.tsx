@@ -1,0 +1,77 @@
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import { themeType } from '@/interface/theme.type';
+import { fontFamily } from '@/utils/fontIcon.utils';
+import { BadgeItem } from '@/utils/content.utils';
+
+interface MyBadgesProps {
+  badges: BadgeItem[];
+}
+
+const MyBadges = ({ badges }: MyBadgesProps) => {
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = createStyle(themeColor);
+
+  const renderBadgeItem = ({ item }: { item: BadgeItem }) => (
+    <View style={styles.badgeContainer}>
+      <View style={styles.badgeCircle}>
+        <Text style={styles.badgeText}>{item.badgeText}</Text>
+      </View>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>My Badges</Text>
+      <FlatList
+        data={badges}
+        renderItem={renderBadgeItem}
+        keyExtractor={item => item.id}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.listContainer}
+      />
+    </View>
+  );
+};
+
+export default MyBadges;
+
+const createStyle = (themeColor: themeType) =>
+  StyleSheet.create({
+    container: {
+      marginTop: 20,
+    },
+    title: {
+      fontSize: 18,
+      fontFamily: fontFamily.mediumfont,
+      color: themeColor.text,
+      marginBottom: 15,
+      paddingHorizontal: 15,
+    },
+    listContainer: {
+      paddingHorizontal: 15,
+      gap: 15,
+    },
+    badgeContainer: {
+      alignItems: 'center',
+    },
+    badgeCircle: {
+      width: 70,
+      height: 70,
+      borderRadius: 35,
+      backgroundColor: themeColor.secondery,
+      justifyContent: 'center',
+      alignItems: 'center',
+      borderWidth: 2,
+      borderColor: themeColor.lightBlack,
+    },
+    badgeText: {
+      fontSize: 12,
+      fontFamily: fontFamily.normalfont,
+      color: themeColor.text,
+      textAlign: 'center',
+    },
+  });

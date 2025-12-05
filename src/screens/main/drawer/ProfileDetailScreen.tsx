@@ -23,77 +23,74 @@ import ProfileFanithComponent from '@/components/layout/profileCopmponent/Profil
 import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { BackArrow } from '@/assets/svg/AuthSvg';
+import { SettingIcon } from '@/assets/svg/DrawerIcon';
 
 const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
-const StickyHeader = memo(({ 
-  themeColor, 
-  navigation, 
-  staticUserdata,
-  styles 
-}: any) => (
-  <Animated.View style={styles.stickyHeader}>
-    <View style={styles.stickyHeaderContent}>
-      <View style={styles.stickyLeftSection}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={{ marginRight: 10 }}
-          activeOpacity={0.7}
-        >
-          <BackArrow fill={themeColor.text} />
-        </TouchableOpacity>
-        <View style={styles.stickyProfileImageWrapper}>
-          <Image
-            source={staticUserdata.teamLogo}
-            style={styles.stickyProfileImage}
-            resizeMode="cover"
-          />
+const StickyHeader = memo(
+  ({ themeColor, navigation, staticUserdata, styles }: any) => (
+    <Animated.View style={styles.stickyHeader}>
+      <View style={styles.stickyHeaderContent}>
+        <View style={styles.stickyLeftSection}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={{ marginRight: 10 }}
+            activeOpacity={0.7}
+          >
+            <BackArrow fill={themeColor.text} />
+          </TouchableOpacity>
+          <View style={styles.stickyProfileImageWrapper}>
+            <Image
+              source={staticUserdata.teamLogo}
+              style={styles.stickyProfileImage}
+              resizeMode="cover"
+            />
+          </View>
+          <View style={styles.stickyNameWrapper}>
+            <Text style={styles.stickyNameText} numberOfLines={1}>
+              {staticUserdata.teamName}
+            </Text>
+            <Text style={styles.stickyUsernameText} numberOfLines={1}>
+              {staticUserdata.status}
+            </Text>
+          </View>
         </View>
-        <View style={styles.stickyNameWrapper}>
-          <Text style={styles.stickyNameText} numberOfLines={1}>
-            {staticUserdata.teamName}
-          </Text>
-          <Text style={styles.stickyUsernameText} numberOfLines={1}>
-            {staticUserdata.status}
-          </Text>
-        </View>
+        <CustomButton
+          title="Message"
+          mainStyle={styles.stickyMessageButton}
+          textStyle={styles.stickyMessageButtonText}
+          onPress={() => {}}
+        />
       </View>
-      <CustomButton
-        title="Message"
-        mainStyle={styles.stickyMessageButton}
-        textStyle={styles.stickyMessageButtonText}
-        onPress={() => {}}
-      />
-    </View>
-  </Animated.View>
-));
+    </Animated.View>
+  ),
+);
 
 StickyHeader.displayName = 'StickyHeader';
 
 // Memoized Sticky Tabs Component
-const StickyTabs = memo(({ 
-  activeTab, 
-  setActiveTab, 
-  tabsArray, 
-  styles 
-}: any) => (
-  <Animated.View style={styles.stickyTabs}>
-    <CustomTopTabs
-      tabs={tabsArray}
-      activeIndex={activeTab}
-      onTabChange={setActiveTab}
-    />
-  </Animated.View>
-));
+const StickyTabs = memo(
+  ({ activeTab, setActiveTab, tabsArray, styles }: any) => (
+    <Animated.View style={styles.stickyTabs}>
+      <CustomTopTabs
+        tabs={tabsArray}
+        activeIndex={activeTab}
+        onTabChange={setActiveTab}
+      />
+    </Animated.View>
+  ),
+);
 
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
 const TabContent = memo(({ activeTab, themeColor }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent />;
-  if (activeTab === 1) return <Text style={{ color: themeColor.text }}>FEED</Text>;
-  if (activeTab === 2) return <Text style={{ color: themeColor.text }}>STATS</Text>;
+  if (activeTab === 1)
+    return <Text style={{ color: themeColor.text }}>FEED</Text>;
+  if (activeTab === 2)
+    return <Text style={{ color: themeColor.text }}>STATS</Text>;
   return null;
 });
 
@@ -127,7 +124,7 @@ const ProfileDetailScreen = ({
       listener: (event: any) => {
         const offsetY = event.nativeEvent.contentOffset.y;
         const shouldShowSticky = offsetY > STICKY_HEADER_THRESHOLD;
-        
+
         if (shouldShowSticky !== showStickyHeader) {
           setShowStickyHeader(shouldShowSticky);
         }
@@ -146,8 +143,19 @@ const ProfileDetailScreen = ({
         title="My Profile"
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
+        RightIcon={
+          <SettingIcon
+            fill={themeColor.text}
+            width={24}
+            height={24}
+            stroke={themeColor.text}
+          />
+        }
+        onRightIconPress={() => {
+          navigation.navigate('SettingScreen');
+        }}
       />
-      
+
       {/* Sticky Header */}
       {showStickyHeader && (
         <StickyHeader
@@ -157,7 +165,7 @@ const ProfileDetailScreen = ({
           styles={styles}
         />
       )}
-      
+
       {/* Sticky Tabs */}
       {showStickyHeader && (
         <StickyTabs
@@ -167,7 +175,7 @@ const ProfileDetailScreen = ({
           styles={styles}
         />
       )}
-      
+
       <ScrollView
         style={styles.container}
         contentContainerStyle={[

@@ -7,6 +7,7 @@ import { PieChart } from 'react-native-gifted-charts';
 import { fontSizes } from '@/utils/helper.utils';
 import { fanithPointsData } from '@/utils/content.utils';
 import PointsCategoryRow from './PointsCategoryRow';
+import { navigate } from '@/utils/navigation.utils';
 
 const ProfileFanithComponent = () => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -21,8 +22,8 @@ const ProfileFanithComponent = () => {
     }));
   }, []);
 
-  const handleCategoryPress = (categoryId: string) => {
-    console.log('Navigate to:', categoryId);
+  const handleCategoryPress = (categoryId: string, navigation: string) => {
+    navigate(navigation);
   };
 
   return (
@@ -51,7 +52,9 @@ const ProfileFanithComponent = () => {
           <PointsCategoryRow
             key={category.id}
             item={category}
-            onPress={() => handleCategoryPress(category.id)}
+            onPress={() =>
+              handleCategoryPress(category.id, category.navigation)
+            }
           />
         ))}
       </View>
@@ -93,6 +96,6 @@ const createStyle = (themeColor: themeType) =>
     },
     categoriesContainer: {
       width: '100%',
-      paddingHorizontal: 30
+      paddingHorizontal: 30,
     },
   });
