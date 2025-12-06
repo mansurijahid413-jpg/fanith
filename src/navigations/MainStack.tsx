@@ -10,6 +10,7 @@ import ProfileEngagement from '@/screens/main/drawer/profileScreens/ProfileEngag
 import SettingScreen from '@/screens/main/drawer/profileScreens/SettingScreen';
 import Personalization from '@/screens/main/drawer/profileScreens/Personalization';
 import NotificationsSettingScreen from '@/screens/main/drawer/profileScreens/NotificationsSettingScreen';
+import UpdateProfileScreen from '@/screens/main/drawer/profileScreens/UpdateProfileScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -46,6 +47,10 @@ export default function MainStack() {
       <MainNavigator.Screen
         component={NotificationsSettingScreen}
         name="NotificationsSettingScreen"
+      />
+      <MainNavigator.Screen
+        component={UpdateProfileScreen}
+        name="UpdateProfileScreen"
       />
     </MainNavigator.Navigator>
   );
