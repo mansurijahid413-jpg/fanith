@@ -24,6 +24,7 @@ import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
+import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
 
 const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -87,8 +88,7 @@ StickyTabs.displayName = 'StickyTabs';
 // Memoized Tab Content Component
 const TabContent = memo(({ activeTab, themeColor }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent />;
-  if (activeTab === 1)
-    return <Text style={{ color: themeColor.text }}>FEED</Text>;
+  if (activeTab === 1) return <ProfileFeedComponent />;
   if (activeTab === 2)
     return <Text style={{ color: themeColor.text }}>STATS</Text>;
   return null;
@@ -186,10 +186,6 @@ const ProfileDetailScreen = ({
         onScroll={handleScroll}
         scrollEventThrottle={16}
         removeClippedSubviews={true}
-        maxToRenderPerBatch={10}
-        updateCellsBatchingPeriod={50}
-        initialNumToRender={10}
-        windowSize={21}
       >
         <ProfileDetailHeader item={staticUserdata} />
         {!showStickyHeader && (

@@ -8,6 +8,8 @@ import TeamPediaDetailScreen from '@/screens/main/TeamPideaAcreens/TeamPediaDeta
 import ProfileDetailScreen from '@/screens/main/drawer/ProfileDetailScreen';
 import ProfileEngagement from '@/screens/main/drawer/profileScreens/ProfileEngagement';
 import SettingScreen from '@/screens/main/drawer/profileScreens/SettingScreen';
+import Personalization from '@/screens/main/drawer/profileScreens/Personalization';
+import NotificationsSettingScreen from '@/screens/main/drawer/profileScreens/NotificationsSettingScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -37,6 +39,14 @@ export default function MainStack() {
         name="ProfileEngagement"
       />
       <MainNavigator.Screen component={SettingScreen} name="SettingScreen" />
+      <MainNavigator.Screen
+        component={Personalization}
+        name="Personalization"
+      />
+      <MainNavigator.Screen
+        component={NotificationsSettingScreen}
+        name="NotificationsSettingScreen"
+      />
     </MainNavigator.Navigator>
   );
 }

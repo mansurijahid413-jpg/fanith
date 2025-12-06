@@ -12,7 +12,7 @@ import {
   MessageIcon,
 } from '@/assets/svg/DrawerIcon';
 import { FeedIcon } from '@/assets/svg/MainSvg';
-import { SING_SCREEN_SVG } from '@/assets/svg/SettingScreenSvg';
+import { PROFILE_FEED, SING_SCREEN_SVG } from '@/assets/svg/SettingScreenSvg';
 
 export const ASYNC_KEYS = Object.freeze({
   ACCESS_TOKEN: 'ACCESS_TOKEN',
@@ -1039,4 +1039,63 @@ export const settingsData: SettingSection[] = [
       },
     ],
   },
+];
+
+export const PersonalizationData: SettingSection[] = [
+  {
+    id: 'personalization',
+    sectionTitle: 'Personalization',
+    data: [
+      {
+        id: 'sports',
+        title: 'Sports',
+        icon: SING_SCREEN_SVG.SpportIcon,
+      },
+      {
+        id: 'teams',
+        title: 'Teams',
+        icon: SING_SCREEN_SVG.TeamsIcon,
+      },
+      {
+        id: 'athletes',
+        title: 'Athletes',
+        icon: SING_SCREEN_SVG.ProfileUpdate,
+      },
+      {
+        id: 'theme',
+        title: 'Theme',
+        icon: SING_SCREEN_SVG.ThemeIcon,
+      },
+    ],
+  },
+];
+
+// Notifications Settings Data
+export interface NotificationSettingItem {
+  id: string;
+  title: string;
+  icon: any;
+  enabled: boolean;
+}
+
+export const notificationSettingsData: NotificationSettingItem[] = [
+  {
+    id: 'email-notifications',
+    title: 'Email Notifications',
+    icon: SING_SCREEN_SVG.MailIcon,
+    enabled: false,
+  },
+  {
+    id: 'game-start-notifications',
+    title: 'Game Start Notifications',
+    icon: SING_SCREEN_SVG.GamestartIcon,
+    enabled: false,
+  },
+];
+
+export const profileFeedIcons = [
+  { Icon: PROFILE_FEED.ProfileTrendingFeed },
+  { Icon: PROFILE_FEED.ProfileGalleryFeed },
+  { Icon: PROFILE_FEED.PostFeed },
+  { Icon: PROFILE_FEED.VideoFeed },
 ];

@@ -33,6 +33,8 @@ export type TMainStack = {
   ProfileDetailScreen: undefined;
   ProfileEngagement: undefined;
   SettingScreen: undefined;
+  Personalization: undefined;
+  NotificationsSettingScreen: undefined;
 };
 
 export type TAuthStack = {
@@ -101,4 +103,12 @@ export type TProfileEngagementStackProps = StackScreenProps<
 export type TSettingScreenStackProps = StackScreenProps<
   TMainStack,
   'SettingScreen'
+>;
+export type TPersonalizationStackProps = StackScreenProps<
+  TMainStack,
+  'Personalization'
+>;
+export type TNotificationsSettingScreenStackProps = StackScreenProps<
+  TMainStack,
+  'NotificationsSettingScreen'
 >;

@@ -22,8 +22,12 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
   const handleItemPress = (item: SettingItem) => {
-    console.log('Setting item pressed:', item.id);
-    // Add navigation or action logic here based on item.id
+    if (item?.id === 'personalization-option') {
+      navigation.navigate('Personalization');
+    }
+    if (item?.id === 'notifications-setting') {
+      navigation.navigate('NotificationsSettingScreen');
+    }
   };
 
   const renderSectionHeader = ({ section }: { section: SettingSection }) => (

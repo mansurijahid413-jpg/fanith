@@ -27,6 +27,7 @@ const FanithScreen = () => {
         title="Fandom Leaderboard"
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
+        style={{ backgroundColor: themeColor.primaryLight }}
       />
       <CustomTopTabs
         tabs={tabsArray}
