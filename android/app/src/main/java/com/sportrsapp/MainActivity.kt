@@ -1,4 +1,4 @@
-package com.sportrsapp
+package com.fanithapp
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

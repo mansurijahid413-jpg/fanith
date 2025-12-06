@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "66077901050",
+    "project_id": "fanith-460e5",
+    "storage_bucket": "fanith-460e5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:66077901050:android:edee39e33199dca4b6c943",
+        "android_client_info": {
+          "package_name": "com.fanithapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "66077901050-bpne4if7jtl53s38abk5ovdf65rpp3fb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgjuF7P9s2cg4c96PJVkZnvvcodDJSaxk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "66077901050-bpne4if7jtl53s38abk5ovdf65rpp3fb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

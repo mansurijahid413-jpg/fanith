@@ -1,4 +1,4 @@
-package com.sportrsapp
+package com.fanithapp
 
 import android.app.Application
 import com.facebook.react.PackageList

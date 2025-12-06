@@ -14,5 +14,6 @@ export const ENDPOINTS = {
     FORGOT_USERNAME: 'auth/forgot-username',
     RESET_PASSWORD: 'auth/reset-password',
     GUEST_ONBOARDING: 'auth/guest',
+    GOOGLE_SIGNIN: 'auth/google-signin',
   },
 };

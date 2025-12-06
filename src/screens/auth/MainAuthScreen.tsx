@@ -14,19 +14,83 @@ import { themeType } from '../../interface/theme.type';
 import CustomButton from '../../components/buttons/CustomButton';
 import { AppleIcon, GoogleIcon, MicrosoftIcon } from '../../assets/svg/AuthSvg';
 import AuthWrapper from '../../components/layout/AuthWrapper';
-import { useGuestOnboardingMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import {
+  useGuestOnboardingMutation,
+  useGoogleSignInMutation,
+} from '@/service/rtkQuery/endpoints/authEndpoints';
 import { setUserData, setGuest } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+
+// Configure Google Sign-In
+GoogleSignin.configure({
+  webClientId:
+    '66077901050-bpne4if7jtl53s38abk5ovdf65rpp3fb.apps.googleusercontent.com',
+  offlineAccess: true,
+});
 
 const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const [guestSignIn, guestSignInres] = useGuestOnboardingMutation();
+  const [googleSignIn, googleSignInRes] = useGoogleSignInMutation();
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
   const { showError, showSuccess, showInfo } = useToastMessage();
   const dispatch = useDispatch();
+
+  const handleGoogleSignIn = async () => {
+    try {
+      // Check if device supports Google Play services
+      await GoogleSignin.hasPlayServices();
+
+      // Sign in with Google
+      const userInfo = await GoogleSignin.signIn();
+      console.log('Google Sign-In user info:', userInfo);
+
+      // Get the ID token
+      const { idToken } = userInfo.data;
+
+      if (!idToken) {
+        showError('Failed to get authentication token');
+        return;
+      }
+
+      // Send the token to your backend
+      const payload = {
+        idToken,
+        platform: Platform.OS,
+        deviceId: '',
+        deviceModel: '',
+      };
+
+      console.log('Google Sign-In payload:', payload);
+
+      // const res = await googleSignIn(payload).unwrap();
+
+      // if (res?.success && res?.data) {
+      //   dispatch(setUserData(res?.data));
+      //   await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+      //   dispatch(setGuest(false));
+      //   showSuccess(res?.message || 'Successfully signed in with Google');
+      //   navigateAndSimpleReset('MainStack');
+      // }
+    } catch (error: any) {
+      console.log('Google Sign-In error:', error);
+
+      if (error.code === 'SIGN_IN_CANCELLED') {
+        showInfo('Sign in was cancelled');
+      } else if (error.code === 'IN_PROGRESS') {
+        showInfo('Sign in is already in progress');
+      } else if (error.code === 'PLAY_SERVICES_NOT_AVAILABLE') {
+        showError('Google Play Services not available');
+      } else {
+        showError(error?.data?.message || 'Failed to sign in with Google');
+      }
+    }
+  };
+
   const guestLogin = async () => {
     const payload = {
       platform: Platform.OS,
@@ -68,7 +132,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => {}}
+          onPress={handleGoogleSignIn}
         />
 
         <CustomButton

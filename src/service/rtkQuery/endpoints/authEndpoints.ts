@@ -87,6 +87,13 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: userData,
       }),
     }),
+    googleSignIn: builder.mutation<any, any>({
+      query: userData => ({
+        url: ENDPOINTS.auth.GOOGLE_SIGNIN,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
   }),
 });
 
@@ -102,4 +109,5 @@ export const {
   useVerifyPasswordOtpMutation,
   useResetPasswordMutation,
   useGuestOnboardingMutation,
+  useGoogleSignInMutation,
 } = authEndpoints;
