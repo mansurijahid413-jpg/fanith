@@ -96,7 +96,7 @@ const createStyle = (themeColor: themeType) =>
     },
     timer: {
       fontSize: 14,
-      color: 'red',
+      color: themeColor.text,
       marginTop: 6,
       fontWeight: '600',
     },

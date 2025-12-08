@@ -9,6 +9,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
 import { width } from '@/utils/helper.utils';
 import Poll from '@/components/layout/liveChatComponent/Poll';
+import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -37,17 +38,12 @@ const LiveChat = ({ navigation }: TLiveChatStackProps) => {
         deviceWidth={width * 0.7}
       />
 
-      <Poll
-        title="Flash Poll: Match Decider?"
-        subtitle="Who will take the next crucial wicket for MI?"
-        timeLeft={15}
-        footer="2,489 votes • Get 50 points for your insight!"
-        options={[
-          { id: '1', label: 'Jasprit Bumrah', votes: 1620 },
-          { id: '2', label: 'Piyush Chawla', votes: 620 },
-          { id: '3', label: 'Other', votes: 249 },
-        ]}
-      />
+      <View style={{ flex: 1, marginBottom: 60 }}>
+        {activeTab === 0 && <Text>Live Feed</Text>}
+        {activeTab === 1 && (
+          <FandomLeaderBoard style={{ backgroundColor: themeColor.primary }} />
+        )}
+      </View>
     </SafeAreaWrapper>
   );
 };

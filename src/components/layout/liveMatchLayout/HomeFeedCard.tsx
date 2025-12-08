@@ -59,7 +59,11 @@ const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
           <Image source={item.user.avatar} style={styles.avatar} />
           <View>
             <Text style={styles.userName}>{item.user.name}</Text>
-            <Text style={styles.userHandle}>
+            <Text
+              style={styles.userHandle}
+              ellipsizeMode="tail"
+              numberOfLines={1}
+            >
               {item.user.handle} • {item.user.time}
             </Text>
           </View>
@@ -146,5 +150,6 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.normalfont,
       fontSize: 12,
       marginTop: 2,
+      width: '90%',
     },
   });

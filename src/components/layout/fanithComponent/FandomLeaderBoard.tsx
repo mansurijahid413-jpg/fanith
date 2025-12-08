@@ -1,4 +1,4 @@
-import { StyleSheet, View, FlatList } from 'react-native';
+import { StyleSheet, View, FlatList, ViewStyle } from 'react-native';
 import React, { useMemo } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
@@ -6,8 +6,7 @@ import { RootState } from '@/store';
 import TopThreeFandomPlayer from './TopThreeFandomPlayer';
 import UserRowItem from './UserRowItem';
 import { fandomLeaderBoardData } from '@/utils/content.utils';
-
-const FandomLeaderBoard = () => {
+const FandomLeaderBoard = ({ style }: { style?: ViewStyle }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -18,7 +17,7 @@ const FandomLeaderBoard = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, style]}>
       <TopThreeFandomPlayer data={topThree} />
 
       <View style={styles.listContainer}>

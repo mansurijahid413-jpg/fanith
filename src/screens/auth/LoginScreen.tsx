@@ -22,7 +22,7 @@ import { fontFamily } from '../../utils/fontIcon.utils';
 import { AppleIcon, GoogleIcon, MicrosoftIcon } from '../../assets/svg/AuthSvg';
 import { useLoginMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { setUserData } from '@/store/AuthSlice';
+import { setProfilePhotoSkipped, setUserData } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
@@ -54,6 +54,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
 
       if (res?.success && res?.data) {
         dispatch(setUserData(res?.data));
+        dispatch(setProfilePhotoSkipped(true));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         navigateAndSimpleReset('MainStack');
       }

@@ -28,6 +28,9 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     if (item?.id === 'notifications-setting') {
       navigation.navigate('NotificationsSettingScreen');
     }
+    if (item?.id === 'update-profile') {
+      navigation.navigate('UpdateProfileScreen');
+    }
   };
 
   const renderSectionHeader = ({ section }: { section: SettingSection }) => (
