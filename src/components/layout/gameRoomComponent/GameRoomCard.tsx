@@ -12,6 +12,7 @@ import {
 } from '@/assets/svg/GameRoomComponentSvg';
 import GameRoomButton from '@/components/buttons/GameRoomButton';
 import LinearGradient from 'react-native-linear-gradient';
+import { navigate } from '@/utils/navigation.utils';
 
 interface GameRoomCardProps {
   item: {
@@ -87,7 +88,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
         <GameRoomButton
           title="ENTER CHAT ROOM"
-          onPress={() => console.log('Enter pressed')}
+          onPress={() => navigate('LiveChat')}
           isLocked={false}
         />
       </View>
