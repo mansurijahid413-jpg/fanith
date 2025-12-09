@@ -1094,8 +1094,187 @@ export const notificationSettingsData: NotificationSettingItem[] = [
 ];
 
 export const profileFeedIcons = [
-  { Icon: PROFILE_FEED.ProfileTrendingFeed },
-  { Icon: PROFILE_FEED.ProfileGalleryFeed },
-  { Icon: PROFILE_FEED.PostFeed },
+  { Icon: PROFILE_FEED.AllFeed },
+  { Icon: PROFILE_FEED.PhotoFeed },
+  { Icon: PROFILE_FEED.TextFeed },
   { Icon: PROFILE_FEED.VideoFeed },
+];
+
+// Profile Feed Posts Data
+export type PostType = 'text' | 'photo' | 'video';
+
+export interface PostUser {
+  name: string;
+  username: string;
+  avatar: any;
+  badge?: string;
+}
+
+export interface PostStats {
+  likes: number;
+  comments: number;
+  views: number;
+  shares: number;
+}
+
+export interface ProfilePost {
+  id: string;
+  type: PostType;
+  user: PostUser;
+  timestamp: string;
+  text?: string;
+  image?: any;
+  video?: string;
+  hashtags?: string[];
+  stats: PostStats;
+}
+
+export const profileFeedPosts: ProfilePost[] = [
+  {
+    id: '1',
+    type: 'text',
+    user: {
+      name: 'Name',
+      username: '@username',
+      avatar: IMAGES.normalUser,
+    },
+    timestamp: '1m',
+    text: "What's happening?",
+    stats: {
+      likes: 12000,
+      comments: 1500,
+      views: 890,
+      shares: 1000,
+    },
+  },
+  {
+    id: '2',
+    type: 'text',
+    user: {
+      name: 'Name',
+      username: '@username',
+      avatar: IMAGES.normalUser,
+    },
+    timestamp: '1m',
+    text: "What's happening?",
+    stats: {
+      likes: 12000,
+      comments: 1500,
+      views: 890,
+      shares: 1000,
+    },
+  },
+  {
+    id: '3',
+    type: 'photo',
+    user: {
+      name: 'Virat Kohli',
+      username: '@virat.kohli',
+      avatar: IMAGES.rcb,
+      badge: 'STAT',
+    },
+    timestamp: '2h ago',
+    text: "Kohli's average in run-chases this season: 68.5. His impact on strike rotation and anchoring is paramount for IND's middle-order stability. Key stat: conversion rate...Read more",
+    image: IMAGES.playerImage,
+    hashtags: ['#viratkohli', '#RCB'],
+    stats: {
+      likes: 12000,
+      comments: 1500,
+      views: 890,
+      shares: 1000,
+    },
+  },
+  {
+    id: '4',
+    type: 'photo',
+    user: {
+      name: 'Rohit Sharma',
+      username: '@rohit.sharma',
+      avatar: IMAGES.mi,
+    },
+    timestamp: '5h ago',
+    text: 'Great practice session today! Ready for the upcoming match. 💪🏏',
+    image: IMAGES.viratKohliImg2,
+    hashtags: ['#MumbaiIndians', '#IPL'],
+    stats: {
+      likes: 15000,
+      comments: 2000,
+      views: 1200,
+      shares: 1500,
+    },
+  },
+  {
+    id: '5',
+    type: 'video',
+    user: {
+      name: 'MS Dhoni',
+      username: '@msdhoni',
+      avatar: IMAGES.normalUser,
+    },
+    timestamp: '1d ago',
+    text: 'Behind the scenes from our latest training session. Watch till the end! 🎥',
+    video: require('@/assets/video/authVideo.mp4'),
+    hashtags: ['#CSK', '#Dhoni', '#Cricket'],
+    stats: {
+      likes: 25000,
+      comments: 3500,
+      views: 5000,
+      shares: 2500,
+    },
+  },
+  {
+    id: '6',
+    type: 'text',
+    user: {
+      name: 'KL Rahul',
+      username: '@klrahul',
+      avatar: IMAGES.normalUser,
+    },
+    timestamp: '3h ago',
+    text: 'Excited for the next match! The team is in great spirits and ready to give our best performance. Thank you for all the support! 🙌',
+    stats: {
+      likes: 8000,
+      comments: 900,
+      views: 650,
+      shares: 750,
+    },
+  },
+  {
+    id: '7',
+    type: 'video',
+    user: {
+      name: 'RCB Official',
+      username: '@rcbtweets',
+      avatar: IMAGES.rcb,
+    },
+    timestamp: '6h ago',
+    text: 'Match highlights from yesterday! What a game! 🔥',
+    video: require('@/assets/video/authVideo.mp4'),
+    hashtags: ['#RCB', '#PlayBold', '#IPL2024'],
+    stats: {
+      likes: 30000,
+      comments: 4000,
+      views: 8000,
+      shares: 3500,
+    },
+  },
+  {
+    id: '8',
+    type: 'photo',
+    user: {
+      name: 'Hardik Pandya',
+      username: '@hardikpandya',
+      avatar: IMAGES.normalUser,
+    },
+    timestamp: '12h ago',
+    text: 'Training hard, playing harder! 💯',
+    image: IMAGES.viratKohliImg2,
+    hashtags: ['#Fitness', '#Cricket'],
+    stats: {
+      likes: 18000,
+      comments: 2200,
+      views: 1500,
+      shares: 1800,
+    },
+  },
 ];

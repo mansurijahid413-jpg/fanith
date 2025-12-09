@@ -4,6 +4,7 @@ import {
   ImageBackground,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import React from 'react';
@@ -12,6 +13,8 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import CustomButton from '@/components/buttons/CustomButton';
+import { EditArrowIcon } from '@/assets/svg/MainSvg';
+import { navigate } from '@/utils/navigation.utils';
 
 const { width } = Dimensions.get('window');
 
@@ -38,6 +41,16 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
               style={styles.profileImage}
               resizeMode="cover"
             />
+            <TouchableOpacity
+              style={styles.editIconContainer}
+              onPress={() => {
+                navigate('UpdateProfileScreen');
+              }}
+            >
+              <View style={styles.editIcon}>
+                <EditArrowIcon />
+              </View>
+            </TouchableOpacity>
           </View>
 
           <View style={styles.nameWrapper}>
@@ -102,9 +115,9 @@ const createStyle = (themeColor: themeType) =>
       width: 100,
       height: 100,
       borderRadius: 50,
-      overflow: 'hidden',
+      // overflow: 'hidden',
       borderWidth: 2,
-      borderColor: themeColor.text,
+      borderColor: themeColor.white,
       backgroundColor: themeColor.primary,
     },
     profileImage: {
@@ -162,5 +175,18 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 16,
       fontFamily: fontFamily.mediumfont,
       color: themeColor.white,
+    },
+    editIconContainer: {
+      position: 'absolute',
+      bottom: 0,
+      right: 0,
+    },
+    editIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: themeColor.backgroundColor2,
+      justifyContent: 'center',
+      alignItems: 'center',
     },
   });
