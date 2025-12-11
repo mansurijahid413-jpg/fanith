@@ -61,7 +61,7 @@ const StickyHeader = memo(
           title="Message"
           mainStyle={styles.stickyMessageButton}
           textStyle={styles.stickyMessageButtonText}
-          onPress={() => {}}
+          onPress={() => { }}
         />
       </View>
     </Animated.View>
@@ -223,7 +223,7 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
     },
     stickyHeader: {
       position: 'absolute',
-      top: 0,
+      top: safeAreaTop,
       left: 0,
       right: 0,
       zIndex: 1000,

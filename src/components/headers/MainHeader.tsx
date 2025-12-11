@@ -17,56 +17,74 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
+import { fontSizes } from '@/utils/helper.utils';
 
 interface MainHeaderProps {
   userName?: string | null;
   onSearchPress?: () => void;
   onNotificationPress?: () => void;
+
+  showLeft?: boolean;   // NEW
+  title?: string;       // NEW
 }
 
 const MainHeader: React.FC<MainHeaderProps> = ({
   userName,
   onSearchPress,
   onNotificationPress,
+  showLeft = true,
+  title,
 }) => {
-  const { themeColor, isDarkTheme } = useSelector(
-    (state: RootState) => state.ThemeManager,
-  );
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const { user, profilePhotoSkipped } = useSelector(
-    (state: RootState) => state.AuthManager,
-  );
+
+  const { user } = useSelector((state: RootState) => state.AuthManager);
   const displayName = userName?.trim() || user?.username || 'Guest User';
+
+  const showTitleOnly = Boolean(title) && !showLeft;
+
   return (
     <View style={styles.container}>
-      <View style={styles.leftSection}>
-        <Pressable
-          style={styles.avatarContainer}
-          onPress={() => navigate('ProfileDetailScreen')}
-        >
-          {user?.profilePhoto ? (
-            <Image
-              source={{ uri: user?.profilePhoto }}
-              style={styles.avatar}
-              resizeMode="cover"
-            />
-          ) : (
-            <View style={styles.defaultAvatarWrapper}>
-              <DefaultUserIcon width={30} height={30} fill={themeColor.text} />
-            </View>
-          )}
-        </Pressable>
 
-        <View style={styles.textContainer}>
-          <Text style={styles.greetingText} numberOfLines={1}>
-            Hi, {displayName}
-          </Text>
-          <Text style={styles.subText} numberOfLines={1}>
-            Welcome to the app
-          </Text>
+      {/* ---------- LEFT SECTION ---------- */}
+      {showLeft && !showTitleOnly ? (
+        <View style={styles.leftSection}>
+          <Pressable
+            style={styles.avatarContainer}
+            onPress={() => navigate('ProfileDetailScreen')}
+          >
+            {user?.profilePhoto ? (
+              <Image
+                source={{ uri: user.profilePhoto }}
+                style={styles.avatar}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={styles.defaultAvatarWrapper}>
+                <DefaultUserIcon width={30} height={30} fill={themeColor.text} />
+              </View>
+            )}
+          </Pressable>
+
+          <View style={styles.textContainer}>
+            <Text style={styles.greetingText} numberOfLines={1}>
+              Hi, {displayName}
+            </Text>
+            <Text style={styles.subText} numberOfLines={1}>
+              Welcome to the app
+            </Text>
+          </View>
         </View>
-      </View>
+      ) : null}
 
+      {/* ---------- TITLE SECTION ---------- */}
+      {showTitleOnly && (
+        <View style={styles.centerTitleContainer}>
+          <Text style={styles.centerTitle}>{title}</Text>
+        </View>
+      )}
+
+      {/* ---------- RIGHT SECTION ---------- */}
       <View style={styles.rightSection}>
         <TouchableOpacity
           style={styles.iconButton}
@@ -89,6 +107,7 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 };
 
 export default memo(MainHeader);
+
 
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
@@ -137,6 +156,17 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.normalfont,
       color: themeColor.text,
     },
+    centerTitleContainer: {
+      flex: 1,
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+    },
+    centerTitle: {
+      fontSize: fontSizes.FONT20,
+      fontFamily: fontFamily.boldfont,
+      color: themeColor.text,
+    },
+
     rightSection: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -149,3 +179,4 @@ const createStyle = (themeColor: themeType) =>
       justifyContent: 'center',
     },
   });
+
