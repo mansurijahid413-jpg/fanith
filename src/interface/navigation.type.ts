@@ -37,6 +37,8 @@ export type TMainStack = {
   NotificationsSettingScreen: undefined;
   UpdateProfileScreen: undefined;
   LiveChat: undefined;
+  AllMessageScreen: undefined;
+  OneToOneChatScreen: undefined;
 };
 
 export type TAuthStack = {
@@ -119,3 +121,5 @@ export type TUpdateProfileScreenStackProps = StackScreenProps<
   'UpdateProfileScreen'
 >;
 export type TLiveChatStackProps = StackScreenProps<TMainStack, 'LiveChat'>;
+export type TAllMessageStackProps = StackScreenProps<TMainStack, 'AllMessageScreen'>;
+export type TOneToOneChatStackProps = StackScreenProps<TMainStack, 'OneToOneChatScreen'>;

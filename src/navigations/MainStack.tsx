@@ -12,6 +12,8 @@ import Personalization from '@/screens/main/drawer/profileScreens/Personalizatio
 import NotificationsSettingScreen from '@/screens/main/drawer/profileScreens/NotificationsSettingScreen';
 import UpdateProfileScreen from '@/screens/main/drawer/profileScreens/UpdateProfileScreen';
 import LiveChat from '@/screens/main/LiveFeedScreens/LiveChat';
+import OneToOneChatScreen from '@/screens/main/drawer/profileScreens/OneToOneChatScreen';
+import AllMessageScreen from '@/screens/main/drawer/profileScreens/AllMessageScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -54,6 +56,8 @@ export default function MainStack() {
         name="UpdateProfileScreen"
       />
       <MainNavigator.Screen component={LiveChat} name="LiveChat" />
+      <MainNavigator.Screen component={AllMessageScreen} name="AllMessageScreen" />
+      <MainNavigator.Screen component={OneToOneChatScreen} name="OneToOneChatScreen" />
     </MainNavigator.Navigator>
   );
 }

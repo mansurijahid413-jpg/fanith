@@ -14,8 +14,7 @@ import { useGetTeamDataQuery } from '@/service/rtkQuery/endpoints/authEndpoints'
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const { data: teamData, isLoading, error } = useGetTeamDataQuery({});
-  console.log('teamData----->', teamData);
+  // const { data: teamData, isLoading, error } = useGetTeamDataQuery({});
   return (
     <SafeAreaWrapper
       useSafeArea

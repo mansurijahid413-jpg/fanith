@@ -23,4 +23,5 @@ export interface themeType {
   cardBg: string;
   gameRoomTab: string;
   golderColor: string;
+  chatBubble: string;
 }

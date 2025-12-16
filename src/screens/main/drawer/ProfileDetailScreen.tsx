@@ -25,6 +25,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
 import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
+import { navigate } from '@/utils/navigation.utils';
 
 const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -61,7 +62,7 @@ const StickyHeader = memo(
           title="Message"
           mainStyle={styles.stickyMessageButton}
           textStyle={styles.stickyMessageButtonText}
-          onPress={() => { }}
+          onPress={() => { navigate('AllMessageScreen') }}
         />
       </View>
     </Animated.View>

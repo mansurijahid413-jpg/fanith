@@ -1,0 +1,72 @@
+import { StyleSheet, Text, View } from 'react-native'
+import React, { useMemo } from 'react'
+import { themeType } from '@/interface/theme.type'
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+
+type ChatBubbleProps = {
+    message: string;
+    time: string;
+    isMyMessage: boolean;
+    isRead?: boolean; // For double tick if my message
+}
+
+const ChatBubble = ({ message, time, isMyMessage, isRead }: ChatBubbleProps) => {
+    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+    const styles = useMemo(() => createStyle(themeColor, isMyMessage), [themeColor, isMyMessage]);
+
+    return (
+        <View style={styles.container}>
+            <View style={styles.bubble}>
+                <Text style={styles.messageText}>{message}</Text>
+            </View>
+            <View style={styles.footer}>
+                <Text style={styles.time}>{time}</Text>
+                {isMyMessage && (
+                    <Text style={styles.ticks}>{isRead ? '✓✓' : '✓'}</Text>
+                )}
+            </View>
+        </View>
+    )
+}
+
+export default ChatBubble
+
+const createStyle = (themeColor: themeType, isMyMessage: boolean) =>
+    StyleSheet.create({
+        container: {
+            alignSelf: isMyMessage ? 'flex-end' : 'flex-start',
+            maxWidth: '80%',
+            marginBottom: 15,
+            marginHorizontal: 15,
+        },
+        bubble: {
+            backgroundColor: isMyMessage ? themeColor.secondery : themeColor.chatBubble, // primary is dark, so text should be light. 
+            paddingHorizontal: 15,
+            paddingVertical: 12,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            borderBottomRightRadius: isMyMessage ? 4 : 16,
+            borderBottomLeftRadius: isMyMessage ? 16 : 4,
+        },
+        messageText: {
+            color: themeColor.white,
+            fontSize: 14,
+            lineHeight: 20,
+        },
+        footer: {
+            flexDirection: 'row',
+            justifyContent: isMyMessage ? 'flex-end' : 'flex-start',
+            alignItems: 'center',
+            marginTop: 4,
+        },
+        time: {
+            fontSize: 10,
+            color: themeColor.text
+        },
+        ticks: {
+            fontSize: 10,
+            color: themeColor.secondery,
+            marginLeft: 4,
+        }
+    })
