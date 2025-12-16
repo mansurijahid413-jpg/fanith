@@ -10,9 +10,12 @@ import HotFeedComponent from '@/components/layout/liveMatchLayout/HotFeedCompone
 import FanTribeLeaderBoardComponent from '@/components/layout/liveMatchLayout/FanTribeLeaderBoardComponent';
 import TopFanithComponent from '@/components/layout/liveMatchLayout/TopFanithComponent';
 import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/TrendingPlayerComponent';
+import { useGetTeamDataQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { data: teamData, isLoading, error } = useGetTeamDataQuery({});
+  console.log('teamData----->', teamData);
   return (
     <SafeAreaWrapper
       useSafeArea

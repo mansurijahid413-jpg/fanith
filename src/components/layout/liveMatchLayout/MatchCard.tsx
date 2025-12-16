@@ -72,8 +72,8 @@ const MatchCard = ({
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.league}>{leagueName}</Text>
-        <Text style={styles.weekday}>{weekday}</Text>
+        <Text style={styles.league}>{'Enter Game Room'}</Text>
+        {/* <Text style={styles.weekday}>{}</Text> */}
       </View>
     </TouchableOpacity>
   );
@@ -154,7 +154,7 @@ const createStyle = (themeColor: themeType) =>
     footer: {
       marginTop: 10,
       backgroundColor: themeColor.secondery,
-      paddingVertical: 6,
+      paddingVertical: 10,
       paddingHorizontal: 10,
     },
     league: {

@@ -1,97 +1,152 @@
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Animated } from 'react-native'
-import React, { useState, useRef, useEffect } from 'react'
-import { themeType } from '@/interface/theme.type'
-import { useSelector } from 'react-redux'
-import { useMemo } from 'react'
-import { RootState } from '@/store'
-import { FEED_CATEGORIES, UPLOAD_OPTIONS } from '@/utils/content.utils'
-import { FEEDICONS } from '@/assets/svg/FeedSvg'
+import {
+    StyleSheet,
+    Text,
+    View,
+    TouchableOpacity,
+    ScrollView,
+    Animated,
+} from 'react-native';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import { themeType } from '@/interface/theme.type';
+import { FEED_CATEGORIES, UPLOAD_OPTIONS } from '@/utils/content.utils';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
 const FeedHeaderComponent = () => {
-    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     const [selectedCategory, setSelectedCategory] = useState('0');
     const [showUploadOptions, setShowUploadOptions] = useState(false);
 
-    // Animation values
-    const slideAnim = useRef(new Animated.Value(300)).current; // Start off-screen to the right
-    const opacityAnim = useRef(new Animated.Value(0)).current; // Start with 0 opacity
+    /** Animations */
+    const categoriesOpacity = useRef(new Animated.Value(1)).current;
+    const uploadOpacity = useRef(new Animated.Value(0)).current;
+    const uploadTranslateX = useRef(new Animated.Value(40)).current;
 
     useEffect(() => {
         if (showUploadOptions) {
-            // Slide in from right to left and fade in
             Animated.parallel([
-                Animated.timing(slideAnim, {
+                Animated.timing(categoriesOpacity, {
                     toValue: 0,
+                    duration: 250,
+                    useNativeDriver: true,
+                }),
+                Animated.timing(uploadOpacity, {
+                    toValue: 1,
                     duration: 300,
                     useNativeDriver: true,
                 }),
-                Animated.timing(opacityAnim, {
-                    toValue: 1,
+                Animated.timing(uploadTranslateX, {
+                    toValue: 0,
                     duration: 300,
                     useNativeDriver: true,
                 }),
             ]).start();
         } else {
-            // Slide out to right and fade out
             Animated.parallel([
-                Animated.timing(slideAnim, {
-                    toValue: 300,
-                    duration: 300,
+                Animated.timing(categoriesOpacity, {
+                    toValue: 1,
+                    duration: 250,
                     useNativeDriver: true,
                 }),
-                Animated.timing(opacityAnim, {
+                Animated.timing(uploadOpacity, {
                     toValue: 0,
-                    duration: 300,
+                    duration: 200,
+                    useNativeDriver: true,
+                }),
+                Animated.timing(uploadTranslateX, {
+                    toValue: 40,
+                    duration: 200,
                     useNativeDriver: true,
                 }),
             ]).start();
         }
     }, [showUploadOptions]);
 
-    const handleToggleUploadOptions = () => {
-        setShowUploadOptions(!showUploadOptions);
-    };
-
     const renderIcon = (iconName: string) => {
-        const IconComponent = FEEDICONS[iconName as keyof typeof FEEDICONS];
-        return IconComponent ? <IconComponent width={16} height={16} /> : null;
+        const Icon = FEEDICONS[iconName as keyof typeof FEEDICONS];
+        return Icon ? <Icon width={16} height={16} /> : null;
     };
 
     return (
         <View style={styles.container}>
-            {/* Category Tabs and Plus Button Row */}
             <View style={styles.headerRow}>
-                {/* Category Tabs */}
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.categoriesContainer}
+                {/* CATEGORIES (fade only) */}
+                <Animated.View
+                    style={[
+                        styles.absoluteLayer,
+                        { opacity: categoriesOpacity },
+                    ]}
+                    pointerEvents={showUploadOptions ? 'none' : 'auto'}
                 >
-                    {FEED_CATEGORIES.map((category) => (
-                        <TouchableOpacity
-                            key={category.id}
-                            style={[
-                                styles.categoryTab,
-                                selectedCategory === category.id && styles.categoryTabActive
-                            ]}
-                            onPress={() => setSelectedCategory(category.id)}
-                        >
-                            <Text style={[
-                                styles.categoryText,
-                                selectedCategory === category.id && styles.categoryTextActive
-                            ]}>
-                                {category.label}
-                            </Text>
-                        </TouchableOpacity>
-                    ))}
-                </ScrollView>
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.categoriesContainer}
+                    >
+                        {FEED_CATEGORIES.map(category => (
+                            <TouchableOpacity
+                                key={category.id}
+                                style={[
+                                    styles.categoryTab,
+                                    selectedCategory === category.id &&
+                                    styles.categoryTabActive,
+                                ]}
+                                onPress={() => setSelectedCategory(category.id)}
+                            >
+                                <Text
+                                    style={[
+                                        styles.categoryText,
+                                        selectedCategory === category.id &&
+                                        styles.categoryTextActive,
+                                    ]}
+                                >
+                                    {category.label}
+                                </Text>
+                            </TouchableOpacity>
+                        ))}
+                    </ScrollView>
+                </Animated.View>
 
-                {/* Plus/Cross Button */}
+                {/* UPLOAD OPTIONS (slide right → left + fade) */}
+                <Animated.View
+                    style={[
+                        styles.absoluteFill,
+                        {
+                            opacity: uploadOpacity,
+                            transform: [{ translateX: uploadTranslateX }],
+                        },
+                    ]}
+                    pointerEvents={showUploadOptions ? 'auto' : 'none'}
+                >
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={styles.categoriesContainer}
+                    >
+                        {UPLOAD_OPTIONS.map(option => (
+                            <TouchableOpacity
+                                key={option.id}
+                                style={styles.uploadOption}
+                                onPress={() => console.log(option.label)}
+                            >
+                                <View style={styles.uploadOptionIcon}>
+                                    {renderIcon(option.icon)}
+                                </View>
+                                <Text style={styles.uploadOptionText}>
+                                    {option.label}
+                                </Text>
+                            </TouchableOpacity>
+                        ))}
+                    </ScrollView>
+                </Animated.View>
+
+                {/* ACTION BUTTON */}
                 <TouchableOpacity
                     style={styles.actionButton}
-                    onPress={handleToggleUploadOptions}
+                    onPress={() => setShowUploadOptions(prev => !prev)}
                 >
                     {showUploadOptions ? (
                         <FEEDICONS.CrossIcon width={16} height={16} />
@@ -100,40 +155,13 @@ const FeedHeaderComponent = () => {
                     )}
                 </TouchableOpacity>
             </View>
-
-            {/* Upload Options - Animated */}
-            {showUploadOptions && (
-                <Animated.View
-                    style={[
-                        styles.uploadOptionsContainer,
-                        {
-                            transform: [{ translateX: slideAnim }],
-                            opacity: opacityAnim,
-                        }
-                    ]}
-                >
-                    {UPLOAD_OPTIONS.map((option) => (
-                        <TouchableOpacity
-                            key={option.id}
-                            style={styles.uploadOption}
-                            onPress={() => {
-                                console.log(`Selected: ${option.label}`);
-                                // Handle upload option selection
-                            }}
-                        >
-                            <View style={styles.uploadOptionIcon}>
-                                {renderIcon(option.icon)}
-                            </View>
-                            <Text style={styles.uploadOptionText}>{option.label}</Text>
-                        </TouchableOpacity>
-                    ))}
-                </Animated.View>
-            )}
         </View>
-    )
-}
+    );
+};
 
-export default FeedHeaderComponent
+export default FeedHeaderComponent;
+
+/* ---------------- STYLES ---------------- */
 
 const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
@@ -143,9 +171,17 @@ const createStyle = (themeColor: themeType) =>
         headerRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            paddingHorizontal: 16,
             paddingVertical: 12,
             gap: 12,
+        },
+        absoluteFill: {
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            width: '90%',
+        },
+        absoluteLayer: {
+            width: '95%',
         },
         categoriesContainer: {
             gap: 8,
@@ -155,13 +191,13 @@ const createStyle = (themeColor: themeType) =>
             paddingHorizontal: 20,
             paddingVertical: 10,
             borderRadius: 20,
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+            backgroundColor: themeColor.primaryLight,
         },
         categoryTabActive: {
             backgroundColor: themeColor.secondery,
         },
         categoryText: {
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: themeColor.lightBlack,
             fontSize: 14,
             fontWeight: '500',
         },
@@ -176,13 +212,8 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.secondery,
             justifyContent: 'center',
             alignItems: 'center',
-        },
-        uploadOptionsContainer: {
-            flexDirection: 'row',
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            gap: 12,
-            backgroundColor: themeColor.primary,
+            position: 'absolute',
+            right: 0,
         },
         uploadOption: {
             paddingHorizontal: 16,
@@ -204,4 +235,4 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 14,
             fontWeight: '500',
         },
-    })
+    });

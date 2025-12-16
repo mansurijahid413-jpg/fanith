@@ -67,11 +67,11 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
               <Text style={styles.statLabel}>Post</Text>
             </View>
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>{item.fans}K</Text>
+              <Text style={styles.statValue}>{item.fans}</Text>
               <Text style={styles.statLabel}>My Fan</Text>
             </View>
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>{item.iAmFan}K</Text>
+              <Text style={styles.statValue}>{item.iAmFan}</Text>
               <Text style={styles.statLabel}>I'm Fan</Text>
             </View>
           </View>
@@ -80,7 +80,7 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
             title="Message"
             mainStyle={styles.messageButton}
             textStyle={styles.messageButtonText}
-            onPress={() => {}}
+            onPress={() => { }}
           />
         </View>
       </View>

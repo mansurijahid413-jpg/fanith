@@ -789,9 +789,9 @@ export const staticUserdata = {
   teamLogo: IMAGES.normalUser,
   teamBackgroundImg: IMAGES.teamBackgroundImg,
   status: 'testnkjb',
-  fans: '275',
+  fans: '300',
   posts: '27',
-  iAmFan: '200',
+  iAmFan: '150',
 };
 
 export interface PointsCategoryItem {

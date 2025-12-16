@@ -94,6 +94,12 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: userData,
       }),
     }),
+    getTeamData: builder.query<any, any>({
+      query: () => ({
+        url: ENDPOINTS.auth.GET_TEAMS,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -110,4 +116,5 @@ export const {
   useResetPasswordMutation,
   useGuestOnboardingMutation,
   useGoogleSignInMutation,
+  useGetTeamDataQuery,
 } = authEndpoints;

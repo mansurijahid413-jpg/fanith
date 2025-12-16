@@ -1,6 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
-import React, { useState } from 'react';
-import TeamDetailHeader from '@/components/headers/TeamDetailHeader';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Animated,
+  Image,
+  TouchableOpacity,
+} from 'react-native';
+import React, { memo, useState, useRef, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { useMemo } from 'react';
 import { RootState } from '@/store';
@@ -8,17 +15,121 @@ import { themeType } from '@/interface/theme.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import { TTeamPediaDetailScreenStackProps } from '@/interface/navigation.type';
 import StackHeader from '@/components/headers/StackHeader';
-import { teamDetailData } from '@/utils/content.utils';
+import TeamDetailHeader from '@/components/headers/TeamDetailHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
-const tabsArray = ['PROFILE', 'FEED', 'STATS'];
+import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackArrow } from '@/assets/svg/AuthSvg';
+import CustomButton from '@/components/buttons/CustomButton';
+import { fontFamily } from '@/utils/fontIcon.utils';
+import { teamDetailData } from '@/utils/content.utils';
 
-const TeamPediaDetailScreen = ({ route }: TTeamPediaDetailScreenStackProps) => {
-  const { teamId } = route.params || {};
+const tabsArray = ['PROFILE', 'FEED', 'STATS'];
+const STICKY_HEADER_THRESHOLD = 260;
+
+/* ---------------- Sticky Header ---------------- */
+const StickyHeader = memo(({ themeColor, navigation, styles }: any) => (
+  <Animated.View style={styles.stickyHeader}>
+    <View style={styles.stickyHeaderContent}>
+      <View style={styles.stickyLeftSection}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={{ marginRight: 10 }}
+          activeOpacity={0.7}
+        >
+          <BackArrow fill={themeColor.text} />
+        </TouchableOpacity>
+
+        <View style={styles.stickyProfileImageWrapper}>
+          <Image
+            source={teamDetailData.teamLogo}
+            style={styles.stickyProfileImage}
+            resizeMode="cover"
+          />
+        </View>
+
+        <View style={styles.stickyNameWrapper}>
+          <Text style={styles.stickyNameText} numberOfLines={1}>
+            {teamDetailData.teamName}
+          </Text>
+          <Text style={styles.stickyUsernameText} numberOfLines={1}>
+            {teamDetailData.fans}
+          </Text>
+        </View>
+      </View>
+
+      <CustomButton
+        title="Follow"
+        mainStyle={styles.stickyFollowButton}
+        textStyle={styles.stickyFollowButtonText}
+        onPress={() => { }}
+      />
+    </View>
+  </Animated.View>
+));
+
+StickyHeader.displayName = 'StickyHeader';
+
+/* ---------------- Sticky Tabs ---------------- */
+const StickyTabs = memo(({ activeTab, setActiveTab, styles }: any) => (
+  <Animated.View style={styles.stickyTabs}>
+    <CustomTopTabs
+      tabs={tabsArray}
+      activeIndex={activeTab}
+      onTabChange={setActiveTab}
+    />
+  </Animated.View>
+));
+
+StickyTabs.displayName = 'StickyTabs';
+
+/* ---------------- Tab Content ---------------- */
+const TabContent = memo(({ activeTab, themeColor }: any) => {
+  if (activeTab === 0)
+    return <Text style={{ color: themeColor.text }}>PROFILE</Text>;
+  if (activeTab === 1) return <ProfileFeedComponent />;
+  if (activeTab === 2)
+    return <Text style={{ color: themeColor.text }}>STATS</Text>;
+  return null;
+});
+
+TabContent.displayName = 'TabContent';
+
+/* ---------------- Main Screen ---------------- */
+const TeamPediaDetailScreen = ({
+  navigation,
+}: TTeamPediaDetailScreenStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
-  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  const insets = useSafeAreaInsets();
+  const styles = useMemo(
+    () => createStyle(themeColor, insets.top),
+    [themeColor, insets.top],
+  );
+
   const [activeTab, setActiveTab] = useState(0);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [showStickyHeader, setShowStickyHeader] = useState(false);
+
+  const handleTabChange = useCallback((index: number) => {
+    setActiveTab(index);
+  }, []);
+
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    {
+      useNativeDriver: false,
+      listener: (event: any) => {
+        const offsetY = event.nativeEvent.contentOffset.y;
+        const shouldShow = offsetY > STICKY_HEADER_THRESHOLD;
+        if (shouldShow !== showStickyHeader) {
+          setShowStickyHeader(shouldShow);
+        }
+      },
+    },
+  );
 
   return (
     <SafeAreaWrapper
@@ -33,34 +144,143 @@ const TeamPediaDetailScreen = ({ route }: TTeamPediaDetailScreenStackProps) => {
         style={{ height: 45 }}
         titleColor={themeColor.text}
       />
-      <TeamDetailHeader item={teamDetailData} />
-      <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} />
-      <View style={styles.tabContentContainer}>
-        {activeTab === 0 && (
-          <Text style={{ color: themeColor.text }}>PROFILE</Text>
+
+      {showStickyHeader && (
+        <StickyHeader
+          themeColor={themeColor}
+          navigation={navigation}
+          styles={styles}
+        />
+      )}
+
+      {showStickyHeader && (
+        <StickyTabs
+          activeTab={activeTab}
+          setActiveTab={handleTabChange}
+          styles={styles}
+        />
+      )}
+
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[
+          styles.contentContainer,
+          showStickyHeader && styles.contentContainerWithSticky,
+        ]}
+        showsVerticalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
+        <TeamDetailHeader item={teamDetailData} />
+
+        {!showStickyHeader && (
+          <CustomTopTabs
+            tabs={tabsArray}
+            activeIndex={activeTab}
+            onTabChange={handleTabChange}
+          />
         )}
-        {activeTab === 1 && (
-          <Text style={{ color: themeColor.text }}>FEED</Text>
-        )}
-        {activeTab === 2 && (
-          <Text style={{ color: themeColor.text }}>STATS</Text>
-        )}
-      </View>
+
+        <TabContent activeTab={activeTab} themeColor={themeColor} />
+      </ScrollView>
     </SafeAreaWrapper>
   );
 };
 
 export default TeamPediaDetailScreen;
 
-const createStyle = (themeColor: themeType) =>
+/* ---------------- Styles ---------------- */
+const createStyle = (themeColor: themeType, safeAreaTop: number) =>
   StyleSheet.create({
     mainContainer: {
       flex: 1,
       backgroundColor: themeColor.primary,
-      rowGap: 10,
     },
-    tabContentContainer: {
+    container: {
       flex: 1,
       backgroundColor: themeColor.primary,
+    },
+    contentContainer: {
+      paddingTop: 16,
+      paddingBottom: 20,
+    },
+    contentContainerWithSticky: {
+      paddingTop: 0,
+    },
+    stickyHeader: {
+      position: 'absolute',
+      top: safeAreaTop,
+      left: 0,
+      right: 0,
+      zIndex: 1000,
+      backgroundColor: themeColor.primary,
+      paddingVertical: 12,
+      paddingHorizontal: 15,
+      elevation: 4,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 3,
+    },
+    stickyTabs: {
+      position: 'absolute',
+      top: safeAreaTop + 80,
+      left: 0,
+      right: 0,
+      zIndex: 999,
+      backgroundColor: themeColor.primary,
+      elevation: 3,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.08,
+      shadowRadius: 2,
+    },
+    stickyHeaderContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    stickyLeftSection: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+    },
+    stickyProfileImageWrapper: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      overflow: 'hidden',
+      borderWidth: 2,
+      borderColor: themeColor.text,
+      marginRight: 10,
+    },
+    stickyProfileImage: {
+      width: '100%',
+      height: '100%',
+    },
+    stickyNameWrapper: {
+      flex: 1,
+      marginRight: 10,
+    },
+    stickyNameText: {
+      fontSize: 15,
+      fontFamily: fontFamily.mediumfont,
+      color: themeColor.text,
+    },
+    stickyUsernameText: {
+      fontSize: 12,
+      fontFamily: fontFamily.normalfont,
+      color: themeColor.lightBlack,
+    },
+    stickyFollowButton: {
+      height: 38,
+      borderRadius: 10,
+      paddingHorizontal: 18,
+      backgroundColor: themeColor.secondery,
+    },
+    stickyFollowButtonText: {
+      fontSize: 14,
+      fontFamily: fontFamily.mediumfont,
+      color: themeColor.white,
     },
   });

@@ -15,5 +15,6 @@ export const ENDPOINTS = {
     RESET_PASSWORD: 'auth/reset-password',
     GUEST_ONBOARDING: 'auth/guest',
     GOOGLE_SIGNIN: 'auth/google-signin',
+    GET_TEAMS: 'sports/seasons/1730'
   },
 };
