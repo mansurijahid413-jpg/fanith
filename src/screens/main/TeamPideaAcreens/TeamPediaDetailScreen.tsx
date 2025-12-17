@@ -6,6 +6,7 @@ import {
   Animated,
   Image,
   TouchableOpacity,
+  ImageBackground,
 } from 'react-native';
 import React, { memo, useState, useRef, useCallback } from 'react';
 import { useSelector } from 'react-redux';
@@ -30,7 +31,8 @@ const STICKY_HEADER_THRESHOLD = 260;
 /* ---------------- Sticky Header ---------------- */
 const StickyHeader = memo(({ themeColor, navigation, styles }: any) => (
   <Animated.View style={styles.stickyHeader}>
-    <View style={styles.stickyHeaderContent}>
+    <ImageBackground style={styles.stickyHeaderContent} source={teamDetailData.teamBackgroundImg}>
+      <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: themeColor.primary, opacity: 0.9 }} />
       <View style={styles.stickyLeftSection}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -50,7 +52,7 @@ const StickyHeader = memo(({ themeColor, navigation, styles }: any) => (
 
         <View style={styles.stickyNameWrapper}>
           <Text style={styles.stickyNameText} numberOfLines={1}>
-            {teamDetailData.teamName}
+            {teamDetailData.shortName}
           </Text>
           <Text style={styles.stickyUsernameText} numberOfLines={1}>
             {teamDetailData.fans}
@@ -64,7 +66,7 @@ const StickyHeader = memo(({ themeColor, navigation, styles }: any) => (
         textStyle={styles.stickyFollowButtonText}
         onPress={() => { }}
       />
-    </View>
+    </ImageBackground>
   </Animated.View>
 ));
 
@@ -215,16 +217,15 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       zIndex: 1000,
       backgroundColor: themeColor.primary,
       paddingVertical: 12,
-      paddingHorizontal: 15,
-      elevation: 4,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 3,
+      // elevation: 4,
+      // shadowColor: '#000',
+      // shadowOffset: { width: 0, height: 2 },
+      // shadowOpacity: 0.1,
+      // shadowRadius: 3,
     },
     stickyTabs: {
       position: 'absolute',
-      top: safeAreaTop + 80,
+      top: safeAreaTop + 70,
       left: 0,
       right: 0,
       zIndex: 999,
@@ -239,6 +240,8 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
+      paddingHorizontal: 15,
+      paddingVertical: 5
     },
     stickyLeftSection: {
       flexDirection: 'row',
@@ -277,6 +280,7 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       borderRadius: 10,
       paddingHorizontal: 18,
       backgroundColor: themeColor.secondery,
+      marginTop: 0
     },
     stickyFollowButtonText: {
       fontSize: 14,

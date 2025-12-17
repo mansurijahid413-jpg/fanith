@@ -55,10 +55,10 @@ const TeamDetailHeader = ({ item }: { item?: any }) => {
           </View>
           <CustomButton
             title="Follow"
-            onPress={() => {}}
+            onPress={() => { }}
             mainStyle={styles.followButton}
             textStyle={styles.followButtonText}
-            icon={<FollowIcon width={16} height={16} fill={themeColor.text} />}
+            icon={<FollowIcon width={16} height={16} fill={themeColor.white} />}
           />
         </View>
       </View>
@@ -142,7 +142,7 @@ const createStyle = (themeColor: themeType) =>
       marginTop: 0,
     },
     followButtonText: {
-      color: themeColor.text,
+      color: themeColor.white,
       fontFamily: fontFamily.mediumfont,
       fontSize: 16,
     },

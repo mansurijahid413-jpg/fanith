@@ -1,4 +1,4 @@
-import { FlatList, Image, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useMemo, useState } from 'react'
 import { themeType } from '@/interface/theme.type'
 import { useSelector } from 'react-redux';
@@ -9,6 +9,8 @@ import { navigateBack } from '@/utils/navigation.utils';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import ChatBubble from '@/components/layout/chatComponent/ChatBubble';
 import { IMAGES } from '@/assets';
+import MessageActionOverlay from '@/components/layout/chatComponent/MessageInlineActions';
+import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
 
 // Static Data
 const CHAT_DATA = [
@@ -33,8 +35,12 @@ const OneToOneChatScreen = () => {
     const route = useRoute<any>();
     const navigation = useNavigation();
     const { user } = route.params || {};
-
     const [message, setMessage] = useState('');
+
+
+    const [selectedMessage, setSelectedMessage] = useState<any>(null)
+    const [showActions, setShowActions] = useState(false)
+    const [activeMessageId, setActiveMessageId] = useState<string | null>(null)
 
     return (
         <SafeAreaWrapper
@@ -63,28 +69,55 @@ const OneToOneChatScreen = () => {
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
                 style={styles.keyboardAvoidingView}
             >
-                <FlatList
-                    data={CHAT_DATA}
-                    keyExtractor={(item) => item.id}
-                    style={{}}
-                    renderItem={({ item }) => (
-                        // Date separator logic can be added here (e.g. check if date changed from prev msg)
-                        // For now hardcoding "November 11" wrapper if it's the first message?
-                        // Ideally we want a separate component for date separator or handle it in renderItem
-                        <View>
-                            {item.id === '1' && (
-                                <Text style={styles.dateSeparator}>November 11</Text>
-                            )}
-                            <ChatBubble
-                                message={item.message}
-                                time={item.time}
-                                isMyMessage={item.isMyMessage}
-                                isRead={item.isRead}
-                            />
-                        </View>
-                    )}
-                    contentContainerStyle={styles.chatContent}
-                />
+                <Pressable
+                    style={{ flex: 1 }}
+                    onPress={() => setActiveMessageId(null)}
+                >
+                    <FlatList
+                        data={CHAT_DATA}
+                        keyExtractor={(item) => item.id}
+                        style={{}}
+                        renderItem={({ item }) => (
+                            // Date separator logic can be added here (e.g. check if date changed from prev msg)
+                            // For now hardcoding "November 11" wrapper if it's the first message?
+                            // Ideally we want a separate component for date separator or handle it in renderItem
+                            <View>
+                                {item.id === '1' && (
+                                    <Text style={styles.dateSeparator}>November 11</Text>
+                                )}
+                                <ChatBubble
+                                    message={item.message}
+                                    time={item.time}
+                                    isMyMessage={item.isMyMessage}
+                                    isRead={item.isRead}
+                                    onLongPress={() => {
+                                        setActiveMessageId(item.id)
+                                    }}
+                                />
+                                {activeMessageId === item.id && (
+                                    <MessageInlineActions
+                                        isMyMessage={item.isMyMessage}
+                                        themeColor={themeColor}
+                                        onReact={(emoji) => {
+                                            console.log('React:', emoji, item)
+                                            setActiveMessageId(null)
+                                        }}
+                                        onReply={() => {
+                                            console.log('Reply:', item)
+                                            setActiveMessageId(null)
+                                        }}
+                                        onDelete={() => {
+                                            console.log('Delete:', item)
+                                            setActiveMessageId(null)
+                                        }}
+                                    />
+                                )}
+
+                            </View>
+                        )}
+                        contentContainerStyle={styles.chatContent}
+                    />
+                </Pressable>
 
                 {/* Input Area */}
                 <View style={styles.inputContainer}>
@@ -107,6 +140,8 @@ const OneToOneChatScreen = () => {
                     </TouchableOpacity>
                 </View>
             </KeyboardAvoidingView>
+
+
         </SafeAreaWrapper>
     )
 }

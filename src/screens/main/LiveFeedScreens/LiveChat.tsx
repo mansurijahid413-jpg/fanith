@@ -10,6 +10,7 @@ import CustomTopTabs from '@/components/headers/CustomTopTabs';
 import { width } from '@/utils/helper.utils';
 import Poll from '@/components/layout/liveChatComponent/Poll';
 import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
+import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -19,6 +20,9 @@ const LiveChat = ({ navigation }: TLiveChatStackProps) => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
+
+
+
   return (
     <SafeAreaWrapper
       useSafeArea
@@ -38,8 +42,27 @@ const LiveChat = ({ navigation }: TLiveChatStackProps) => {
         deviceWidth={width * 0.7}
       />
 
-      <View style={{ flex: 1, marginBottom: 60 }}>
-        {activeTab === 0 && <Text>Live Feed</Text>}
+      <View style={{ flex: 1, marginBottom: 60, alignItems: 'center' }}>
+        {/* {activeTab === 0 && <TugOfWarChatSpeed
+          leftTeam={{
+            id: 'india',
+            name: 'IND',
+            color: '#B91C1C',
+            totalSupporters: 1000,
+            activeSupporters: 190,
+          }}
+          rightTeam={{
+            id: 'australia',
+            name: 'AUS',
+            color: '#1D4ED8',
+            totalSupporters: 980,
+            activeSupporters: 50,
+          }}
+        />} */}
+
+        {activeTab === 0 && (
+          <Text>Live Feed</Text>
+        )}
         {activeTab === 1 && (
           <FandomLeaderBoard style={{ backgroundColor: themeColor.primary }} />
         )}

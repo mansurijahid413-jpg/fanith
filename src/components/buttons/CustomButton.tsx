@@ -75,7 +75,7 @@ const createStyle = (theme: themeType) =>
     content: {
       flexDirection: 'row',
       alignItems: 'center',
-      columnGap:15
+      columnGap: 15
     },
     icon: {
       marginRight: 10,

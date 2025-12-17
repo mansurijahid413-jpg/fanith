@@ -101,10 +101,9 @@ const createStyle = (themeColor: themeType) =>
       zIndex: 0,
     },
     centerBackground: {
-      width: '45%',
+      width: '48%',
       height: '100%',
       backgroundColor: themeColor.secondery,
-      transform: [{ skewX: '-20deg' }],
     },
     tabsContainer: {
       flexDirection: 'row',

@@ -703,6 +703,7 @@ export const teamDetailData = {
   teamLogo: IMAGES.rcb,
   teamBackgroundImg: IMAGES.teamBackgroundImg,
   status: 'Winner of IPL 2025.',
+  shortName: 'RCB',
   fans: '275K',
   posts: '27',
 };

@@ -80,7 +80,7 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
             title="Message"
             mainStyle={styles.messageButton}
             textStyle={styles.messageButtonText}
-            onPress={() => { }}
+            onPress={() => { navigate('AllMessageScreen') }}
           />
         </View>
       </View>

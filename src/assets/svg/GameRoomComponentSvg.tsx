@@ -83,8 +83,6 @@ export const GameRoomTopTabSvg = (props: SvgProps) => (
         />
         <Path d="M93.3213 0.5L143.963 39.5H0.5V0.5H93.3213Z" stroke={props.stroke || "white"} />
         <Path d="M255.635 0.5L207.089 39.5H344.584V0.5H255.635Z" stroke={props.stroke || "white"} />
-        <Path d="M257.949 0H254.781L204.084 40H207.253L257.949 0Z" fill={props.fill || "white"} />
-        <Path d="M90.8945 0H94.1998L147.084 40H143.779L90.8945 0Z" fill={props.fill || "white"} />
     </Svg>
 )
 

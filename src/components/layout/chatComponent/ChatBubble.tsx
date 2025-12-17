@@ -1,25 +1,38 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View, Pressable } from 'react-native'
 import React, { useMemo } from 'react'
 import { themeType } from '@/interface/theme.type'
-import { useSelector } from 'react-redux';
-import { RootState } from '@/store';
+import { useSelector } from 'react-redux'
+import { RootState } from '@/store'
 
 type ChatBubbleProps = {
-    message: string;
-    time: string;
-    isMyMessage: boolean;
-    isRead?: boolean; // For double tick if my message
+    message: string
+    time: string
+    isMyMessage: boolean
+    isRead?: boolean
+    onLongPress?: () => void
 }
 
-const ChatBubble = ({ message, time, isMyMessage, isRead }: ChatBubbleProps) => {
-    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-    const styles = useMemo(() => createStyle(themeColor, isMyMessage), [themeColor, isMyMessage]);
+const ChatBubble = ({
+    message,
+    time,
+    isMyMessage,
+    isRead,
+    onLongPress,
+}: ChatBubbleProps) => {
+    const { themeColor } = useSelector((state: RootState) => state.ThemeManager)
+    const styles = useMemo(
+        () => createStyle(themeColor, isMyMessage),
+        [themeColor, isMyMessage]
+    )
 
     return (
         <View style={styles.container}>
-            <View style={styles.bubble}>
-                <Text style={styles.messageText}>{message}</Text>
-            </View>
+            <Pressable onLongPress={onLongPress}>
+                <View style={styles.bubble}>
+                    <Text style={styles.messageText}>{message}</Text>
+                </View>
+            </Pressable>
+
             <View style={styles.footer}>
                 <Text style={styles.time}>{time}</Text>
                 {isMyMessage && (
@@ -41,7 +54,9 @@ const createStyle = (themeColor: themeType, isMyMessage: boolean) =>
             marginHorizontal: 15,
         },
         bubble: {
-            backgroundColor: isMyMessage ? themeColor.secondery : themeColor.chatBubble, // primary is dark, so text should be light. 
+            backgroundColor: isMyMessage
+                ? themeColor.secondery
+                : themeColor.chatBubble,
             paddingHorizontal: 15,
             paddingVertical: 12,
             borderTopLeftRadius: 16,
@@ -62,11 +77,11 @@ const createStyle = (themeColor: themeType, isMyMessage: boolean) =>
         },
         time: {
             fontSize: 10,
-            color: themeColor.text
+            color: themeColor.text,
         },
         ticks: {
             fontSize: 10,
             color: themeColor.secondery,
             marginLeft: 4,
-        }
+        },
     })
