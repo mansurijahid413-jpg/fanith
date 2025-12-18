@@ -9,6 +9,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useColorScheme, Appearance } from 'react-native';
 import { setSystemTheme } from './src/store/ThemeSlice';
 import { ToastProvider } from 'react-native-toast-notifications';
+import { initAds } from '@/utils/ads';
 
 function ThemeInitializer() {
   const systemTheme = useColorScheme();
@@ -17,6 +18,11 @@ function ThemeInitializer() {
   useEffect(() => {
     dispatch(setSystemTheme(systemTheme));
   }, [systemTheme]);
+
+  useEffect(() => {
+    initAds();
+  }, []);
+
 
   useEffect(() => {
     const sub = Appearance.addChangeListener(({ colorScheme }) => {

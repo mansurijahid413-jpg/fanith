@@ -32,6 +32,7 @@
     "react-native-calendars": "^1.1313.0",
     "react-native-gesture-handler": "^2.29.1",
     "react-native-gifted-charts": "^1.4.69",
+    "react-native-google-mobile-ads": "^16.0.1",
     "react-native-image-crop-picker": "^0.51.1",
     "react-native-keyboard-controller": "^1.19.6",
     "react-native-linear-gradient": "^2.8.3",

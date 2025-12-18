@@ -11,6 +11,7 @@ import { width } from '@/utils/helper.utils';
 import Poll from '@/components/layout/liveChatComponent/Poll';
 import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
 import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
+import BannerAdView from '@/components/ads/BannerAdView';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -61,7 +62,7 @@ const LiveChat = ({ navigation }: TLiveChatStackProps) => {
         />} */}
 
         {activeTab === 0 && (
-          <Text>Live Feed</Text>
+          <BannerAdView />
         )}
         {activeTab === 1 && (
           <FandomLeaderBoard style={{ backgroundColor: themeColor.primary }} />

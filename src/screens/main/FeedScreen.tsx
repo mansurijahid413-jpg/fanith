@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { FlatList, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import React, { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootState } from '../../store';
 import { themeType } from '../../interface/theme.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -8,14 +9,28 @@ import MainHeader from '@/components/headers/MainHeader';
 import FeedHeaderComponent from '@/components/layout/feedComponent/FeedHeaderComponent';
 import ScoreMarquee from '@/components/layout/feedComponent/ScoreMarquee';
 import { navigate } from '@/utils/navigation.utils';
+import { feedData } from '@/utils/content.utils';
+import FeedPostComponent, { getFeedListProps } from '@/components/layout/feedComponent/FeedPostComponent';
 
 const FeedScreen = () => {
-
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const insets = useSafeAreaInsets();
+
     const [score, setScore] = useState(
         'IND 165/5 (18.2) | AUS 160/7 (20) | Target 180 • WICKET! Warner Out (Bumrah) '
     );
+    const [availableHeight, setAvailableHeight] = useState(0);
+
+    const onLayout = (e: LayoutChangeEvent) => {
+        setAvailableHeight(e.nativeEvent.layout.height);
+    };
+
+    const cardHeight = useMemo(() => {
+        if (!availableHeight) return 0;
+        return availableHeight - (60 + insets.bottom + 10);
+    }, [availableHeight, insets.bottom]);
+
     return (
         <SafeAreaWrapper
             useSafeArea
@@ -29,8 +44,27 @@ const FeedScreen = () => {
                 showLeft={false}
                 title="My Feed"
             />
-            <ScoreMarquee scoreText={score} onPressGameRoom={() => navigate('LiveChat')} />;
+            <ScoreMarquee scoreText={score} onPressGameRoom={() => navigate('LiveChat')} />
+
             <FeedHeaderComponent />
+
+            <View style={{ flex: 1 }} onLayout={onLayout}>
+                {availableHeight > 0 && (
+                    <FlatList
+                        data={feedData}
+                        keyExtractor={(item) => item.id}
+                        horizontal
+                        renderItem={({ item }) => (
+                            <FeedPostComponent
+                                item={item as any}
+                                cardHeight={cardHeight - 60}
+                            />
+                        )}
+                        contentContainerStyle={styles.feedListContent}
+                        {...getFeedListProps()}
+                    />
+                )}
+            </View>
         </SafeAreaWrapper>
     );
 }
@@ -52,7 +86,10 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
             backgroundColor: themeColor.primary,
             rowGap: 10,
-            paddingHorizontal: 15
-
         },
+        feedListContent: {
+            paddingHorizontal: 15,
+            paddingBottom: 20,
+            alignItems: 'flex-start',
+        }
     });

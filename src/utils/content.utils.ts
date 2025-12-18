@@ -1301,3 +1301,63 @@ export const UPLOAD_OPTIONS: UploadOption[] = [
   { id: '3', label: 'Polls', icon: 'PollIcon' },
   { id: '4', label: 'Memes', icon: 'MemeIcon' },
 ];
+export const feedData = [
+  {
+    id: '1',
+    type: 'MEMES',
+    user: {
+      name: 'IPL Memes',
+      handle: '@ipl.memes',
+      avatar: IMAGES.rcb,
+    },
+    content: 'Chris Gayle to MS Dhoni: Thank God your team didn’t qualify, warna final mein phir se tu hi hota boss 😂🤍',
+    image: IMAGES.playerImage, // Placeholder for meme image
+    stats: {
+      likes: '1.2k',
+      comments: '1.5k',
+      views: '890',
+      shares: '1000',
+    },
+  },
+  {
+    id: '2',
+    type: 'POLLS',
+    user: {
+      name: 'T20 World Cup Analytics',
+      handle: '@t20worldcup.data',
+      avatar: IMAGES.mi,
+    },
+    content: 'Pre-match Poll: Which team has the highest probability of winning based on recent form (last 5 matches)?',
+    poll: {
+      options: [
+        { id: '1', label: 'India', percentage: 68, logo: IMAGES.rcb },
+        { id: '2', label: 'Australia', percentage: 32, logo: IMAGES.mi },
+      ],
+      totalVotes: '21,430',
+      endsIn: '3 hours',
+    },
+    stats: {
+      likes: '1.2k',
+      comments: '1.5k',
+      views: '890',
+      shares: '1000',
+    },
+  },
+  {
+    id: '3',
+    type: 'POST',
+    user: {
+      name: 'Cricket Updates',
+      handle: '@cricket.updates',
+      avatar: IMAGES.rcb,
+    },
+    content: 'Huge victory for India today! The performance was absolutely clinical in all departments. What a match!',
+    image: null, // Should trigger an Ad
+    stats: {
+      likes: '500',
+      comments: '200',
+      views: '1.2k',
+      shares: '50',
+    },
+  },
+];
