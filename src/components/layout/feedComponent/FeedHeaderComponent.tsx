@@ -6,6 +6,9 @@ import {
     ScrollView,
     Animated,
 } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { StackNavigationProp } from '@react-navigation/stack';
+import { TMainStack } from '@/interface/navigation.type';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -16,6 +19,7 @@ import { FEEDICONS } from '@/assets/svg/FeedSvg';
 const FeedHeaderComponent = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const navigation = useNavigation<StackNavigationProp<TMainStack>>();
 
     const [selectedCategory, setSelectedCategory] = useState('0');
     const [showUploadOptions, setShowUploadOptions] = useState(false);
@@ -130,7 +134,12 @@ const FeedHeaderComponent = () => {
                             <TouchableOpacity
                                 key={option.id}
                                 style={styles.uploadOption}
-                                onPress={() => console.log(option.label)}
+                                onPress={() => {
+                                    navigation.navigate('FeedUploadScreen', {
+                                        uploadType: option.label,
+                                    });
+                                    setShowUploadOptions(false);
+                                }}
                             >
                                 <View style={styles.uploadOptionIcon}>
                                     {renderIcon(option.icon)}

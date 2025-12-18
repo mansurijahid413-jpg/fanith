@@ -14,6 +14,7 @@ import UpdateProfileScreen from '@/screens/main/drawer/profileScreens/UpdateProf
 import LiveChat from '@/screens/main/LiveFeedScreens/LiveChat';
 import OneToOneChatScreen from '@/screens/main/drawer/profileScreens/OneToOneChatScreen';
 import AllMessageScreen from '@/screens/main/drawer/profileScreens/AllMessageScreen';
+import FeedUploadScreen from '@/screens/main/UploadScreens.tsx/FeedUploadScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -58,6 +59,7 @@ export default function MainStack() {
       <MainNavigator.Screen component={LiveChat} name="LiveChat" />
       <MainNavigator.Screen component={AllMessageScreen} name="AllMessageScreen" />
       <MainNavigator.Screen component={OneToOneChatScreen} name="OneToOneChatScreen" />
+      <MainNavigator.Screen component={FeedUploadScreen} name="FeedUploadScreen" />
     </MainNavigator.Navigator>
   );
 }

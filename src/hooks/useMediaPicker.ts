@@ -1,0 +1,82 @@
+import { useState, useCallback } from 'react';
+import ImagePicker, { ImageOrVideo, Options } from 'react-native-image-crop-picker';
+import { Alert, Platform } from 'react-native';
+
+export type MediaType = 'photo' | 'video' | 'any';
+
+interface MediaResponse {
+    uri: string;
+    type: string;
+    name?: string;
+    size?: number;
+    width?: number;
+    height?: number;
+}
+
+export const useMediaPicker = () => {
+    const [selectedMedia, setSelectedMedia] = useState<MediaResponse | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+
+    const processMedia = (media: ImageOrVideo): MediaResponse => {
+        const filename = media.filename || media.path.split('/').pop() || 'file';
+        return {
+            uri: media.path,
+            type: media.mime,
+            name: filename,
+            size: media.size,
+            width: media.width,
+            height: media.height,
+        };
+    };
+
+    const pickFromGallery = useCallback(async (mediaType: MediaType = 'any') => {
+        setIsLoading(true);
+        try {
+            const options: Options = {
+                mediaType,
+                compressImageQuality: 0.8,
+                cropping: false,
+            };
+            const media = await ImagePicker.openPicker(options);
+            setSelectedMedia(processMedia(media));
+        } catch (error: any) {
+            if (error.code !== 'E_PICKER_CANCELLED') {
+                console.error('Gallery Error: ', error);
+                Alert.alert('Error', 'Failed to pick media from gallery');
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    const takePhoto = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            const media = await ImagePicker.openCamera({
+                mediaType: 'photo',
+                compressImageQuality: 0.8,
+                cropping: false,
+            });
+            setSelectedMedia(processMedia(media));
+        } catch (error: any) {
+            if (error.code !== 'E_PICKER_CANCELLED') {
+                console.error('Camera Error: ', error);
+                Alert.alert('Error', 'Failed to open camera');
+            }
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    const clearMedia = useCallback(() => {
+        setSelectedMedia(null);
+    }, []);
+
+    return {
+        selectedMedia,
+        isLoading,
+        pickFromGallery,
+        takePhoto,
+        clearMedia,
+    };
+};

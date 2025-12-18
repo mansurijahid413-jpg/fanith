@@ -39,6 +39,7 @@ export type TMainStack = {
   LiveChat: undefined;
   AllMessageScreen: undefined;
   OneToOneChatScreen: undefined;
+  FeedUploadScreen: { uploadType: string };
 };
 
 export type TAuthStack = {
@@ -123,3 +124,4 @@ export type TUpdateProfileScreenStackProps = StackScreenProps<
 export type TLiveChatStackProps = StackScreenProps<TMainStack, 'LiveChat'>;
 export type TAllMessageStackProps = StackScreenProps<TMainStack, 'AllMessageScreen'>;
 export type TOneToOneChatStackProps = StackScreenProps<TMainStack, 'OneToOneChatScreen'>;
+export type TFeedUploadStackProps = StackScreenProps<TMainStack, 'FeedUploadScreen'>;
