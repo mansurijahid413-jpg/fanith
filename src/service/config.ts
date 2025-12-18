@@ -1,4 +1,4 @@
-export const BASE_URL = 'https://d1293v22-3000.inc1.devtunnels.ms/api/v1/';
+export const BASE_URL = 'https://47xd5c27-3000.inc1.devtunnels.ms/api/v1/';
 
 export const ENDPOINTS = {
   auth: {
@@ -15,6 +15,6 @@ export const ENDPOINTS = {
     RESET_PASSWORD: 'auth/reset-password',
     GUEST_ONBOARDING: 'auth/guest',
     GOOGLE_SIGNIN: 'auth/google-signin',
-    GET_TEAMS: 'sports/seasons/1730'
+    GET_TEAMS: 'sports/seasons/1624'
   },
 };

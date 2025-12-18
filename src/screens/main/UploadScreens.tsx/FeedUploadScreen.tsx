@@ -20,40 +20,11 @@ import { themeType } from '@/interface/theme.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import { TMainStack } from '@/interface/navigation.type';
 import { IMAGES } from '@/assets';
-import { GalleryIcon, VideoIcon, CameraIcon, GifIcon } from '@/assets/svg/UploadSvg';
+import { GalleryIcon, VideoIcon, CameraIcon, GifIcon, TagIcon, CloseIcon, ChevronDown } from '@/assets/svg/UploadSvg';
 import { useMediaPicker } from '@/hooks/useMediaPicker';
+import { BackArrow } from '@/assets/svg/AuthSvg';
 
 const { width } = Dimensions.get('window');
-
-// Inline Arrow Left Icon
-const ArrowLeft = ({ color = 'white' }: { color?: string }) => (
-    <Svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <Path d="M19 12H5M5 12L12 19M5 12L12 5" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);
-
-// Inline Tag Icon
-const TagIcon = ({ color = 'white' }: { color?: string }) => (
-    <Svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-        <Path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <Path d="M7 7h.01" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);
-
-// Inline Chevron Down Icon
-const ChevronDown = ({ color = 'white' }: { color?: string }) => (
-    <Svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-        <Path d="M6 9L12 15L18 9" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);
-
-// Inline Close Icon for removing media
-const CloseIcon = ({ color = 'white' }: { color?: string }) => (
-    <Svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-        <Path d="M18 6L6 18M6 6l12 12" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </Svg>
-);
-
 type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
 
 const FeedUploadScreen = () => {
@@ -110,7 +81,7 @@ const FeedUploadScreen = () => {
         <View style={styles.header}>
             <View style={styles.headerLeft}>
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-                    <ArrowLeft color={themeColor.text} />
+                    <BackArrow fill={themeColor.text} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>{getTitle()}</Text>
             </View>
@@ -353,7 +324,7 @@ const createStyle = (themeColor: themeType) =>
             fontWeight: '500',
         },
         contentContainer: {
-            flex: 1,
+            flexGrow: 1,
             gap: 16,
             paddingBottom: 20,
         },
@@ -363,7 +334,7 @@ const createStyle = (themeColor: themeType) =>
             minHeight: 40,
         },
         previewContainer: {
-            backgroundColor: '#2C2F33', // Darker gray box
+            backgroundColor: themeColor.primaryLight,
             height: 350,
             borderRadius: 16,
             justifyContent: 'center',

@@ -49,14 +49,14 @@ const LiveChat = ({ navigation }: TLiveChatStackProps) => {
             name: 'IND',
             color: '#B91C1C',
             totalSupporters: 1000,
-            activeSupporters: 190,
+            activeSupporters: 150,
           }}
           rightTeam={{
             id: 'australia',
             name: 'AUS',
             color: '#1D4ED8',
             totalSupporters: 980,
-            activeSupporters: 50,
+            activeSupporters: 150,
           }}
         />} */}
 
