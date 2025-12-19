@@ -88,7 +88,6 @@ const createStyle = (themeColor: themeType) =>
             rowGap: 10,
         },
         feedListContent: {
-            paddingHorizontal: 15,
             paddingBottom: 20,
             alignItems: 'flex-start',
         }

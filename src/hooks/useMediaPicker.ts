@@ -18,10 +18,11 @@ export const useMediaPicker = () => {
     const [isLoading, setIsLoading] = useState(false);
 
     const processMedia = (media: ImageOrVideo): MediaResponse => {
-        const filename = media.filename || media.path.split('/').pop() || 'file';
+        const path = media.path || '';
+        const filename = media.filename || path.split('/').pop() || 'file';
         return {
-            uri: media.path,
-            type: media.mime,
+            uri: path,
+            type: media.mime || 'image/jpeg',
             name: filename,
             size: media.size,
             width: media.width,

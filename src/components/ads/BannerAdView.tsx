@@ -11,7 +11,7 @@ import { RootState } from '../../store';
 
 const adUnitId = __DEV__
     ? TestIds.BANNER
-    : 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY'; // replace later
+    : 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY';
 
 interface BannerAdViewProps {
     style?: any;
@@ -22,7 +22,6 @@ const BannerAdView: React.FC<BannerAdViewProps> = ({ style }) => {
 
     return (
         <View style={[styles.container, { backgroundColor: '#1C1C1E' }, style]}>
-            {/* Real Ad Component */}
             <BannerAd
                 unitId={adUnitId}
                 size={BannerAdSize.MEDIUM_RECTANGLE}
@@ -33,8 +32,6 @@ const BannerAdView: React.FC<BannerAdViewProps> = ({ style }) => {
                     console.log('Banner ad failed:', error);
                 }}
             />
-
-            {/* Fallback/Placeholder UI similar to the screenshot */}
             <View style={styles.placeholderContainer}>
                 <Text style={styles.adText}>AD</Text>
             </View>

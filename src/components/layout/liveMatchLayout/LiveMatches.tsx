@@ -8,22 +8,56 @@ import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { width } from '@/utils/helper.utils';
 
-const LiveMatches = () => {
+interface LiveMatchesProps {
+  data: any[];
+  loading: boolean;
+}
+
+const LiveMatches: React.FC<LiveMatchesProps> = ({ data, loading }) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  const renderMatchItem = ({ item }: { item: any }) => {
+    const homeRuns = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
+    const awayRuns = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
+
+    const matchProps = {
+      teamA: {
+        logo: item.homeTeam.logoUrl ? { uri: item.homeTeam.logoUrl } : null,
+        runs: homeRuns?.score || 0,
+        wickets: homeRuns?.wickets || 0,
+        oversPlayed: homeRuns?.overs || '0',
+      },
+      teamB: {
+        logo: item.awayTeam.logoUrl ? { uri: item.awayTeam.logoUrl } : null,
+        runs: awayRuns?.score || 0,
+        wickets: awayRuns?.wickets || 0,
+        oversPlayed: awayRuns?.overs || '0',
+      },
+      leagueName: item.leagueName,
+      weekday: new Date(item.startTime).toLocaleDateString('en-US', { weekday: 'short' }),
+      isLive: item.isLive,
+      startTime: item.startTime,
+    };
+
+    return <MatchCard {...matchProps} />;
+  };
+
+  if (!loading && (!data || data.length === 0)) {
+    return null;
+  }
+
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <Text style={styles.title}>Live Match</Text>
-        <Text style={styles.seeAll}>See all</Text>
       </View>
 
       <FlatList
-        data={matches}
+        data={data}
         horizontal
         pagingEnabled
         snapToAlignment="center"
@@ -37,18 +71,20 @@ const LiveMatches = () => {
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingHorizontal: 10 }}
         showsHorizontalScrollIndicator={false}
-        renderItem={({ item }) => <MatchCard {...item} />}
-        keyExtractor={item => item.id}
+        renderItem={renderMatchItem}
+        keyExtractor={item => item.id.toString()}
         snapToInterval={width - 50 + 20}
       />
-      <View style={styles.dotContainer}>
-        {matches.map((_, i) => (
-          <View
-            key={i}
-            style={[styles.dot, i === activeIndex && styles.activeDot]}
-          />
-        ))}
-      </View>
+      {data && data.length > 1 && (
+        <View style={styles.dotContainer}>
+          {data.map((_, i) => (
+            <View
+              key={i}
+              style={[styles.dot, i === activeIndex && styles.activeDot]}
+            />
+          ))}
+        </View>
+      )}
     </View>
   );
 };
@@ -70,6 +106,11 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.semifont,
     },
     seeAll: {
+      color: themeColor.secondery,
+      fontFamily: fontFamily.semifont,
+      fontSize: 12,
+    },
+    upcomingText: {
       color: themeColor.secondery,
       fontFamily: fontFamily.semifont,
       fontSize: 12,

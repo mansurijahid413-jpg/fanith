@@ -6,6 +6,9 @@ import { width } from '@/utils/helper.utils';
 import React, { useMemo } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSelector } from 'react-redux';
+import FastImage from '@d11/react-native-fast-image';
+
+import moment from 'moment';
 
 interface TeamInfo {
   logo: any;
@@ -20,6 +23,7 @@ interface MatchCardProps {
   leagueName: string;
   weekday: string;
   isLive?: boolean;
+  startTime?: string;
 }
 
 const MatchCard = ({
@@ -28,6 +32,7 @@ const MatchCard = ({
   leagueName,
   weekday,
   isLive = false,
+  startTime,
 }: MatchCardProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
@@ -43,21 +48,30 @@ const MatchCard = ({
         <IplBgImage rectOpacity={isDarkTheme ? 0.09 : 0.2} />
       </View>
 
-      {isLive && (
+      {isLive ? (
         <View style={styles.liveTag}>
           <Text style={styles.liveDot}>●</Text>
           <Text style={styles.liveText}>LIVE</Text>
+        </View>
+      ) : (
+        <View style={styles.liveTag}>
+          <Text style={[styles.liveDot, { color: themeColor.secondery }]}>●</Text>
+          <Text style={[styles.liveText, { color: themeColor.secondery }]}>UPCOMING</Text>
         </View>
       )}
 
       {/* MAIN CONTENT */}
       <View style={styles.row}>
         <View style={styles.teamContainer}>
-          <Image source={teamA.logo} style={styles.logo} />
-          <Text style={styles.score}>
-            {teamA.runs}/{teamA.wickets}
-          </Text>
-          <Text style={styles.overs}>({teamA.oversPlayed})</Text>
+          <FastImage source={teamA.logo} style={styles.logo} />
+          {isLive && (
+            <>
+              <Text style={styles.score}>
+                {teamA.runs}/{teamA.wickets}
+              </Text>
+              <Text style={styles.overs}>({teamA.oversPlayed})</Text>
+            </>
+          )}
         </View>
 
         <View style={styles.vsContainer}>
@@ -65,15 +79,20 @@ const MatchCard = ({
         </View>
 
         <View style={styles.teamContainer}>
-          <Image source={teamB.logo} style={styles.logo} />
-          <Text style={styles.score}>{teamB.runs}</Text>
-          <Text style={styles.overs}>({teamB.oversPlayed})</Text>
+          <FastImage source={teamB.logo} style={styles.logo} />
+          {isLive && (
+            <>
+              <Text style={styles.score}>{teamB.runs}</Text>
+              <Text style={styles.overs}>({teamB.oversPlayed})</Text>
+            </>
+          )}
         </View>
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.league}>{'Enter Game Room'}</Text>
-        {/* <Text style={styles.weekday}>{}</Text> */}
+        <Text style={styles.league}>
+          {isLive ? 'Enter Game Room' : `Starting at : ${moment(startTime).format('ddd, DD MMM - hh:mm A')}`}
+        </Text>
       </View>
     </TouchableOpacity>
   );
@@ -91,6 +110,7 @@ const createStyle = (themeColor: themeType) =>
       width: width - 50,
       borderWidth: 0,
       overflow: 'hidden',
+      // minHeight: 150,
     },
     liveTag: {
       backgroundColor: '#D6D5D5',
@@ -119,6 +139,7 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       justifyContent: 'center',
       columnGap: 30,
+      marginVertical: 15,
     },
     teamContainer: {
       alignItems: 'center',
@@ -152,7 +173,7 @@ const createStyle = (themeColor: themeType) =>
       borderRadius: 8,
     },
     footer: {
-      marginTop: 10,
+      marginTop: 'auto',
       backgroundColor: themeColor.secondery,
       paddingVertical: 10,
       paddingHorizontal: 10,

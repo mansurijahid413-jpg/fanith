@@ -17,4 +17,9 @@ export const ENDPOINTS = {
     GOOGLE_SIGNIN: 'auth/google-signin',
     GET_TEAMS: 'sports/seasons/1730'
   },
+  matches: {
+    LIVE_MATCHES: 'sports/matches/live',
+    UPCOMING_MATCHES: (id: string) => `sports/leagues/${id}/matches/upcoming`,
+    TEAM_PEDIA_STANDINGS: 'sports/seasons/1624/standings'
+  }
 };

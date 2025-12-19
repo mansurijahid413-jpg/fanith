@@ -23,6 +23,7 @@ import { IMAGES } from '@/assets';
 import { GalleryIcon, VideoIcon, CameraIcon, GifIcon, TagIcon, CloseIcon, ChevronDown } from '@/assets/svg/UploadSvg';
 import { useMediaPicker } from '@/hooks/useMediaPicker';
 import { BackArrow } from '@/assets/svg/AuthSvg';
+import { height } from '@/utils/helper.utils';
 
 const { width } = Dimensions.get('window');
 type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
@@ -113,7 +114,7 @@ const FeedUploadScreen = () => {
             );
         }
 
-        const isVideo = selectedMedia.type.includes('video');
+        const isVideo = selectedMedia.type?.includes('video');
 
         return (
             <View style={styles.mediaPreviewWrapper}>
@@ -312,7 +313,7 @@ const createStyle = (themeColor: themeType) =>
         tagButton: {
             flexDirection: 'row',
             alignItems: 'center',
-            backgroundColor: '#2A2A2A', // Dark gray pill
+            backgroundColor: themeColor.primaryLight,
             paddingHorizontal: 12,
             paddingVertical: 6,
             borderRadius: 16,
@@ -335,14 +336,14 @@ const createStyle = (themeColor: themeType) =>
         },
         previewContainer: {
             backgroundColor: themeColor.primaryLight,
-            height: 350,
+            height: height - height * 0.5,
             borderRadius: 16,
             justifyContent: 'center',
             alignItems: 'center',
             marginTop: 10,
         },
         mediaPreviewWrapper: {
-            height: 350,
+            height: height - height * 0.5,
             borderRadius: 16,
             overflow: 'hidden',
             backgroundColor: 'black',
@@ -354,7 +355,7 @@ const createStyle = (themeColor: themeType) =>
             height: '100%',
         },
         previewText: {
-            color: '#888',
+            color: themeColor.lightBlack,
             fontSize: 16,
         },
         removeMediaButton: {
@@ -393,14 +394,15 @@ const createStyle = (themeColor: themeType) =>
         },
         bottomToolbar: {
             padding: 16,
-            backgroundColor: 'black', // Toolbar bg
+            backgroundColor: 'black',
             margin: 16,
             borderRadius: 16,
+            width: '70%',
+            alignSelf: 'center',
         },
         mediaButtons: {
             flexDirection: 'row',
             justifyContent: 'space-between',
-            paddingHorizontal: 20,
         },
         mediaButton: {
             padding: 4,

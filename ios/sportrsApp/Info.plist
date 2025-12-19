@@ -61,8 +61,13 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 
+	<key>NSCameraUsageDescription</key>
+	<string>Fanith needs access to your camera to take photos/videos for your posts.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Fanith needs access to your photo library to select images/videos for your posts.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Fanith needs access to your microphone for video recording.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-
 </dict>
 </plist>

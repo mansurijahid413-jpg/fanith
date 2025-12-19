@@ -3,13 +3,16 @@ import { View, FlatList, Text, StyleSheet } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
-import { teamPointTableData } from '@/utils/content.utils';
 import TeamPointRow from '@/components/layout/teamPediaComponent/TeamPointRow';
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 
-const TeamPediaPointTableScreen = () => {
+interface Props {
+  data: any[];
+}
+
+const TeamPediaPointTableScreen: React.FC<Props> = ({ data }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -20,8 +23,8 @@ const TeamPediaPointTableScreen = () => {
         <SearchIcon width={24} height={24} fill={themeColor.text} />
       </View>
       <FlatList
-        data={teamPointTableData}
-        keyExtractor={item => item.id}
+        data={data}
+        keyExtractor={item => item.teamId.toString()}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
         stickyHeaderIndices={[0]}
@@ -40,7 +43,7 @@ const TeamPediaPointTableScreen = () => {
           <TeamPointRow
             item={item}
             onPress={() => {
-              navigate('TeamPediaDetailScreen', { teamId: item.id });
+              navigate('TeamPediaDetailScreen', { teamId: item.teamId });
             }}
           />
         )}

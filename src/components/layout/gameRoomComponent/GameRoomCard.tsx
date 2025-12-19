@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import React, { useMemo } from 'react';
+import moment from 'moment';
 import { themeType } from '../../../interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -20,12 +21,14 @@ interface GameRoomCardProps {
     status: string;
     teamA: {
       name: string;
+      shortName: string;
       logo: any;
       score: string;
       overs: string;
     };
     teamB: {
       name: string;
+      shortName: string;
       logo: any;
       score: string;
       overs: string;
@@ -54,7 +57,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
       <View style={styles.contentContainer}>
         <View style={styles.header}>
-          <Text style={styles.matchTitle}>{item.matchTitle}</Text>
+          <Text style={styles.matchTitle}>{item.teamA.shortName} V/s {item.teamB.shortName}</Text>
         </View>
 
         <View style={styles.teamsContainer}>
@@ -64,14 +67,24 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
               style={styles.teamLogo}
               resizeMode="contain"
             />
-            <Text style={styles.score}>{item.teamA.score}</Text>
-            <Text style={styles.overs}>{item.teamA.overs}</Text>
+            <Text style={styles.teamName}>{item.teamA.shortName}</Text>
+            {item.status !== 'UPCOMING' && (
+              <>
+                <Text style={styles.score}>{item.teamA.score}</Text>
+                <Text style={styles.overs}>{item.teamA.overs}</Text>
+              </>
+            )}
           </View>
 
           <View style={styles.vsSection}>
             <VSIcon
               fill={isDarkTheme ? themeColor.white : themeColor.secondery}
             />
+            {item.status === 'UPCOMING' && (
+              <Text style={styles.startTimeText}>
+                {moment(item.timer).format('ddd, DD MMM - hh:mm A')}
+              </Text>
+            )}
           </View>
 
           <View style={styles.teamSection}>
@@ -80,8 +93,13 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
               style={styles.teamLogo}
               resizeMode="contain"
             />
-            <Text style={styles.score}>{item.teamB.score}</Text>
-            <Text style={styles.overs}>{item.teamB.overs}</Text>
+            <Text style={styles.teamName}>{item.teamB.shortName}</Text>
+            {item.status !== 'UPCOMING' && (
+              <>
+                <Text style={styles.score}>{item.teamB.score}</Text>
+                <Text style={styles.overs}>{item.teamB.overs}</Text>
+              </>
+            )}
           </View>
         </View>
         <RedDivider color={themeColor.secondery} />
@@ -89,7 +107,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
         <GameRoomButton
           title="ENTER CHAT ROOM"
           onPress={() => navigate('LiveChat')}
-          isLocked={false}
+          isLocked={item.status === 'UPCOMING'}
         />
       </View>
     </View>
@@ -144,6 +162,12 @@ const createStyle = (themeColor: themeType) =>
       height: 50,
       marginBottom: 5,
     },
+    teamName: {
+      color: themeColor.text,
+      fontFamily: fontFamily.boldfont,
+      fontSize: 12,
+      marginBottom: 5,
+    },
 
     score: {
       color: themeColor.text,
@@ -158,6 +182,13 @@ const createStyle = (themeColor: themeType) =>
     vsSection: {
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    startTimeText: {
+      color: themeColor.text,
+      fontFamily: fontFamily.semifont,
+      fontSize: 10,
+      marginTop: 5,
+      textAlign: 'center',
     },
     timerIcon: {
       color: themeColor.secondery,

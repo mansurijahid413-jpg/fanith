@@ -19,6 +19,7 @@ export default function DrawerStack() {
                 headerShown: false,
                 drawerItemStyle: { display: 'none' },
                 drawerStyle: { width: '60%', backgroundColor: themeColor.primary },
+                drawerType: 'front'
             }}
         >
             <Drawer.Screen name="TabStack" component={TabStack} />

@@ -10,12 +10,19 @@ import HotFeedComponent from '@/components/layout/liveMatchLayout/HotFeedCompone
 import FanTribeLeaderBoardComponent from '@/components/layout/liveMatchLayout/FanTribeLeaderBoardComponent';
 import TopFanithComponent from '@/components/layout/liveMatchLayout/TopFanithComponent';
 import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/TrendingPlayerComponent';
-import { useGetTeamDataQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const { data: teamData, isLoading, error } = useGetTeamDataQuery({});
-  console.log("teamData---0---->", teamData);
+  const { data: liveData, isLoading: isLiveLoading } = useGetLiveMatchesQuery();
+  const { data: upcomingMatchesData, isLoading: upcomingMatchesLoading } = useGetUpcomingMatchesQuery('5');
+
+  const mergedMatches = useMemo(() => {
+    const live = Array.isArray(liveData) ? liveData.map(m => ({ ...m, isLive: true })) : [];
+    const upcoming = Array.isArray(upcomingMatchesData) ? upcomingMatchesData.map(m => ({ ...m, isLive: false })) : [];
+    return [...live, ...upcoming];
+  }, [liveData, upcomingMatchesData]);
+
 
   return (
     <SafeAreaWrapper
@@ -29,7 +36,7 @@ const HomeScreen = () => {
         onNotificationPress={() => console.log('Notification pressed')}
       />
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <LiveMatches />
+        <LiveMatches data={mergedMatches.slice(0, 5)} loading={isLiveLoading || upcomingMatchesLoading} />
         <HotFeedComponent />
         <TopFanithComponent />
         <FanTribeLeaderBoardComponent />

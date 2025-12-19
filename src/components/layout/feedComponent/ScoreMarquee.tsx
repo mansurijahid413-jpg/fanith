@@ -37,7 +37,7 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
         translateX.setValue(containerWidth);
 
         const distance = containerWidth + textWidth;
-        const duration = distance * 15; // speed control
+        const duration = distance * 15;
 
         const animation = Animated.loop(
             Animated.timing(translateX, {

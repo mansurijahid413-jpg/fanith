@@ -8,6 +8,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
 import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScreen';
 import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
+import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 
 const tabsArray = ['IPL', 'FANTRIBE'];
 
@@ -17,6 +18,9 @@ const TeamPediaScreen = () => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
+  const { data: teamPediaStandingsData, isLoading: isTeamPediaStandingsLoading } = useGetTeamPediaStandingsQuery();
+
+  console.log("teamPediaStandingsData---------->", teamPediaStandingsData);
 
   return (
     <SafeAreaWrapper
@@ -34,7 +38,7 @@ const TeamPediaScreen = () => {
         <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} />
       </View>
       <View style={{ flex: 1, marginBottom: 60 }}>
-        {activeTab === 0 && <TeamPediaPointTableScreen />}
+        {activeTab === 0 && <TeamPediaPointTableScreen data={teamPediaStandingsData?.standings || []} />}
         {activeTab === 1 && <TeamPediaLeaderBoard />}
       </View>
     </SafeAreaWrapper>

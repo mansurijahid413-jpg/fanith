@@ -130,7 +130,7 @@ export default function CustomTabBar({ state, navigation }: any) {
         </View>
 
         {/* ---------- FANPEDIA TABS ---------- */}
-        <View style={[styles.tabRow, { columnGap: 5 }]}>
+        <View style={[styles.tabRow, { columnGap: 5, justifyContent: 'space-evenly' }]}>
           <Pressable onPress={handleBackPress} style={styles.fixedButton}>
             <BackIcon width={24} height={24} />
           </Pressable>

@@ -24,28 +24,28 @@ const TeamPointRow: React.FC<Props> = ({ item, onPress }) => {
       style={styles.container}
     >
       {/* Sr */}
-      <Text style={styles.sr}>{item.sr}</Text>
+      <Text style={styles.sr}>{item.position}</Text>
 
       {/* Logo + Team */}
       <View style={styles.teamContainer}>
-        <Image source={item.logo} style={styles.logo} />
-        <Text style={styles.teamShort}>{item.teamShort}</Text>
+        <Image source={{ uri: item.teamLogo }} style={styles.logo} />
+        <Text style={styles.teamShort}>{item.teamCode}</Text>
       </View>
 
       {/* M */}
-      <Text style={[styles.text]}>{item.m}</Text>
+      <Text style={[styles.text]}>{item.played}</Text>
 
       {/* W */}
-      <Text style={styles.text}>{item.w}</Text>
+      <Text style={styles.text}>{item.won}</Text>
 
       {/* L */}
-      <Text style={styles.text}>{item.l}</Text>
+      <Text style={styles.text}>{item.lost}</Text>
 
       {/* NRR */}
-      <Text style={styles.text}>{item.nrr}</Text>
+      <Text style={styles.text}>{item.netRunRate}</Text>
 
       {/* Pts */}
-      <Text style={styles.pts}>{item.pts} pts</Text>
+      <Text style={styles.pts}>{item.points} pts</Text>
     </TouchableOpacity>
   );
 };

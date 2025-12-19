@@ -159,9 +159,9 @@ FeedPostComponent.displayName = 'FeedPostComponent';
 export default FeedPostComponent;
 
 // Constants for snap scroll
-const CARD_WIDTH = width * 0.92;
-const CARD_MARGIN = 15;
-const SNAP_INTERVAL = CARD_WIDTH + CARD_MARGIN;
+const CARD_WIDTH = width;
+const CARD_MARGIN = 0;
+const SNAP_INTERVAL = CARD_WIDTH;
 
 // Optimized FlatList configuration
 export const getFeedListProps = () => ({
@@ -169,8 +169,6 @@ export const getFeedListProps = () => ({
     snapToInterval: SNAP_INTERVAL,
     snapToAlignment: 'start' as const,
     decelerationRate: 'fast' as const,
-
-    // Performance optimizations
     removeClippedSubviews: true,
     maxToRenderPerBatch: 5,
     updateCellsBatchingPeriod: 50,
@@ -193,12 +191,12 @@ export const getFeedListProps = () => ({
 const createStyle = (themeColor: themeType) => StyleSheet.create({
     container: {
         width: CARD_WIDTH,
-        backgroundColor: '#000',
+        // backgroundColor: '#000',
         borderRadius: 16,
         padding: 12,
         marginRight: CARD_MARGIN,
-        borderWidth: 1,
-        borderColor: '#333',
+        // borderWidth: 1,
+        // borderColor: '#333',
     },
     header: {
         flexDirection: 'row',
