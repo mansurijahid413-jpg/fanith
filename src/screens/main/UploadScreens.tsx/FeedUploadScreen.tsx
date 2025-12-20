@@ -221,7 +221,7 @@ const FeedUploadScreen = () => {
                 {/* Pick GIF (treated as photo/any for now) */}
                 <TouchableOpacity
                     style={styles.mediaButton}
-                    onPress={() => pickFromGallery('any')}
+                    onPress={() => pickFromGallery('gif')}
                 >
                     <GifIcon width={24} height={24} />
                 </TouchableOpacity>

@@ -6,6 +6,7 @@ import { themeType } from '@/interface/theme.type';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import BannerAdView from '@/components/ads/BannerAdView';
 import { width } from '@/utils/helper.utils';
+import { fontFamily } from '@/utils/fontIcon.utils';
 
 interface PostProps {
     item: {
@@ -132,11 +133,6 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
             {item.type !== 'POLLS' && item.image && (
                 <View style={styles.imageContainer}>
                     <Image source={item.image} style={styles.postImage} resizeMode="cover" />
-                    {item.type === 'MEMES' && (
-                        <View style={styles.memeOverlay}>
-                            <Text style={styles.memeOverlayText} numberOfLines={1}>{item.content}</Text>
-                        </View>
-                    )}
                 </View>
             )}
 
@@ -191,12 +187,10 @@ export const getFeedListProps = () => ({
 const createStyle = (themeColor: themeType) => StyleSheet.create({
     container: {
         width: CARD_WIDTH,
-        // backgroundColor: '#000',
         borderRadius: 16,
         padding: 12,
         marginRight: CARD_MARGIN,
-        // borderWidth: 1,
-        // borderColor: '#333',
+
     },
     header: {
         flexDirection: 'row',
@@ -207,19 +201,19 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: '#333',
+        backgroundColor: themeColor.gray,
     },
     userInfo: {
         flex: 1,
         marginLeft: 10,
     },
     userName: {
-        color: 'white',
+        color: themeColor.text,
         fontSize: 14,
-        fontWeight: 'bold',
+        fontFamily: fontFamily.semifont,
     },
     handle: {
-        color: '#8E8E93',
+        color: themeColor.lightBlack,
         fontSize: 12,
     },
     headerRight: {
@@ -228,35 +222,35 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     typeBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#2C2C2E',
+        backgroundColor: themeColor.cardBg,
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 12,
         gap: 4,
     },
     typeText: {
-        color: 'white',
+        color: themeColor.text,
         fontSize: 10,
-        fontWeight: 'bold',
+        fontFamily: fontFamily.semifont,
     },
     addTag: {
-        color: '#DA1212',
+        color: themeColor.secondery,
         fontSize: 12,
         marginTop: 4,
         fontWeight: 'bold',
     },
     content: {
-        color: 'white',
+        color: themeColor.text,
         fontSize: 14,
         lineHeight: 20,
-        marginBottom: 12,
+        fontFamily: fontFamily.normalfont,
+
     },
     imageContainer: {
         width: '100%',
         height: 300,
-        borderRadius: 12,
         overflow: 'hidden',
-        marginBottom: 12,
+        marginVertical: 12,
         position: 'relative',
     },
     postImage: {
@@ -272,9 +266,9 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         padding: 10,
     },
     memeOverlayText: {
-        color: 'white',
+        color: themeColor.text,
         fontSize: 14,
-        fontWeight: '500',
+        fontFamily: fontFamily.normalfont,
     },
     pollContainer: {
         marginBottom: 12,
@@ -317,7 +311,7 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         fontWeight: 'bold',
     },
     pollMeta: {
-        color: '#8E8E93',
+        color: themeColor.lightBlack,
         fontSize: 11,
         marginTop: 6,
     },
@@ -335,7 +329,7 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         gap: 6,
     },
     statText: {
-        color: '#9CA3AF',
+        color: themeColor.lightBlack,
         fontSize: 12,
     },
 });

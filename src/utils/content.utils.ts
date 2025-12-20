@@ -1053,7 +1053,7 @@ export const PersonalizationData: SettingSection[] = [
         icon: SING_SCREEN_SVG.SpportIcon,
       },
       {
-        id: 'teams',
+        id: 'TeamSelectionScreen',
         title: 'Teams',
         icon: SING_SCREEN_SVG.TeamsIcon,
       },

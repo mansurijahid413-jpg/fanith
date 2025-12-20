@@ -137,7 +137,7 @@ export default function CustomTabBar({ state, navigation }: any) {
 
           <Pressable
             onPress={() => navigation.navigate('HomeScreen')}
-            style={styles.fixedButton}
+            style={[styles.fixedButton, { marginRight: 10 }]}
           >
             <HomeActiveIcon width={24} height={24} />
           </Pressable>
@@ -222,8 +222,9 @@ const createStyle = (theme: themeType) =>
 
     divider: {
       width: 1,
-      height: 40,
+      height: 60,
       backgroundColor: theme.white,
-      opacity: 0.3,
+      opacity: 0.8,
+      marginRight: 20
     },
   });

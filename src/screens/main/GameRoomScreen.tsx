@@ -10,17 +10,22 @@ import GameRoomCard from '@/components/layout/gameRoomComponent/GameRoomCard';
 import { gameRoomData } from '@/utils/content.utils';
 import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 
+import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
+
 export default function GameRoomScreen() {
     const { themeColor, isDarkTheme } = useSelector(
         (state: RootState) => state.ThemeManager,
     );
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [selectedTab, setSelectedTab] = useState('ONGOING');
-    const { data: liveData, isLoading: isLiveLoading } = useGetLiveMatchesQuery();
-    const { data: upcomingData, isLoading: isUpcomingLoading } = useGetUpcomingMatchesQuery('5');
-    console.log("liveData", liveData);
-    console.log("upcomingData", upcomingData);
+    const { data: liveData, isLoading: isLiveLoading, isFetching: isLiveFetching } = useGetLiveMatchesQuery();
+    const { data: upcomingData, isLoading: isUpcomingLoading, isFetching: isUpcomingFetching } = useGetUpcomingMatchesQuery('5');
 
+    const isDataLoading = useMemo(() => {
+        if (selectedTab === 'ONGOING') return isLiveLoading || isLiveFetching;
+        if (selectedTab === 'UPCOMING') return isUpcomingLoading || isUpcomingFetching;
+        return false;
+    }, [selectedTab, isLiveLoading, isLiveFetching, isUpcomingLoading, isUpcomingFetching]);
 
     const filteredData = useMemo(() => {
         if (selectedTab === 'ONGOING') {
@@ -86,20 +91,26 @@ export default function GameRoomScreen() {
                 />
             </View>
 
-            <FlatList
-                data={filteredData}
-                renderItem={({ item }) => <GameRoomCard item={item} />}
-                keyExtractor={item => item.id.toString()}
-                contentContainerStyle={styles.listContent}
-                showsVerticalScrollIndicator={false}
-                ListEmptyComponent={
-                    !isLiveLoading && !isUpcomingLoading ? (
-                        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 50 }}>
-                            <Text style={{ color: themeColor.text }}>No matches found</Text>
-                        </View>
-                    ) : null
-                }
-            />
+            {isDataLoading && filteredData.length === 0 ? (
+                <View style={{ flex: 1 }}>
+                    <GameRoomSkeleton />
+                </View>
+            ) : (
+                <FlatList
+                    data={filteredData}
+                    renderItem={({ item }) => <GameRoomCard item={item} />}
+                    keyExtractor={item => item.id.toString()}
+                    contentContainerStyle={styles.listContent}
+                    showsVerticalScrollIndicator={false}
+                    ListEmptyComponent={
+                        !isDataLoading ? (
+                            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 50 }}>
+                                <Text style={{ color: themeColor.text }}>No matches found</Text>
+                            </View>
+                        ) : null
+                    }
+                />
+            )}
         </SafeAreaWrapper>
     );
 }

@@ -22,7 +22,9 @@ const Personalization = ({ navigation }: TPersonalizationStackProps) => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
   const handleItemPress = (item: SettingItem) => {
-    console.log('Setting item pressed:', item.id);
+    if (item.id === 'TeamSelectionScreen') {
+      navigation.navigate('TeamSelectionScreen');
+    }
   };
 
   const renderItem = ({ item }: { item: SettingItem }) => (

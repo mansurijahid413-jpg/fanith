@@ -1,5 +1,5 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
-import React, { useMemo } from 'react'
+import { ScrollView, StyleSheet, RefreshControl } from 'react-native'
+import React, { useMemo, useCallback } from 'react'
 import { themeType } from '../../interface/theme.type'
 import { useSelector } from 'react-redux';
 import SafeAreaWrapper from '../../components/hoc/SafeAreaWrapper';
@@ -11,11 +11,31 @@ import FanTribeLeaderBoardComponent from '@/components/layout/liveMatchLayout/Fa
 import TopFanithComponent from '@/components/layout/liveMatchLayout/TopFanithComponent';
 import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/TrendingPlayerComponent';
 import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const { data: liveData, isLoading: isLiveLoading } = useGetLiveMatchesQuery();
-  const { data: upcomingMatchesData, isLoading: upcomingMatchesLoading } = useGetUpcomingMatchesQuery('5');
+
+  const {
+    data: liveData,
+    isLoading: isLiveLoading,
+    isFetching: isLiveFetching,
+    refetch: refetchLive
+  } = useGetLiveMatchesQuery();
+
+  const {
+    data: upcomingMatchesData,
+    isLoading: upcomingMatchesLoading,
+    isFetching: upcomingFetching,
+    refetch: refetchUpcoming
+  } = useGetUpcomingMatchesQuery('5');
+
+  const onRefresh = useCallback(() => {
+    refetchLive();
+    refetchUpcoming();
+  }, [refetchLive, refetchUpcoming]);
+
+  const isRefreshing = isLiveFetching || upcomingFetching;
 
   const mergedMatches = useMemo(() => {
     const live = Array.isArray(liveData) ? liveData.map(m => ({ ...m, isLive: true })) : [];
@@ -35,8 +55,19 @@ const HomeScreen = () => {
         onSearchPress={() => console.log('Search pressed')}
         onNotificationPress={() => console.log('Notification pressed')}
       />
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <LiveMatches data={mergedMatches.slice(0, 5)} loading={isLiveLoading || upcomingMatchesLoading} />
+      <ScrollView
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={onRefresh}
+            tintColor={themeColor.secondery}
+            colors={[themeColor.secondery]}
+          />
+        }
+      >
+        <LiveMatches data={mergedMatches.slice(0, 5)} isLoading={isLiveLoading || upcomingMatchesLoading} />
         <HotFeedComponent />
         <TopFanithComponent />
         <FanTribeLeaderBoardComponent />

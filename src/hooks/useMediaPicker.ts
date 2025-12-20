@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import ImagePicker, { ImageOrVideo, Options } from 'react-native-image-crop-picker';
 import { Alert, Platform } from 'react-native';
 
-export type MediaType = 'photo' | 'video' | 'any';
+export type MediaType = 'photo' | 'video' | 'any' | 'gif';
 
 interface MediaResponse {
     uri: string;
@@ -33,17 +33,30 @@ export const useMediaPicker = () => {
     const pickFromGallery = useCallback(async (mediaType: MediaType = 'any') => {
         setIsLoading(true);
         try {
+            const actualMediaType: any = mediaType === 'gif' ? 'photo' : mediaType;
             const options: Options = {
-                mediaType,
+                mediaType: actualMediaType,
                 compressImageQuality: 0.8,
                 cropping: false,
             };
             const media = await ImagePicker.openPicker(options);
-            setSelectedMedia(processMedia(media));
+
+            if (mediaType === 'gif') {
+                if (media.mime === 'image/gif') {
+                    console.log('GIF selected:', media.path);
+                    setSelectedMedia(processMedia(media));
+                } else {
+                    Alert.alert('Only GIF files are allowed');
+                }
+            } else {
+                setSelectedMedia(processMedia(media));
+            }
         } catch (error: any) {
             if (error.code !== 'E_PICKER_CANCELLED') {
                 console.error('Gallery Error: ', error);
                 Alert.alert('Error', 'Failed to pick media from gallery');
+            } else {
+                console.log('Picker cancelled');
             }
         } finally {
             setIsLoading(false);

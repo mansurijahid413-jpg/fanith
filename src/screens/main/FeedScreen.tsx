@@ -1,4 +1,4 @@
-import { FlatList, LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import React, { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +28,7 @@ const FeedScreen = () => {
 
     const cardHeight = useMemo(() => {
         if (!availableHeight) return 0;
-        return availableHeight - (60 + insets.bottom + 10);
+        return availableHeight - (insets.bottom + (Platform.OS === 'ios' ? 60 + 10 : 0));
     }, [availableHeight, insets.bottom]);
 
     return (

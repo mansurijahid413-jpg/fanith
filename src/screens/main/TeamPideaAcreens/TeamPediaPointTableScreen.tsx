@@ -7,12 +7,11 @@ import TeamPointRow from '@/components/layout/teamPediaComponent/TeamPointRow';
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
+import { TTeamPediaPointTableScreenStackProps } from '@/interface/navigation.type';
 
-interface Props {
-  data: any[];
-}
 
-const TeamPediaPointTableScreen: React.FC<Props> = ({ data }) => {
+
+const TeamPediaPointTableScreen = ({ data }: TTeamPediaPointTableScreenStackProps | any) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 

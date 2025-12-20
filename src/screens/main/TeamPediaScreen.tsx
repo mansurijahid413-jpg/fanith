@@ -10,6 +10,8 @@ import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScr
 import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
 import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 
+import TeamPediaSkeleton from '@/components/skelotens/TeamPediaSkeleton';
+
 const tabsArray = ['IPL', 'FANTRIBE'];
 
 const TeamPediaScreen = () => {
@@ -18,9 +20,9 @@ const TeamPediaScreen = () => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
-  const { data: teamPediaStandingsData, isLoading: isTeamPediaStandingsLoading } = useGetTeamPediaStandingsQuery();
+  const { data: teamPediaStandingsData, isLoading: isTeamPediaStandingsLoading, isFetching } = useGetTeamPediaStandingsQuery();
 
-  console.log("teamPediaStandingsData---------->", teamPediaStandingsData);
+  const isDataLoading = isTeamPediaStandingsLoading || isFetching;
 
   return (
     <SafeAreaWrapper
@@ -38,8 +40,15 @@ const TeamPediaScreen = () => {
         <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} />
       </View>
       <View style={{ flex: 1, marginBottom: 60 }}>
-        {activeTab === 0 && <TeamPediaPointTableScreen data={teamPediaStandingsData?.standings || []} />}
-        {activeTab === 1 && <TeamPediaLeaderBoard />}
+        {!isDataLoading && (activeTab === 0 && !teamPediaStandingsData) ? (
+          <TeamPediaSkeleton />
+        ) : (
+          <>
+            {activeTab === 0 && <TeamPediaPointTableScreen data={teamPediaStandingsData?.standings || []} />}
+            {activeTab === 1 && <TeamPediaLeaderBoard />}
+          </>
+        )}
+
       </View>
     </SafeAreaWrapper>
   );

@@ -10,10 +10,12 @@ import { width } from '@/utils/helper.utils';
 
 interface LiveMatchesProps {
   data: any[];
-  loading: boolean;
+  isLoading: boolean;
 }
 
-const LiveMatches: React.FC<LiveMatchesProps> = ({ data, loading }) => {
+import LiveMatchSkeleton from '../../skelotens/LiveMatchSkeleton';
+
+const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
@@ -46,15 +48,21 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, loading }) => {
     return <MatchCard {...matchProps} />;
   };
 
-  if (!loading && (!data || data.length === 0)) {
+  if (isLoading && (!data || data.length === 0)) {
+    return <LiveMatchSkeleton />;
+  }
+
+  if (!data || data.length === 0) {
     return null;
   }
 
   return (
     <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <Text style={styles.title}>Live Match</Text>
-      </View>
+      {data && data.length > 0 && (
+        <View style={styles.headerRow}>
+          <Text style={styles.title}>Live Match</Text>
+        </View>
+      )}
 
       <FlatList
         data={data}

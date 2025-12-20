@@ -28,7 +28,7 @@ export type TDrawerStack = {
 export type TMainStack = {
   TabStack: TBottomTabStack;
   DrawerStack: TDrawerStack;
-  TeamPediaPointTableScreen: undefined;
+  TeamPediaPointTableScreen: { data: any[] };
   TeamPediaDetailScreen: { teamId: string };
   ProfileDetailScreen: undefined;
   ProfileEngagement: undefined;
@@ -40,6 +40,8 @@ export type TMainStack = {
   AllMessageScreen: undefined;
   OneToOneChatScreen: undefined;
   FeedUploadScreen: { uploadType: string };
+  TeamSelectionScreen: undefined;
+  SelectedTeamScreen: undefined;
 };
 
 export type TAuthStack = {
@@ -125,3 +127,5 @@ export type TLiveChatStackProps = StackScreenProps<TMainStack, 'LiveChat'>;
 export type TAllMessageStackProps = StackScreenProps<TMainStack, 'AllMessageScreen'>;
 export type TOneToOneChatStackProps = StackScreenProps<TMainStack, 'OneToOneChatScreen'>;
 export type TFeedUploadStackProps = StackScreenProps<TMainStack, 'FeedUploadScreen'>;
+export type TTeamSelectionStackProps = StackScreenProps<TMainStack, 'TeamSelectionScreen'>;
+export type TSelectedTeamStackProps = StackScreenProps<TMainStack, 'SelectedTeamScreen'>;

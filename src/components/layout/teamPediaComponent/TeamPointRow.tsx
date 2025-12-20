@@ -57,10 +57,10 @@ const createStyle = (themeColor: themeType, isSelected: boolean) =>
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingVertical: 16,
+      paddingVertical: 14,
       paddingHorizontal: 12,
       borderRadius: 12,
-      marginBottom: 12,
+      marginBottom: 10,
       backgroundColor: isSelected
         ? themeColor.secondery
         : themeColor.primaryLight,
