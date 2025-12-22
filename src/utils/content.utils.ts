@@ -1361,3 +1361,121 @@ export const feedData = [
     },
   },
 ];
+
+// IPL Team Selection Data
+import * as IPLJerseys from '@/assets/images/iplTeamJerseyImg';
+
+export interface IPLTeam {
+  id: string;
+  name: string;
+  shortName: string;
+  jersey: any;
+  gradientColors: {
+    primary: string;
+    secondary: string;
+  };
+}
+
+export const IPL_TEAMS: IPLTeam[] = [
+  {
+    id: '1',
+    name: 'Chennai Super Kings',
+    shortName: 'CSK',
+    jersey: IPLJerseys.CSKTeam,
+    gradientColors: {
+      primary: '#FDB913',
+      secondary: '#0081C8',
+    },
+  },
+  {
+    id: '8',
+    name: 'Royal Challengers Bengaluru',
+    shortName: 'RCB',
+    jersey: IPLJerseys.RCBTeam,
+    gradientColors: {
+      primary: '#EC1C24',
+      secondary: '#13100E',
+    },
+  },
+  {
+    id: '2',
+    name: 'Delhi Capitals',
+    shortName: 'DD',
+    jersey: IPLJerseys.DDTeam,
+    gradientColors: {
+      primary: '#004C93',
+      secondary: '#EE3124',
+    },
+  },
+  {
+    id: '3',
+    name: 'Gujarat Titans',
+    shortName: 'GT',
+    jersey: IPLJerseys.GTTeam,
+    gradientColors: {
+      primary: '#1C2841',
+      secondary: '#6CACE4',
+    },
+  },
+  {
+    id: '4',
+    name: 'Kolkata Knight Riders',
+    shortName: 'KKR',
+    jersey: IPLJerseys.KKRTeam,
+    gradientColors: {
+      primary: '#3A225D',
+      secondary: '#B3A123',
+    },
+  },
+  {
+    id: '5',
+    name: 'Lucknow Super Giants',
+    shortName: 'LSG',
+    jersey: IPLJerseys.LSGTeam,
+    gradientColors: {
+      primary: '#0F9ED5',
+      secondary: '#E74A3B',
+    },
+  },
+  {
+    id: '6',
+    name: 'Mumbai Indians',
+    shortName: 'MI',
+    jersey: IPLJerseys.MITeam,
+    gradientColors: {
+      primary: '#004BA0',
+      secondary: '#D1AB3E',
+    },
+  },
+  {
+    id: '7',
+    name: 'Punjab Kings',
+    shortName: 'PK',
+    jersey: IPLJerseys.PKTeam,
+    gradientColors: {
+      primary: '#ED1B24',
+      secondary: '#A6192E',
+    },
+  },
+
+  {
+    id: '9',
+    name: 'Rajasthan Royals',
+    shortName: 'RR',
+    jersey: IPLJerseys.RRTeam,
+    gradientColors: {
+      primary: '#254AA5',
+      secondary: '#EA1A85',
+    },
+  },
+  {
+    id: '10',
+    name: 'Sunrisers Hyderabad',
+    shortName: 'SRH',
+    jersey: IPLJerseys.SRHTeam,
+    gradientColors: {
+      primary: '#FF822A',
+      secondary: '#000000',
+    },
+  },
+];

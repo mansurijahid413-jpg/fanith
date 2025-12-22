@@ -41,7 +41,8 @@ export type TMainStack = {
   OneToOneChatScreen: undefined;
   FeedUploadScreen: { uploadType: string };
   TeamSelectionScreen: undefined;
-  SelectedTeamScreen: undefined;
+  SelectedTeamScreen: { selectedTeamIds: string[] };
+
 };
 
 export type TAuthStack = {

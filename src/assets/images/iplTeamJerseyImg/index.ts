@@ -1,0 +1,10 @@
+export const CSKTeam = require('./CSKTeam.png');
+export const DDTeam = require('./DDTeam.png');
+export const GTTeam = require('./GTTeam.png');
+export const KKRTeam = require('./KKRTeam.png');
+export const LSGTeam = require('./LSGTeam.png');
+export const MITeam = require('./MITeam.png');
+export const PKTeam = require('./PKTeam.png');
+export const RCBTeam = require('./RCBTeam.png');
+export const RRTeam = require('./RRTeam.png');
+export const SRHTeam = require('./SRHTeam.png');
