@@ -20,6 +20,19 @@ export const ENDPOINTS = {
   matches: {
     LIVE_MATCHES: 'sports/matches/live',
     UPCOMING_MATCHES: (id: string) => `sports/leagues/${id}/matches/upcoming`,
-    TEAM_PEDIA_STANDINGS: 'sports/seasons/1624/standings'
+    TEAM_PEDIA_STANDINGS: 'sports/seasons/1624/standings',
+    ALL_MATCHES: 'game-rooms'
+  },
+  gameRoom: {
+    GET_ROOM_INFO: (matchId: string) => `game-rooms/match/${matchId}`,
+    JOIN_ROOM: (roomId: string) => `game-rooms/${roomId}/join`,
+    GET_MESSAGES: (roomId: string) => `game-rooms/${roomId}/messages`,
+    GET_STICKERS: (roomId: string) => `game-rooms/${roomId}/stickers`,
+  }
+};
+
+export const SOCKET_EVENTS_ENDPOINT = {
+  gameRoom: {
+    namespace: 'game-room'
   }
 };

@@ -36,7 +36,21 @@ export type TMainStack = {
   Personalization: undefined;
   NotificationsSettingScreen: undefined;
   UpdateProfileScreen: undefined;
-  LiveChat: undefined;
+  LiveChat: {
+    matchId: string;
+    team: 'teamA' | 'teamB';
+    teamA: {
+      name: string;
+      shortName: string;
+      logo: any;
+    };
+    teamB: {
+      name: string;
+      shortName: string;
+      logo: any;
+    };
+    matchTitle: string;
+  };
   AllMessageScreen: undefined;
   OneToOneChatScreen: undefined;
   FeedUploadScreen: { uploadType: string };

@@ -78,6 +78,19 @@ const FeedUploadScreen = () => {
         ]);
     };
 
+    const addPollOption = () => {
+        if (pollOptions.length < 4) {
+            setPollOptions([...pollOptions, '']);
+        }
+    };
+
+    const removePollOption = (index: number) => {
+        if (pollOptions.length > 2) {
+            const newOptions = pollOptions.filter((_, i) => i !== index);
+            setPollOptions(newOptions);
+        }
+    };
+
     const renderHeader = () => (
         <View style={styles.header}>
             <View style={styles.headerLeft}>
@@ -99,7 +112,7 @@ const FeedUploadScreen = () => {
                 <Text style={styles.userName}>John Deo</Text>
             </View>
             <TouchableOpacity style={styles.tagButton}>
-                <TagIcon color={themeColor.text} />
+                <TagIcon fill={themeColor.text} />
                 <Text style={styles.tagButtonText}>Add Tags</Text>
             </TouchableOpacity>
         </View>
@@ -169,19 +182,37 @@ const FeedUploadScreen = () => {
             <Text style={styles.sectionLabel}>Options</Text>
 
             {pollOptions.map((option, index) => (
-                <TextInput
-                    key={index}
-                    style={styles.pollInput}
-                    placeholder={`Type option ${index + 1}`}
-                    placeholderTextColor={themeColor.gray}
-                    value={option}
-                    onChangeText={(val) => {
-                        const newOptions = [...pollOptions];
-                        newOptions[index] = val;
-                        setPollOptions(newOptions);
-                    }}
-                />
+                <View key={index} style={styles.pollOptionRow}>
+                    <TextInput
+                        style={[styles.pollInput, index >= 2 && styles.pollInputWithRemove]}
+                        placeholder={`Type option ${index + 1}`}
+                        placeholderTextColor={themeColor.gray}
+                        value={option}
+                        onChangeText={(val) => {
+                            const newOptions = [...pollOptions];
+                            newOptions[index] = val;
+                            setPollOptions(newOptions);
+                        }}
+                    />
+                    {index >= 2 && (
+                        <TouchableOpacity
+                            style={styles.removeOptionButton}
+                            onPress={() => removePollOption(index)}
+                        >
+                            <CloseIcon color={themeColor.text} />
+                        </TouchableOpacity>
+                    )}
+                </View>
             ))}
+
+            {pollOptions.length < 4 && (
+                <TouchableOpacity
+                    style={styles.addOptionButton}
+                    onPress={addPollOption}
+                >
+                    <Text style={styles.addOptionText}>+ Add</Text>
+                </TouchableOpacity>
+            )}
 
             <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Duration :</Text>
             <TouchableOpacity style={styles.durationSelector}>
@@ -199,7 +230,7 @@ const FeedUploadScreen = () => {
                     style={styles.mediaButton}
                     onPress={() => pickFromGallery('photo')}
                 >
-                    <GalleryIcon width={24} height={24} />
+                    <GalleryIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>
 
                 {/* Pick Video */}
@@ -207,7 +238,7 @@ const FeedUploadScreen = () => {
                     style={styles.mediaButton}
                     onPress={() => pickFromGallery('video')}
                 >
-                    <VideoIcon width={24} height={24} />
+                    <VideoIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>
 
                 {/* Take Photo */}
@@ -215,7 +246,7 @@ const FeedUploadScreen = () => {
                     style={styles.mediaButton}
                     onPress={takePhoto}
                 >
-                    <CameraIcon width={24} height={24} />
+                    <CameraIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>
 
                 {/* Pick GIF (treated as photo/any for now) */}
@@ -223,7 +254,7 @@ const FeedUploadScreen = () => {
                     style={styles.mediaButton}
                     onPress={() => pickFromGallery('gif')}
                 >
-                    <GifIcon width={24} height={24} />
+                    <GifIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>
             </View>
         </View>
@@ -279,7 +310,7 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
         },
         postButton: {
-            backgroundColor: '#C51A1A', // Specific Red from screenshot
+            backgroundColor: '#C51A1A',
             paddingHorizontal: 20,
             paddingVertical: 8,
             borderRadius: 20,
@@ -372,15 +403,41 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
             marginTop: 8,
         },
+        pollOptionRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+        },
         pollInput: {
-            backgroundColor: '#2C2F33',
+            backgroundColor: themeColor.primaryLight,
             padding: 16,
             borderRadius: 16,
             color: themeColor.text,
             fontSize: 16,
+            flex: 1,
+        },
+        pollInputWithRemove: {
+            flex: 1,
+        },
+        removeOptionButton: {
+            backgroundColor: themeColor.primaryLight,
+            padding: 12,
+            borderRadius: 12,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        addOptionButton: {
+            alignSelf: 'flex-end',
+            paddingVertical: 8,
+            paddingHorizontal: 16,
+        },
+        addOptionText: {
+            color: themeColor.text,
+            fontSize: 16,
+            fontWeight: '500',
         },
         durationSelector: {
-            backgroundColor: '#2C2F33',
+            backgroundColor: themeColor.primaryLight,
             padding: 12,
             borderRadius: 12,
             flexDirection: 'row',
@@ -394,11 +451,19 @@ const createStyle = (themeColor: themeType) =>
         },
         bottomToolbar: {
             padding: 16,
-            backgroundColor: 'black',
+            backgroundColor: themeColor.textReverse,
             margin: 16,
             borderRadius: 16,
             width: '70%',
             alignSelf: 'center',
+            shadowColor: '#000',
+            shadowOffset: {
+                width: 0,
+                height: 4,
+            },
+            shadowOpacity: 0.3,
+            shadowRadius: 12,
+            elevation: 5,
         },
         mediaButtons: {
             flexDirection: 'row',

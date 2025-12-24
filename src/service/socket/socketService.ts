@@ -1,0 +1,192 @@
+import { io, Socket } from 'socket.io-client';
+import { BASE_URL } from '../config';
+import { getAsyncStorage } from '@/utils/helper.utils';
+import { ASYNC_KEYS } from '@/utils/content.utils';
+
+/* ===================== TYPES ===================== */
+
+export interface Message {
+    id: string;
+    userId: string;
+    userName: string;
+    userAvatar?: string;
+    content: string;
+    team: 'teamA' | 'teamB';
+    timestamp: string;
+    type: 'text' | 'poll' | 'sticker';
+    pollData?: PollData;
+}
+
+export interface PollData {
+    messageId: string;
+    question: string;
+    options: PollOption[];
+    totalVotes: number;
+    createdBy: string;
+}
+
+export interface PollOption {
+    id: string;
+    text: string;
+    votes: number;
+    percentage: number;
+}
+
+export interface TeamCounts {
+    teamA: number;
+    teamB: number;
+}
+
+export interface MatchScore {
+    matchId: string;
+    teamA: {
+        score: string;
+        wickets: number;
+        overs: string;
+    };
+    teamB: {
+        score: string;
+        wickets: number;
+        overs: string;
+    };
+    status: string;
+}
+
+/* ===================== STATE ===================== */
+
+let socket: Socket | null = null;
+let isConnecting = false;
+
+const MAX_RECONNECT_ATTEMPTS = 5;
+const RECONNECT_DELAY = 1000;
+
+/* ===================== CONNECT ===================== */
+
+export const connectSocket = async (): Promise<Socket> => {
+    if (socket?.connected) return socket;
+
+    if (isConnecting) {
+        return new Promise((resolve, reject) => {
+            const timer = setInterval(() => {
+                if (socket?.connected) {
+                    clearInterval(timer);
+                    resolve(socket);
+                }
+            }, 100);
+
+            setTimeout(() => {
+                clearInterval(timer);
+                reject(new Error('Socket connection timeout'));
+            }, 10000);
+        });
+    }
+
+    isConnecting = true;
+
+    const socketUrl = BASE_URL.replace('/api/v1/', '');
+    const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
+
+    socket = io(`${socketUrl}/game-room`, {
+        auth: { token: token },
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        reconnectionAttempts: MAX_RECONNECT_ATTEMPTS,
+        reconnectionDelay: RECONNECT_DELAY,
+        timeout: 10000,
+    });
+
+    setupCoreListeners();
+
+    return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+            isConnecting = false;
+            reject(new Error('Connection timeout'));
+        }, 10000);
+
+        socket?.once('connect', () => {
+            clearTimeout(timeout);
+            isConnecting = false;
+            console.log('✅ Socket connected:', socket?.id);
+            resolve(socket!);
+        });
+
+        socket?.once('connect_error', error => {
+            clearTimeout(timeout);
+            isConnecting = false;
+            reject(error);
+        });
+    });
+};
+
+/* ===================== CORE LISTENERS ===================== */
+
+const setupCoreListeners = () => {
+    if (!socket) return;
+
+    socket.on('disconnect', reason => {
+        console.log('🔌 Disconnected:', reason);
+    });
+
+    socket.on('connect_error', err => {
+        console.error('❌ Socket error:', err.message);
+    });
+};
+
+/* ===================== EMITTERS ===================== */
+
+export const sendMessage = (roomId: string, content: string) => {
+    if (!socket?.connected) return;
+    console.log("sendMessage", roomId, content);
+
+    socket.emit('message:send', { roomId, content });
+};
+
+export const votePoll = (
+    roomId: string,
+    messageId: string,
+    optionId: string,
+) => {
+    if (!socket?.connected) return;
+    socket.emit('poll:vote', { roomId, messageId, option: optionId });
+};
+
+export const leaveRoom = (roomId: string) => {
+    if (!socket?.connected) return;
+    socket.emit('room:leave', { roomId });
+};
+
+/* ===================== LISTENERS ===================== */
+
+export const onNewMessage = (cb: (data: Message) => void) => {
+    socket?.on('message:new', cb);
+};
+
+export const onPollUpdated = (cb: (data: PollData) => void) => {
+    socket?.on('poll:updated', cb);
+};
+
+export const onTeamCounts = (cb: (data: TeamCounts) => void) => {
+    socket?.on('team:counts', cb);
+};
+
+export const onMatchScore = (cb: (data: MatchScore) => void) => {
+    socket?.on('match:score', cb);
+};
+
+/* ===================== CLEANUP ===================== */
+
+export const offEvent = (event: string, cb?: (...args: any[]) => void) => {
+    cb ? socket?.off(event, cb) : socket?.off(event);
+};
+
+export const disconnectSocket = () => {
+    if (!socket) return;
+    socket.removeAllListeners();
+    socket.disconnect();
+    socket = null;
+};
+
+/* ===================== HELPERS ===================== */
+
+export const getSocket = () => socket;
+export const isSocketConnected = () => socket?.connected ?? false;

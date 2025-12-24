@@ -1383,8 +1383,8 @@ export const IPL_TEAMS: IPLTeam[] = [
     shortName: 'CSK',
     jersey: IPLJerseys.CSKTeam,
     gradientColors: {
-      primary: '#FDB913',
-      secondary: '#0081C8',
+      primary: '#FFFF00',
+      secondary: '#0081CC',
     },
   },
   {
@@ -1394,7 +1394,7 @@ export const IPL_TEAMS: IPLTeam[] = [
     jersey: IPLJerseys.RCBTeam,
     gradientColors: {
       primary: '#EC1C24',
-      secondary: '#13100E',
+      secondary: '#000000',
     },
   },
   {
@@ -1403,8 +1403,8 @@ export const IPL_TEAMS: IPLTeam[] = [
     shortName: 'DD',
     jersey: IPLJerseys.DDTeam,
     gradientColors: {
-      primary: '#004C93',
-      secondary: '#EE3124',
+      primary: '#2561AE',
+      secondary: '#E41B23',
     },
   },
   {
@@ -1413,8 +1413,8 @@ export const IPL_TEAMS: IPLTeam[] = [
     shortName: 'GT',
     jersey: IPLJerseys.GTTeam,
     gradientColors: {
-      primary: '#1C2841',
-      secondary: '#6CACE4',
+      primary: '#0B4971',
+      secondary: '#1B75BB',
     },
   },
   {
@@ -1424,7 +1424,7 @@ export const IPL_TEAMS: IPLTeam[] = [
     jersey: IPLJerseys.KKRTeam,
     gradientColors: {
       primary: '#3A225D',
-      secondary: '#B3A123',
+      secondary: '#D4AF37',
     },
   },
   {
@@ -1433,7 +1433,7 @@ export const IPL_TEAMS: IPLTeam[] = [
     shortName: 'LSG',
     jersey: IPLJerseys.LSGTeam,
     gradientColors: {
-      primary: '#0F9ED5',
+      primary: '#1a52b2ff',
       secondary: '#E74A3B',
     },
   },
@@ -1454,7 +1454,7 @@ export const IPL_TEAMS: IPLTeam[] = [
     jersey: IPLJerseys.PKTeam,
     gradientColors: {
       primary: '#ED1B24',
-      secondary: '#A6192E',
+      secondary: '#FFFFFF',
     },
   },
 
@@ -1464,8 +1464,8 @@ export const IPL_TEAMS: IPLTeam[] = [
     shortName: 'RR',
     jersey: IPLJerseys.RRTeam,
     gradientColors: {
-      primary: '#254AA5',
-      secondary: '#EA1A85',
+      primary: '#FF1C5C',
+      secondary: '#004BA0',
     },
   },
   {

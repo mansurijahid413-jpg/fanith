@@ -21,7 +21,13 @@ export const matchEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getAllMatches: builder.query<any, void>({
+            query: () => ({
+                url: `${ENDPOINTS.matches.ALL_MATCHES}`,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
-export const { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery, useGetTeamPediaStandingsQuery } = matchEndpoints;
+export const { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery, useGetTeamPediaStandingsQuery, useGetAllMatchesQuery } = matchEndpoints;

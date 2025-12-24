@@ -1,0 +1,97 @@
+import { baseApi } from '../baseApi';
+import { ENDPOINTS } from '../../config';
+
+export interface RoomInfo {
+    id: string;
+    matchId: string;
+    teamACount: number;
+    teamBCount: number;
+    participants: Participant[];
+}
+
+export interface Participant {
+    userId: string;
+    userName: string;
+    team: 'teamA' | 'teamB';
+    isActive: boolean;
+}
+
+export interface Message {
+    id: string;
+    userId: string;
+    userName: string;
+    userAvatar?: string;
+    content: string;
+    team: 'teamA' | 'teamB';
+    timestamp: string;
+    type: 'text' | 'poll' | 'sticker';
+    pollData?: PollData;
+}
+
+export interface PollData {
+    messageId: string;
+    question: string;
+    options: PollOption[];
+    totalVotes: number;
+    createdBy: string;
+}
+
+export interface PollOption {
+    id: string;
+    text: string;
+    votes: number;
+    percentage: number;
+}
+
+export interface Sticker {
+    id: string;
+    url: string;
+    name: string;
+}
+
+const gameRoomEndpoints = baseApi.injectEndpoints({
+    endpoints: (builder) => ({
+        // Get room info by matchId
+        getRoomInfo: builder.query<RoomInfo, string>({
+            query: (matchId) => ({
+                url: ENDPOINTS.gameRoom.GET_ROOM_INFO(matchId),
+                method: 'GET',
+            }),
+        }),
+
+        // Join a room
+        joinRoom: builder.mutation<{ success: boolean; message: string }, { roomId: string; supportedTeam: string }>({
+            query: ({ roomId, supportedTeam }) => ({
+                url: ENDPOINTS.gameRoom.JOIN_ROOM(roomId),
+                method: 'POST',
+                body: { supportedTeam },
+            }),
+        }),
+
+        // Get message history
+        getMessages: builder.query<Message[], string>({
+            query: (roomId) => ({
+                url: ENDPOINTS.gameRoom.GET_MESSAGES(roomId),
+                method: 'GET',
+            }),
+        }),
+
+        // Get stickers
+        getStickers: builder.query<Sticker[], string>({
+            query: (roomId) => ({
+                url: ENDPOINTS.gameRoom.GET_STICKERS(roomId),
+                method: 'GET',
+            }),
+        }),
+    }),
+});
+
+export const {
+    useGetRoomInfoQuery,
+    useJoinRoomMutation,
+    useGetMessagesQuery,
+    useGetStickersQuery,
+    useLazyGetRoomInfoQuery,
+    useLazyGetMessagesQuery,
+    useLazyGetStickersQuery,
+} = gameRoomEndpoints;

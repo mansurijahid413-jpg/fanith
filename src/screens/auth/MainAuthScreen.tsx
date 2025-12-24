@@ -100,6 +100,9 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
 
     try {
       const res = await guestSignIn(payload).unwrap();
+
+      console.log("ressss-", res);
+
       if (res?.success && res?.data) {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
@@ -143,7 +146,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => {}}
+          onPress={() => { }}
         />
 
         <CustomButton
@@ -154,7 +157,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
-          onPress={() => {}}
+          onPress={() => { }}
         />
 
         <View style={styles.dividerRow}>

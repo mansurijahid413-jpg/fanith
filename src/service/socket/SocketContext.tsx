@@ -1,0 +1,198 @@
+import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
+import * as socketService from './socketService';
+import { Message, TeamCounts, PollData, MatchScore } from './socketService';
+
+interface SocketContextType {
+    isConnected: boolean;
+    currentRoomId: string | null;
+
+    // Actions
+    connectSocket: () => Promise<void>;
+    disconnectSocket: () => void;
+    // joinRoom: (roomId: string) => void;
+    leaveRoom: (roomId: string) => void;
+    sendMessage: (roomId: string, content: string) => void;
+    votePoll: (roomId: string, messageId: string, optionId: string) => void;
+
+    // Real-time event handlers
+    onNewMessage: (callback: (message: Message) => void) => void;
+    onPollUpdated: (callback: (pollData: PollData) => void) => void;
+    onTeamCounts: (callback: (counts: TeamCounts) => void) => void;
+    onMatchScoreUpdate: (callback: (score: MatchScore) => void) => void;
+    offEvent: (event: string, callback?: (...args: any[]) => void) => void;
+}
+
+const SocketContext = createContext<SocketContextType | undefined>(undefined);
+
+interface SocketProviderProps {
+    children: ReactNode;
+}
+
+export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
+    const [isConnected, setIsConnected] = useState(false);
+    const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
+
+    /**
+     * Listen for connection changes
+     */
+    useEffect(() => {
+        const s = socketService.getSocket();
+        if (!s) return;
+
+        const onConnect = () => setIsConnected(true);
+        const onDisconnect = () => setIsConnected(false);
+
+        if (s.connected) setIsConnected(true);
+
+        s.on('connect', onConnect);
+        s.on('disconnect', onDisconnect);
+
+        return () => {
+            s.off('connect', onConnect);
+            s.off('disconnect', onDisconnect);
+        };
+    }, []);
+
+    /**
+     * Connect to socket
+     */
+    const connectSocket = useCallback(async () => {
+        if (socketService.isSocketConnected()) {
+            console.log('✅ Already connected');
+            setIsConnected(true);
+            return;
+        }
+
+        try {
+            await socketService.connectSocket();
+            // isConnected will be updated by the listener
+        } catch (err: any) {
+            console.error('❌ Failed to connect:', err);
+            setIsConnected(false);
+        }
+    }, []);
+
+    /**
+     * Disconnect socket
+     */
+    const disconnectSocket = useCallback(() => {
+        socketService.disconnectSocket();
+        setIsConnected(false);
+        setCurrentRoomId(null);
+    }, []);
+
+    /**
+     * Join a room (only sends roomId)
+     */
+    // const joinRoom = useCallback((roomId: string) => {
+    //     if (!socketService.isConnected()) {
+    //         console.error('❌ Not connected to socket');
+    //         return;
+    //     }
+
+    //     setCurrentRoomId(roomId);
+    //     socketService.joinRoom(roomId);
+    // }, []);
+
+    /**
+     * Leave room
+     */
+    const leaveRoom = useCallback((roomId: string) => {
+        socketService.leaveRoom(roomId);
+        setCurrentRoomId(null);
+    }, []);
+
+    /**
+     * Send message
+     */
+    const sendMessage = useCallback((roomId: string, content: string) => {
+        if (!content.trim()) return;
+        socketService.sendMessage(roomId, content);
+    }, []);
+
+    /**
+     * Vote on poll
+     */
+    const votePoll = useCallback((roomId: string, messageId: string, optionId: string) => {
+        socketService.votePoll(roomId, messageId, optionId);
+    }, []);
+
+    /**
+     * Register callback for new messages
+     */
+    const onNewMessage = useCallback((callback: (message: Message) => void) => {
+        socketService.onNewMessage(callback);
+    }, []);
+
+    /**
+     * Register callback for poll updates
+     */
+    const onPollUpdated = useCallback((callback: (pollData: PollData) => void) => {
+        socketService.onPollUpdated(callback);
+    }, []);
+
+    /**
+     * Register callback for team counts
+     */
+    const onTeamCounts = useCallback((callback: (counts: TeamCounts) => void) => {
+        socketService.onTeamCounts(callback);
+    }, []);
+
+    /**
+     * Register callback for match score updates
+     */
+    const onMatchScoreUpdate = useCallback((callback: (score: MatchScore) => void) => {
+        socketService.onMatchScore(callback);
+    }, []);
+
+    /**
+     * Remove event listener
+     */
+    const offEvent = useCallback((event: string, callback?: (...args: any[]) => void) => {
+        socketService.offEvent(event, callback);
+    }, []);
+
+    /**
+     * Cleanup on unmount
+     */
+    useEffect(() => {
+        return () => {
+            socketService.disconnectSocket();
+        };
+    }, []);
+
+    const value: SocketContextType = {
+        isConnected,
+        currentRoomId,
+        connectSocket,
+        disconnectSocket,
+        // joinRoom,
+        leaveRoom,
+        sendMessage,
+        votePoll,
+        onNewMessage,
+        onPollUpdated,
+        onTeamCounts,
+        onMatchScoreUpdate,
+        offEvent,
+    };
+
+    return (
+        <SocketContext.Provider value={value}>
+            {children}
+        </SocketContext.Provider>
+    );
+};
+
+/**
+ * Hook to use socket context
+ */
+export const useSocket = (): SocketContextType => {
+    const context = useContext(SocketContext);
+
+    if (!context) {
+        throw new Error('useSocket must be used within a SocketProvider');
+    }
+
+    return context;
+};

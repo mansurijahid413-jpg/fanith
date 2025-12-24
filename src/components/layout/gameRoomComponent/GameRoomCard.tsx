@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import moment from 'moment';
 import { themeType } from '../../../interface/theme.type';
 import { useSelector } from 'react-redux';
@@ -14,6 +14,7 @@ import {
 import GameRoomButton from '@/components/buttons/GameRoomButton';
 import LinearGradient from 'react-native-linear-gradient';
 import { navigate } from '@/utils/navigation.utils';
+import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 
 interface GameRoomCardProps {
   item: {
@@ -39,78 +40,115 @@ interface GameRoomCardProps {
 }
 
 const GameRoomCard = ({ item }: GameRoomCardProps) => {
+
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const [showTeamModal, setShowTeamModal] = useState(false);
+
+  const handleEnterChatRoom = () => {
+    if (item.status === 'UPCOMING') {
+      // Don't open modal for upcoming matches
+      return;
+    }
+    setShowTeamModal(true);
+  };
+
+  const handleTeamSelect = (team: 'teamA' | 'teamB') => {
+    setShowTeamModal(false);
+
+    console.log("team", team);
+    console.log("item", item);
+
+
+    navigate('LiveChat', {
+      matchId: item.id,
+      team: team,
+      teamA: item.teamA,
+      teamB: item.teamB,
+      matchTitle: item.matchTitle,
+    });
+  };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.svgContainer}>
-        <GameRoomCardSvg
-          width="100%"
-          height="100%"
-          stroke={themeColor.text}
-          isDarkTheme={isDarkTheme}
-        />
-      </View>
-
-      <View style={styles.contentContainer}>
-        <View style={styles.header}>
-          <Text style={styles.matchTitle}>{item.teamA.shortName} V/s {item.teamB.shortName}</Text>
+    <>
+      <View style={styles.container}>
+        <View style={styles.svgContainer}>
+          <GameRoomCardSvg
+            width="100%"
+            height="100%"
+            stroke={themeColor.text}
+            isDarkTheme={isDarkTheme}
+          />
         </View>
 
-        <View style={styles.teamsContainer}>
-          <View style={styles.teamSection}>
-            <Image
-              source={item.teamA.logo}
-              style={styles.teamLogo}
-              resizeMode="contain"
-            />
-            <Text style={styles.teamName}>{item.teamA.shortName}</Text>
-            {item.status !== 'UPCOMING' && (
-              <>
-                <Text style={styles.score}>{item.teamA.score}</Text>
-                <Text style={styles.overs}>{item.teamA.overs}</Text>
-              </>
-            )}
+        <View style={styles.contentContainer}>
+          <View style={styles.header}>
+            <Text style={styles.matchTitle}>{item.teamA.shortName} V/s {item.teamB.shortName}</Text>
           </View>
 
-          <View style={styles.vsSection}>
-            <VSIcon
-              fill={isDarkTheme ? themeColor.white : themeColor.secondery}
-            />
-            {item.status === 'UPCOMING' && (
-              <Text style={styles.startTimeText}>
-                {moment(item.timer).format('ddd, DD MMM - hh:mm A')}
-              </Text>
-            )}
-          </View>
+          <View style={styles.teamsContainer}>
+            <View style={styles.teamSection}>
+              <Image
+                source={item.teamA.logo}
+                style={styles.teamLogo}
+                resizeMode="contain"
+              />
+              <Text style={styles.teamName}>{item.teamA.shortName}</Text>
+              {item.status !== 'UPCOMING' && (
+                <>
+                  <Text style={styles.score}>{item.teamA.score}</Text>
+                  <Text style={styles.overs}>{item.teamA.overs}</Text>
+                </>
+              )}
+            </View>
 
-          <View style={styles.teamSection}>
-            <Image
-              source={item.teamB.logo}
-              style={styles.teamLogo}
-              resizeMode="contain"
-            />
-            <Text style={styles.teamName}>{item.teamB.shortName}</Text>
-            {item.status !== 'UPCOMING' && (
-              <>
-                <Text style={styles.score}>{item.teamB.score}</Text>
-                <Text style={styles.overs}>{item.teamB.overs}</Text>
-              </>
-            )}
+            <View style={styles.vsSection}>
+              <VSIcon
+                fill={isDarkTheme ? themeColor.white : themeColor.secondery}
+              />
+              {item.status === 'UPCOMING' && (
+                <Text style={styles.startTimeText}>
+                  {moment(item.timer).format('ddd, DD MMM - hh:mm A')}
+                </Text>
+              )}
+            </View>
+
+            <View style={styles.teamSection}>
+              <Image
+                source={item.teamB.logo}
+                style={styles.teamLogo}
+                resizeMode="contain"
+              />
+              <Text style={styles.teamName}>{item.teamB.shortName}</Text>
+              {item.status !== 'UPCOMING' && (
+                <>
+                  <Text style={styles.score}>{item.teamB.score}</Text>
+                  <Text style={styles.overs}>{item.teamB.overs}</Text>
+                </>
+              )}
+            </View>
           </View>
+          <RedDivider color={themeColor.secondery} />
+
+          <GameRoomButton
+            title="ENTER CHAT ROOM"
+            onPress={handleEnterChatRoom}
+            isLocked={item.status === 'UPCOMING'}
+          />
         </View>
-        <RedDivider color={themeColor.secondery} />
-
-        <GameRoomButton
-          title="ENTER CHAT ROOM"
-          onPress={() => navigate('LiveChat')}
-          isLocked={item.status === 'UPCOMING'}
-        />
       </View>
-    </View>
+
+      {/* Team Selection Modal */}
+      <TeamSelectionModal
+        visible={showTeamModal}
+        onClose={() => setShowTeamModal(false)}
+        teamA={item.teamA}
+        teamB={item.teamB}
+        onSelectTeam={handleTeamSelect}
+      />
+    </>
   );
 };
 

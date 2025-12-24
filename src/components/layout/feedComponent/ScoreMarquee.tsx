@@ -8,7 +8,6 @@ import {
     StyleSheet,
     Animated,
     Easing,
-    LayoutChangeEvent,
     TouchableOpacity,
 } from 'react-native';
 import { useSelector } from 'react-redux';
@@ -23,7 +22,6 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
     onPressGameRoom,
 }) => {
     const translateX = useRef(new Animated.Value(0)).current;
-    const [containerWidth, setContainerWidth] = useState(0);
     const [textWidth, setTextWidth] = useState(0);
 
     const { themeColor } = useSelector(
@@ -32,12 +30,11 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     useEffect(() => {
-        if (!containerWidth || !textWidth) return;
+        if (!textWidth) return;
 
-        translateX.setValue(containerWidth);
+        translateX.setValue(0);
 
-        const distance = containerWidth + textWidth;
-        const duration = distance * 15;
+        const duration = textWidth * 20;
 
         const animation = Animated.loop(
             Animated.timing(translateX, {
@@ -50,7 +47,7 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
 
         animation.start();
         return () => animation.stop();
-    }, [containerWidth, textWidth, scoreText]);
+    }, [textWidth, scoreText]);
 
     return (
         <View style={styles.wrapper}>
@@ -60,27 +57,31 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
             </View>
 
             {/* MARQUEE */}
-            <View
-                style={styles.marqueeContainer}
-                onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
-            >
+            <View style={styles.marqueeContainer}>
                 <Animated.View
                     style={[
-                        styles.animatedRow,
+                        styles.marqueeRow,
                         { transform: [{ translateX }] },
                     ]}
                 >
-                    <Text numberOfLines={1} style={styles.scoreText}>{scoreText}</Text>
+                    {/* FIRST TEXT (measured) */}
+                    <Text
+                        numberOfLines={1}
+                        style={styles.scoreText}
+                        onLayout={(e) =>
+                            !textWidth && setTextWidth(e.nativeEvent.layout.width)
+                        }
+                        ellipsizeMode='clip'
+                    >
+                        {scoreText}
+                    </Text>
+
+                    {/* SECOND TEXT (for seamless loop) */}
+                    <Text numberOfLines={1} style={styles.scoreText}>
+                        {scoreText}
+                    </Text>
                 </Animated.View>
             </View>
-
-            {/* HIDDEN TEXT FOR WIDTH MEASUREMENT */}
-            <Text
-                style={styles.hiddenText}
-                onLayout={(e) => setTextWidth(e.nativeEvent.layout.width)}
-            >
-                {scoreText}
-            </Text>
 
             {/* RIGHT BUTTON */}
             <TouchableOpacity
@@ -118,10 +119,16 @@ const createStyle = (themeColor: themeType) =>
             justifyContent: 'center',
         },
 
-        animatedRow: {
+        marqueeRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            position: 'relative'
+        },
+
+        scoreText: {
+            color: themeColor.text,
+            fontSize: 16,
+            fontWeight: '600',
+            paddingRight: 40, // gap between loops
         },
 
         gameRoomBtn: {
@@ -138,19 +145,4 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 15,
             fontWeight: '700',
         },
-        scoreText: {
-            color: themeColor.text,
-            fontSize: 16,
-            fontWeight: '600',
-            paddingRight: 40,
-            flexShrink: 0,
-        },
-
-        hiddenText: {
-            position: 'absolute',
-            opacity: 0,
-            fontSize: 16,
-            fontWeight: '600',
-        },
-
     });

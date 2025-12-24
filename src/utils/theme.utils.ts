@@ -23,7 +23,9 @@ export const LightThemeColors = {
   gameRoomTab: '#FFFFFF',
   golderColor: '#D7BF58',
   tertiary: '#000000',
-  chatBubble: '#303338'
+  chatBubble: '#303338',
+  textReverse: '#ffffff'
+
 };
 
 export const DarkThemeColors = {
@@ -51,5 +53,6 @@ export const DarkThemeColors = {
   gameRoomTab: '#303338',
   golderColor: '#D7BF58',
   tertiary: '#999696',
-  chatBubble: '#303338'
+  chatBubble: '#303338',
+  textReverse: '#000000'
 };

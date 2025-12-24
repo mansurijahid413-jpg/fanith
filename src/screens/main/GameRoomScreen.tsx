@@ -8,7 +8,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import GameRoomTab from '@/components/layout/gameRoomComponent/GameRoomTab';
 import GameRoomCard from '@/components/layout/gameRoomComponent/GameRoomCard';
 import { gameRoomData } from '@/utils/content.utils';
-import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import { useGetAllMatchesQuery, useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 
 import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
 
@@ -20,6 +20,13 @@ export default function GameRoomScreen() {
     const [selectedTab, setSelectedTab] = useState('ONGOING');
     const { data: liveData, isLoading: isLiveLoading, isFetching: isLiveFetching } = useGetLiveMatchesQuery();
     const { data: upcomingData, isLoading: isUpcomingLoading, isFetching: isUpcomingFetching } = useGetUpcomingMatchesQuery('5');
+    const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery();
+
+    console.log("AllDtata ----->", allData);
+    console.log("upcomingData===>", upcomingData);
+
+
+
 
     const isDataLoading = useMemo(() => {
         if (selectedTab === 'ONGOING') return isLiveLoading || isLiveFetching;
@@ -29,7 +36,7 @@ export default function GameRoomScreen() {
 
     const filteredData = useMemo(() => {
         if (selectedTab === 'ONGOING') {
-            return Array.isArray(liveData) ? liveData.map(item => ({
+            return Array.isArray(allData) ? allData.map(item => ({
                 id: item.id,
                 status: 'ONGOING',
                 teamA: {
@@ -72,7 +79,7 @@ export default function GameRoomScreen() {
             })) : [];
         }
         return [];
-    }, [selectedTab, liveData, upcomingData]);
+    }, [selectedTab, allData, upcomingData]);
 
     return (
         <SafeAreaWrapper

@@ -10,6 +10,8 @@ import { useColorScheme, Appearance } from 'react-native';
 import { setSystemTheme } from './src/store/ThemeSlice';
 import { ToastProvider } from 'react-native-toast-notifications';
 import { initAds } from '@/utils/ads';
+import { SocketProvider } from '@/service/socket';
+import { connectSocket, offEvent, onNewMessage } from '@/service/socket/socketService';
 
 function ThemeInitializer() {
   const systemTheme = useColorScheme();
@@ -23,6 +25,18 @@ function ThemeInitializer() {
     initAds();
   }, []);
 
+  useEffect(() => {
+    connectSocket();
+
+    onNewMessage(msg => {
+      console.log('📩 New Message:', msg);
+    });
+
+    return () => {
+      offEvent('message:new');
+    };
+  }, []);
+
 
   useEffect(() => {
     const sub = Appearance.addChangeListener(({ colorScheme }) => {
@@ -32,7 +46,11 @@ function ThemeInitializer() {
     return () => sub.remove();
   }, []);
 
-  return <Application />;
+  return (
+    <SocketProvider>
+      <Application />
+    </SocketProvider>
+  );
 }
 
 export default function App() {

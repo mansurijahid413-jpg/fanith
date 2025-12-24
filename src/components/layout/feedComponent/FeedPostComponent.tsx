@@ -55,7 +55,7 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
                 </View>
                 <View style={styles.headerRight}>
                     <View style={styles.typeBadge}>
-                        <Icon width={14} height={14} fill="white" />
+                        <Icon width={14} height={14} fill={themeColor.text} />
                         <Text style={styles.typeText}>{item.type}</Text>
                     </View>
                     <TouchableOpacity activeOpacity={0.7}>
@@ -320,8 +320,7 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingTop: 12,
-        borderTopWidth: 1,
-        borderTopColor: '#222',
+
     },
     statItem: {
         flexDirection: 'row',
