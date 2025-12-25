@@ -25,20 +25,58 @@ import Animated, {
 } from 'react-native-reanimated';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import AuthHeader from '@/components/headers/AuthHeader';
+import { useGetTeamDataQuery, useSelectTeamMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 
 
 const { width, height } = Dimensions.get('window');
 
 const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
 
     const { selectedTeamIds } = route.params;
 
-    const selectedTeams = useMemo(
-        () => IPL_TEAMS.filter(team => selectedTeamIds.includes(team.id)),
-        [selectedTeamIds]
-    );
+    const { data: teamData } = useGetTeamDataQuery({});
+
+    const selectedTeams = useMemo(() => {
+        return selectedTeamIds.map(id => {
+            const apiTeam = teamData?.teams?.find((t: any) => t.id === id);
+            const localTeam = IPL_TEAMS.find(t => t.id === id);
+
+            if (apiTeam) {
+                // API Team Data Logic: Use logoUrl and App Theme Colors
+                return {
+                    id,
+                    name: apiTeam.name || localTeam?.name || 'Team',
+                    shortName: apiTeam.shortName || localTeam?.shortName || 'Team',
+                    logoUrl: apiTeam.logoUrl,
+                    jersey: localTeam?.jersey,
+                    gradientColors: {
+                        primary: themeColor.primary,
+                        secondary: themeColor.secondery,
+                    },
+                    isApiTeam: true,
+                };
+            } else {
+                // Static IPL Team Logic: Use jersey and specific Team Colors
+                return {
+                    id,
+                    name: localTeam?.name || 'Team',
+                    shortName: localTeam?.shortName || 'Team',
+                    jersey: localTeam?.jersey,
+                    gradientColors: localTeam?.gradientColors || {
+                        primary: themeColor.primary,
+                        secondary: themeColor.secondery,
+                    },
+                    isApiTeam: false,
+                };
+            }
+        });
+    }, [selectedTeamIds, themeColor, teamData]);
+
 
     const progressValue = useSharedValue(0);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -47,17 +85,29 @@ const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
         navigation.goBack();
     }, [navigation]);
 
-    const handleConfirm = useCallback(() => {
-        const selectedTeamsData = selectedTeams.map(team => ({
-            id: team.id,
-            name: team.name,
-            shortName: team.shortName,
-            gradientColors: team.gradientColors,
-        }));
+    const [selectTeam, { isLoading: isUpdating }] = useSelectTeamMutation();
 
-        console.log('Selected Teams Data:', selectedTeamsData);
-        console.log('Total Teams Selected:', selectedTeams.length);
-    }, [selectedTeams]);
+    const handleConfirm = useCallback(async () => {
+        if (!user?.id) {
+            console.error('User ID not found');
+            return;
+        }
+
+        try {
+            console.log("selectedTeamIds-----", selectedTeamIds);
+
+            const response = await selectTeam({
+                id: user.id,
+                teamIds: selectedTeamIds
+            }).unwrap();
+            console.log('Update Success:', response);
+            if (response?.success) {
+                navigateAndSimpleReset('MainStack');
+            }
+        } catch (error) {
+            console.error('Update Failed:', error);
+        }
+    }, [user?.id, selectedTeamIds, selectTeam]);
 
     // Interpolate primary color
     const primaryColor = useDerivedValue(() => {
@@ -69,8 +119,8 @@ const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
             progress,
             [0, 1],
             [
-                selectedTeams[currentTeamIndex]?.gradientColors.primary || '#000000',
-                selectedTeams[nextTeamIndex]?.gradientColors.primary || '#000000',
+                selectedTeams[currentTeamIndex]?.gradientColors?.primary || themeColor.primary,
+                selectedTeams[nextTeamIndex]?.gradientColors?.primary || themeColor.primary,
             ]
         );
     });
@@ -85,8 +135,8 @@ const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
             progress,
             [0, 1],
             [
-                selectedTeams[currentTeamIndex]?.gradientColors.secondary || '#000000',
-                selectedTeams[nextTeamIndex]?.gradientColors.secondary || '#000000',
+                selectedTeams[currentTeamIndex]?.gradientColors?.secondary || themeColor.secondery,
+                selectedTeams[nextTeamIndex]?.gradientColors?.secondary || themeColor.secondery,
             ]
         );
     });
@@ -98,13 +148,19 @@ const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
         };
     });
 
-    const renderItem = useCallback(({ item }: { item: IPLTeam; index: number }) => {
+    const renderItem = useCallback(({ item }: { item: any; index: number }) => {
         return (
             <View style={styles.carouselItem}>
                 <Text style={styles.teamTitle} numberOfLines={1}>{item.name}!</Text>
                 <Text style={styles.subtitle}>Watch Fan Tribe</Text>
                 <View style={styles.jerseyContainer}>
-                    <Image source={item.jersey} style={styles.jerseyImage} />
+                    {item.logoUrl ? (
+                        <Image source={{ uri: item.logoUrl }} style={styles.jerseyImage} />
+                    ) : item.jersey ? (
+                        <Image source={item.jersey} style={styles.jerseyImage} />
+                    ) : (
+                        <View style={[styles.jerseyImage, { backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 20 }]} />
+                    )}
                 </View>
             </View>
         );
@@ -123,9 +179,9 @@ const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
             <View style={styles.animatedBackground}>
                 <LinearGradient
                     colors={[
-                        currentTeam.gradientColors.primary,
-                        currentTeam.gradientColors.primary,
-                        currentTeam.gradientColors.secondary,
+                        currentTeam.gradientColors?.primary || themeColor.primary,
+                        currentTeam.gradientColors?.primary || themeColor.primary,
+                        currentTeam.gradientColors?.secondary || themeColor.secondery,
                     ]}
                     locations={[0, 0.5, 1]}
                     style={styles.gradientContainer}
@@ -164,6 +220,7 @@ const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
                             <CustomButton
                                 title="Confirm"
                                 onPress={handleConfirm}
+                                loading={isUpdating}
                                 mainStyle={styles.confirmButton}
                             />
                         </View>
@@ -229,12 +286,13 @@ const createStyle = (theme: themeType) =>
             alignItems: 'center',
             justifyContent: 'center',
             width: width * 0.75,
-            height: height * 0.45,
+            height: height * 0.35,
         },
         jerseyImage: {
             width: '100%',
             height: '100%',
             resizeMode: 'contain',
+
         },
         buttonContainer: {
             gap: 15,

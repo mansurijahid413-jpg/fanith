@@ -28,11 +28,19 @@ const UpdateProfilePhotoScreen = ({
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const dispatch = useDispatch();
-  const { userId } = route.params || {};
+  const { userId, profilePhoto } = route.params || {};
   const [profileUpdate, profileUpdateRes] = useProfileUpdateMutation();
 
   const [selectedImage, setSelectedImage] = useState<ImagePickerResult | null>(
-    null,
+    profilePhoto
+      ? {
+        uri: profilePhoto,
+        width: 0,
+        height: 0,
+        mime: 'image/jpeg',
+        size: 0,
+      }
+      : null,
   );
   const [isUploading, setIsUploading] = useState(false);
 
@@ -108,10 +116,16 @@ const UpdateProfilePhotoScreen = ({
             profilePhoto: response.data.profilePhoto,
           }),
         );
-      }
+        navigation.navigate('TeamSelectionScreen', { userId: currentUserId || user?.id });
 
-      dispatch(setProfilePhotoSkipped(true));
-      navigateAndSimpleReset('MainStack');
+      }
+      // if (user?.isOnboarded) {
+      //   navigateAndSimpleReset('MainStack');
+      // }
+      // else if (user?.onboardingStep === 1) {
+      //   navigation.navigate('TeamSelectionScreen', { userId: currentUserId });
+      // }
+
     } catch (error) {
       console.error('Error uploading profile photo:', error);
     } finally {

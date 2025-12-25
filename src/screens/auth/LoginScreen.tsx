@@ -1,4 +1,6 @@
 import {
+  ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -20,19 +22,30 @@ import {
 } from '../../utils/form.utils';
 import { fontFamily } from '../../utils/fontIcon.utils';
 import { AppleIcon, GoogleIcon, MicrosoftIcon } from '../../assets/svg/AuthSvg';
-import { useLoginMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+import { useGoogleSignInMutation, useLoginMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { setProfilePhotoSkipped, setUserData } from '@/store/AuthSlice';
+import { setGuest, setProfilePhotoSkipped, setUserData } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { hideLoading, showLoading } from '@/store/ConfigSlice';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { useToastMessage } from '@/hooks/useToastMessage';
+
+// Configure Google Sign-In
+GoogleSignin.configure({
+  webClientId:
+    '66077901050-bpne4if7jtl53s38abk5ovdf65rpp3fb.apps.googleusercontent.com',
+  offlineAccess: true,
+});
 
 const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const dispatch = useDispatch();
   const [loginMutation, loginres] = useLoginMutation();
+  const [googleSignIn, googleSignInRes] = useGoogleSignInMutation();
+  const { showError, showSuccess, showInfo } = useToastMessage();
 
   const handleLogin = async (
     values: typeof loginInitialValues,
@@ -84,8 +97,66 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     }
   };
 
-  const handleGoogleLogin = () => {
-    console.log('Google Login Pressed');
+  const handleGoogleLogin = async () => {
+    try {
+      // Check if device supports Google Play services
+      await GoogleSignin.hasPlayServices();
+
+      // Sign in with Google
+      const userInfo = await GoogleSignin.signIn();
+      console.log('Google Sign-In user info:', userInfo);
+
+      // Get the ID token
+      const idToken = userInfo.data?.idToken;
+
+      if (!idToken) {
+        showError('Failed to get authentication token');
+        return;
+      }
+
+      // Send the token to your backend
+      const payload = {
+        token: idToken,
+      };
+
+      console.log('Google Sign-In payload:', payload);
+
+      const res = await googleSignIn(payload).unwrap();
+
+      console.log('ress--------g', res);
+
+      if (res?.success && res?.data) {
+        dispatch(setUserData(res?.data));
+        await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+        dispatch(setGuest(false));
+        showSuccess(res?.message || 'Successfully signed in with Google');
+        if (
+          res?.data?.user?.isOnboarded === false &&
+          res?.data?.user?.onboardingStep === 0
+        ) {
+          navigation.navigate('UpdateProfilePhotoScreen', {
+            userId: res?.data?.user?.id,
+            profilePhoto: res?.data?.user?.profilePhoto,
+          });
+        } else if (res?.data?.user?.onboardingStep === 1) {
+          navigation.navigate('TeamSelectionScreen');
+        } else {
+          navigateAndSimpleReset('MainStack');
+        }
+      }
+    } catch (error: any) {
+      console.log('Google Sign-In error:', error);
+
+      if (error.code === 'SIGN_IN_CANCELLED') {
+        showInfo('Sign in was cancelled');
+      } else if (error.code === 'IN_PROGRESS') {
+        showInfo('Sign in is already in progress');
+      } else if (error.code === 'PLAY_SERVICES_NOT_AVAILABLE') {
+        showError('Google Play Services not available');
+      } else {
+        showError(error?.data?.message || 'Failed to sign in with Google');
+      }
+    }
   };
 
   const handleForgotPassword = () => {
@@ -178,7 +249,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                   borderRadius: 20,
                   marginTop: 10,
                 }}
-                // loading={loginres.isLoading}
+              // loading={loginres.isLoading}
               />
 
               {/* Sign Up Link */}
@@ -204,22 +275,32 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                       styles.socialIconWrapper,
                       { backgroundColor: themeColor.primaryLight },
                     ]}
-                    onPress={() => {}}
+                    onPress={handleGoogleLogin}
+                    disabled={googleSignInRes.isLoading}
                   >
-                    <GoogleIcon />
+                    {googleSignInRes.isLoading ? (
+                      <ActivityIndicator
+                        size="small"
+                        color={themeColor.secondery}
+                      />
+                    ) : (
+                      <GoogleIcon />
+                    )}
                   </TouchableOpacity>
 
-                  <TouchableOpacity
-                    style={[
-                      styles.socialIconWrapper,
-                      { backgroundColor: themeColor.primaryLight },
-                    ]}
-                    onPress={() => {}}
-                  >
-                    <AppleIcon fill={themeColor.text} />
-                  </TouchableOpacity>
+                  {Platform.OS === 'ios' && (
+                    <TouchableOpacity
+                      style={[
+                        styles.socialIconWrapper,
+                        { backgroundColor: themeColor.primaryLight },
+                      ]}
+                      onPress={() => { }}
+                    >
+                      <AppleIcon fill={themeColor.text} />
+                    </TouchableOpacity>
+                  )}
 
-                  <TouchableOpacity
+                  {/* <TouchableOpacity
                     style={[
                       styles.socialIconWrapper,
                       { backgroundColor: themeColor.primaryLight },
@@ -227,7 +308,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                     onPress={() => {}}
                   >
                     <MicrosoftIcon />
-                  </TouchableOpacity>
+                  </TouchableOpacity> */}
                 </View>
               </View>
             </KeyboardAwareScrollView>

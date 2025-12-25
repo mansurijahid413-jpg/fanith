@@ -25,17 +25,6 @@ function ThemeInitializer() {
     initAds();
   }, []);
 
-  useEffect(() => {
-    connectSocket();
-
-    onNewMessage(msg => {
-      console.log('📩 New Message:', msg);
-    });
-
-    return () => {
-      offEvent('message:new');
-    };
-  }, []);
 
 
   useEffect(() => {

@@ -10,4 +10,5 @@ export interface User {
   profilePhoto?: string;
   mobile?: string;
   dob?: string;
+  onboardingStep?: number;
 }

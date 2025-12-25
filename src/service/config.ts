@@ -15,7 +15,9 @@ export const ENDPOINTS = {
     RESET_PASSWORD: 'auth/reset-password',
     GUEST_ONBOARDING: 'auth/guest',
     GOOGLE_SIGNIN: 'auth/google-signin',
-    GET_TEAMS: 'sports/seasons/1730'
+    GET_TEAMS: 'sports/seasons/1624',
+    ME: 'users/me',
+    SELECT_TEAM: (id: string) => `users/${id}/preferred-teams`,
   },
   matches: {
     LIVE_MATCHES: 'sports/matches/live',

@@ -17,10 +17,24 @@ import AllMessageScreen from '@/screens/main/drawer/profileScreens/AllMessageScr
 import FeedUploadScreen from '@/screens/main/UploadScreens.tsx/FeedUploadScreen';
 import TeamSelectionScreen from '@/screens/CommonScreen/TeamSelectionScreen';
 import SelectedTeamScreen from '@/screens/CommonScreen/SelectedTeamScreen';
+import { connectSocket, offEvent, onNewMessage } from '@/service/socket/socketService';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
+
+
 export default function MainStack() {
+  useEffect(() => {
+    connectSocket();
+
+    onNewMessage(msg => {
+      console.log('📩 New Message:', msg);
+    });
+
+    return () => {
+      offEvent('message:new');
+    };
+  }, []);
   return (
     <MainNavigator.Navigator
       screenOptions={{

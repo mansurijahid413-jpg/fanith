@@ -19,6 +19,7 @@ import { IPL_TEAMS, IPLTeam } from '@/utils/content.utils';
 import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import AuthWrapper from '@/components/layout/AuthWrapper';
+import { useGetTeamDataQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 
 const { width, height } = Dimensions.get('window');
 const ITEM_WIDTH = width * 0.5;
@@ -32,6 +33,10 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
     const [selectAll, setSelectAll] = useState(false);
     const [isVideoVisible, setIsVideoVisible] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
+    const { data: teamData, isLoading } = useGetTeamDataQuery({});
+    const teams = useMemo(() => {
+        return teamData?.teams && teamData.teams.length > 0 ? teamData.teams : [];
+    }, [teamData]);
 
     const toggleVideoModal = () => {
         setIsVideoVisible(!isVideoVisible);
@@ -52,7 +57,7 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
             setSelectedTeams([]);
             setSelectAll(false);
         } else {
-            setSelectedTeams(IPL_TEAMS.map(team => team.id));
+            setSelectedTeams(teams.map((team: any) => team.id));
             setSelectAll(true);
         }
     };
@@ -65,7 +70,7 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
         }
     };
 
-    const renderTeamItem = ({ item }: { item: IPLTeam }) => {
+    const renderTeamItem = ({ item }: { item: any }) => {
         const isSelected = selectedTeams.includes(item.id);
 
         return (
@@ -78,7 +83,11 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
                     isSelected && styles.cardInnerSelected
                 ]}>
                     <View style={styles.jerseyContainer}>
-                        <Image source={item.jersey} style={styles.jerseyImage} />
+                        {item.logoUrl ? (
+                            <Image source={{ uri: item.logoUrl }} style={styles.jerseyImage} />
+                        ) : (
+                            <Image source={item.jersey} style={styles.jerseyImage} />
+                        )}
                         {isSelected && (
                             <View style={styles.checkmarkContainer}>
                                 <View style={styles.checkmark}>
@@ -118,9 +127,9 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
                 </View>
 
                 <FlatList
-                    data={IPL_TEAMS}
+                    data={teams}
                     renderItem={renderTeamItem}
-                    keyExtractor={item => item.id}
+                    keyExtractor={item => item.id.toString()}
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={styles.listContainer}

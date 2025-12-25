@@ -49,7 +49,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
     setApiError('');
 
     const payload: any = {
-      username: values.userName,
+      username: values.userName.toLowerCase(),
       referralCode: '',
       fullName: values.fullName,
       dateOfBirth: values.dateOfBirth,
@@ -188,7 +188,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                 value={values.dateOfBirth}
                 mode="date"
                 isEditable={false}
-                onChangeText={() => {}}
+                onChangeText={() => { }}
                 onRightPress={() => {
                   setPickerDate(
                     values.dateOfBirth

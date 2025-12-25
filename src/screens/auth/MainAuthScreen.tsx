@@ -50,7 +50,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
       console.log('Google Sign-In user info:', userInfo);
 
       // Get the ID token
-      const { idToken } = userInfo.data;
+      const idToken = userInfo.data?.idToken;
 
       if (!idToken) {
         showError('Failed to get authentication token');
@@ -59,23 +59,34 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
 
       // Send the token to your backend
       const payload = {
-        idToken,
-        platform: Platform.OS,
-        deviceId: '',
-        deviceModel: '',
+        token: idToken,
+        // platform: Platform.OS,
+        // deviceId: '',
+        // deviceModel: '',
       };
 
       console.log('Google Sign-In payload:', payload);
 
-      // const res = await googleSignIn(payload).unwrap();
+      const res = await googleSignIn(payload).unwrap();
 
-      // if (res?.success && res?.data) {
-      //   dispatch(setUserData(res?.data));
-      //   await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
-      //   dispatch(setGuest(false));
-      //   showSuccess(res?.message || 'Successfully signed in with Google');
-      //   navigateAndSimpleReset('MainStack');
-      // }
+      console.log("ress--------g", res);
+
+
+      if (res?.success && res?.data) {
+        dispatch(setUserData(res?.data));
+        await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+        dispatch(setGuest(false));
+        showSuccess(res?.message || 'Successfully signed in with Google');
+        if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+          navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+        }
+        else if (res?.data?.user?.onboardingStep === 1) {
+          navigation.navigate('TeamSelectionScreen');
+        }
+        else {
+          navigateAndSimpleReset('MainStack');
+        }
+      }
     } catch (error: any) {
       console.log('Google Sign-In error:', error);
 
@@ -135,21 +146,25 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
             { backgroundColor: themeColor.primaryLight },
           ]}
           textStyle={{ color: themeColor.text }}
+          loading={googleSignInRes.isLoading}
+          disable={googleSignInRes.isLoading}
           onPress={handleGoogleSignIn}
         />
 
-        <CustomButton
-          title="Continue with Apple"
-          icon={<AppleIcon fill={themeColor.text} />}
-          mainStyle={[
-            styles.socialBtn,
-            { backgroundColor: themeColor.primaryLight },
-          ]}
-          textStyle={{ color: themeColor.text }}
-          onPress={() => { }}
-        />
+        {Platform.OS === 'ios' && (
+          <CustomButton
+            title="Continue with Apple"
+            icon={<AppleIcon fill={themeColor.text} />}
+            mainStyle={[
+              styles.socialBtn,
+              { backgroundColor: themeColor.primaryLight },
+            ]}
+            textStyle={{ color: themeColor.text }}
+            onPress={() => { }}
+          />
+        )}
 
-        <CustomButton
+        {/* <CustomButton
           title="Continue with Microsoft"
           icon={<MicrosoftIcon />}
           mainStyle={[
@@ -158,7 +173,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           ]}
           textStyle={{ color: themeColor.text }}
           onPress={() => { }}
-        />
+        /> */}
 
         <View style={styles.dividerRow}>
           <View style={styles.line} />
@@ -236,11 +251,11 @@ const createStyles = (theme: themeType) =>
     line: {
       flex: 1,
       height: 1,
-      backgroundColor: theme.lightText,
+      backgroundColor: theme.lightBlack,
     },
     orText: {
       marginHorizontal: 10,
-      color: theme.lightText,
+      color: theme.lightBlack,
       fontWeight: '600',
     },
     createBtn: {

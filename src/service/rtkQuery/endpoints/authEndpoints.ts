@@ -4,9 +4,6 @@ import { RegisterRequest, VerifyOtpRequest } from '../types/auth.type';
 
 export const authEndpoints = baseApi.injectEndpoints({
   endpoints: builder => ({
-    getUser: builder.query<any, void>({
-      query: () => ENDPOINTS.auth.USER,
-    }),
     register: builder.mutation<any, RegisterRequest>({
       query: userData => ({
         url: ENDPOINTS.auth.REGISTER,
@@ -100,6 +97,19 @@ export const authEndpoints = baseApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getUser: builder.query<any, any>({
+      query: () => ({
+        url: ENDPOINTS.auth.ME,
+        method: 'GET',
+      }),
+    }),
+    selectTeam: builder.mutation<any, { id: string; teamIds: string[] }>({
+      query: ({ id, teamIds }) => ({
+        url: ENDPOINTS.auth.SELECT_TEAM(id),
+        method: 'PUT',
+        body: { teamIds },
+      }),
+    }),
   }),
 });
 
@@ -117,4 +127,6 @@ export const {
   useGuestOnboardingMutation,
   useGoogleSignInMutation,
   useGetTeamDataQuery,
+  useGetUserQuery,
+  useSelectTeamMutation,
 } = authEndpoints;

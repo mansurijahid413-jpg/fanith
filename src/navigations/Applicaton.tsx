@@ -11,14 +11,24 @@ import AuthStack from './AuthStack';
 import MainStack from './MainStack';
 import { getAsyncStorage } from '../utils/helper.utils';
 import { ASYNC_KEYS } from '../utils/content.utils';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../store';
 import Loading from '@/components/layout/Loading';
+import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { updateUser } from '@/store/AuthSlice';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
 export default function Application() {
+  const dispatch = useDispatch();
   const { isLoading } = useSelector((state: RootState) => state.ConfigSlice);
+  const { data, isLoading: isLoadingUser } = useGetUserQuery({});
+  useEffect(() => {
+    if (data) {
+      dispatch(updateUser(data?.data));
+    }
+  }, [data]);
+  console.log("data----->", data);
   const { profilePhotoSkipped, user } = useSelector(
     (state: RootState) => state.AuthManager,
   );
@@ -26,27 +36,39 @@ export default function Application() {
   console.log('user', user);
 
   useEffect(() => {
+    if (!user) return;
+
     const checkToken = async () => {
       const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
-      if (token) {
-        console.log('token', token);
-
-        if (!profilePhotoSkipped) {
-          navigateAndSimpleReset('AuthStack');
-          setTimeout(() => {
-            navigationRef.current?.navigate('AuthStack', {
-              screen: 'UpdateProfilePhotoScreen',
-            } as never);
-          }, 100);
-        } else {
-          navigateAndSimpleReset('MainStack');
-        }
-      } else {
+      if (!token) {
         navigateAndSimpleReset('AuthStack');
+        return;
+      }
+
+      if (user.onboardingStep === 0) {
+        navigateAndSimpleReset('AuthStack');
+        setTimeout(() => {
+          navigationRef.current?.navigate('AuthStack', {
+            screen: 'UpdateProfilePhotoScreen',
+          } as never);
+        }, 100);
+      }
+      else if (user.onboardingStep === 1) {
+        navigateAndSimpleReset('AuthStack');
+        setTimeout(() => {
+          navigationRef.current?.navigate('AuthStack', {
+            screen: 'TeamSelectionScreen',
+          } as never);
+        }, 100);
+      }
+      else {
+        navigateAndSimpleReset('MainStack');
       }
     };
+
     checkToken();
-  }, [profilePhotoSkipped]);
+  }, [user]);
+
 
   return (
     <>
