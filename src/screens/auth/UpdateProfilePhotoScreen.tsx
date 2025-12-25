@@ -111,13 +111,15 @@ const UpdateProfilePhotoScreen = ({
       console.log('profile Upload res---->', response);
 
       if (response?.success && response?.data) {
+        // Update both profilePhoto and onboardingStep to prevent navigation back
         dispatch(
           updateUser({
             profilePhoto: response.data.profilePhoto,
+            onboardingStep: response.data.onboardingStep ?? 1, // Update to step 1 after photo upload
           }),
         );
-        navigation.navigate('TeamSelectionScreen', { userId: currentUserId || user?.id });
-
+        // Don't navigate manually - let Application.tsx handle navigation based on onboardingStep
+        // This prevents double navigation
       }
       // if (user?.isOnboarded) {
       //   navigateAndSimpleReset('MainStack');

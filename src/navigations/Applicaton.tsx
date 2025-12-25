@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { InteractionManager } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { TRootStack } from '../interface/navigation.type';
@@ -15,6 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../store';
 import Loading from '@/components/layout/Loading';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { skipToken } from '@reduxjs/toolkit/query/react';
 import { updateUser } from '@/store/AuthSlice';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
@@ -22,52 +24,84 @@ const RootNavigator = createNativeStackNavigator<TRootStack>();
 export default function Application() {
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state: RootState) => state.ConfigSlice);
-  const { data, isLoading: isLoadingUser } = useGetUserQuery({});
-  useEffect(() => {
-    if (data) {
-      dispatch(updateUser(data?.data));
-    }
-  }, [data]);
-  console.log("data----->", data);
-  const { profilePhotoSkipped, user } = useSelector(
-    (state: RootState) => state.AuthManager,
+  const { user , isGuest } = useSelector((state: RootState) => state.AuthManager);
+
+  console.log('isGuest------>', isGuest);
+  
+  
+  const shouldFetchUser = (!user || !user.id) && !isGuest;
+  const { data, isLoading: isLoadingUser } = useGetUserQuery(
+    shouldFetchUser ? {} : skipToken
   );
 
-  console.log('user', user);
+  const navigationHandledRef = useRef(false);
+  const lastOnboardingStepRef = useRef<number | undefined>(user?.onboardingStep);
+
+  // Update user data when fetched
+  useEffect(() => {
+    if (data?.data) {
+      dispatch(updateUser(data.data));
+      navigationHandledRef.current = false;
+    }
+  }, [data, dispatch]);
 
   useEffect(() => {
-    if (!user) return;
+    if (isLoadingUser || !user || !user.id) {
+      return;
+    }
 
-    const checkToken = async () => {
+    // If user is a guest, always navigate to MainStack (skip onboarding)
+    if (isGuest) {
+      if (!navigationHandledRef.current) {
+        navigationHandledRef.current = true;
+        navigateAndSimpleReset('MainStack');
+      }
+      return;
+    }
+
+    // Don't navigate if onboardingStep hasn't changed and we've already handled navigation
+    const currentOnboardingStep = user.onboardingStep;
+    if (
+      navigationHandledRef.current &&
+      lastOnboardingStepRef.current === currentOnboardingStep
+    ) {
+      return;
+    }
+
+    const handleNavigation = async () => {
       const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
       if (!token) {
+        navigationHandledRef.current = true;
         navigateAndSimpleReset('AuthStack');
         return;
       }
 
-      if (user.onboardingStep === 0) {
+      // Mark navigation as handled before navigating
+      navigationHandledRef.current = true;
+      lastOnboardingStepRef.current = currentOnboardingStep;
+
+      if (currentOnboardingStep === 0) {
         navigateAndSimpleReset('AuthStack');
-        setTimeout(() => {
+        // Use InteractionManager for smoother navigation after interactions complete
+        InteractionManager.runAfterInteractions(() => {
           navigationRef.current?.navigate('AuthStack', {
             screen: 'UpdateProfilePhotoScreen',
           } as never);
-        }, 100);
-      }
-      else if (user.onboardingStep === 1) {
+        });
+      } else if (currentOnboardingStep === 1) {
         navigateAndSimpleReset('AuthStack');
-        setTimeout(() => {
+        InteractionManager.runAfterInteractions(() => {
           navigationRef.current?.navigate('AuthStack', {
             screen: 'TeamSelectionScreen',
           } as never);
-        }, 100);
-      }
-      else {
+        });
+      } else {
         navigateAndSimpleReset('MainStack');
       }
     };
 
-    checkToken();
-  }, [user]);
+    handleNavigation();
+  }, [user, isLoadingUser, isGuest]);
 
 
   return (

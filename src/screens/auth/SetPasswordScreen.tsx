@@ -40,8 +40,9 @@ const SetPasswordScreen = ({
       if (response?.success === true && response?.data) {
         dispatch(setUserData(response?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
-
-        navigation.navigate('UpdateProfilePhotoScreen', { userId: response?.data?.user?.id });
+        
+        // Don't navigate manually - let Application.tsx handle navigation based on onboardingStep
+        // This prevents double navigation
       }
     } catch (error) {
       console.log("error in set Password", error);
@@ -65,14 +66,14 @@ const SetPasswordScreen = ({
         dispatch(setUserData(response?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
 
+        // If user has profile photo, they're already onboarded - navigate to MainStack
+        // Otherwise, let Application.tsx handle navigation based on onboardingStep
         if (response?.data?.user?.profilePhoto) {
           dispatch(setProfilePhotoSkipped(true));
           navigateAndSimpleReset('MainStack');
-
-
-        } else {
-          navigation.navigate('UpdateProfilePhotoScreen', { userId: response?.data?.user?.id });
         }
+        // Don't navigate manually - let Application.tsx handle navigation based on onboardingStep
+        // This prevents double navigation
       }
     } catch (error) {
       console.log("error in set Password", error);
@@ -181,7 +182,7 @@ const renderRequirement = (label: any, isValid: any, themeColor: any) => (
     >
       <Text style={{ color: '#fff', fontSize: 12 }}>✓</Text>
     </View>
-    <Text style={{ color: isValid ? themeColor.black : '#8A8A8A' }}>
+    <Text style={{ color: isValid ? themeColor.text : '#8A8A8A' }}>
       {label}
     </Text>
   </View>
@@ -193,7 +194,7 @@ const createStyle = (theme: themeType) =>
       marginTop: 20,
       fontSize: 14,
       fontWeight: '600',
-      color: theme.black,
+      color: theme.text,
     },
     requirementWrapper: {
       marginTop: 10,

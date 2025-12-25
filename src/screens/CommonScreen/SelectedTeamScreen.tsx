@@ -26,7 +26,8 @@ import Animated, {
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import AuthHeader from '@/components/headers/AuthHeader';
 import { useGetTeamDataQuery, useSelectTeamMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
-import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { updateUser } from '@/store/AuthSlice';
+import { useDispatch } from 'react-redux';
 
 
 const { width, height } = Dimensions.get('window');
@@ -35,6 +36,7 @@ const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const dispatch = useDispatch();
 
 
     const { selectedTeamIds } = route.params;
@@ -102,7 +104,15 @@ const SelectedTeamScreen = ({ navigation, route }: TSelectedTeamStackProps) => {
             }).unwrap();
             console.log('Update Success:', response);
             if (response?.success) {
-                navigateAndSimpleReset('MainStack');
+                // Update onboardingStep to 2 (or higher) to indicate onboarding is complete
+                // This will trigger Application.tsx to navigate to MainStack
+                dispatch(
+                    updateUser({
+                        onboardingStep: response.data?.onboardingStep ?? 2, // Update to step 2+ after team selection
+                    }),
+                );
+                // Don't navigate manually - let Application.tsx handle navigation based on onboardingStep
+                // This prevents double navigation
             }
         } catch (error) {
             console.error('Update Failed:', error);

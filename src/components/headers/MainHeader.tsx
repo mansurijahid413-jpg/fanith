@@ -23,7 +23,7 @@ interface MainHeaderProps {
   userName?: string | null;
   onSearchPress?: () => void;
   onNotificationPress?: () => void;
-
+  fandomPoints?: number | string;
   showLeft?: boolean;   // NEW
   title?: string;       // NEW
 }
@@ -34,6 +34,7 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   onNotificationPress,
   showLeft = true,
   title,
+  fandomPoints
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);

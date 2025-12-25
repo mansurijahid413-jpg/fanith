@@ -128,6 +128,7 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
 
                 <FlatList
                     data={teams}
+                    // data={IPL_TEAMS}
                     renderItem={renderTeamItem}
                     keyExtractor={item => item.id.toString()}
                     horizontal

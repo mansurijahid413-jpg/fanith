@@ -48,7 +48,10 @@ const authSlice = createSlice({
       authEndpoints.endpoints.getUser.matchFulfilled,
       (state, { payload }) => {
         state.user = payload?.data;
-        state.isGuest = false;
+        // Don't override isGuest if user is already a guest (preserve persisted value)
+        if (!state.isGuest) {
+          state.isGuest = false;
+        }
       },
     );
   },
