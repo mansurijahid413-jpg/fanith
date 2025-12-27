@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { width } from '@/utils/helper.utils';
 import { Message } from '@/service/socket/socketService';
 import PollOption from './PollOption';
 import LivePoll from './LivePoll';
@@ -108,22 +109,25 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
             )}
 
             {/* MESSAGE BUBBLE */}
-            <View style={[styles.bubbleWrapper, isPoll && styles.pollBubbleWrapper]}>
-                <View
-                    style={[
-                        styles.bubble,
-                        isPoll ? styles.pollBubble : (isOwnTeam ? styles.ownBubble : styles.otherBubble),
-                    ]}
-                >
-                    {isPoll ? (
-                        renderPoll()
-                    ) : (
+            {isPoll ? (
+                /* Polls move outside the bubble wrapper to take full device width */
+                <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
+                    {renderPoll()}
+                </View>
+            ) : (
+                <View style={styles.bubbleWrapper}>
+                    <View
+                        style={[
+                            styles.bubble,
+                            isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                        ]}
+                    >
                         <Text style={styles.messageText}>
                             {message.content}
                         </Text>
-                    )}
+                    </View>
                 </View>
-            </View>
+            )}
 
             {/* OWN TEAM AVATAR - Hide for polls */}
             {isOwnTeam && !isPoll && (
@@ -184,7 +188,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
         },
 
         pollBubbleWrapper: {
-            maxWidth: '90%', // Wider for polls
+            width: width * 0.9, // 90% of device width
             alignSelf: 'center',
         },
 
@@ -212,7 +216,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
         pollBubble: {
             backgroundColor: themeColor.primaryLight,
             borderRadius: 16,
-            alignSelf: 'center',
+            width: '100%', // Take full width of wrapper
         },
 
         userNameBelow: {

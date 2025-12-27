@@ -54,7 +54,7 @@ const LivePoll: React.FC<LivePollProps> = ({ poll, messageId, onVote, themeColor
 
     return (
         <View style={styles.container}>
-            <Text style={styles.question}>📊 {poll.question}</Text>
+            <Text style={styles.question}>{poll.question}</Text>
 
             <View style={styles.optionsContainer}>
                 {options.map((opt) => {
@@ -95,12 +95,13 @@ const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         container: {
             width: '100%',
-            paddingVertical: 5,
+            paddingVertical: 15,
+            padding: 15
         },
         question: {
-            color: '#FFFFFF',
-            fontSize: 16,
-            fontFamily: fontFamily.boldfont,
+            color: themeColor.text,
+            fontSize: 17,
+            fontFamily: fontFamily.semifont,
             marginBottom: 16,
         },
         optionsContainer: {
@@ -114,7 +115,7 @@ const createStyle = (themeColor: themeType) =>
             paddingHorizontal: 4,
         },
         votesText: {
-            color: '#FFFFFF',
+            color: themeColor.text,
             fontSize: 12,
             fontFamily: fontFamily.normalfont,
             opacity: 0.8,
@@ -126,12 +127,12 @@ const createStyle = (themeColor: themeType) =>
             borderRadius: 12,
         },
         timerText: {
-            color: '#FFFFFF',
+            color: themeColor.text,
             fontSize: 12,
             fontFamily: fontFamily.semifont,
         },
         closedText: {
-            color: 'rgba(255, 255, 255, 0.6)',
+            color: themeColor.text,
             fontSize: 12,
             fontFamily: fontFamily.normalfont,
         },

@@ -9,6 +9,7 @@ import {
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
+import { fontFamily } from '@/utils/fontIcon.utils';
 
 interface PollOptionProps {
   label: string;
@@ -21,7 +22,6 @@ interface PollOptionProps {
 const PollOption: React.FC<PollOptionProps> = ({
   label,
   percent,
-  votes,
   revealed,
   onPress,
 }) => {
@@ -30,7 +30,7 @@ const PollOption: React.FC<PollOptionProps> = ({
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  // 🔥 FIXED — Interpolation for percentage width
+  // Width interpolation for progress bar
   const widthAnimation = animWidth.interpolate({
     inputRange: [0, 100],
     outputRange: ['0%', '120%'],
@@ -38,33 +38,43 @@ const PollOption: React.FC<PollOptionProps> = ({
 
   useEffect(() => {
     if (revealed) {
-      Animated.timing(animWidth, {
+      Animated.spring(animWidth, {
         toValue: percent,
-        duration: 600,
         useNativeDriver: false,
+        friction: 8,
+        tension: 40,
       }).start();
+    } else {
+      animWidth.setValue(0);
     }
-  }, [revealed]);
+  }, [revealed, percent]);
 
   return (
     <TouchableOpacity
       style={styles.container}
       onPress={onPress}
       activeOpacity={0.8}
+      disabled={revealed}
     >
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <Text style={styles.label}>{label}</Text>
-
-          {revealed ? (
-            <Text style={styles.percentText}>({percent.toFixed(0)}%)</Text>
-          ) : null}
-        </View>
-      </View>
-
+      {/* Animated progress background */}
       {revealed && (
-        <Animated.View style={[styles.progress, { width: widthAnimation }]} />
+        <Animated.View
+          style={[styles.progress, { width: widthAnimation }]}
+        />
       )}
+
+      {/* Content */}
+      <View style={styles.contentWrapper}>
+        <Text style={[styles.label, revealed && styles.revealedText]}>
+          {label}
+        </Text>
+
+        {revealed && (
+          <Text style={[styles.percentText, styles.revealedText]}>
+            ({percent.toFixed(0)}%)
+          </Text>
+        )}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -75,38 +85,43 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       backgroundColor: themeColor.primary,
-      padding: 14,
-      borderRadius: 14,
-      marginBottom: 12,
+      padding: 16,
+      borderRadius: 12,
+      marginBottom: 10,
       overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: themeColor.lightBlack + '20',
+      justifyContent: 'center',
+
+      width: '100%',
     },
-    row: { flexDirection: 'row' },
-    flex: {
+    contentWrapper: {
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
-      columnGap: 5,
+      columnGap: 10,
+      zIndex: 2,
       width: '100%',
     },
     label: {
       color: themeColor.lightBlack,
       fontSize: 16,
-      fontWeight: '500',
-      zIndex: 1,
+      fontFamily: fontFamily.mediumfont,
     },
     percentText: {
       color: themeColor.lightBlack,
       fontSize: 16,
-      fontWeight: '600',
-      zIndex: 1,
+      fontFamily: fontFamily.normalfont,
+    },
+    revealedText: {
+      color: themeColor.text,
     },
     progress: {
       backgroundColor: themeColor.secondery,
       position: 'absolute',
       left: 0,
-      right: 0,
       top: 0,
       bottom: 0,
-      borderRadius: 14,
+      borderRadius: 12,
     },
   });

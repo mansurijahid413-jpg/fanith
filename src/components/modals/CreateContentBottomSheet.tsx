@@ -55,13 +55,13 @@ const CreateContentBottomSheet: React.FC<CreateContentBottomSheetProps> = ({
                             title="Create Poll"
                             onPress={handleCreatePoll}
                             mainStyle={styles.button}
-                            icon={<PlusIcon width={20} height={20} fill="white" />}
+                            icon={<PlusIcon width={24} height={24} fill="white" />}
                         />
                         <CustomButton
                             title="Create Trivia"
                             onPress={handleCreateTrivia}
                             mainStyle={styles.button}
-                            icon={<PlusIcon width={20} height={20} fill="white" />}
+                            icon={<PlusIcon width={24} height={24} fill="white" />}
                         />
                     </View>
                 </Pressable>
@@ -99,7 +99,7 @@ const createStyle = (themeColor: themeType) =>
             gap: 16,
         },
         button: {
-            backgroundColor: '#C51A1A',
+            backgroundColor: themeColor.secondery,
             borderRadius: 24,
             height: 56,
             marginTop: 0,
