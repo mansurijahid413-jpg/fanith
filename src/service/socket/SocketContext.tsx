@@ -9,7 +9,7 @@ interface SocketContextType {
     // Actions
     connectSocket: () => Promise<void>;
     disconnectSocket: () => void;
-    // joinRoom: (roomId: string) => void;
+    joinRoom: (roomId: string , supportedTeamId?: string) => void;
     leaveRoom: (roomId: string) => void;
     sendMessage: (roomId: string, content: string) => void;
     votePoll: (roomId: string, messageId: string, optionId: string) => void;
@@ -19,6 +19,8 @@ interface SocketContextType {
     onPollUpdated: (callback: (pollData: PollData) => void) => void;
     onTeamCounts: (callback: (counts: TeamCounts) => void) => void;
     onMatchScoreUpdate: (callback: (score: MatchScore) => void) => void;
+    onRoomJoined: (callback: (data: any) => void) => void;
+    onErrorEvent: (callback: (data: any) => void) => void;
     offEvent: (event: string, callback?: (...args: any[]) => void) => void;
 }
 
@@ -82,17 +84,20 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     }, []);
 
     /**
-     * Join a room (only sends roomId)
+     * Join a room (sends roomId and supportedTeamId)
      */
-    // const joinRoom = useCallback((roomId: string) => {
-    //     if (!socketService.isConnected()) {
-    //         console.error('❌ Not connected to socket');
-    //         return;
-    //     }
+    const joinRoom = useCallback((roomId: string, supportedTeamId?: string) => {
+        if (!socketService.isSocketConnected()) {
+            console.error('❌ Not connected to socket');
+            return;
+        }
 
-    //     setCurrentRoomId(roomId);
-    //     socketService.joinRoom(roomId);
-    // }, []);
+        console.log("supported team is---------->",supportedTeamId);
+        
+
+        setCurrentRoomId(roomId);
+        socketService.joinRoom(roomId, supportedTeamId);
+    }, []);
 
     /**
      * Leave room
@@ -146,6 +151,21 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     }, []);
 
     /**
+     * Register callback for room joined
+     */
+    const onRoomJoined = useCallback((callback: (data: any) => void) => {
+        socketService.roomJoined(callback);
+    }, []);
+
+    /**
+     * Register callback for error events
+     */
+    const onErrorEvent = useCallback((callback: (data: any) => void) => {
+        socketService.errorEvent(callback);
+    }, []);
+
+
+    /**
      * Remove event listener
      */
     const offEvent = useCallback((event: string, callback?: (...args: any[]) => void) => {
@@ -166,7 +186,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         currentRoomId,
         connectSocket,
         disconnectSocket,
-        // joinRoom,
+        joinRoom,
         leaveRoom,
         sendMessage,
         votePoll,
@@ -175,6 +195,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         onTeamCounts,
         onMatchScoreUpdate,
         offEvent,
+        onRoomJoined,
+        onErrorEvent,
     };
 
     return (

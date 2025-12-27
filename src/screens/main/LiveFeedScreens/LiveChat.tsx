@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert } from 'react-native';
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import { useSelector } from 'react-redux';
@@ -30,15 +30,23 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
+  const { user } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
+  const flatListRef = useRef<FlatList>(null);
 
   // Get match data from route params
   const matchId = route?.params?.matchId;
   const selectedTeam = route?.params?.team as 'teamA' | 'teamB';
   const teamAData = route?.params?.teamA;
   const teamBData = route?.params?.teamB;
+  const supportedTeamId = route?.params?.supportedTeamId;
 
+  console.log("supportedTeamId==>", supportedTeamId);
+  
+
+  console.log("matchId==>", matchId);
+  console.log("selectedTeam==>", route?.params?.team);
   // Local state
   const [messages, setMessages] = useState<Message[]>([]);
   const [roomInfo, setRoomInfo] = useState<RoomInfo | null>(null);
@@ -55,20 +63,22 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const {
     isConnected,
     connectSocket,
-    // joinRoom: socketJoinRoom,
+    joinRoom: socketJoinRoom,
     leaveRoom: socketLeaveRoom,
     sendMessage: socketSendMessage,
     votePoll: socketVotePoll,
     onNewMessage,
     onPollUpdated,
     onTeamCounts,
+    onRoomJoined,
     offEvent,
+    onErrorEvent
   } = useSocket();
 
   // Initialize chat room
   useEffect(() => {
     const initializeChat = async () => {
-      if (!matchId || !selectedTeam) {
+      if (!matchId || !selectedTeam || !supportedTeamId) {
         Alert.alert('Error', 'Missing match or team information');
         return;
       }
@@ -98,21 +108,34 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           throw new Error('Room ID not found in room info response');
         }
 
-        // Step 3: Join room via API
-        const res = await joinRoom({
-          roomId: roomId.toString(),
-          supportedTeam: selectedTeam === 'teamA' ? 'HOME' : 'AWAY',
-        }).unwrap();
+      console.log("supportedTeamId in chat==>", supportedTeamId);
 
-        console.log("room join res------>", res);
-
-        console.log('✅ Joined room via API');
+        socketJoinRoom(roomId, supportedTeamId);
+        console.log('🔌 Joined socket room');
+        onRoomJoined(data => {
+          console.log('📩 Room Joined:', data);
+        });
+        onTeamCounts(counts => {
+          console.log('📩 Team Counts:', counts);
+        });
 
 
         // Step 4: Get message history from API
         const messagesResult = await getMessages(roomId).unwrap();
         console.log('📜 Message history:', messagesResult);
-        setMessages(messagesResult);
+        // Transform messages to handle nested user object
+        const transformedMessages = messagesResult.map((msg: any) => ({
+          ...msg,
+          userName: msg.userName || msg.user?.username || msg.user?.name || 'User',
+          userAvatar: msg.userAvatar || msg.user?.profilePhoto,
+          timestamp: msg.timestamp || msg.createdAt,
+        }));
+        setMessages(transformedMessages);
+
+        // Scroll to bottom after loading history
+        setTimeout(() => {
+          flatListRef.current?.scrollToEnd({ animated: false });
+        }, 300);
 
         // Step 5: Get stickers from API (optional)
         try {
@@ -123,9 +146,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           console.log('No stickers available');
         }
 
+        onErrorEvent(error => {
+          console.log('🔴 Error:', error);
+        });
+
         // Step 6: Join socket room for real-time updates
-        // socketJoinRoom(roomId);
-        console.log('🔌 Joined socket room');
+ 
 
       } catch (error: any) {
         console.error('❌ Failed to initialize chat:', error);
@@ -143,16 +169,43 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         socketLeaveRoom(roomInfo.id.toString());
       }
     };
-  }, [matchId, selectedTeam]);
+  }, [matchId, selectedTeam, supportedTeamId]);
 
   // Setup real-time socket listeners
   useEffect(() => {
     if (!isConnected || !roomInfo?.id) return;
 
     // Listen for new messages
-    const handleNewMessage = (message: Message) => {
+    const handleNewMessage = (message: Message | any) => {
       console.log('💬 New message received:', message);
-      setMessages((prev) => [...prev, message]);
+      // Transform message to handle nested user object
+      const transformedMessage: Message = {
+        ...message,
+        userName: message.userName || message.user?.username || message.user?.name || 'User',
+        userAvatar: message.userAvatar || message.user?.profilePhoto,
+        timestamp: message.timestamp || message.createdAt || new Date().toISOString(),
+      };
+      
+      setMessages((prev) => {
+        // Check if message already exists (to prevent duplicates from optimistic updates)
+        const messageExists = prev.some((msg) => msg.id === transformedMessage.id);
+        if (messageExists) {
+          // Replace optimistic message with real message
+          return prev.map((msg) => 
+            msg.id === transformedMessage.id || 
+            (msg.id.startsWith('temp-') && msg.userId === transformedMessage.userId && msg.content === transformedMessage.content)
+              ? transformedMessage 
+              : msg
+          );
+        }
+        // Add new message
+        return [...prev, transformedMessage];
+      });
+
+      // Scroll to bottom when new message arrives
+      setTimeout(() => {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }, 100);
     };
 
     // Listen for poll updates
@@ -187,14 +240,37 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   }, [isConnected, roomInfo?.id]);
 
 
-  // Send message handler
+  // Send message handler with optimistic update
   const handleSendMessage = useCallback((content: string) => {
     if (!roomInfo?.id) {
       Alert.alert('Error', 'Room not initialized');
       return;
     }
+
+    // Create optimistic message
+    const optimisticMessage: Message = {
+      id: `temp-${Date.now()}-${Math.random()}`,
+      userId: user?.id || '',
+      userName: user?.username || user?.name || 'You',
+      userAvatar: user?.profilePhoto,
+      content: content,
+      team: selectedTeam,
+      supportedTeamId: supportedTeamId,
+      timestamp: new Date().toISOString(),
+      type: 'text',
+    };
+
+    // Add optimistic message immediately
+    setMessages((prev) => [...prev, optimisticMessage]);
+
+    // Scroll to bottom to show the new message
+    setTimeout(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    }, 100);
+
+    // Send message via socket
     socketSendMessage(roomInfo.id.toString(), content);
-  }, [roomInfo?.id, socketSendMessage]);
+  }, [roomInfo?.id, socketSendMessage, user, selectedTeam, supportedTeamId]);
 
   // Vote poll handler
   const handleVotePoll = useCallback((messageId: string, optionId: string) => {
@@ -271,18 +347,23 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         {/* {renderChatHeader()} */}
 
         <FlatList
+          ref={flatListRef}
           data={messages}
           keyExtractor={(item, index) => item.id || index.toString()}
           renderItem={({ item }) => (
             <ChatBubble
               message={item}
-              isOwnTeam={item.team === selectedTeam}
+              isOwnTeam={item.supportedTeamId === supportedTeamId}
               onVotePoll={handleVotePoll}
             />
           )}
           contentContainerStyle={styles.messagesList}
           showsVerticalScrollIndicator={false}
           inverted={false}
+          onContentSizeChange={() => {
+            // Auto-scroll to bottom when content size changes (new messages)
+            flatListRef.current?.scrollToEnd({ animated: true });
+          }}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Text style={styles.emptyText}>No messages yet</Text>

@@ -5,6 +5,8 @@ import {
   Text,
   View,
   Modal,
+  Platform,
+  TouchableOpacity,
 } from 'react-native';
 import React, { useMemo, useState } from 'react';
 import { TSignUpScreenStackProps } from '../../interface/navigation.type';
@@ -235,7 +237,47 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
               />
 
               {/* Calendar Modal */}
-              {showDatePicker && (
+              {showDatePicker && Platform.OS === 'ios' && (
+                <Modal transparent animationType="fade" visible={showDatePicker}>
+                  <View style={styles.modalOverlay}>
+                    <View style={styles.calendarContainer}>
+                      <Text style={styles.calendarTitle}>Select Date of Birth</Text>
+                      <DateTimePicker
+                        value={pickerDate}
+                        textColor={themeColor.text}
+                        mode="date"
+                        display="spinner"
+                        maximumDate={new Date(getMaxDate())}
+                        minimumDate={new Date(getMinDateForAdult())}
+                        onChange={(event, selectedDate) => {
+                          if (selectedDate) setPickerDate(selectedDate);
+                        }}
+                      />
+                      <CustomButton
+                        title="Done"
+                        onPress={() => {
+                          const formattedDate = formatDateToDDMMYYYY(pickerDate);
+                          setFieldValue('dateOfBirth', formattedDate);
+                          setShowDatePicker(false);
+                        }}
+                        mainStyle={{
+                          backgroundColor: themeColor.secondery,
+                          borderRadius: 20,
+                          marginTop: 10,
+                        }}
+                      />
+                      <TouchableOpacity
+                        onPress={() => setShowDatePicker(false)}
+                        style={{ marginTop: 15, alignItems: 'center' }}
+                      >
+                        <Text style={{ color: themeColor.secondery, fontWeight: '600' }}>Cancel</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </Modal>
+              )}
+
+              {showDatePicker && Platform.OS === 'android' && (
                 <DateTimePicker
                   value={pickerDate}
                   mode="date"
@@ -311,7 +353,7 @@ const createStyle = (theme: themeType) =>
       alignItems: 'center',
     },
     calendarContainer: {
-      backgroundColor: theme.white,
+      backgroundColor: theme.primary,
       borderRadius: 20,
       padding: 20,
       width: '90%',
@@ -320,7 +362,7 @@ const createStyle = (theme: themeType) =>
     calendarTitle: {
       fontSize: 18,
       fontFamily: fontFamily.semifont,
-      color: theme.black,
+      color: theme.text,
       marginBottom: 15,
       textAlign: 'center',
     },

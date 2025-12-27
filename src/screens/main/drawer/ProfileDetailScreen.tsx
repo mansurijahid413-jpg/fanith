@@ -31,7 +31,7 @@ const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 const StickyHeader = memo(
-  ({ themeColor, navigation, staticUserdata, styles }: any) => (
+  ({ themeColor, navigation, staticUserdata, styles, user }: any) => (
     <Animated.View style={styles.stickyHeader}>
       <View style={styles.stickyHeaderContent}>
         <View style={styles.stickyLeftSection}>
@@ -44,17 +44,17 @@ const StickyHeader = memo(
           </TouchableOpacity>
           <View style={styles.stickyProfileImageWrapper}>
             <Image
-              source={staticUserdata.teamLogo}
+              source={user?.profilePhoto ? { uri: user.profilePhoto } : staticUserdata.teamLogo}
               style={styles.stickyProfileImage}
               resizeMode="cover"
             />
           </View>
           <View style={styles.stickyNameWrapper}>
             <Text style={styles.stickyNameText} numberOfLines={1}>
-              {staticUserdata.teamName}
+              {user?.fullName || staticUserdata.teamName}
             </Text>
             <Text style={styles.stickyUsernameText} numberOfLines={1}>
-              {staticUserdata.status}
+              {user?.username || staticUserdata.status}
             </Text>
           </View>
         </View>
@@ -111,6 +111,8 @@ const ProfileDetailScreen = ({
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
+    const { user } = useSelector((state: RootState) => state.AuthManager);
+
 
   // Memoize callback to prevent recreation
   const handleTabChange = useCallback((index: number) => {
@@ -164,6 +166,7 @@ const ProfileDetailScreen = ({
           navigation={navigation}
           staticUserdata={staticUserdata}
           styles={styles}
+          user={user}
         />
       )}
 

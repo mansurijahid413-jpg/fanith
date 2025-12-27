@@ -26,6 +26,11 @@ const SetPasswordScreen = ({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const dispatch = useDispatch();
+  const { user } = useSelector((state: RootState) => state.AuthManager);
+
+  console.log("user----->", user);
+
+
 
   const passwordSet = async () => {
     const payload: any = {
@@ -38,9 +43,9 @@ const SetPasswordScreen = ({
       console.log('response -----', response);
 
       if (response?.success === true && response?.data) {
-        dispatch(setUserData(response?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
-        
+        dispatch(setUserData(response?.data));
+
         // Don't navigate manually - let Application.tsx handle navigation based on onboardingStep
         // This prevents double navigation
       }
@@ -63,8 +68,8 @@ const SetPasswordScreen = ({
       console.log('response -----', response);
 
       if (response?.success === true && response?.data) {
-        dispatch(setUserData(response?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
+        dispatch(setUserData(response?.data));
 
         // If user has profile photo, they're already onboarded - navigate to MainStack
         // Otherwise, let Application.tsx handle navigation based on onboardingStep

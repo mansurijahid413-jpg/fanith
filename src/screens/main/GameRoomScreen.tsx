@@ -22,8 +22,8 @@ export default function GameRoomScreen() {
     const { data: upcomingData, isLoading: isUpcomingLoading, isFetching: isUpcomingFetching } = useGetUpcomingMatchesQuery('5');
     const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery();
 
-    console.log("AllDtata ----->", allData);
-    console.log("upcomingData===>", upcomingData);
+    console.log("AllDtata --->", allData);
+    console.log("upcomingData=>", upcomingData);
 
 
 
@@ -40,6 +40,7 @@ export default function GameRoomScreen() {
                 id: item.id,
                 status: 'ONGOING',
                 teamA: {
+                    id: item.homeTeam.id,
                     name: item.homeTeam.name,
                     shortName: item.homeTeam.shortName,
                     logo: { uri: item.homeTeam.logoUrl },
@@ -47,6 +48,7 @@ export default function GameRoomScreen() {
                     overs: item.runs?.find((r: any) => r.team_id == item.homeTeam.id)?.overs ? `(${item.runs.find((r: any) => r.team_id == item.homeTeam.id).overs})` : '(0)',
                 },
                 teamB: {
+                    id: item.awayTeam.id,
                     name: item.awayTeam.name,
                     shortName: item.awayTeam.shortName,
                     logo: { uri: item.awayTeam.logoUrl },
@@ -61,6 +63,7 @@ export default function GameRoomScreen() {
                 id: item.id,
                 status: 'UPCOMING',
                 teamA: {
+                    id: item.homeTeam.id,
                     name: item.homeTeam.name,
                     shortName: item.homeTeam.shortName,
                     logo: { uri: item.homeTeam.logoUrl },
@@ -68,6 +71,7 @@ export default function GameRoomScreen() {
                     overs: '',
                 },
                 teamB: {
+                    id: item.awayTeam.id,
                     name: item.awayTeam.name,
                     shortName: item.awayTeam.shortName,
                     logo: { uri: item.awayTeam.logoUrl },

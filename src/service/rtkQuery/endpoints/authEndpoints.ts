@@ -110,6 +110,13 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: { teamIds },
       }),
     }),
+    skipStep: builder.mutation<any, any>({
+      query: step => ({
+        url: ENDPOINTS.auth.SKIP_STEP,
+        method: 'POST',
+        body: { step },
+      }),
+    }),
   }),
 });
 
@@ -129,4 +136,5 @@ export const {
   useGetTeamDataQuery,
   useGetUserQuery,
   useSelectTeamMutation,
+  useSkipStepMutation,
 } = authEndpoints;

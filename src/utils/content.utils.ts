@@ -1047,26 +1047,26 @@ export const PersonalizationData: SettingSection[] = [
     id: 'personalization',
     sectionTitle: 'Personalization',
     data: [
-      {
-        id: 'sports',
-        title: 'Sports',
-        icon: SING_SCREEN_SVG.SpportIcon,
-      },
+      // {
+      //   id: 'sports',
+      //   title: 'Sports',
+      //   icon: SING_SCREEN_SVG.SpportIcon,
+      // },
       {
         id: 'TeamSelectionScreen',
         title: 'Teams',
         icon: SING_SCREEN_SVG.TeamsIcon,
       },
-      {
-        id: 'athletes',
-        title: 'Athletes',
-        icon: SING_SCREEN_SVG.ProfileUpdate,
-      },
-      {
-        id: 'theme',
-        title: 'Theme',
-        icon: SING_SCREEN_SVG.ThemeIcon,
-      },
+      // {
+      //   id: 'athletes',
+      //   title: 'Athletes',
+      //   icon: SING_SCREEN_SVG.ProfileUpdate,
+      // },
+      // {
+      //   id: 'theme',
+      //   title: 'Theme',
+      //   icon: SING_SCREEN_SVG.ThemeIcon,
+      // },
     ],
   },
 ];

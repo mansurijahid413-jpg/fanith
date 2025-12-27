@@ -12,6 +12,7 @@ export interface Message {
     userAvatar?: string;
     content: string;
     team: 'teamA' | 'teamB';
+    supportedTeamId?: string;
     timestamp: string;
     type: 'text' | 'poll' | 'sticker';
     pollData?: PollData;
@@ -86,7 +87,7 @@ export const connectSocket = async (): Promise<Socket> => {
     const socketUrl = BASE_URL.replace('/api/v1/', '');
     const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
 
-    socket = io(`${socketUrl}/game-room`, {
+    socket = io(`${socketUrl}/rooms`, {
         auth: { token: token },
         transports: ['websocket', 'polling'],
         reconnection: true,
@@ -141,6 +142,16 @@ export const sendMessage = (roomId: string, content: string) => {
     socket.emit('message:send', { roomId, content });
 };
 
+export const joinRoom = (roomId: string, supportedTeamId?: string) => {
+    if (!socket?.connected) {
+        console.error('❌ Cannot join room: socket not connected');
+        return;
+    }
+    console.log('🔌 Joining room:', roomId);
+    console.log('🔌 Supported Team ID:', supportedTeamId);
+    socket.emit('room:join', { roomId, supportedTeamId });
+};
+
 export const votePoll = (
     roomId: string,
     messageId: string,
@@ -173,6 +184,13 @@ export const onMatchScore = (cb: (data: MatchScore) => void) => {
     socket?.on('match:score', cb);
 };
 
+export const roomJoined = (cb: (data: any) => void) => {
+    socket?.on('room:joined', cb);
+};
+
+export const errorEvent = (cb: (data: any) => void) => {
+    socket?.on('error', cb);
+};
 /* ===================== CLEANUP ===================== */
 
 export const offEvent = (event: string, cb?: (...args: any[]) => void) => {

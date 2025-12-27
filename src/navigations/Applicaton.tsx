@@ -24,11 +24,11 @@ const RootNavigator = createNativeStackNavigator<TRootStack>();
 export default function Application() {
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state: RootState) => state.ConfigSlice);
-  const { user , isGuest } = useSelector((state: RootState) => state.AuthManager);
+  const { user, isGuest, token: reduxToken } = useSelector((state: RootState) => state.AuthManager);
 
   console.log('isGuest------>', isGuest);
-  
-  
+
+
   const shouldFetchUser = (!user || !user.id) && !isGuest;
   const { data, isLoading: isLoadingUser } = useGetUserQuery(
     shouldFetchUser ? {} : skipToken
@@ -36,6 +36,7 @@ export default function Application() {
 
   const navigationHandledRef = useRef(false);
   const lastOnboardingStepRef = useRef<number | undefined>(user?.onboardingStep);
+  const lastTokenRef = useRef<string | null | undefined>(reduxToken);
 
   // Update user data when fetched
   useEffect(() => {
@@ -47,7 +48,30 @@ export default function Application() {
 
   useEffect(() => {
     if (isLoadingUser || !user || !user.id) {
+      // If we don't have a user but we HAVE a token, we might be waiting for useGetUserQuery
+      // to populate the user data.
+      if (reduxToken && !isGuest) {
+        return;
+      }
+
+      // If we don't have a user and NO token/isGuest, we need to show AuthStack
+      if (!reduxToken && !isGuest) {
+        const handleAuthNav = async () => {
+          const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
+          if (!token && !navigationHandledRef.current) {
+            navigationHandledRef.current = true;
+            navigateAndSimpleReset('AuthStack');
+          }
+        };
+        handleAuthNav();
+      }
       return;
+    }
+
+    // If token changed from null to something, reset navigation handled flag
+    if (!lastTokenRef.current && reduxToken) {
+      navigationHandledRef.current = false;
+      lastTokenRef.current = reduxToken;
     }
 
     // If user is a guest, always navigate to MainStack (skip onboarding)
@@ -60,16 +84,17 @@ export default function Application() {
     }
 
     // Don't navigate if onboardingStep hasn't changed and we've already handled navigation
-    const currentOnboardingStep = user.onboardingStep;
+    const currentOnboardingStep = user?.onboardingStep;
     if (
       navigationHandledRef.current &&
-      lastOnboardingStepRef.current === currentOnboardingStep
+      lastOnboardingStepRef.current === currentOnboardingStep &&
+      lastTokenRef.current === reduxToken
     ) {
       return;
     }
 
     const handleNavigation = async () => {
-      const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
+      const token = reduxToken || await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
       if (!token) {
         navigationHandledRef.current = true;
         navigateAndSimpleReset('AuthStack');
@@ -79,6 +104,7 @@ export default function Application() {
       // Mark navigation as handled before navigating
       navigationHandledRef.current = true;
       lastOnboardingStepRef.current = currentOnboardingStep;
+      lastTokenRef.current = reduxToken;
 
       if (currentOnboardingStep === 0) {
         navigateAndSimpleReset('AuthStack');
@@ -101,7 +127,7 @@ export default function Application() {
     };
 
     handleNavigation();
-  }, [user, isLoadingUser, isGuest]);
+  }, [user, isLoadingUser, isGuest, reduxToken]);
 
 
   return (

@@ -23,6 +23,7 @@ export interface Message {
     userAvatar?: string;
     content: string;
     team: 'teamA' | 'teamB';
+    supportedTeamId?: string;
     timestamp: string;
     type: 'text' | 'poll' | 'sticker';
     pollData?: PollData;

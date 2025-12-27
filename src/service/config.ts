@@ -18,6 +18,7 @@ export const ENDPOINTS = {
     GET_TEAMS: 'sports/seasons/1624',
     ME: 'users/me',
     SELECT_TEAM: (id: string) => `users/${id}/preferred-teams`,
+    SKIP_STEP: 'users/skip-onboarding'
   },
   matches: {
     LIVE_MATCHES: 'sports/matches/live',

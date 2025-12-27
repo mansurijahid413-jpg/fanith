@@ -40,16 +40,19 @@ export type TMainStack = {
     matchId: string;
     team: 'teamA' | 'teamB';
     teamA: {
+      id: string;
       name: string;
       shortName: string;
       logo: any;
     };
     teamB: {
+      id: string;
       name: string;
       shortName: string;
       logo: any;
     };
     matchTitle: string;
+    supportedTeamId: string;
   };
   AllMessageScreen: undefined;
   OneToOneChatScreen: undefined;

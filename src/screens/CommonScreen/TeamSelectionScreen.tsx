@@ -19,7 +19,8 @@ import { IPL_TEAMS, IPLTeam } from '@/utils/content.utils';
 import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import AuthWrapper from '@/components/layout/AuthWrapper';
-import { useGetTeamDataQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useGetTeamDataQuery, useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 
 const { width, height } = Dimensions.get('window');
 const ITEM_WIDTH = width * 0.5;
@@ -34,6 +35,7 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
     const [isVideoVisible, setIsVideoVisible] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
     const { data: teamData, isLoading } = useGetTeamDataQuery({});
+    const [skipStep, skipStepRes] = useSkipStepMutation();
     const teams = useMemo(() => {
         return teamData?.teams && teamData.teams.length > 0 ? teamData.teams : [];
     }, [teamData]);
@@ -57,7 +59,9 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
             setSelectedTeams([]);
             setSelectAll(false);
         } else {
-            setSelectedTeams(teams.map((team: any) => team.id));
+            // setSelectedTeams(teams.map((team: any) => team.id));
+            setSelectedTeams(IPL_TEAMS.map((team: any) => team.id));
+
             setSelectAll(true);
         }
     };
@@ -111,7 +115,11 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
             onBack={() => navigation.goBack()}
             showBack={true}
             showSkip
-            onSkip={() => navigation.goBack()}
+            onSkip={async () => {
+            const res =    await skipStep({ step: 1 })
+            console.log("res------>", res);
+                navigateAndSimpleReset('MainStack')
+            }}
         >
             <View style={styles.container}>
                 <View style={{ flexDirection: 'row', justifyContent: 'flex-end', }}>
@@ -127,8 +135,8 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
                 </View>
 
                 <FlatList
-                    data={teams}
-                    // data={IPL_TEAMS}
+                    // data={teams}
+                    data={IPL_TEAMS}
                     renderItem={renderTeamItem}
                     keyExtractor={item => item.id.toString()}
                     horizontal

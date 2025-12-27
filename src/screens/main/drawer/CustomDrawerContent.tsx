@@ -22,6 +22,8 @@ import { SocialIcon } from '@/assets/svg/DrawerIcon';
 import { setGuest, setUserData } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+
 
 const CustomDrawerContent = ({ navigation }: any) => {
     const [selectedId, setSelectedId] = useState('fandom');
@@ -30,6 +32,7 @@ const CustomDrawerContent = ({ navigation }: any) => {
         (state: RootState) => state.ThemeManager,
     );
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
     const renderMenuItem = (item: any) => {
         const isSelected = selectedId === item.id;
         return (
@@ -96,6 +99,8 @@ const CustomDrawerContent = ({ navigation }: any) => {
                     onPress={async () => {
                         dispatch(setUserData({}));
                         dispatch(setGuest(false));
+                        await GoogleSignin.revokeAccess();
+                        await GoogleSignin.signOut();
                         await setAsyncStorage(
                             ASYNC_KEYS.ACCESS_TOKEN,
                             '',

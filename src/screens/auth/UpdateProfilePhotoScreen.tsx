@@ -18,7 +18,7 @@ import {
 } from '../../store/AuthSlice';
 import { navigateAndSimpleReset } from '../../utils/navigation.utils';
 import { CameraIcon } from '../../assets/svg/AuthSvg';
-import { useProfileUpdateMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useProfileUpdateMutation, useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
 
 const UpdateProfilePhotoScreen = ({
   navigation,
@@ -30,6 +30,7 @@ const UpdateProfilePhotoScreen = ({
   const dispatch = useDispatch();
   const { userId, profilePhoto } = route.params || {};
   const [profileUpdate, profileUpdateRes] = useProfileUpdateMutation();
+  const [skipStep, skipStepRes] = useSkipStepMutation();
 
   const [selectedImage, setSelectedImage] = useState<ImagePickerResult | null>(
     profilePhoto
@@ -73,8 +74,9 @@ const UpdateProfilePhotoScreen = ({
   };
 
   const handleSkip = () => {
-    dispatch(setProfilePhotoSkipped(true));
-    navigateAndSimpleReset('MainStack');
+    const skipStepRes = skipStep({ step: 0 });
+    console.log('skipStepRes', skipStepRes);
+    navigation.navigate('TeamSelectionScreen', { userId: user?.id });
   };
 
   const handleContinue = async () => {

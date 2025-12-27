@@ -43,7 +43,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
             <View style={styles.container}>
                 <View style={styles.inputContainer}>
                     <TouchableOpacity style={styles.emojiButton}>
-                        <Text style={styles.emojiIcon}>😊</Text>
+                        {/* <Text style={styles.emojiIcon}>😊</Text> */}
                     </TouchableOpacity>
 
                     <TextInput

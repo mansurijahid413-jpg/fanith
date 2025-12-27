@@ -21,6 +21,7 @@ interface GameRoomCardProps {
     id: string;
     status: string;
     teamA: {
+      id: string;
       name: string;
       shortName: string;
       logo: any;
@@ -28,6 +29,7 @@ interface GameRoomCardProps {
       overs: string;
     };
     teamB: {
+      id: string;
       name: string;
       shortName: string;
       logo: any;
@@ -68,6 +70,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
       teamA: item.teamA,
       teamB: item.teamB,
       matchTitle: item.matchTitle,
+      supportedTeamId: team === 'teamA' ? item.teamA.id : item.teamB.id,
     });
   };
 

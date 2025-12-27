@@ -21,6 +21,8 @@ const { width } = Dimensions.get('window');
 const ProfileDetailHeader = ({ item }: { item?: any }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
+
 
   return (
     <View style={styles.container}>
@@ -37,7 +39,7 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
         <View style={styles.leftSection}>
           <View style={styles.profileImageWrapper}>
             <Image
-              source={item.teamLogo}
+              source={user?.profilePhoto ? { uri: user.profilePhoto } : item.teamLogo}
               style={styles.profileImage}
               resizeMode="cover"
             />
@@ -54,8 +56,8 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
           </View>
 
           <View style={styles.nameWrapper}>
-            <Text style={styles.nameText}>{item.teamName}</Text>
-            <Text style={styles.usernameText}>{item.status}</Text>
+            <Text style={styles.nameText}>{user?.fullName || item.teamName}</Text>
+            <Text style={styles.usernameText}>{user?.username || item.status}</Text>
           </View>
         </View>
 
@@ -63,15 +65,15 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
         <View style={styles.rightSection}>
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>{item.posts}</Text>
+              <Text style={styles.statValue}>{user?.posts || item.posts}</Text>
               <Text style={styles.statLabel}>Post</Text>
             </View>
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>{item.fans}</Text>
+              <Text style={styles.statValue}>{user?.fans || item.fans}</Text>
               <Text style={styles.statLabel}>My Fan</Text>
             </View>
             <View style={styles.statItem}>
-              <Text style={styles.statValue}>{item.iAmFan}</Text>
+              <Text style={styles.statValue}>{user?.iAmFan || item.iAmFan}</Text>
               <Text style={styles.statLabel}>I'm Fan</Text>
             </View>
           </View>
@@ -123,6 +125,8 @@ const createStyle = (themeColor: themeType) =>
     profileImage: {
       width: '100%',
       height: '100%',
+      borderRadius: 50,
+      overflow: 'hidden',
     },
     nameWrapper: {
       marginTop: 10,
