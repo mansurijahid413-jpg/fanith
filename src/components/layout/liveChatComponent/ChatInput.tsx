@@ -12,61 +12,78 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { PlusIcon } from '@/assets/svg/MainSvg';
 
 interface ChatInputProps {
     onSend: (message: string) => void;
     placeholder?: string;
     disabled?: boolean;
+    onOpenBottomSheet?: () => void;
 }
 
 const ChatInput: React.FC<ChatInputProps> = ({
     onSend,
     placeholder = 'Commentate the moment...',
     disabled = false,
+    onOpenBottomSheet,
 }) => {
     const [message, setMessage] = useState('');
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
+    const isTyping = message.trim().length > 0;
+
     const handleSend = () => {
-        if (message.trim() && !disabled) {
+        if (isTyping && !disabled) {
             onSend(message.trim());
             setMessage('');
         }
     };
 
+    const handlePlusPress = () => {
+        if (onOpenBottomSheet) {
+            onOpenBottomSheet();
+        }
+    };
+
     return (
-        <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
-        >
-            <View style={styles.container}>
-                <View style={styles.inputContainer}>
-                    <TouchableOpacity style={styles.emojiButton}>
-                        {/* <Text style={styles.emojiIcon}>😊</Text> */}
-                    </TouchableOpacity>
+        <View style={styles.container}>
+            <View style={styles.inputContainer}>
+                <TouchableOpacity style={styles.emojiButton}>
+                    {/* Emoji picker */}
+                </TouchableOpacity>
 
-                    <TextInput
-                        style={styles.input}
-                        value={message}
-                        onChangeText={setMessage}
-                        placeholder={placeholder}
-                        placeholderTextColor={themeColor.lightBlack}
-                        multiline
-                        maxLength={500}
-                        editable={!disabled}
-                    />
+                <TextInput
+                    style={styles.input}
+                    value={message}
+                    onChangeText={setMessage}
+                    placeholder={placeholder}
+                    placeholderTextColor={themeColor.lightBlack}
+                    multiline
+                    maxLength={500}
+                    editable={!disabled}
+                />
 
+                {/* 🔁 TOGGLE BUTTON */}
+                {!isTyping ? (
                     <TouchableOpacity
-                        style={[styles.sendButton, !message.trim() && styles.sendButtonDisabled]}
-                        onPress={handleSend}
-                        disabled={!message.trim() || disabled}
+                        style={styles.plusButton}
+                        onPress={handlePlusPress}
+                        disabled={disabled}
                     >
-                        <Text style={[styles.sendIcon, !message.trim() && styles.sendIconDisabled]}>▶</Text>
+                        <PlusIcon />
                     </TouchableOpacity>
-                </View>
+                ) : (
+                    <TouchableOpacity
+                        style={styles.sendButton}
+                        onPress={handleSend}
+                        disabled={disabled}
+                    >
+                        <Text style={styles.sendIcon}>▶</Text>
+                    </TouchableOpacity>
+                )}
             </View>
-        </KeyboardAvoidingView>
+        </View>
     );
 };
 
@@ -77,7 +94,7 @@ const createStyle = (themeColor: themeType) =>
         container: {
             backgroundColor: themeColor.primary,
             paddingHorizontal: 12,
-            paddingVertical: 8,
+            paddingVertical: 6,
             borderTopWidth: 1,
             borderTopColor: themeColor.lightBlack + '30',
         },
@@ -94,9 +111,6 @@ const createStyle = (themeColor: themeType) =>
             padding: 4,
             marginRight: 8,
         },
-        emojiIcon: {
-            fontSize: 24,
-        },
         input: {
             flex: 1,
             color: themeColor.text,
@@ -104,6 +118,12 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.normalfont,
             maxHeight: 100,
             paddingVertical: 8,
+        },
+        plusButton: {
+            padding: 6,
+            marginLeft: 8,
+            width: 36,
+            height: 36,
         },
         sendButton: {
             width: 36,
@@ -114,14 +134,8 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
             marginLeft: 8,
         },
-        sendButtonDisabled: {
-            backgroundColor: themeColor.lightBlack + '30',
-        },
         sendIcon: {
             fontSize: 16,
             color: '#FFFFFF',
-        },
-        sendIconDisabled: {
-            color: themeColor.lightBlack,
         },
     });

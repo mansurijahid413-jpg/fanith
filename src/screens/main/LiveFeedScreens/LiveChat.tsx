@@ -14,6 +14,7 @@ import ChatBubble from '@/components/layout/liveChatComponent/ChatBubble';
 import ChatInput from '@/components/layout/liveChatComponent/ChatInput';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
+import CreateContentBottomSheet from '@/components/modals/CreateContentBottomSheet';
 import {
   useLazyGetRoomInfoQuery,
   useJoinRoomMutation,
@@ -22,6 +23,7 @@ import {
   Message,
   RoomInfo,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { KeyboardAvoidingView, Platform } from 'react-native';
 import { TeamCounts, PollData } from '@/service/socket';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
@@ -34,6 +36,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
   const flatListRef = useRef<FlatList>(null);
+  const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
 
   // Get match data from route params
   const matchId = route?.params?.matchId;
@@ -43,7 +46,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const supportedTeamId = route?.params?.supportedTeamId;
 
   console.log("supportedTeamId==>", supportedTeamId);
-  
+
 
   console.log("matchId==>", matchId);
   console.log("selectedTeam==>", route?.params?.team);
@@ -108,7 +111,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           throw new Error('Room ID not found in room info response');
         }
 
-      console.log("supportedTeamId in chat==>", supportedTeamId);
+        console.log("supportedTeamId in chat==>", supportedTeamId);
 
         socketJoinRoom(roomId, supportedTeamId);
         console.log('🔌 Joined socket room');
@@ -151,7 +154,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         });
 
         // Step 6: Join socket room for real-time updates
- 
+
 
       } catch (error: any) {
         console.error('❌ Failed to initialize chat:', error);
@@ -185,16 +188,16 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         userAvatar: message.userAvatar || message.user?.profilePhoto,
         timestamp: message.timestamp || message.createdAt || new Date().toISOString(),
       };
-      
+
       setMessages((prev) => {
         // Check if message already exists (to prevent duplicates from optimistic updates)
         const messageExists = prev.some((msg) => msg.id === transformedMessage.id);
         if (messageExists) {
           // Replace optimistic message with real message
-          return prev.map((msg) => 
-            msg.id === transformedMessage.id || 
-            (msg.id.startsWith('temp-') && msg.userId === transformedMessage.userId && msg.content === transformedMessage.content)
-              ? transformedMessage 
+          return prev.map((msg) =>
+            msg.id === transformedMessage.id ||
+              (msg.id.startsWith('temp-') && msg.userId === transformedMessage.userId && msg.content === transformedMessage.content)
+              ? transformedMessage
               : msg
           );
         }
@@ -209,14 +212,23 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     };
 
     // Listen for poll updates
-    const handlePollUpdated = (pollData: PollData) => {
-      console.log('🗳️ Poll updated:', pollData);
+    const handlePollUpdated = (pollUpdate: any) => {
+      console.log('🗳️ Poll updated:', pollUpdate);
       setMessages((prev) =>
-        prev.map((msg) =>
-          msg.id === pollData.messageId
-            ? { ...msg, pollData }
-            : msg
-        )
+        prev.map((msg) => {
+          const isMatch =
+            msg.id === pollUpdate.messageId ||
+            (msg.poll && (msg.poll.id === pollUpdate.pollId || msg.poll.id === pollUpdate.id));
+
+          if (isMatch) {
+            return {
+              ...msg,
+              poll: msg.poll ? { ...msg.poll, ...pollUpdate } : pollUpdate,
+              pollData: pollUpdate.pollData || msg.pollData
+            };
+          }
+          return msg;
+        })
       );
     };
 
@@ -273,13 +285,44 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   }, [roomInfo?.id, socketSendMessage, user, selectedTeam, supportedTeamId]);
 
   // Vote poll handler
-  const handleVotePoll = useCallback((messageId: string, optionId: string) => {
+  const handleVotePoll = useCallback((messageId: string, optionNumber: number) => {
+    socketVotePoll(messageId, optionNumber as 1 | 2 | 3 | 4);
+
+    // Optimistic update to show results immediately for the user
+    setMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === messageId && msg.poll
+          ? { ...msg, poll: { ...msg.poll, hasVoted: true } }
+          : msg
+      )
+    );
+  }, [socketVotePoll]);
+
+  // Handle bottom sheet actions
+  const handleCreatePoll = useCallback(() => {
     if (!roomInfo?.id) {
       Alert.alert('Error', 'Room not initialized');
       return;
     }
-    socketVotePoll(roomInfo.id.toString(), messageId, optionId);
-  }, [roomInfo?.id, socketVotePoll]);
+    navigation.navigate('FeedUploadScreen', {
+      uploadType: 'Polls',
+      isLiveChat: true,
+      roomId: roomInfo.id.toString(),
+    });
+  }, [roomInfo?.id, navigation]);
+
+  const handleCreateTrivia = useCallback(() => {
+    // TODO: Implement trivia creation
+    Alert.alert('Coming Soon', 'Trivia creation will be available soon');
+  }, []);
+
+  const handleOpenBottomSheet = useCallback(() => {
+    setIsBottomSheetVisible(true);
+  }, []);
+
+  const handleCloseBottomSheet = useCallback(() => {
+    setIsBottomSheetVisible(false);
+  }, []);
 
   const renderChatHeader = () => {
     if (!teamCounts) return null;
@@ -343,7 +386,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }
 
     return (
-      <View style={styles.chatContainer}>
+      <KeyboardAvoidingView
+        style={styles.chatContainer}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 190 : 160}
+      >
         {/* {renderChatHeader()} */}
 
         <FlatList
@@ -375,8 +422,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         <ChatInput
           onSend={handleSendMessage}
           disabled={!isConnected}
+          onOpenBottomSheet={handleOpenBottomSheet}
         />
-      </View>
+      </KeyboardAvoidingView>
     );
   };
 
@@ -405,6 +453,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           <FandomLeaderBoard style={{ backgroundColor: themeColor.primary }} />
         )}
       </View>
+
+      <CreateContentBottomSheet
+        visible={isBottomSheetVisible}
+        onClose={handleCloseBottomSheet}
+        onCreatePoll={handleCreatePoll}
+        onCreateTrivia={handleCreateTrivia}
+      />
     </SafeAreaWrapper>
   );
 };
@@ -488,5 +543,9 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 14,
       fontFamily: fontFamily.normalfont,
       marginTop: 8,
+    },
+    scrollContainer: {
+      // paddingBottom: 30,
+      flexGrow: 1,
     },
   });

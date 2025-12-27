@@ -26,7 +26,27 @@ export interface Message {
     supportedTeamId?: string;
     timestamp: string;
     type: 'text' | 'poll' | 'sticker';
+    messageType?: 'text' | 'poll' | 'sticker';
     pollData?: PollData;
+    poll?: Poll;
+    createdAt?: string;
+}
+
+export interface Poll {
+    id: string;
+    question: string;
+    option1: string;
+    option2: string;
+    option3: string | null;
+    option4: string | null;
+    option1Votes: number;
+    option2Votes: number;
+    option3Votes: number;
+    option4Votes: number;
+    totalVotes: number;
+    expiresAt: string;
+    isClosed: boolean;
+    hasVoted: boolean;
 }
 
 export interface PollData {

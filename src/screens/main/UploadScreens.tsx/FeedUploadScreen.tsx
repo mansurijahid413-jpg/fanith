@@ -24,6 +24,7 @@ import { GalleryIcon, VideoIcon, CameraIcon, GifIcon, TagIcon, CloseIcon, Chevro
 import { useMediaPicker } from '@/hooks/useMediaPicker';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { height } from '@/utils/helper.utils';
+import { useSocket } from '@/service/socket/SocketContext';
 
 const { width } = Dimensions.get('window');
 type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
@@ -33,9 +34,10 @@ const FeedUploadScreen = () => {
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const navigation = useNavigation();
     const route = useRoute<FeedUploadScreenRouteProp>();
+    const { createPoll } = useSocket();
 
     // Default to 'General Post' if params are missing
-    const { uploadType = 'General Post' } = route.params || {};
+    const { uploadType = 'General Post', isLiveChat = false, roomId } = route.params || {};
 
     // Custom Hook for Media
     const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
@@ -55,7 +57,65 @@ const FeedUploadScreen = () => {
 
     const isPoll = uploadType === 'Polls';
 
+    const handleLivePoll = () => {
+        if (!roomId) {
+            Alert.alert('Error', 'Room ID is missing');
+            return;
+        }
+
+        // Validate poll data
+        const validOptions = pollOptions.filter(opt => opt.trim().length > 0);
+        if (validOptions.length < 2) {
+            Alert.alert('Error', 'Please provide at least 2 poll options');
+            return;
+        }
+
+        if (!text.trim()) {
+            Alert.alert('Error', 'Please enter a poll question');
+            return;
+        }
+
+        // Prepare poll payload
+        const pollPayload: {
+            roomId: string;
+            question: string;
+            option1: string;
+            option2: string;
+            option3?: string;
+            option4?: string;
+            durationSeconds?: number | string;
+        } = {
+            roomId: roomId,
+            question: text.trim(),
+            option1: validOptions[0].trim(),
+            option2: validOptions[1].trim(),
+            durationSeconds: 240
+        };
+
+        // Add optional options if they exist
+        if (validOptions[2]?.trim()) {
+            pollPayload.option3 = validOptions[2].trim();
+        }
+        if (validOptions[3]?.trim()) {
+            pollPayload.option4 = validOptions[3].trim();
+        }
+
+        console.log('🚀 Creating live poll:', pollPayload);
+
+        // Emit poll creation via socket
+        createPoll(pollPayload);
+
+        // Navigate back
+        navigation.goBack();
+    };
+
     const handlePost = () => {
+        // If it's a live chat poll, use handleLivePoll
+        if (isLiveChat && isPoll) {
+            handleLivePoll();
+            return;
+        }
+
         const postData = {
             type: uploadType,
             content: text,

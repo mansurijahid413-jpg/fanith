@@ -33,7 +33,7 @@ const PollOption: React.FC<PollOptionProps> = ({
   // 🔥 FIXED — Interpolation for percentage width
   const widthAnimation = animWidth.interpolate({
     inputRange: [0, 100],
-    outputRange: ['0%', '100%'],
+    outputRange: ['0%', '120%'],
   });
 
   useEffect(() => {

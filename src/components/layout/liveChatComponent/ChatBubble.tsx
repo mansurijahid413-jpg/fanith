@@ -6,11 +6,12 @@ import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { Message } from '@/service/socket/socketService';
 import PollOption from './PollOption';
+import LivePoll from './LivePoll';
 
 interface ChatBubbleProps {
     message: Message;
     isOwnTeam: boolean;
-    onVotePoll?: (messageId: string, optionId: string) => void;
+    onVotePoll?: (messageId: string, optionNumber: number) => void;
 }
 
 const ChatBubble: React.FC<ChatBubbleProps> = ({
@@ -25,6 +26,17 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     );
 
     const renderPoll = () => {
+        if (message.poll) {
+            return (
+                <LivePoll
+                    poll={message.poll}
+                    messageId={message.id}
+                    onVote={(mid, optNum) => onVotePoll?.(mid, optNum)}
+                    themeColor={themeColor}
+                />
+            );
+        }
+
         if (!message.pollData) return null;
 
         return (
@@ -33,7 +45,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     🚨 {message.pollData.question}
                 </Text>
 
-                {message.pollData.options.map(option => (
+                {message.pollData.options.map((option, index) => (
                     <PollOption
                         key={option.id}
                         label={option.text}
@@ -43,7 +55,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                         onPress={() =>
                             onVotePoll?.(
                                 message.pollData!.messageId,
-                                option.id
+                                index + 1
                             )
                         }
                     />
@@ -69,15 +81,18 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         (message as any).user?.name ||
         'User';
 
+    // For polls, always center them
+    const isPoll = message.type === 'poll' || message.messageType === 'poll';
+
     return (
         <View
             style={[
                 styles.container,
-                isOwnTeam ? styles.ownTeam : styles.otherTeam,
+                isPoll ? styles.centerPoll : (isOwnTeam ? styles.ownTeam : styles.otherTeam),
             ]}
         >
-            {/* OTHER TEAM AVATAR */}
-            {!isOwnTeam && (
+            {/* OTHER TEAM AVATAR - Hide for polls */}
+            {!isOwnTeam && !isPoll && (
                 <View style={styles.avatarContainer}>
                     {userAvatar && (
                         <Image source={{ uri: userAvatar }} style={styles.avatar} />
@@ -93,14 +108,14 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
             )}
 
             {/* MESSAGE BUBBLE */}
-            <View style={styles.bubbleWrapper}>
+            <View style={[styles.bubbleWrapper, isPoll && styles.pollBubbleWrapper]}>
                 <View
                     style={[
                         styles.bubble,
-                        isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                        isPoll ? styles.pollBubble : (isOwnTeam ? styles.ownBubble : styles.otherBubble),
                     ]}
                 >
-                    {message.type === 'poll' ? (
+                    {isPoll ? (
                         renderPoll()
                     ) : (
                         <Text style={styles.messageText}>
@@ -110,8 +125,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                 </View>
             </View>
 
-            {/* OWN TEAM AVATAR */}
-            {isOwnTeam && (
+            {/* OWN TEAM AVATAR - Hide for polls */}
+            {isOwnTeam && !isPoll && (
                 <View style={styles.avatarContainer}>
                     {userAvatar && (
                         <Image source={{ uri: userAvatar }} style={styles.avatar} />
@@ -148,6 +163,10 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
             justifyContent: 'flex-start',
         },
 
+        centerPoll: {
+            justifyContent: 'center',
+        },
+
         avatarContainer: {
             alignItems: 'center',
             marginHorizontal: 2, // ⬅️ reduced gap
@@ -162,6 +181,11 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
 
         bubbleWrapper: {
             maxWidth: '75%', // ⬅️ optimized
+        },
+
+        pollBubbleWrapper: {
+            maxWidth: '90%', // Wider for polls
+            alignSelf: 'center',
         },
 
         bubble: {
@@ -183,6 +207,12 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
         otherBubble: {
             backgroundColor: '#9E1D1D',
             borderBottomLeftRadius: 4,
+        },
+
+        pollBubble: {
+            backgroundColor: themeColor.primaryLight,
+            borderRadius: 16,
+            alignSelf: 'center',
         },
 
         userNameBelow: {

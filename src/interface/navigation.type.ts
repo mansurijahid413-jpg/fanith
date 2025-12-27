@@ -56,7 +56,11 @@ export type TMainStack = {
   };
   AllMessageScreen: undefined;
   OneToOneChatScreen: undefined;
-  FeedUploadScreen: { uploadType: string };
+  FeedUploadScreen: { 
+    uploadType: string;
+    isLiveChat?: boolean;
+    roomId?: string;
+  };
   TeamSelectionScreen: undefined;
   SelectedTeamScreen: { selectedTeamIds: string[] };
 

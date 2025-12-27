@@ -9,10 +9,18 @@ interface SocketContextType {
     // Actions
     connectSocket: () => Promise<void>;
     disconnectSocket: () => void;
-    joinRoom: (roomId: string , supportedTeamId?: string) => void;
+    joinRoom: (roomId: string, supportedTeamId?: string) => void;
     leaveRoom: (roomId: string) => void;
     sendMessage: (roomId: string, content: string) => void;
-    votePoll: (roomId: string, messageId: string, optionId: string) => void;
+    votePoll: (messageId: string, optionNumber: 1 | 2 | 3 | 4) => void;
+    createPoll: (payload: {
+        roomId: string;
+        question: string;
+        option1: string;
+        option2: string;
+        option3?: string;
+        option4?: string;
+    }) => void;
 
     // Real-time event handlers
     onNewMessage: (callback: (message: Message) => void) => void;
@@ -92,8 +100,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
             return;
         }
 
-        console.log("supported team is---------->",supportedTeamId);
-        
+        console.log("supported team is---------->", supportedTeamId);
+
 
         setCurrentRoomId(roomId);
         socketService.joinRoom(roomId, supportedTeamId);
@@ -118,8 +126,22 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     /**
      * Vote on poll
      */
-    const votePoll = useCallback((roomId: string, messageId: string, optionId: string) => {
-        socketService.votePoll(roomId, messageId, optionId);
+    const votePoll = useCallback((messageId: string, optionNumber: 1 | 2 | 3 | 4) => {
+        socketService.votePoll(messageId, optionNumber);
+    }, []);
+
+    /**
+     * Create poll
+     */
+    const createPoll = useCallback((payload: {
+        roomId: string;
+        question: string;
+        option1: string;
+        option2: string;
+        option3?: string;
+        option4?: string;
+    }) => {
+        socketService.createPoll(payload);
     }, []);
 
     /**
@@ -190,6 +212,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         leaveRoom,
         sendMessage,
         votePoll,
+        createPoll,
         onNewMessage,
         onPollUpdated,
         onTeamCounts,
