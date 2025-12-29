@@ -8,6 +8,7 @@ import { width } from '@/utils/helper.utils';
 import { Message } from '@/service/socket/socketService';
 import PollOption from './PollOption';
 import LivePoll from './LivePoll';
+import LiveTrivia from './LiveTrivia';
 
 import { BackIcon } from '@/assets/svg/MainSvg';
 
@@ -15,6 +16,7 @@ interface ChatBubbleProps {
     message: Message;
     isOwnTeam: boolean;
     onVotePoll?: (messageId: string, optionNumber: number) => void;
+    onVoteTrivia?: (messageId: string, optionNumber: number) => void;
     onReply?: (message: Message) => void;
     activeReplyId?: string | null;
     onShowReplyMenu?: (messageId: string | null) => void;
@@ -24,6 +26,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     message,
     isOwnTeam,
     onVotePoll,
+    onVoteTrivia,
     onReply,
     activeReplyId,
     onShowReplyMenu,
@@ -51,7 +54,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         const now = Date.now();
         const DOUBLE_TAP_DELAY = 300;
         if (lastTap && now - lastTap < DOUBLE_TAP_DELAY) {
-            if (!isPoll) {
+            if (!isPoll && !isTrivia) {
                 onReply?.(message);
             }
         } else {
@@ -60,7 +63,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     };
 
     const handleLongPress = () => {
-        if (!isPoll && !isOwnMessage) {
+        if (!isPoll && !isTrivia && !isOwnMessage) {
             onShowReplyMenu?.(message.id);
         }
     };
@@ -117,6 +120,19 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         );
     };
 
+    const renderTrivia = () => {
+        if (!message.trivia) return null;
+
+        return (
+            <LiveTrivia
+                trivia={message.trivia}
+                messageId={message.id}
+                onVote={(mid, optNum) => onVoteTrivia?.(mid, optNum)}
+                themeColor={themeColor}
+            />
+        );
+    };
+
     const userAvatar =
         message.userAvatar || (message as any).user?.profilePhoto;
 
@@ -126,18 +142,19 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         (message as any).user?.name ||
         'User';
 
-    // For polls, always center them
+    // For polls and trivia, always center them
     const isPoll = message.type === 'poll' || message.messageType === 'poll';
+    const isTrivia = message.type === 'trivia' || message.messageType === 'trivia';
 
     return (
         <View
             style={[
                 styles.container,
-                isPoll ? styles.centerPoll : (isOwnTeam ? styles.ownTeam : styles.otherTeam),
+                (isPoll || isTrivia) ? styles.centerPoll : (isOwnTeam ? styles.ownTeam : styles.otherTeam),
             ]}
         >
-            {/* OTHER TEAM AVATAR - Hide for polls */}
-            {!isOwnTeam && !isPoll && (
+            {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
+            {!isOwnTeam && !isPoll && !isTrivia && (
                 <View style={styles.avatarContainer}>
                     {userAvatar && (
                         <Image source={{ uri: userAvatar }} style={styles.avatar} />
@@ -157,6 +174,11 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                 /* Polls move outside the bubble wrapper to take full device width */
                 <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
                     {renderPoll()}
+                </View>
+            ) : isTrivia ? (
+                /* Trivia move outside the bubble wrapper to take full device width */
+                <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
+                    {renderTrivia()}
                 </View>
             ) : (
                 <View style={styles.bubbleCol}>
@@ -200,8 +222,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                 </View>
             )}
 
-            {/* OWN TEAM AVATAR - Hide for polls */}
-            {isOwnTeam && !isPoll && (
+            {/* OWN TEAM AVATAR - Hide for polls and trivia */}
+            {isOwnTeam && !isPoll && !isTrivia && (
                 <View style={styles.avatarContainer}>
                     {userAvatar && (
                         <Image source={{ uri: userAvatar }} style={styles.avatar} />

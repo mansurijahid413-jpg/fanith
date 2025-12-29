@@ -21,10 +21,21 @@ interface SocketContextType {
         option3?: string;
         option4?: string;
     }) => void;
+    createTrivia: (payload: {
+        roomId: string;
+        question: string;
+        option1: string;
+        option2: string;
+        option3?: string;
+        option4?: string;
+        correctOption: number;
+    }) => void;
+    voteTrivia: (messageId: string, optionNumber: 1 | 2 | 3 | 4) => void;
 
     // Real-time event handlers
     onNewMessage: (callback: (message: Message) => void) => void;
     onPollUpdated: (callback: (pollData: PollData) => void) => void;
+    onTriviaUpdated: (callback: (data: any) => void) => void;
     onTeamCounts: (callback: (counts: TeamCounts) => void) => void;
     onMatchScoreUpdate: (callback: (score: MatchScore) => void) => void;
     onRoomJoined: (callback: (data: any) => void) => void;
@@ -145,6 +156,28 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     }, []);
 
     /**
+     * Create trivia
+     */
+    const createTrivia = useCallback((payload: {
+        roomId: string;
+        question: string;
+        option1: string;
+        option2: string;
+        option3?: string;
+        option4?: string;
+        correctOption: number;
+    }) => {
+        socketService.createTrivia(payload);
+    }, []);
+
+    /**
+     * Vote on trivia
+     */
+    const voteTrivia = useCallback((messageId: string, optionNumber: 1 | 2 | 3 | 4) => {
+        socketService.voteTrivia(messageId, optionNumber);
+    }, []);
+
+    /**
      * Register callback for new messages
      */
     const onNewMessage = useCallback((callback: (message: Message) => void) => {
@@ -156,6 +189,13 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
      */
     const onPollUpdated = useCallback((callback: (pollData: PollData) => void) => {
         socketService.onPollUpdated(callback);
+    }, []);
+
+    /**
+     * Register callback for trivia updates
+     */
+    const onTriviaUpdated = useCallback((callback: (data: any) => void) => {
+        socketService.onTriviaUpdated(callback);
     }, []);
 
     /**
@@ -213,8 +253,11 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         sendMessage,
         votePoll,
         createPoll,
+        createTrivia,
+        voteTrivia,
         onNewMessage,
         onPollUpdated,
+        onTriviaUpdated,
         onTeamCounts,
         onMatchScoreUpdate,
         offEvent,

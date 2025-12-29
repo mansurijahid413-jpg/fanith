@@ -25,10 +25,11 @@ export interface Message {
     team: 'teamA' | 'teamB';
     supportedTeamId?: string;
     timestamp: string;
-    type: 'text' | 'poll' | 'sticker';
-    messageType?: 'text' | 'poll' | 'sticker';
+    type: 'text' | 'poll' | 'sticker' | 'trivia';
+    messageType?: 'text' | 'poll' | 'sticker' | 'trivia';
     pollData?: PollData;
     poll?: Poll;
+    trivia?: Trivia;
     replyToId?: string;
     replyTo?: Message;
     createdAt?: string;
@@ -49,6 +50,24 @@ export interface Poll {
     expiresAt: string;
     isClosed: boolean;
     hasVoted: boolean;
+}
+
+export interface Trivia {
+    id: string;
+    question: string;
+    option1: string;
+    option2: string;
+    option3: string | null;
+    option4: string | null;
+    option1Votes: number;
+    option2Votes: number;
+    option3Votes: number;
+    option4Votes: number;
+    totalVotes: number;
+    correctOption: number;
+    hasVoted: boolean;
+    userAnswer?: number;
+    isCorrect?: boolean;
 }
 
 export interface PollData {

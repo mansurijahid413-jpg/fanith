@@ -34,7 +34,7 @@ const FeedUploadScreen = () => {
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const navigation = useNavigation();
     const route = useRoute<FeedUploadScreenRouteProp>();
-    const { createPoll } = useSocket();
+    const { createPoll, createTrivia } = useSocket();
 
     // Default to 'General Post' if params are missing
     const { uploadType = 'General Post', isLiveChat = false, roomId } = route.params || {};
@@ -46,16 +46,19 @@ const FeedUploadScreen = () => {
     const [text, setText] = useState('');
     const [pollOptions, setPollOptions] = useState(['', '']);
     const [pollDuration, setPollDuration] = useState('1 hour');
+    const [correctAnswer, setCorrectAnswer] = useState<number>(1);
 
     const getTitle = () => {
         switch (uploadType) {
             case 'Polls': return 'New Poll';
+            case 'Trivia': return 'New Trivia';
             case 'Memes': return 'New Meme';
             default: return 'New Post';
         }
     };
 
     const isPoll = uploadType === 'Polls';
+    const isTrivia = uploadType === 'Trivia';
 
     const handleLivePoll = () => {
         if (!roomId) {
@@ -109,10 +112,73 @@ const FeedUploadScreen = () => {
         navigation.goBack();
     };
 
+    const handleLiveTrivia = () => {
+        if (!roomId) {
+            Alert.alert('Error', 'Room ID is missing');
+            return;
+        }
+
+        // Validate trivia data
+        const validOptions = pollOptions.filter(opt => opt.trim().length > 0);
+        if (validOptions.length < 2) {
+            Alert.alert('Error', 'Please provide at least 2 trivia options');
+            return;
+        }
+
+        if (!text.trim()) {
+            Alert.alert('Error', 'Please enter a trivia question');
+            return;
+        }
+
+        if (!correctAnswer || correctAnswer < 1 || correctAnswer > validOptions.length) {
+            Alert.alert('Error', 'Please select a correct answer');
+            return;
+        }
+
+        // Prepare trivia payload
+        const triviaPayload: {
+            roomId: string;
+            question: string;
+            option1: string;
+            option2: string;
+            option3?: string;
+            option4?: string;
+            correctOption: number;
+        } = {
+            roomId: roomId,
+            question: text.trim(),
+            option1: validOptions[0].trim(),
+            option2: validOptions[1].trim(),
+            correctOption: correctAnswer
+        };
+
+        // Add optional options if they exist
+        if (validOptions[2]?.trim()) {
+            triviaPayload.option3 = validOptions[2].trim();
+        }
+        if (validOptions[3]?.trim()) {
+            triviaPayload.option4 = validOptions[3].trim();
+        }
+
+        console.log('🚀 Creating live trivia:', triviaPayload);
+
+        // Emit trivia creation via socket
+        createTrivia(triviaPayload);
+
+        // Navigate back
+        navigation.goBack();
+    };
+
     const handlePost = () => {
         // If it's a live chat poll, use handleLivePoll
         if (isLiveChat && isPoll) {
             handleLivePoll();
+            return;
+        }
+
+        // If it's a live chat trivia, use handleLiveTrivia
+        if (isLiveChat && isTrivia) {
+            handleLiveTrivia();
             return;
         }
 
@@ -282,6 +348,78 @@ const FeedUploadScreen = () => {
         </View>
     );
 
+    const renderTriviaContent = () => (
+        <View style={styles.contentContainer}>
+            <TextInput
+                style={styles.textInput}
+                placeholder="Ask something to the fans..."
+                placeholderTextColor={themeColor.gray}
+                multiline
+                value={text}
+                onChangeText={setText}
+            />
+
+            <Text style={styles.sectionLabel}>Options</Text>
+
+            {pollOptions.map((option, index) => (
+                <View key={index} style={styles.pollOptionRow}>
+                    <TextInput
+                        style={[styles.pollInput, index >= 2 && styles.pollInputWithRemove]}
+                        placeholder={`Type option ${index + 1}`}
+                        placeholderTextColor={themeColor.gray}
+                        value={option}
+                        onChangeText={(val) => {
+                            const newOptions = [...pollOptions];
+                            newOptions[index] = val;
+                            setPollOptions(newOptions);
+                        }}
+                    />
+                    {index >= 2 && (
+                        <TouchableOpacity
+                            style={styles.removeOptionButton}
+                            onPress={() => removePollOption(index)}
+                        >
+                            <CloseIcon color={themeColor.text} />
+                        </TouchableOpacity>
+                    )}
+                </View>
+            ))}
+
+            {pollOptions.length < 4 && (
+                <TouchableOpacity
+                    style={styles.addOptionButton}
+                    onPress={addPollOption}
+                >
+                    <Text style={styles.addOptionText}>+ Add</Text>
+                </TouchableOpacity>
+            )}
+
+            <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Correct answer :</Text>
+
+            <View style={styles.correctAnswerOptions}>
+                {pollOptions.map((option, index) => (
+                    option.trim() && (
+                        <TouchableOpacity
+                            key={index}
+                            style={[
+                                styles.correctAnswerOption,
+                                correctAnswer === index + 1 && styles.selectedCorrectAnswer
+                            ]}
+                            onPress={() => setCorrectAnswer(index + 1)}
+                        >
+                            <Text style={[
+                                styles.correctAnswerText,
+                                correctAnswer === index + 1 && styles.selectedCorrectAnswerText
+                            ]}>
+                                Option {index + 1}
+                            </Text>
+                        </TouchableOpacity>
+                    )
+                ))}
+            </View>
+        </View>
+    );
+
     const renderBottomToolbar = () => (
         <View style={styles.bottomToolbar}>
             <View style={styles.mediaButtons}>
@@ -330,10 +468,10 @@ const FeedUploadScreen = () => {
             {renderHeader()}
             <ScrollView contentContainerStyle={styles.scrollContent}>
                 {renderUserRow()}
-                {isPoll ? renderPollContent() : renderPostContent()}
+                {isPoll ? renderPollContent() : isTrivia ? renderTriviaContent() : renderPostContent()}
             </ScrollView>
 
-            {!isPoll && renderBottomToolbar()}
+            {!isPoll && !isTrivia && renderBottomToolbar()}
         </SafeAreaWrapper>
     );
 };
@@ -531,5 +669,30 @@ const createStyle = (themeColor: themeType) =>
         },
         mediaButton: {
             padding: 4,
+        },
+        correctAnswerOptions: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: 8,
+            marginTop: 12,
+        },
+        correctAnswerOption: {
+            backgroundColor: themeColor.primaryLight,
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            borderRadius: 12,
+            borderWidth: 2,
+            borderColor: 'transparent',
+        },
+        selectedCorrectAnswer: {
+            borderColor: themeColor.secondery,
+            backgroundColor: themeColor.secondery + '20',
+        },
+        correctAnswerText: {
+            color: themeColor.text,
+            fontSize: 14,
+        },
+        selectedCorrectAnswerText: {
+            fontWeight: '600',
         },
     });

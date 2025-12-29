@@ -72,8 +72,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     leaveRoom: socketLeaveRoom,
     sendMessage: socketSendMessage,
     votePoll: socketVotePoll,
+    voteTrivia: socketVoteTrivia,
     onNewMessage,
     onPollUpdated,
+    onTriviaUpdated,
     onTeamCounts,
     onRoomJoined,
     offEvent,
@@ -259,15 +261,37 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       setTeamCounts(counts);
     };
 
+    // Listen for trivia updates
+    const handleTriviaUpdated = (triviaUpdate: any) => {
+      console.log('🧠 Trivia updated:', triviaUpdate);
+      setMessages((prev) =>
+        prev.map((msg) => {
+          const isMatch =
+            msg.id === triviaUpdate.messageId ||
+            (msg.trivia && (msg.trivia.id === triviaUpdate.triviaId || msg.trivia.id === triviaUpdate.id));
+
+          if (isMatch) {
+            return {
+              ...msg,
+              trivia: msg.trivia ? { ...msg.trivia, ...triviaUpdate } : triviaUpdate,
+            };
+          }
+          return msg;
+        })
+      );
+    };
+
     // Register listeners
     onNewMessage(handleNewMessage);
     onPollUpdated(handlePollUpdated);
+    onTriviaUpdated(handleTriviaUpdated);
     onTeamCounts(handleTeamCounts);
 
     // Cleanup listeners on unmount
     return () => {
       offEvent('message:new', handleNewMessage);
       offEvent('poll:updated', handlePollUpdated);
+      offEvent('trivia:updated', handleTriviaUpdated);
       offEvent('team:counts', handleTeamCounts);
     };
   }, [isConnected, roomInfo?.id]);
@@ -335,6 +359,20 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     );
   }, [socketVotePoll]);
 
+  // Vote trivia handler
+  const handleVoteTrivia = useCallback((messageId: string, optionNumber: number) => {
+    socketVoteTrivia(messageId, optionNumber as 1 | 2 | 3 | 4);
+
+    // Optimistic update to show results immediately for the user
+    setMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === messageId && msg.trivia
+          ? { ...msg, trivia: { ...msg.trivia, hasVoted: true, userAnswer: optionNumber } }
+          : msg
+      )
+    );
+  }, [socketVoteTrivia]);
+
   // Handle bottom sheet actions
   const handleCreatePoll = useCallback(() => {
     if (!roomInfo?.id) {
@@ -349,9 +387,16 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   }, [roomInfo?.id, navigation]);
 
   const handleCreateTrivia = useCallback(() => {
-    // TODO: Implement trivia creation
-    Alert.alert('Coming Soon', 'Trivia creation will be available soon');
-  }, []);
+    if (!roomInfo?.id) {
+      Alert.alert('Error', 'Room not initialized');
+      return;
+    }
+    navigation.navigate('FeedUploadScreen', {
+      uploadType: 'Trivia',
+      isLiveChat: true,
+      roomId: roomInfo.id.toString(),
+    });
+  }, [roomInfo?.id, navigation]);
 
   const handleOpenBottomSheet = useCallback(() => {
     setIsBottomSheetVisible(true);
@@ -439,6 +484,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
               message={item}
               isOwnTeam={item.supportedTeamId === supportedTeamId}
               onVotePoll={handleVotePoll}
+              onVoteTrivia={handleVoteTrivia}
               onReply={handleReply}
               activeReplyId={activeReplyId}
               onShowReplyMenu={setActiveReplyId}

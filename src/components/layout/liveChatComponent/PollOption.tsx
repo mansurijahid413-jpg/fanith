@@ -17,6 +17,8 @@ interface PollOptionProps {
   votes: number;
   revealed: boolean;
   onPress: () => void;
+  isCorrect?: boolean;
+  isIncorrect?: boolean;
 }
 
 const PollOption: React.FC<PollOptionProps> = ({
@@ -24,6 +26,8 @@ const PollOption: React.FC<PollOptionProps> = ({
   percent,
   revealed,
   onPress,
+  isCorrect = false,
+  isIncorrect = false,
 }) => {
   const animWidth = useRef(new Animated.Value(0)).current;
 

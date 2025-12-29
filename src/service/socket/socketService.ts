@@ -14,10 +14,11 @@ export interface Message {
     team: 'teamA' | 'teamB';
     supportedTeamId?: string;
     timestamp: string;
-    type: 'text' | 'poll' | 'sticker';
-    messageType?: 'text' | 'poll' | 'sticker'; // Supporting both
+    type: 'text' | 'poll' | 'sticker' | 'trivia';
+    messageType?: 'text' | 'poll' | 'sticker' | 'trivia'; // Supporting both
     pollData?: PollData;
     poll?: Poll; // New poll structure
+    trivia?: Trivia; // New trivia structure
     replyToId?: string;
     replyTo?: Message;
     createdAt?: string;
@@ -38,6 +39,24 @@ export interface Poll {
     expiresAt: string;
     isClosed: boolean;
     hasVoted: boolean;
+}
+
+export interface Trivia {
+    id: string;
+    question: string;
+    option1: string;
+    option2: string;
+    option3: string | null;
+    option4: string | null;
+    option1Votes: number;
+    option2Votes: number;
+    option3Votes: number;
+    option4Votes: number;
+    totalVotes: number;
+    correctOption: number;
+    hasVoted: boolean;
+    userAnswer?: number;
+    isCorrect?: boolean;
 }
 
 export interface PollData {
@@ -195,6 +214,29 @@ export const createPoll = (payload: {
     socket.emit('poll:create', payload);
 };
 
+export const createTrivia = (payload: {
+    roomId: string;
+    question: string;
+    option1: string;
+    option2: string;
+    option3?: string;
+    option4?: string;
+    correctOption: number;
+}) => {
+    if (!socket?.connected) return;
+    console.log('📤 Emitting trivia:create:', payload);
+    socket.emit('trivia:create', payload);
+};
+
+export const voteTrivia = (
+    messageId: string,
+    optionNumber: 1 | 2 | 3 | 4,
+) => {
+    if (!socket?.connected) return;
+    console.log('📤 Emitting trivia:vote:', { messageId, optionNumber });
+    socket.emit('trivia:vote', { messageId, optionNumber });
+};
+
 export const leaveRoom = (roomId: string) => {
     if (!socket?.connected) return;
     socket.emit('room:leave', { roomId });
@@ -208,6 +250,10 @@ export const onNewMessage = (cb: (data: Message) => void) => {
 
 export const onPollUpdated = (cb: (data: PollData) => void) => {
     socket?.on('poll:updated', cb);
+};
+
+export const onTriviaUpdated = (cb: (data: any) => void) => {
+    socket?.on('trivia:updated', cb);
 };
 
 export const onTeamCounts = (cb: (data: TeamCounts) => void) => {
