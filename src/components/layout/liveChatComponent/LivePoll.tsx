@@ -54,7 +54,9 @@ const LivePoll: React.FC<LivePollProps> = ({ poll, messageId, onVote, themeColor
 
     return (
         <View style={styles.container}>
-            <Text style={styles.question}>{poll.question}</Text>
+            <Text style={styles.question}>🚨 Flash Poll 🚨</Text>
+            <Text style={styles.question2}> {poll.question} </Text>
+
 
             <View style={styles.optionsContainer}>
                 {options.map((opt) => {
@@ -102,6 +104,12 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
             fontSize: 17,
             fontFamily: fontFamily.semifont,
+            marginBottom: 16,
+        },
+        question2: {
+            color: themeColor.lightBlack,
+            fontSize: 14,
+            fontFamily: fontFamily.normalfont,
             marginBottom: 16,
         },
         optionsContainer: {

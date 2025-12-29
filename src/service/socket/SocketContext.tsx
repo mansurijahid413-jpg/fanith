@@ -11,7 +11,7 @@ interface SocketContextType {
     disconnectSocket: () => void;
     joinRoom: (roomId: string, supportedTeamId?: string) => void;
     leaveRoom: (roomId: string) => void;
-    sendMessage: (roomId: string, content: string) => void;
+    sendMessage: (roomId: string, content: string, replyToId?: string) => void;
     votePoll: (messageId: string, optionNumber: 1 | 2 | 3 | 4) => void;
     createPoll: (payload: {
         roomId: string;
@@ -118,9 +118,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     /**
      * Send message
      */
-    const sendMessage = useCallback((roomId: string, content: string) => {
+    const sendMessage = useCallback((roomId: string, content: string, replyToId?: string) => {
         if (!content.trim()) return;
-        socketService.sendMessage(roomId, content);
+        socketService.sendMessage(roomId, content, replyToId);
     }, []);
 
     /**

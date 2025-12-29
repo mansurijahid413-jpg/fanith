@@ -113,6 +113,16 @@ export const RopeSvg = ({ leftTeamColor = "#000000", rightTeamColor = "#000000",
 
 
 
-// export const LIVE_CHAT_SVG = {
-//     RopeSvg: RopeSvg,
-// }
+
+
+export const SendMessageSvg = (props: SvgProps) => (
+    <Svg
+        width={24}
+        height={24}
+        viewBox="0 0 24 24"
+        fill="none"
+        {...props}
+    >
+        <Path d="M3 20V14L11 12L3 10V4L22 12L3 20Z" fill={props.fill || "white"} />
+    </Svg>
+);

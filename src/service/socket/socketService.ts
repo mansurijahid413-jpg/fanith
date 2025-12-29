@@ -18,6 +18,8 @@ export interface Message {
     messageType?: 'text' | 'poll' | 'sticker'; // Supporting both
     pollData?: PollData;
     poll?: Poll; // New poll structure
+    replyToId?: string;
+    replyTo?: Message;
     createdAt?: string;
 }
 
@@ -155,11 +157,11 @@ const setupCoreListeners = () => {
 
 /* ===================== EMITTERS ===================== */
 
-export const sendMessage = (roomId: string, content: string) => {
+export const sendMessage = (roomId: string, content: string, replyToId?: string) => {
     if (!socket?.connected) return;
-    console.log("sendMessage", roomId, content);
+    console.log("sendMessage", roomId, content, replyToId);
 
-    socket.emit('message:send', { roomId, content });
+    socket.emit('message:send', { roomId, content, replyToId });
 };
 
 export const joinRoom = (roomId: string, supportedTeamId?: string) => {

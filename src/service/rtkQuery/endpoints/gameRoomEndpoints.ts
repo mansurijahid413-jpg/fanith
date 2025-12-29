@@ -29,6 +29,8 @@ export interface Message {
     messageType?: 'text' | 'poll' | 'sticker';
     pollData?: PollData;
     poll?: Poll;
+    replyToId?: string;
+    replyTo?: Message;
     createdAt?: string;
 }
 

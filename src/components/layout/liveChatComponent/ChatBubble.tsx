@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -9,22 +9,66 @@ import { Message } from '@/service/socket/socketService';
 import PollOption from './PollOption';
 import LivePoll from './LivePoll';
 
+import { BackIcon } from '@/assets/svg/MainSvg';
+
 interface ChatBubbleProps {
     message: Message;
     isOwnTeam: boolean;
     onVotePoll?: (messageId: string, optionNumber: number) => void;
+    onReply?: (message: Message) => void;
+    activeReplyId?: string | null;
+    onShowReplyMenu?: (messageId: string | null) => void;
 }
 
 const ChatBubble: React.FC<ChatBubbleProps> = ({
     message,
     isOwnTeam,
     onVotePoll,
+    onReply,
+    activeReplyId,
+    onShowReplyMenu,
 }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+    const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(
         () => createStyle(themeColor, isOwnTeam),
         [themeColor, isOwnTeam]
     );
+
+    const isOwnMessage = message.userId === user?.id;
+    const showReplyMenu = activeReplyId === message.id;
+
+    const [lastTap, setLastTap] = React.useState<number>(0);
+
+    const handlePress = () => {
+        if (showReplyMenu) {
+            onShowReplyMenu?.(null);
+            return;
+        }
+
+        if (isOwnMessage) return;
+
+        const now = Date.now();
+        const DOUBLE_TAP_DELAY = 300;
+        if (lastTap && now - lastTap < DOUBLE_TAP_DELAY) {
+            if (!isPoll) {
+                onReply?.(message);
+            }
+        } else {
+            setLastTap(now);
+        }
+    };
+
+    const handleLongPress = () => {
+        if (!isPoll && !isOwnMessage) {
+            onShowReplyMenu?.(message.id);
+        }
+    };
+
+    const handleReplyPress = () => {
+        onReply?.(message);
+        onShowReplyMenu?.(null);
+    };
 
     const renderPoll = () => {
         if (message.poll) {
@@ -43,7 +87,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         return (
             <View style={styles.pollContainer}>
                 <Text style={styles.pollQuestion}>
-                    🚨 {message.pollData.question}
+                    {/* 🚨 */} {message.pollData.question}
                 </Text>
 
                 {message.pollData.options.map((option, index) => (
@@ -115,17 +159,44 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     {renderPoll()}
                 </View>
             ) : (
-                <View style={styles.bubbleWrapper}>
-                    <View
-                        style={[
-                            styles.bubble,
-                            isOwnTeam ? styles.ownBubble : styles.otherBubble,
-                        ]}
+                <View style={styles.bubbleCol}>
+                    <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={handlePress}
+                        onLongPress={handleLongPress}
+                        style={styles.bubbleWrapper}
                     >
-                        <Text style={styles.messageText}>
-                            {message.content}
-                        </Text>
-                    </View>
+                        <View
+                            style={[
+                                styles.bubble,
+                                isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                            ]}
+                        >
+                            {message.replyTo && (message as any).type !== 'poll' && (
+                                <View style={styles.replyBubblePreview}>
+                                    <Text style={styles.replyUserName}>
+                                        {message.replyTo.userName}
+                                    </Text>
+                                    <Text style={styles.replyContentText} numberOfLines={1}>
+                                        {message.replyTo.content}
+                                    </Text>
+                                </View>
+                            )}
+                            <Text style={styles.messageText}>
+                                {message.content}
+                            </Text>
+                        </View>
+                    </TouchableOpacity>
+
+                    {showReplyMenu && (
+                        <TouchableOpacity
+                            style={styles.replyMenuButton}
+                            onPress={handleReplyPress}
+                        >
+                            <BackIcon width={16} height={16} fill="#FFFFFF" style={styles.replyIcon} />
+                            <Text style={styles.replyButtonText}>Reply</Text>
+                        </TouchableOpacity>
+                    )}
                 </View>
             )}
 
@@ -184,7 +255,12 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
         },
 
         bubbleWrapper: {
-            maxWidth: '75%', // ⬅️ optimized
+            maxWidth: '100%',
+        },
+
+        bubbleCol: {
+            maxWidth: '75%',
+            alignItems: isOwnTeam ? 'flex-end' : 'flex-start',
         },
 
         pollBubbleWrapper: {
@@ -234,7 +310,24 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
             fontFamily: fontFamily.normalfont,
             lineHeight: 20,
         },
-
+        replyBubblePreview: {
+            backgroundColor: 'rgba(0,0,0,0.1)',
+            padding: 8,
+            borderRadius: 8,
+            borderLeftWidth: 3,
+            borderLeftColor: '#FFFFFF',
+            marginBottom: 6,
+        },
+        replyUserName: {
+            color: '#FFFFFF',
+            fontSize: 12,
+            fontFamily: fontFamily.boldfont,
+        },
+        replyContentText: {
+            color: 'rgba(255,255,255,0.7)',
+            fontSize: 12,
+            fontFamily: fontFamily.normalfont,
+        },
         pollContainer: {
             marginTop: 8,
         },
@@ -260,5 +353,28 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
             fontFamily: fontFamily.normalfont,
             marginTop: 4,
             opacity: 0.7,
+        },
+        replyMenuButton: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: 'rgba(30, 30, 30, 0.95)',
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            borderRadius: 24,
+            marginTop: 4,
+            alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.3,
+            shadowRadius: 4,
+            elevation: 4,
+        },
+        replyIcon: {
+            marginRight: 8,
+        },
+        replyButtonText: {
+            color: '#FFFFFF',
+            fontSize: 14,
+            fontFamily: fontFamily.semifont,
         },
     });
