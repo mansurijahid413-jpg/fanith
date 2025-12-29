@@ -66,13 +66,13 @@ const TriviaOption: React.FC<TriviaOptionProps> = ({
 
     // Determine background color based on answer state
     const getBackgroundColor = () => {
-        if (!revealed) return themeColor.primary;
+        if (!revealed) return themeColor.primaryLight;
 
         if (isCorrect) return '#4CAF50';
 
         if (isUserAnswer && !isCorrect) return themeColor.secondery;
 
-        return themeColor.primary;
+        return themeColor.primaryLight;
     };
 
     const getIcon = () => {

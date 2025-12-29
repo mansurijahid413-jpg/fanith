@@ -33,6 +33,7 @@ export interface Message {
     replyToId?: string;
     replyTo?: Message;
     createdAt?: string;
+    stickerId?: string;
 }
 
 export interface Poll {

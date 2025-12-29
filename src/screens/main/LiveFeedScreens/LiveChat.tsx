@@ -36,6 +36,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
   const flatListRef = useRef<FlatList>(null);
+  const initialScrollDone = useRef(false);
   const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
 
   // Get match data from route params
@@ -77,6 +78,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onPollUpdated,
     onTriviaUpdated,
     onTeamCounts,
+    sendSticker: socketSendSticker,
     onRoomJoined,
     offEvent,
     onErrorEvent
@@ -84,6 +86,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   // Initialize chat room
   useEffect(() => {
+    initialScrollDone.current = false;
     const initializeChat = async () => {
       if (!matchId || !selectedTeam || !supportedTeamId) {
         Alert.alert('Error', 'Missing match or team information');
@@ -373,6 +376,47 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     );
   }, [socketVoteTrivia]);
 
+  // Send sticker handler
+  const handleSendSticker = useCallback((stickerId: string) => {
+    if (!roomInfo?.id) return;
+
+    const replyToId = replyingTo?.id;
+
+    // Create optimistic message for sticker
+    const optimisticMessage: Message = {
+      id: `temp-sticker-${Date.now()}-${Math.random()}`,
+      userId: user?.id || '',
+      userName: user?.username || user?.name || 'You',
+      userAvatar: user?.profilePhoto,
+      content: stickerId,
+      team: selectedTeam,
+      supportedTeamId: supportedTeamId,
+      timestamp: new Date().toISOString(),
+      type: 'sticker',
+      stickerId: stickerId,
+      replyToId: replyToId,
+      replyTo: replyingTo || undefined,
+    };
+
+    // Add to messages
+    setMessages((prev) => [...prev, optimisticMessage]);
+
+    // Scroll to bottom
+    setTimeout(() => {
+      flatListRef.current?.scrollToEnd({ animated: true });
+    }, 100);
+
+    // Send via socket
+    socketSendSticker({
+      stickerName: stickerId,
+      roomId: roomInfo.id.toString(),
+      replyToId: replyToId
+    });
+
+    // Clear reply state
+    setReplyingTo(null);
+  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo]);
+
   // Handle bottom sheet actions
   const handleCreatePoll = useCallback(() => {
     if (!roomInfo?.id) {
@@ -494,8 +538,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           showsVerticalScrollIndicator={false}
           inverted={false}
           onContentSizeChange={() => {
-            // Auto-scroll to bottom when content size changes (new messages)
-            flatListRef.current?.scrollToEnd({ animated: true });
+            if (!initialScrollDone.current && messages.length > 0) {
+              flatListRef.current?.scrollToEnd({ animated: false });
+              initialScrollDone.current = true;
+            }
           }}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
@@ -507,6 +553,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
         <ChatInput
           onSend={handleSendMessage}
+          onSendSticker={handleSendSticker}
           disabled={!isConnected}
           onOpenBottomSheet={handleOpenBottomSheet}
           replyingTo={replyingTo}

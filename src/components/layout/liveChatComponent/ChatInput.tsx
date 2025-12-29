@@ -7,15 +7,20 @@ import {
     KeyboardAvoidingView,
     Platform,
     Text,
+    Image,
+    Keyboard,
+    ScrollView,
 } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { PlusIcon } from '@/assets/svg/MainSvg';
-import { SendMessageSvg } from '@/assets/svg/LiveChatSVg';
+import { SendMessageSvg, StickerSelectionSvg } from '@/assets/svg/LiveChatSVg';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { Message } from '@/service/socket/socketService';
+import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
+import FastImage from '@d11/react-native-fast-image';
 
 interface ChatInputProps {
     onSend: (message: string) => void;
@@ -24,6 +29,7 @@ interface ChatInputProps {
     onOpenBottomSheet?: () => void;
     replyingTo?: Message | null;
     onCancelReply?: () => void;
+    onSendSticker?: (stickerId: string) => void;
 }
 
 const ChatInput: React.FC<ChatInputProps> = ({
@@ -33,8 +39,10 @@ const ChatInput: React.FC<ChatInputProps> = ({
     onOpenBottomSheet,
     replyingTo,
     onCancelReply,
+    onSendSticker,
 }) => {
     const [message, setMessage] = useState('');
+    const [showStickerPicker, setShowStickerPicker] = useState(false);
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -47,9 +55,34 @@ const ChatInput: React.FC<ChatInputProps> = ({
         }
     };
 
+    const handleSendSticker = (stickerId: string) => {
+        if (onSendSticker) {
+            onSendSticker(stickerId);
+            toggleStickerPicker(); // Close picker after sending
+        }
+    };
+
     const handlePlusPress = () => {
         if (onOpenBottomSheet) {
             onOpenBottomSheet();
+        }
+    };
+
+    const toggleStickerPicker = () => {
+        if (showStickerPicker) {
+            // Close picker, maybe show keyboard?
+            setShowStickerPicker(false);
+            Keyboard.dismiss();
+        } else {
+            // Open picker, hide keyboard
+            Keyboard.dismiss();
+            setShowStickerPicker(true);
+        }
+    };
+
+    const handleFocusInput = () => {
+        if (showStickerPicker) {
+            setShowStickerPicker(false);
         }
     };
 
@@ -74,8 +107,11 @@ const ChatInput: React.FC<ChatInputProps> = ({
                 </View>
             )}
             <View style={styles.inputContainer}>
-                <TouchableOpacity style={styles.emojiButton}>
-                    {/* Emoji picker */}
+                <TouchableOpacity
+                    style={styles.emojiButton}
+                    onPress={toggleStickerPicker}
+                >
+                    <StickerSelectionSvg />
                 </TouchableOpacity>
 
                 <TextInput
@@ -87,6 +123,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                     multiline
                     maxLength={500}
                     editable={!disabled}
+                    onFocus={handleFocusInput}
                 />
 
                 {/* 🔁 TOGGLE BUTTON */}
@@ -108,6 +145,29 @@ const ChatInput: React.FC<ChatInputProps> = ({
                     </TouchableOpacity>
                 )}
             </View>
+
+            {/* Sticker Picker */}
+            {showStickerPicker && (
+                <View style={styles.stickerPickerContainer}>
+                    <ScrollView contentContainerStyle={styles.stickerGrid}>
+                        {LiveChatStikers.map((sticker) => (
+                            <TouchableOpacity
+                                key={sticker.id}
+                                style={styles.stickerItem}
+                                onPress={() => {
+                                    handleSendSticker(sticker.id);
+                                }}
+                            >
+                                <FastImage
+                                    source={sticker.image}
+                                    style={styles.stickerImage}
+                                    resizeMode="contain"
+                                />
+                            </TouchableOpacity>
+                        ))}
+                    </ScrollView>
+                </View>
+            )}
         </View>
     );
 };
@@ -193,5 +253,28 @@ const createStyle = (themeColor: themeType) =>
         sendIcon: {
             fontSize: 16,
             color: '#FFFFFF',
+        },
+        stickerPickerContainer: {
+            height: 250,
+            backgroundColor: themeColor.primary,
+            borderTopWidth: 1,
+            borderTopColor: themeColor.gray,
+            marginTop: 8,
+        },
+        stickerGrid: {
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            padding: 8,
+        },
+        stickerItem: {
+            width: '25%', // 4 columns
+            aspectRatio: 1,
+            padding: 8,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        stickerImage: {
+            width: '100%',
+            height: '100%',
         },
     });

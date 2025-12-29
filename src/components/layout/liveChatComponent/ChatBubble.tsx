@@ -9,8 +9,9 @@ import { Message } from '@/service/socket/socketService';
 import PollOption from './PollOption';
 import LivePoll from './LivePoll';
 import LiveTrivia from './LiveTrivia';
-
 import { BackIcon } from '@/assets/svg/MainSvg';
+import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
+import FastImage from '@d11/react-native-fast-image';
 
 interface ChatBubbleProps {
     message: Message;
@@ -133,6 +134,22 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         );
     };
 
+    const renderSticker = () => {
+        const stickerId = message.stickerId || message.content;
+        if (!stickerId) return null;
+
+        const sticker = LiveChatStikers.find(s => s.id === stickerId);
+        if (!sticker) return null;
+
+        return (
+            <FastImage
+                source={sticker.image}
+                style={styles.stickerImage}
+                resizeMode={FastImage.resizeMode.contain}
+            />
+        );
+    };
+
     const userAvatar =
         message.userAvatar || (message as any).user?.profilePhoto;
 
@@ -145,6 +162,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     // For polls and trivia, always center them
     const isPoll = message.type === 'poll' || message.messageType === 'poll';
     const isTrivia = message.type === 'trivia' || message.messageType === 'trivia';
+    const isSticker = message.type === 'sticker' || message.messageType === 'sticker';
 
     return (
         <View
@@ -179,6 +197,46 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                 /* Trivia move outside the bubble wrapper to take full device width */
                 <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
                     {renderTrivia()}
+                </View>
+            ) : isSticker ? (
+                <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
+                    <TouchableOpacity
+                        activeOpacity={0.8}
+                        onPress={handlePress}
+                        onLongPress={handleLongPress}
+                        style={styles.bubbleWrapper}
+                    >
+                        {message.replyTo && (message as any).type !== 'poll' && (
+                            <View style={[
+                                styles.replyBubblePreview,
+                                {
+                                    backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
+                                    borderRadius: 12,
+                                    marginBottom: 4,
+                                    maxWidth: 200,
+                                    alignSelf: isOwnTeam ? 'flex-end' : 'flex-start'
+                                }
+                            ]}>
+                                <Text style={styles.replyUserName}>
+                                    {message.replyTo.userName}
+                                </Text>
+                                <Text style={styles.replyContentText} numberOfLines={1}>
+                                    {message.replyTo.content}
+                                </Text>
+                            </View>
+                        )}
+                        {renderSticker()}
+                    </TouchableOpacity>
+
+                    {showReplyMenu && (
+                        <TouchableOpacity
+                            style={styles.replyMenuButton}
+                            onPress={handleReplyPress}
+                        >
+                            <BackIcon width={16} height={16} fill="#FFFFFF" style={styles.replyIcon} />
+                            <Text style={styles.replyButtonText}>Reply</Text>
+                        </TouchableOpacity>
+                    )}
                 </View>
             ) : (
                 <View style={styles.bubbleCol}>
@@ -398,5 +456,9 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
             color: '#FFFFFF',
             fontSize: 14,
             fontFamily: fontFamily.semifont,
+        },
+        stickerImage: {
+            width: 120,
+            height: 120,
         },
     });

@@ -29,8 +29,11 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
 
     return (
         <View style={styles.container}>
-            <Text style={styles.question}>🔥 Trivia Time! <Text style={styles.subtitle}>Answer to earns coins</Text></Text>
+            <View style={styles.header}>
+                <Text style={styles.question}>🔥 Trivia Time! <Text style={styles.subtitle}>Answer to earns coins</Text></Text>
+            </View>
             <Text style={styles.question2}>{trivia.question}</Text>
+
 
             <View style={styles.optionsContainer}>
                 {options.map((opt) => {
@@ -83,34 +86,40 @@ const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         container: {
             width: '100%',
-            paddingVertical: 15,
-            padding: 15
+            borderWidth: 1,
+            borderColor: 'rgba(218, 218, 218, 0.5)',
+            backgroundColor: themeColor.primary,
+            borderRadius: 16
         },
         question: {
             color: themeColor.text,
             fontSize: 17,
             fontFamily: fontFamily.semifont,
-            marginBottom: 8,
         },
         subtitle: {
-            color: '#FF6B6B',
+            color: themeColor.secondery,
             fontSize: 14,
             fontFamily: fontFamily.normalfont,
         },
         question2: {
-            color: themeColor.lightBlack,
-            fontSize: 14,
+            color: themeColor.text,
+            fontSize: 15,
             fontFamily: fontFamily.normalfont,
-            marginBottom: 16,
+            marginVertical: 10,
+            paddingHorizontal: 15,
+
         },
         optionsContainer: {
             width: '100%',
+            paddingHorizontal: 15,
+            backgroundColor: themeColor.primary,
+            marginTop: 10
         },
         footer: {
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginTop: 4,
+            marginBottom: 10,
             paddingHorizontal: 4,
         },
         votesText: {
@@ -122,12 +131,22 @@ const createStyle = (themeColor: themeType) =>
         resultText: {
             fontSize: 12,
             fontFamily: fontFamily.semifont,
+            paddingHorizontal: 15,
+
+
         },
         correctText: {
             color: '#4CAF50',
         },
         incorrectText: {
             color: '#F44336',
+        },
+        header: {
+            borderBottomWidth: 1,
+            borderColor: themeColor.secondery,
+            backgroundColor: 'rgba(158, 29, 29, 0.2)',
+            paddingHorizontal: 15,
+            paddingVertical: 5
         },
     });
 

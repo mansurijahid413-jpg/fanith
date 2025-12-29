@@ -22,7 +22,7 @@ export default function GameRoomScreen() {
     const { data: upcomingData, isLoading: isUpcomingLoading, isFetching: isUpcomingFetching } = useGetUpcomingMatchesQuery('5');
     const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery();
 
-    console.log("AllDtata --->", allData);
+    console.log("AllDtata =--->", allData);
     console.log("upcomingData=>", upcomingData);
 
 

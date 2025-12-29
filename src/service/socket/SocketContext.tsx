@@ -31,6 +31,7 @@ interface SocketContextType {
         correctOption: number;
     }) => void;
     voteTrivia: (messageId: string, optionNumber: 1 | 2 | 3 | 4) => void;
+    sendSticker: (payload: { stickerName: string; roomId: string; replyToId?: string }) => void;
 
     // Real-time event handlers
     onNewMessage: (callback: (message: Message) => void) => void;
@@ -177,6 +178,10 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         socketService.voteTrivia(messageId, optionNumber);
     }, []);
 
+    const sendSticker = useCallback((payload: { stickerName: string; roomId: string; replyToId?: string }) => {
+        socketService.sendSticker(payload);
+    }, []);
+
     /**
      * Register callback for new messages
      */
@@ -255,6 +260,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         createPoll,
         createTrivia,
         voteTrivia,
+        sendSticker,
         onNewMessage,
         onPollUpdated,
         onTriviaUpdated,
