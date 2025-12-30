@@ -78,6 +78,8 @@ export interface PollOption {
 export interface TeamCounts {
     teamA: number;
     teamB: number;
+    home: number;
+    away: number;
 }
 
 export interface MatchScore {
@@ -269,6 +271,10 @@ export const onTeamCounts = (cb: (data: TeamCounts) => void) => {
 
 export const onMatchScore = (cb: (data: MatchScore) => void) => {
     socket?.on('match:score', cb);
+};
+
+export const onScoreUpdated = (cb: (data: any) => void) => {
+    socket?.on('score:updated', cb);
 };
 
 export const roomJoined = (cb: (data: any) => void) => {

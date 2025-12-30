@@ -7,6 +7,8 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { width } from '@/utils/helper.utils';
+import { navigate } from '@/utils/navigation.utils';
+import TeamSelectionModal from '../../modals/TeamSelectionModal';
 
 interface LiveMatchesProps {
   data: any[];
@@ -21,6 +23,44 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [showTeamModal, setShowTeamModal] = useState(false);
+  const [selectedMatch, setSelectedMatch] = useState<any>(null);
+
+  const handleMatchPress = (item: any) => {
+    if (!item.isLive) {
+      return;
+    }
+    setSelectedMatch(item);
+    setShowTeamModal(true);
+  };
+
+  const handleTeamSelect = (team: 'teamA' | 'teamB') => {
+    setShowTeamModal(false);
+    if (!selectedMatch) return;
+
+    const teamA = {
+      id: selectedMatch.homeTeam?.id,
+      name: selectedMatch.homeTeam?.name,
+      shortName: selectedMatch.homeTeam?.shortName,
+      logo: { uri: selectedMatch.homeTeam?.logoUrl },
+    };
+
+    const teamB = {
+      id: selectedMatch.awayTeam?.id,
+      name: selectedMatch.awayTeam?.name,
+      shortName: selectedMatch.awayTeam?.shortName,
+      logo: { uri: selectedMatch.awayTeam?.logoUrl },
+    };
+
+    navigate('LiveChat', {
+      matchId: selectedMatch.id,
+      team: team,
+      teamA: teamA,
+      teamB: teamB,
+      matchTitle: selectedMatch.leagueName,
+      supportedTeamId: team === 'teamA' ? teamA.id : teamB.id,
+    });
+  };
 
   const renderMatchItem = ({ item }: { item: any }) => {
     const homeRuns = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
@@ -45,7 +85,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       startTime: item.startTime,
     };
 
-    return <MatchCard {...matchProps} />;
+    return <MatchCard {...matchProps} onPress={() => handleMatchPress(item)} />;
   };
 
   if (isLoading && (!data || data.length === 0)) {
@@ -92,6 +132,24 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
             />
           ))}
         </View>
+      )}
+      {/* Team Selection Modal */}
+      {selectedMatch && (
+        <TeamSelectionModal
+          visible={showTeamModal}
+          onClose={() => setShowTeamModal(false)}
+          teamA={{
+            name: selectedMatch.homeTeam?.name,
+            shortName: selectedMatch.homeTeam?.shortName,
+            logo: { uri: selectedMatch.homeTeam?.logoUrl },
+          }}
+          teamB={{
+            name: selectedMatch.awayTeam?.name,
+            shortName: selectedMatch.awayTeam?.shortName,
+            logo: { uri: selectedMatch.awayTeam?.logoUrl },
+          }}
+          onSelectTeam={handleTeamSelect}
+        />
       )}
     </View>
   );

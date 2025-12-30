@@ -39,6 +39,7 @@ interface SocketContextType {
     onTriviaUpdated: (callback: (data: any) => void) => void;
     onTeamCounts: (callback: (counts: TeamCounts) => void) => void;
     onMatchScoreUpdate: (callback: (score: MatchScore) => void) => void;
+    onScoreUpdated: (callback: (data: any) => void) => void;
     onRoomJoined: (callback: (data: any) => void) => void;
     onErrorEvent: (callback: (data: any) => void) => void;
     offEvent: (event: string, callback?: (...args: any[]) => void) => void;
@@ -218,6 +219,13 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     }, []);
 
     /**
+     * Register callback for score updates
+     */
+    const onScoreUpdated = useCallback((callback: (data: any) => void) => {
+        socketService.onScoreUpdated(callback);
+    }, []);
+
+    /**
      * Register callback for room joined
      */
     const onRoomJoined = useCallback((callback: (data: any) => void) => {
@@ -266,6 +274,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         onTriviaUpdated,
         onTeamCounts,
         onMatchScoreUpdate,
+        onScoreUpdated,
         offEvent,
         onRoomJoined,
         onErrorEvent,

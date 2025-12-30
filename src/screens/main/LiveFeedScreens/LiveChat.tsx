@@ -50,11 +50,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const teamBData = route?.params?.teamB;
   const supportedTeamId = route?.params?.supportedTeamId;
 
-  console.log("supportedTeamId==>", supportedTeamId);
 
-
-  console.log("matchId==>", matchId);
-  console.log("selectedTeam==>", route?.params?.team);
   // Local state
   const [messages, setMessages] = useState<Message[]>([]);
   const [roomInfo, setRoomInfo] = useState<RoomInfo | null>(null);
@@ -62,6 +58,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [isInitializing, setIsInitializing] = useState(true);
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
+  const [matchScore, setMatchScore] = useState<any>(null);
 
   // API hooks
   const [getRoomInfo, { isLoading: isRoomInfoLoading }] = useLazyGetRoomInfoQuery();
@@ -87,7 +84,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     sendSticker: socketSendSticker,
     onRoomJoined,
     offEvent,
-    onErrorEvent
+    onErrorEvent,
+    onScoreUpdated
   } = useSocket();
 
   // Initialize chat room
@@ -117,17 +115,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
         const roomId = roomInfoResult.id;
         console.log("🔹 Using Room ID for API calls:", roomId);
-        console.log("type of room id", typeof roomId);
 
 
         if (!roomId) {
           throw new Error('Room ID not found in room info response');
         }
 
-        console.log("supportedTeamId in chat==>", supportedTeamId);
 
         socketJoinRoom(roomId, supportedTeamId);
-        console.log('🔌 Joined socket room');
         onRoomJoined(data => {
           console.log('📩 Room Joined:', data);
         });
@@ -290,11 +285,18 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       );
     };
 
+    // Listen for score updates
+    const handleScoreUpdated = (data: any) => {
+      console.log('🏏 Score Update', data);
+      setMatchScore(data);
+    };
+
     // Register listeners
     onNewMessage(handleNewMessage);
     onPollUpdated(handlePollUpdated);
     onTriviaUpdated(handleTriviaUpdated);
     onTeamCounts(handleTeamCounts);
+    onScoreUpdated(handleScoreUpdated);
 
     // Cleanup listeners on unmount
     return () => {
@@ -302,6 +304,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       offEvent('poll:updated', handlePollUpdated);
       offEvent('trivia:updated', handleTriviaUpdated);
       offEvent('team:counts', handleTeamCounts);
+      offEvent('score:updated', handleScoreUpdated);
     };
   }, [isConnected, roomInfo?.id]);
 
@@ -463,16 +466,16 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       id: '1',
       name: teamAData?.shortName || 'Team A',
       color: '#1E5AA8',
-      totalSupporters: teamCounts.teamA,
-      activeSupporters: teamCounts.teamA,
+      totalSupporters: teamCounts.home,
+      activeSupporters: teamCounts.home,
     };
 
     const rightTeamStats = {
       id: '2',
       name: teamBData?.shortName || 'Team B',
       color: '#9E1D1D',
-      totalSupporters: teamCounts.teamB,
-      activeSupporters: teamCounts.teamB,
+      totalSupporters: teamCounts.away,
+      activeSupporters: teamCounts.away,
     };
 
     return (
@@ -480,20 +483,20 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         <View style={styles.teamCountContainer}>
           <View style={styles.teamCountBadge}>
             <Text style={styles.teamCountText}>
-              {teamAData?.shortName || 'Team A'}: {teamCounts.teamA}
+              {teamAData?.shortName || 'Team A'}: {teamCounts.home}
             </Text>
           </View>
           <View style={styles.teamCountBadge}>
             <Text style={styles.teamCountText}>
-              {teamBData?.shortName || 'Team B'}: {teamCounts.teamB}
+              {teamBData?.shortName || 'Team B'}: {teamCounts.away}
             </Text>
           </View>
         </View>
 
-        {/* <TugOfWarChatSpeed
+        <TugOfWarChatSpeed
           leftTeam={leftTeamStats}
           rightTeam={rightTeamStats}
-        /> */}
+        />
       </View>
     );
   };
@@ -599,7 +602,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       statusBarColor={themeColor.primary}
     >
       <LiveScoreHeader
-        scoreText="RCB 165/5  |  MI 160/7  |  Target: 180"
+        scoreText="This Match Or Not Started"
+        data={matchScore}
         BackIcon={BackArrow}
         PollIcon={PollIcon}
         onBackPress={() => navigation.goBack()}

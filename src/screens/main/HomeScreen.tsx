@@ -24,6 +24,9 @@ const HomeScreen = () => {
     refetch: refetchLive
   } = useGetLiveMatchesQuery();
 
+  console.log("liveData---------->", liveData);
+
+
   const {
     data: upcomingMatchesData,
     isLoading: upcomingMatchesLoading,

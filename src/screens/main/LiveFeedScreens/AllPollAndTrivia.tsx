@@ -51,7 +51,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
     );
 
     console.log('pollsData', pollsData);
-    console.log('triviaData', triviaData);
+    console.log('triviaData---d', triviaData);
 
     const { votePoll, voteTrivia, onPollUpdated, onTriviaUpdated, offEvent } = useSocket();
 
@@ -162,7 +162,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
         <View style={styles.cardContainer}>
             <LiveTrivia
                 trivia={item}
-                messageId={item.id}
+                messageId={item.messageId}
                 onVote={handleVoteTrivia}
                 themeColor={themeColor}
             />

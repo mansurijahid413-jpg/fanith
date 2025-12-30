@@ -60,9 +60,6 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
   const handleTeamSelect = (team: 'teamA' | 'teamB') => {
     setShowTeamModal(false);
 
-    console.log("team", team);
-    console.log("item", item);
-
 
     navigate('LiveChat', {
       matchId: item.id,

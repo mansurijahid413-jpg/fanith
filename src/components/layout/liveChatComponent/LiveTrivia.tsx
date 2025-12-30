@@ -42,14 +42,14 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
                     const isUserAnswer = opt.number === trivia.userAnswer || opt.number === trivia.userVote;
 
                     // Debug logging
-                    if (hasVoted) {
-                        console.log(`Option ${opt.number}:`, {
-                            isCorrect,
-                            isUserAnswer,
-                            userAnswer: trivia.userAnswer,
-                            correctOption: trivia.correctOption
-                        });
-                    }
+                    // if (hasVoted) {
+                    //     console.log(`Option ${opt.number}:`, {
+                    //         isCorrect,
+                    //         isUserAnswer,
+                    //         userAnswer: trivia.userAnswer,
+                    //         correctOption: trivia.correctOption
+                    //     });
+                    // }
 
                     return (
                         <TriviaOption

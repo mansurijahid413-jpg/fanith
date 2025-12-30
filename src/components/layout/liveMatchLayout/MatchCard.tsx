@@ -24,6 +24,7 @@ interface MatchCardProps {
   weekday: string;
   isLive?: boolean;
   startTime?: string;
+  onPress?: () => void;
 }
 
 const MatchCard = ({
@@ -33,6 +34,7 @@ const MatchCard = ({
   weekday,
   isLive = false,
   startTime,
+  onPress,
 }: MatchCardProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
@@ -41,7 +43,7 @@ const MatchCard = ({
   return (
     <TouchableOpacity
       style={styles.card}
-      onPress={() => console.log('Match card pressed')}
+      onPress={onPress}
       activeOpacity={0.7}
     >
       <View style={[StyleSheet.absoluteFillObject, { paddingVertical: 15 }]}>

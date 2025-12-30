@@ -11,7 +11,8 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 
 interface LiveScoreHeaderProps {
-    scoreText: string;
+    scoreText?: string;
+    data?: any;
     showLiveDot?: boolean;
     onBackPress?: () => void;
     onPollPress?: () => void;
@@ -21,6 +22,7 @@ interface LiveScoreHeaderProps {
 
 const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
     scoreText,
+    data,
     showLiveDot = true,
     onBackPress,
     onPollPress,
@@ -32,6 +34,33 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
     );
 
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+    console.log("data live", data);
+
+
+    const renderScoreContent = () => {
+        if (data) {
+            const { homeTeam, awayTeam, status, note, isLive } = data;
+            return (
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    {/* {isLive && <View style={styles.liveDot} />} */}
+                    <Text style={styles.scoreText}>
+                        <Text style={styles.teamCode}>{homeTeam?.code || ''}</Text> {homeTeam?.score}/{homeTeam?.wickets}
+                        <Text style={styles.separator}>  |  </Text>
+                        <Text style={styles.teamCode}>{awayTeam?.code || ''}</Text> {awayTeam?.score}/{awayTeam?.wickets}
+                        <Text style={styles.separator}>  |  </Text>
+                        <Text style={styles.targetText}>{typeof status === 'string' && status.includes('Target') ? status : note || status || ''}</Text>
+                    </Text>
+                </View>
+            );
+        }
+
+        return (
+            <Text numberOfLines={1} style={styles.scoreText}>
+                {scoreText}
+            </Text>
+        );
+    };
 
     return (
         <View style={styles.container}>
@@ -46,10 +75,7 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
 
             {/* ---------- SCORE SECTION ---------- */}
             <View style={styles.scoreWrapper}>
-                {/* {showLiveDot && <View style={styles.liveDot} />} */}
-                <Text numberOfLines={1} style={styles.scoreText}>
-                    {scoreText}
-                </Text>
+                {renderScoreContent()}
             </View>
 
             {/* ---------- POLL BUTTON ---------- */}
@@ -71,7 +97,6 @@ const createStyle = (themeColor: themeType) =>
         container: {
             flexDirection: 'row',
             alignItems: 'center',
-            // height: 56,
             backgroundColor: themeColor.primary,
             borderRadius: 14,
             marginTop: Platform.OS === 'ios' ? 10 : 6,
@@ -89,25 +114,40 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             paddingHorizontal: 8,
-            backgroundColor: themeColor.primaryLight,
+            backgroundColor: 'rgba(255, 255, 255, 0.1)', // Glassmorphismish / Dark overlay
             borderRadius: 14,
             height: 40,
-            borderWidth: 0.7,
-            borderColor: themeColor.gray,
+            borderWidth: 1,
+            borderColor: themeColor.gray + '40',
+            overflow: 'hidden',
         },
 
         scoreText: {
             color: themeColor.text,
-            fontSize: 15,
-            fontWeight: '600',
+            fontSize: 13,
+            fontWeight: '400',
+            flexShrink: 1,
         },
 
-        // liveDot: {
-        //     width: 8,
-        //     height: 8,
-        //     borderRadius: 4,
-        //     backgroundColor: themeColor.secondery,
-        //     marginRight: 8,
-        // },
+        teamCode: {
+            fontWeight: '800',
+            fontSize: 14,
+        },
+
+        separator: {
+            opacity: 0.6,
+        },
+
+        targetText: {
+            fontSize: 13,
+        },
+
+        liveDot: {
+            width: 8,
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: 'red', // Explicit red as per image
+            marginRight: 8,
+        },
     });
 
