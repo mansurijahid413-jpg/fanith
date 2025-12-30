@@ -142,6 +142,25 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+
+        // Get old game room messages
+        getOldGameRoomMessages: builder.query<
+            Message[],
+            { roomId: string; limit?: number; beforeId?: string }
+        >({
+            query: ({ roomId, limit = 10, beforeId }) => {
+                const params = new URLSearchParams();
+                params.append('limit', String(limit));
+                if (beforeId) {
+                    params.append('beforeId', beforeId);
+                }
+                return {
+                    url: `${ENDPOINTS.gameRoom.OLD_GAME_ROOM_MESSAGES(roomId)}?${params.toString()}`,
+                    method: 'GET',
+                };
+            },
+        }),
+
     }),
 });
 
@@ -157,4 +176,5 @@ export const {
     useLazyGetAllTriviaQuery,
     useGetAllPollsQuery,
     useGetAllTriviaQuery,
+    useLazyGetOldGameRoomMessagesQuery,
 } = gameRoomEndpoints;

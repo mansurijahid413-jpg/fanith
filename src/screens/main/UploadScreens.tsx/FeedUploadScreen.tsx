@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
 import {
     StyleSheet,
     Text,
@@ -25,6 +25,9 @@ import { useMediaPicker } from '@/hooks/useMediaPicker';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { height } from '@/utils/helper.utils';
 import { useSocket } from '@/service/socket/SocketContext';
+import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
+import { SearchIcon } from '@/assets/svg/UploadSvg';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 
 const { width } = Dimensions.get('window');
 type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
@@ -47,6 +50,40 @@ const FeedUploadScreen = () => {
     const [pollOptions, setPollOptions] = useState(['', '']);
     const [pollDuration, setPollDuration] = useState('1 hour');
     const [correctAnswer, setCorrectAnswer] = useState<number>(1);
+
+    // Tag Search State
+    const tagsSheetRef = useRef<BottomSheet>(null);
+    const [tagSearch, setTagSearch] = useState('');
+    const [allTags] = useState([
+        '#michael_tony',
+        '#sport_lover',
+        '#game_on',
+        '#cricket_life',
+        '#football_fever',
+        '#tennis_ace',
+        '#basketball_pro',
+        '#premier_league',
+        '#champions',
+        '#fitness_goals'
+    ]);
+
+    const filteredTags = useMemo(() => {
+        if (!tagSearch) return allTags;
+        return allTags.filter(tag => tag.toLowerCase().includes(tagSearch.toLowerCase()));
+    }, [tagSearch, allTags]);
+
+    const handleOpenTags = () => {
+        tagsSheetRef.current?.expand();
+    };
+
+    const handleTagSelect = (tag: string) => {
+        setText(prev => {
+            const trimmed = prev.trim();
+            return trimmed ? `${trimmed} ${tag} ` : `${tag} `;
+        });
+        tagsSheetRef.current?.close();
+        setTagSearch('');
+    };
 
     const getTitle = () => {
         switch (uploadType) {
@@ -237,7 +274,7 @@ const FeedUploadScreen = () => {
                 <Image source={IMAGES.normalUser} style={styles.avatar} />
                 <Text style={styles.userName}>John Deo</Text>
             </View>
-            <TouchableOpacity style={styles.tagButton}>
+            <TouchableOpacity style={styles.tagButton} onPress={handleOpenTags}>
                 <TagIcon fill={themeColor.text} />
                 <Text style={styles.tagButtonText}>Add Tags</Text>
             </TouchableOpacity>
@@ -458,6 +495,78 @@ const FeedUploadScreen = () => {
         </View>
     );
 
+    const snapPoints = useMemo(() => ['60%', '90%'], []);
+
+    const renderTagSheet = () => (
+        <CustomBottomSheet
+            ref={tagsSheetRef}
+            snapPoints={snapPoints}
+            title="Tags"
+        >
+            <BottomSheetScrollView
+                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+                keyboardShouldPersistTaps="handled"
+            >
+                <View style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: themeColor.primary,
+                    borderRadius: 12,
+                    paddingHorizontal: 12,
+                    marginBottom: 20,
+                    height: 50,
+                    borderWidth: 1,
+                    borderColor: themeColor.borderColor
+                }}>
+                    <SearchIcon color={themeColor.text} size={20} />
+                    <TextInput
+                        style={{
+                            flex: 1,
+                            marginLeft: 10,
+                            color: themeColor.text,
+                            fontSize: 16,
+                            height: '100%'
+                        }}
+                        placeholder="Search"
+                        placeholderTextColor={themeColor.gray}
+                        value={tagSearch}
+                        onChangeText={setTagSearch}
+                    />
+                </View>
+
+                {filteredTags.map((tag, index) => (
+                    <TouchableOpacity
+                        key={index}
+                        style={{
+                            paddingVertical: 16,
+                            borderBottomWidth: 1,
+                            borderBottomColor: themeColor.borderColor,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between'
+                        }}
+                        onPress={() => handleTagSelect(tag)}
+                    >
+                        <Text style={{
+                            fontSize: 16,
+                            fontWeight: '600',
+                            color: themeColor.text
+                        }}>{tag}</Text>
+                    </TouchableOpacity>
+                ))}
+
+                {filteredTags.length === 0 && (
+                    <Text style={{
+                        textAlign: 'center',
+                        marginTop: 20,
+                        color: themeColor.gray,
+                        fontSize: 16
+                    }}>No tags found</Text>
+                )}
+            </BottomSheetScrollView>
+        </CustomBottomSheet>
+    );
+
     return (
         <SafeAreaWrapper
             useSafeArea
@@ -472,6 +581,8 @@ const FeedUploadScreen = () => {
             </ScrollView>
 
             {!isPoll && !isTrivia && renderBottomToolbar()}
+
+            {renderTagSheet()}
         </SafeAreaWrapper>
     );
 };

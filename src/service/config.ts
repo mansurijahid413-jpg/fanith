@@ -33,6 +33,7 @@ export const ENDPOINTS = {
     GET_STICKERS: (roomId: string) => `rooms/${roomId}/stickers`,
     ALL_POLLS: (roomId: string) => `rooms/${roomId}/polls`,
     ALL_TRIVIA: (roomId: string) => `rooms/${roomId}/trivias`,
+    OLD_GAME_ROOM_MESSAGES: (roomId: string) => `rooms/${roomId}/messages`,
   }
 };
 

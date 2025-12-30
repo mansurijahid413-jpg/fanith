@@ -22,6 +22,7 @@ import {
   useLazyGetStickersQuery,
   Message,
   RoomInfo,
+  useLazyGetOldGameRoomMessagesQuery,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { TeamCounts, PollData } from '@/service/socket';
@@ -67,6 +68,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [joinRoom] = useJoinRoomMutation();
   const [getMessages, { isLoading: isMessagesLoading }] = useLazyGetMessagesQuery();
   const [getStickers] = useLazyGetStickersQuery();
+  const [isEndReached, setIsEndReached] = useState(false);
+  const [getOldGameRoomMessages, { isLoading: isOldMessagesLoading }] = useLazyGetOldGameRoomMessagesQuery();
 
   // Socket context
   const {
@@ -495,6 +498,26 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     );
   };
 
+
+  const handleEndReached = () => {
+    if (!isInitializing && !isRoomInfoLoading && !isMessagesLoading && !isEndReached) {
+      setIsEndReached(true);
+      loadOldMessages();
+    }
+  };
+
+  const loadOldMessages = async () => {
+    try {
+      const oldMessagesResult = await getOldGameRoomMessages(roomInfo?.id || '', {
+        limit: 10,
+        beforeId: messages[messages.length - 1].id,
+      }).unwrap();
+      setMessages((prevMessages) => [...oldMessagesResult, ...prevMessages]);
+    } catch (error) {
+      console.error('Failed to load old messages:', error);
+    }
+  };
+
   const renderLiveFeed = () => {
     if (isInitializing || isRoomInfoLoading || isMessagesLoading) {
       return (
@@ -525,6 +548,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         <FlatList
           ref={flatListRef}
           data={messages}
+          onEndReached={handleEndReached}
+          onEndReachedThreshold={0.5}
           keyExtractor={(item, index) => item.id || index.toString()}
           renderItem={({ item }) => (
             <ChatBubble
