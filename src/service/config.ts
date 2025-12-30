@@ -31,6 +31,8 @@ export const ENDPOINTS = {
     JOIN_ROOM: (roomId: string) => `rooms/${roomId}/join`,
     GET_MESSAGES: (roomId: string) => `rooms/${roomId}/messages`,
     GET_STICKERS: (roomId: string) => `rooms/${roomId}/stickers`,
+    ALL_POLLS: (roomId: string) => `rooms/${roomId}/polls`,
+    ALL_TRIVIA: (roomId: string) => `rooms/${roomId}/trivias`,
   }
 };
 

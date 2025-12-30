@@ -25,6 +25,9 @@ import {
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { TeamCounts, PollData } from '@/service/socket';
+import LiveScoreHeader from '@/components/headers/LiveScoreHeader';
+import { BackArrow } from '@/assets/svg/AuthSvg';
+import { PollIcon } from '@/assets/svg/LiveChatSVg';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -570,7 +573,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       style={styles.mainContainer}
       statusBarColor={themeColor.primary}
     >
-      <StackHeader title="Live Chat" titleColor={themeColor.text} />
+      <LiveScoreHeader
+        scoreText="RCB 165/5  |  MI 160/7  |  Target: 180"
+        BackIcon={BackArrow}
+        PollIcon={PollIcon}
+        onBackPress={() => navigation.goBack()}
+        onPollPress={() => { navigation.navigate('AllPollAndTrivia', { roomId: roomInfo.id || '' }) }}
+      />
       <CustomTopTabs
         tabs={tabsArray}
         onTabChange={i => setActiveTab(i)}

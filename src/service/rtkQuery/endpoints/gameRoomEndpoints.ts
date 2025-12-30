@@ -126,6 +126,22 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+
+        // Get all polls
+        getAllPolls: builder.query<Poll[], { roomId: string; limit?: number; offset?: number }>({
+            query: ({ roomId, limit = 10, offset = 0 }) => ({
+                url: `${ENDPOINTS.gameRoom.ALL_POLLS(roomId)}?limit=${limit}&offset=${offset}`,
+                method: 'GET',
+            }),
+        }),
+
+        // Get all trivia
+        getAllTrivia: builder.query<Trivia[], { roomId: string; limit?: number; offset?: number }>({
+            query: ({ roomId, limit = 10, offset = 0 }) => ({
+                url: `${ENDPOINTS.gameRoom.ALL_TRIVIA(roomId)}?limit=${limit}&offset=${offset}`,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -137,4 +153,8 @@ export const {
     useLazyGetRoomInfoQuery,
     useLazyGetMessagesQuery,
     useLazyGetStickersQuery,
+    useLazyGetAllPollsQuery,
+    useLazyGetAllTriviaQuery,
+    useGetAllPollsQuery,
+    useGetAllTriviaQuery,
 } = gameRoomEndpoints;

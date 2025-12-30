@@ -1,0 +1,254 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { StyleSheet, View, FlatList, ActivityIndicator, Text } from 'react-native';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import {
+    useGetAllPollsQuery,
+    useGetAllTriviaQuery,
+    Poll,
+    Trivia
+} from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { useSocket } from '@/service/socket/SocketContext';
+import CustomTopTabs from '@/components/headers/CustomTopTabs';
+import LivePoll from '@/components/layout/liveChatComponent/LivePoll';
+import LiveTrivia from '@/components/layout/liveChatComponent/LiveTrivia';
+import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
+import StackHeader from '@/components/headers/StackHeader';
+import { width } from '@/utils/helper.utils';
+import { fontFamily } from '@/utils/fontIcon.utils';
+
+const tabsArray = ['POLLS', 'TRIVIA'];
+
+const AllPollAndTrivia = ({ navigation, route }: any) => {
+    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const [activeTab, setActiveTab] = useState(0);
+    const paramsRoomId = route?.params?.roomId;
+    const roomId = typeof paramsRoomId === 'object' ? paramsRoomId?.id || '' : paramsRoomId;
+
+    const [limit] = useState(10);
+    const [pollOffset, setPollOffset] = useState(0);
+    const [triviaOffset, setTriviaOffset] = useState(0);
+
+    const [polls, setPolls] = useState<Poll[]>([]);
+    const [trivias, setTrivias] = useState<Trivia[]>([]);
+    const {
+        data: pollsData,
+        isLoading: isPollsLoading,
+        isFetching: isPollsFetching
+    } = useGetAllPollsQuery(
+        { roomId, limit, offset: pollOffset },
+        { skip: !roomId || activeTab !== 0 }
+    );
+
+    const {
+        data: triviaData,
+        isLoading: isTriviaLoading,
+        isFetching: isTriviaFetching
+    } = useGetAllTriviaQuery(
+        { roomId, limit, offset: triviaOffset },
+        { skip: !roomId || activeTab !== 1 }
+    );
+
+    console.log('pollsData', pollsData);
+    console.log('triviaData', triviaData);
+
+    const { votePoll, voteTrivia, onPollUpdated, onTriviaUpdated, offEvent } = useSocket();
+
+    // Append new data to lists
+    useEffect(() => {
+        if (pollsData) {
+            setPolls(prev => {
+                // Avoid duplicates
+                const newItems = pollsData.filter(item => !prev.some(p => p.id === item.id));
+                return [...prev, ...newItems];
+            });
+        }
+    }, [pollsData]);
+
+    useEffect(() => {
+        if (triviaData) {
+            setTrivias(prev => {
+                // Avoid duplicates
+                const newItems = triviaData.filter(item => !prev.some(t => t.id === item.id));
+                return [...prev, ...newItems];
+            });
+        }
+    }, [triviaData]);
+
+    // Socket listeners for real-time updates
+    useEffect(() => {
+        const handlePollUpdated = (pollUpdate: any) => {
+            console.log('🗳️ Poll updated list:', pollUpdate);
+            setPolls(prev => prev.map(p => {
+                // Check if update matches poll id directly or via messageId/pollId
+                const isMatch = p.id === pollUpdate.id || p.id === pollUpdate.pollId || p.id === pollUpdate.messageId;
+                if (isMatch) {
+                    return { ...p, ...pollUpdate };
+                }
+                return p;
+            }));
+        };
+
+        const handleTriviaUpdated = (triviaUpdate: any) => {
+            console.log('🧠 Trivia updated list:', triviaUpdate);
+            setTrivias(prev => prev.map(t => {
+                const isMatch = t.id === triviaUpdate.id || t.id === triviaUpdate.triviaId || t.id === triviaUpdate.messageId;
+                if (isMatch) {
+                    return { ...t, ...triviaUpdate };
+                }
+                return t;
+            }));
+        };
+
+        onPollUpdated(handlePollUpdated);
+        onTriviaUpdated(handleTriviaUpdated);
+
+        return () => {
+            // Cleanup handled by useSocket but good practice to remove specific listeners if feasible
+            // However, useSocket 'offEvent' requires passing the specific function instance which matches.
+            offEvent('poll:updated', handlePollUpdated);
+            offEvent('trivia:updated', handleTriviaUpdated);
+        };
+    }, [onPollUpdated, onTriviaUpdated, offEvent]);
+
+
+    const handleVotePoll = (messageId: string, optionNumber: number) => {
+        // Optimistic update
+        setPolls(prev => prev.map(p => {
+            if (p.id === messageId) {
+                return { ...p, hasVoted: true };
+            }
+            return p;
+        }));
+        votePoll(messageId, optionNumber as 1 | 2 | 3 | 4);
+    };
+
+    const handleVoteTrivia = (messageId: string, optionNumber: number) => {
+        // Optimistic update
+        setTrivias(prev => prev.map(t => {
+            if (t.id === messageId) {
+                return { ...t, hasVoted: true, userAnswer: optionNumber };
+            }
+            return t;
+        }));
+        voteTrivia(messageId, optionNumber as 1 | 2 | 3 | 4);
+    };
+
+    const loadMorePolls = () => {
+        if (!isPollsLoading && !isPollsFetching && pollsData && pollsData.length >= limit) {
+            setPollOffset(prev => prev + limit);
+        }
+    };
+
+    const loadMoreTrivia = () => {
+        if (!isTriviaLoading && !isTriviaFetching && triviaData && triviaData.length >= limit) {
+            setTriviaOffset(prev => prev + limit);
+        }
+    };
+
+    const renderPollItem = ({ item }: { item: Poll }) => (
+        <View style={styles.cardContainer}>
+            <LivePoll
+                poll={item}
+                messageId={item.id} // Assuming item.id is usable as messageId for standalone polls
+                onVote={handleVotePoll}
+                themeColor={themeColor}
+            />
+        </View>
+    );
+
+    const renderTriviaItem = ({ item }: { item: Trivia }) => (
+        <View style={styles.cardContainer}>
+            <LiveTrivia
+                trivia={item}
+                messageId={item.id}
+                onVote={handleVoteTrivia}
+                themeColor={themeColor}
+            />
+        </View>
+    );
+
+    return (
+        <SafeAreaWrapper
+            useSafeArea
+            StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+            style={styles.mainContainer}
+            statusBarColor={themeColor.primary}
+        >
+            <StackHeader
+                title="Polls & Trivia"
+                onBackPress={() => navigation.goBack()}
+                titleColor={themeColor.text}
+            />
+            <CustomTopTabs
+                tabs={tabsArray}
+                onTabChange={setActiveTab}
+                style={styles.tabBar}
+                deviceWidth={width}
+            />
+
+            <View style={styles.contentContainer}>
+                {activeTab === 0 ? (
+                    <FlatList
+                        data={polls}
+                        renderItem={renderPollItem}
+                        keyExtractor={item => item.id}
+                        onEndReached={loadMorePolls}
+                        onEndReachedThreshold={0.5}
+                        ListFooterComponent={isPollsFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: 10 }} /> : null}
+                        contentContainerStyle={styles.listContent}
+                        ListEmptyComponent={!isPollsLoading ? <Text style={styles.emptyText}>No polls found</Text> : null}
+                    />
+                ) : (
+                    <FlatList
+                        data={trivias}
+                        renderItem={renderTriviaItem}
+                        keyExtractor={item => item.id}
+                        onEndReached={loadMoreTrivia}
+                        onEndReachedThreshold={0.5}
+                        ListFooterComponent={isTriviaFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: 10 }} /> : null}
+                        contentContainerStyle={styles.listContent}
+                        ListEmptyComponent={!isTriviaLoading ? <Text style={styles.emptyText}>No trivia found</Text> : null}
+                    />
+                )}
+            </View>
+        </SafeAreaWrapper>
+    );
+};
+
+export default AllPollAndTrivia;
+
+const createStyle = (themeColor: any) =>
+    StyleSheet.create({
+        mainContainer: {
+            flex: 1,
+            backgroundColor: themeColor.primary,
+        },
+        tabBar: {
+            width: width,
+            alignSelf: 'center',
+            borderBottomWidth: 0,
+            marginTop: 10,
+        },
+        contentContainer: {
+            flex: 1,
+            paddingTop: 10,
+        },
+        listContent: {
+            padding: 16,
+            paddingBottom: 40,
+        },
+        cardContainer: {
+            backgroundColor: themeColor.primaryLight || '#121212', // Fallback
+            borderRadius: 16,
+            marginBottom: 16,
+            // Add shadow/elevation if needed
+        },
+        emptyText: {
+            color: themeColor.text,
+            textAlign: 'center',
+            marginTop: 20,
+            fontFamily: fontFamily.normalfont,
+        }
+    });
