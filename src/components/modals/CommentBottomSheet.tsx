@@ -1,15 +1,13 @@
 import React, { forwardRef, useMemo, useState, useCallback } from 'react';
-import { StyleSheet, View, Text, TextInput, TouchableOpacity, FlatList, Image, KeyboardAvoidingView, Platform } from 'react-native';
-import BottomSheet, { BottomSheetScrollView, BottomSheetView, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { StyleSheet, View, Text, TouchableOpacity, Image } from 'react-native';
+import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList, BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
-import CustomBottomSheet from './CustomBottomSheet';
 import { useGetCommentsQuery, useCommentPostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { IMAGES } from '@/assets';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
-import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
 dayjs.extend(relativeTime);
 
@@ -38,6 +36,19 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
         }
     };
 
+    const renderBackdrop = useCallback(
+        (props: any) => (
+            <BottomSheetBackdrop
+                {...props}
+                disappearsOnIndex={-1}
+                appearsOnIndex={0}
+                opacity={0.5}
+                pressBehavior="close"
+            />
+        ),
+        []
+    );
+
     const renderComment = ({ item }: { item: any }) => (
         <View style={styles.commentItem}>
             <Image source={item.user?.profilePhoto ? { uri: item.user.profilePhoto } : IMAGES.normalUser} style={styles.commentAvatar} />
@@ -51,50 +62,53 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                     <Text style={styles.replyText}>Reply</Text>
                 </TouchableOpacity>
             </View>
-            {/* <TouchableOpacity style={styles.commentLikeButton}>
-                <FEEDICONS.FireIcon width={16} height={16} fill={item.isLiked ? '#C51A1A' : themeColor.lightBlack} />
-            </TouchableOpacity> */}
         </View>
     );
 
     return (
-        <CustomBottomSheet
+        <BottomSheet
             ref={ref}
+            index={-1}
             snapPoints={['70%', '90%']}
-            title="Comments"
+            enablePanDownToClose={true}
+            backdropComponent={renderBackdrop}
+            backgroundStyle={styles.background}
+            handleIndicatorStyle={styles.indicator}
+            keyboardBehavior="interactive"
+            keyboardBlurBehavior="restore"
+            android_keyboardInputMode="adjustResize"
         >
             <View style={styles.container}>
+                {/* Header */}
+                <View style={styles.header}>
+                    <Text style={styles.title}>Comments</Text>
+                </View>
 
+                {/* Comments List */}
                 {isLoading ? (
-                    <Text style={styles.loadingText}>Loading comments...</Text>
+                    <View style={styles.loadingContainer}>
+                        <Text style={styles.loadingText}>Loading comments...</Text>
+                    </View>
                 ) : (
-                    <FlatList
+                    <BottomSheetFlatList
                         data={commentsData || []}
                         keyExtractor={(item) => item.id}
                         renderItem={renderComment}
-                        contentContainerStyle={{
-                            paddingHorizontal: 20,
-                            paddingBottom: '100%',
-                        }}
+                        contentContainerStyle={styles.listContent}
+                        showsVerticalScrollIndicator={false}
                         ListEmptyComponent={
                             <Text style={styles.emptyText}>No comments yet.</Text>
                         }
-                        keyboardDismissMode="on-drag"
                     />
                 )}
 
-                {/* FIXED INPUT AT BOTTOM */}
-                <View
-                    style={[
-                        styles.inputContainer,
-                        { paddingBottom: Platform.OS === 'ios' ? 40 : 20 },
-                    ]}
-                >
+                {/* Fixed Input Container */}
+                <View style={styles.inputContainer}>
                     <Image source={IMAGES.normalUser} style={styles.inputAvatar} />
 
                     <BottomSheetTextInput
                         style={styles.input}
-                        placeholder="Add your Comment"
+                        placeholder="Add your comment"
                         placeholderTextColor={themeColor.gray}
                         value={commentText}
                         onChangeText={setCommentText}
@@ -114,31 +128,55 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                         </Text>
                     </TouchableOpacity>
                 </View>
-
             </View>
-        </CustomBottomSheet>
-
+        </BottomSheet>
     );
 });
 
 const createStyles = (theme: themeType) =>
     StyleSheet.create({
+        background: {
+            backgroundColor: theme.primaryLight,
+            borderRadius: 24,
+        },
+        indicator: {
+            backgroundColor: theme.text,
+            width: 40,
+            height: 4,
+        },
         container: {
             flex: 1,
         },
-        scrollContent: {
-            paddingHorizontal: 20,
-            flexGrow: 1,
+        header: {
+            alignItems: 'center',
+            paddingTop: 4,
+            paddingBottom: 16,
+            borderBottomWidth: 1,
+            borderBottomColor: theme.borderColor,
+        },
+        title: {
+            fontSize: 18,
+            fontWeight: '600',
+            color: theme.text,
+        },
+        loadingContainer: {
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
         },
         loadingText: {
             textAlign: 'center',
             color: theme.text,
-            marginTop: 20,
         },
         emptyText: {
             textAlign: 'center',
             color: theme.gray,
             marginTop: 20,
+        },
+        listContent: {
+            paddingHorizontal: 20,
+            paddingTop: 10,
+            paddingBottom: 100, // Extra padding to ensure last comment is visible above input
         },
         commentItem: {
             flexDirection: 'row',
@@ -181,20 +219,18 @@ const createStyles = (theme: themeType) =>
             color: theme.gray,
             fontWeight: '500',
         },
-        commentLikeButton: {
-            padding: 4,
-        },
         inputContainer: {
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
             flexDirection: 'row',
             alignItems: 'center',
-            padding: 12,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
             borderTopWidth: 1,
             borderTopColor: theme.borderColor,
             backgroundColor: theme.primaryLight,
-            // position: 'absolute',
-            // bottom: 100,
-            // left: 0,
-            // right: 0,
         },
         inputAvatar: {
             width: 32,

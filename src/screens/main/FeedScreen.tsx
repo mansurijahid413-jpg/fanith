@@ -29,8 +29,11 @@ const FeedScreen = () => {
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const commentSheetRef = React.useRef<BottomSheet>(null);
+    const [commentText, setCommentText] = useState('');
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
 
-    const { data: feedDataApi, isLoading, isFetching } = useGetFeedQuery({
+
+    const { data: feedDataApi, isLoading, isFetching, refetch } = useGetFeedQuery({
         postType: selectedPostType
     });
 
@@ -113,7 +116,7 @@ const FeedScreen = () => {
                         onViewableItemsChanged={onViewableItemsChanged}
                         viewabilityConfig={viewabilityConfig}
                         refreshing={isFetching}
-                        onRefresh={() => { }} // Add refetch logic if needed
+                        onRefresh={refetch}
                     />
                 )}
                 {isLoading && (

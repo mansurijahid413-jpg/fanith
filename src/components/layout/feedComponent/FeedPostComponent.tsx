@@ -10,6 +10,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
 import { useFeedActions } from '@/hooks/useFeedActions';
+import { useEffect, useState } from 'react';
 
 interface PostProps {
     item: {
@@ -74,8 +75,22 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
                 FEEDICONS.GenralIcon;
     }, [item.postType]);
 
+    const [localLikeCount, setLocalLikeCount] = useState(item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0));
+    const [localIsLiked, setLocalIsLiked] = useState(!!item.isLikedByUser);
+    const [localCommentCount, setLocalCommentCount] = useState(item.commentCount ?? (item.stats?.comments ? parseInt(item.stats.comments) : 0));
+
+    useEffect(() => {
+        setLocalLikeCount(item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0));
+        setLocalIsLiked(!!item.isLikedByUser);
+        setLocalCommentCount(item.commentCount ?? (item.stats?.comments ? parseInt(item.stats.comments) : 0));
+    }, [item.likeCount, item.stats?.likes, item.stats?.comments, item.commentCount, item.isLikedByUser, item.id]);
+
+
     const handleLike = () => {
-        toggleLike(item.id, !!item.isLikedByUser);
+        const newIsLiked = !localIsLiked;
+        setLocalIsLiked(newIsLiked);
+        setLocalLikeCount(prev => newIsLiked ? Number(prev) + 1 : Math.max(0, Number(prev) - 1));
+        toggleLike(item.id, localIsLiked);
     };
 
     const renderHeader = useCallback(() => {
@@ -144,12 +159,12 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
         return (
             <View style={styles.statsContainer}>
                 <TouchableOpacity style={styles.statItem} onPress={handleLike}>
-                    <FEEDICONS.FireIcon width={20} height={20} fill={item.isLikedByUser ? '#C51A1A' : undefined} stroke={item.isLikedByUser ? '#C51A1A' : themeColor.text} />
-                    <Text style={[styles.statText, item.isLikedByUser ? { color: '#C51A1A' } : {}]}>{likes}</Text>
+                    <FEEDICONS.FireIcon width={20} height={20} fill={localIsLiked ? '#C51A1A' : undefined} stroke={localIsLiked ? '#C51A1A' : themeColor.text} />
+                    <Text style={[styles.statText, localIsLiked ? { color: '#C51A1A' } : {}]}>{localLikeCount}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.statItem} onPress={() => onCommentPress?.(item.id)}>
                     <FEEDICONS.CommentIcon width={20} height={20} />
-                    <Text style={styles.statText}>{comments}</Text>
+                    <Text style={styles.statText}>{localCommentCount}</Text>
                 </TouchableOpacity>
                 <View style={styles.statItem}>
                     <FEEDICONS.ViewIcon width={20} height={20} />
@@ -161,7 +176,7 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
                 </View>
             </View>
         );
-    }, [item.stats, item.likeCount, item.commentCount, item.viewCount, item.shareCount, item.isLikedByUser, styles, onCommentPress]);
+    }, [item.stats, item.viewCount, item.shareCount, localIsLiked, localLikeCount, localCommentCount, styles, onCommentPress]);
 
     return (
         <View style={[styles.container, cardHeight ? { height: cardHeight } : {}]}>
@@ -203,9 +218,6 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
             </View>
         </View>
     )
-}, (prevProps, nextProps) => {
-    // Custom comparison for better memoization
-    return prevProps.item.id === nextProps.item.id;
 });
 
 FeedPostComponent.displayName = 'FeedPostComponent';
