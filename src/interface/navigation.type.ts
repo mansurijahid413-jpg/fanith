@@ -64,6 +64,7 @@ export type TMainStack = {
   TeamSelectionScreen: undefined;
   SelectedTeamScreen: { selectedTeamIds: string[] };
   AllPollAndTrivia: { roomId?: string }
+  SearchScreen: undefined
 
 };
 
@@ -154,3 +155,4 @@ export type TOneToOneChatStackProps = StackScreenProps<TMainStack, 'OneToOneChat
 export type TFeedUploadStackProps = StackScreenProps<TMainStack, 'FeedUploadScreen'>;
 export type TTeamSelectionStackProps = StackScreenProps<TMainStack, 'TeamSelectionScreen'>;
 export type TSelectedTeamStackProps = StackScreenProps<TMainStack, 'SelectedTeamScreen'>;
+export type TSearchStackProps = StackScreenProps<TMainStack, 'SearchScreen'>

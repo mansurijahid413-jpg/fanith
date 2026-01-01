@@ -1283,7 +1283,7 @@ export const profileFeedPosts: ProfilePost[] = [
 export const FEED_CATEGORIES = [
   { id: '0', label: 'All' },
   { id: '1', label: 'Trending' },
-  { id: '2', label: 'Stats' },
+  // { id: '2', label: 'Stats' },
   { id: '3', label: 'Memes' },
   { id: '4', label: 'Polls' },
   { id: '5', label: 'Match Moments' },
@@ -1297,7 +1297,7 @@ export interface UploadOption {
 
 export const UPLOAD_OPTIONS: UploadOption[] = [
   { id: '1', label: 'General Post', icon: 'GenralIcon' },
-  { id: '2', label: 'Stats', icon: 'StatsIcon' },
+  // { id: '2', label: 'Stats', icon: 'StatsIcon' },
   { id: '3', label: 'Polls', icon: 'PollIcon' },
   { id: '4', label: 'Memes', icon: 'MemeIcon' },
 ];

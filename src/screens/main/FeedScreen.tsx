@@ -11,6 +11,7 @@ import ScoreMarquee from '@/components/layout/feedComponent/ScoreMarquee';
 import { navigate } from '@/utils/navigation.utils';
 import { feedData } from '@/utils/content.utils';
 import FeedPostComponent, { getFeedListProps } from '@/components/layout/feedComponent/FeedPostComponent';
+import { useGetFeedQuery } from '@/service/rtkQuery/endpoints/feedUploadEndpoints';
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -21,6 +22,24 @@ const FeedScreen = () => {
         'IND 165/5 (18.2) | AUS 160/7 (20) | Target 180 • WICKET! Warner Out (Bumrah) '
     );
     const [availableHeight, setAvailableHeight] = useState(0);
+    const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
+
+    const { data: feedDataApi, isLoading, isFetching } = useGetFeedQuery({
+        postType: selectedPostType
+    });
+
+    const handleCategoryChange = (category: { id: string; label: string }) => {
+        if (category.label === 'All') {
+            setSelectedPostType(undefined);
+        } else if (category.label === 'Memes') {
+            setSelectedPostType('MEME');
+        } else if (category.label === 'Polls') {
+            setSelectedPostType('POLL');
+        } else {
+            // Handle other categories if necessary
+            setSelectedPostType(undefined);
+        }
+    };
 
     const onLayout = (e: LayoutChangeEvent) => {
         setAvailableHeight(e.nativeEvent.layout.height);
@@ -46,12 +65,12 @@ const FeedScreen = () => {
             />
             <ScoreMarquee scoreText={score} onPressGameRoom={() => navigate('LiveChat')} />
 
-            <FeedHeaderComponent />
+            <FeedHeaderComponent onCategoryChange={handleCategoryChange} />
 
             <View style={{ flex: 1 }} onLayout={onLayout}>
                 {availableHeight > 0 && (
                     <FlatList
-                        data={feedData}
+                        data={feedDataApi?.data || []}
                         keyExtractor={(item) => item.id}
                         horizontal
                         renderItem={({ item }) => (
@@ -62,7 +81,15 @@ const FeedScreen = () => {
                         )}
                         contentContainerStyle={styles.feedListContent}
                         {...getFeedListProps()}
+                        refreshing={isFetching}
+                        onRefresh={() => { }} // Add refetch logic if needed
                     />
+                )}
+                {isLoading && (
+                    <View style={StyleSheet.absoluteFillObject}>
+                        {/* You might want a better loader here */}
+                        <Text style={{ color: themeColor.text, alignSelf: 'center', marginTop: 20 }}>Loading Feed...</Text>
+                    </View>
                 )}
             </View>
         </SafeAreaWrapper>

@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, RefreshControl } from 'react-native'
 import React, { useMemo, useCallback } from 'react'
+import { navigate } from '@/utils/navigation.utils';
 import { themeType } from '../../interface/theme.type'
 import { useSelector } from 'react-redux';
 import SafeAreaWrapper from '../../components/hoc/SafeAreaWrapper';
@@ -56,7 +57,7 @@ const HomeScreen = () => {
       statusBarColor={themeColor.primary}
     >
       <MainHeader
-        onSearchPress={() => console.log('Search pressed')}
+        onSearchPress={() => navigate('SearchScreen')}
         onNotificationPress={() => console.log('Notification pressed')}
       />
       <ScrollView

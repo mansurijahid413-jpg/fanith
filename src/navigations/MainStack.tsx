@@ -19,6 +19,7 @@ import TeamSelectionScreen from '@/screens/CommonScreen/TeamSelectionScreen';
 import SelectedTeamScreen from '@/screens/CommonScreen/SelectedTeamScreen';
 import { connectSocket, offEvent, onNewMessage, onTeamCounts, roomJoined } from '@/service/socket/socketService';
 import AllPollAndTrivia from '@/screens/main/LiveFeedScreens/AllPollAndTrivia';
+import SearchScreen from '@/screens/main/SearchScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -80,6 +81,7 @@ export default function MainStack() {
       <MainNavigator.Screen component={TeamSelectionScreen} name="TeamSelectionScreen" />
       <MainNavigator.Screen component={SelectedTeamScreen} name="SelectedTeamScreen" />
       <MainNavigator.Screen component={AllPollAndTrivia} name="AllPollAndTrivia" />
+      <MainNavigator.Screen component={SearchScreen} name="SearchScreen" />
     </MainNavigator.Navigator>
   );
 }

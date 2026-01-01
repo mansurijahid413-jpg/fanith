@@ -7,29 +7,50 @@ import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import BannerAdView from '@/components/ads/BannerAdView';
 import { width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import FastImage from '@d11/react-native-fast-image';
 
 interface PostProps {
     item: {
         id: string;
-        type: 'POST' | 'MEMES' | 'POLLS';
-        user: {
+        postType: 'REGULAR' | 'MEME' | 'POLL';
+        author?: {
+            id: string;
+            username: string;
+            profilePhoto: string;
+            fullName: string;
+        };
+        // Fallback for current dummy data compatibility if needed, or migration
+        user?: {
             name: string;
             handle: string;
             avatar: any;
         };
-        content: string;
-        image?: any;
+        caption: string; // was content
+        // content: string; // for backward compatibility if needed
+
+        mediaUrl?: string; // was image
+        // image?: any;
+
         poll?: {
             options: { id: string; label: string; percentage: number; logo: any }[];
             totalVotes: string;
             endsIn: string;
         };
-        stats: {
+
+        likeCount: number;
+        commentCount: number;
+        shareCount: number;
+        viewCount: number;
+
+        // stats field in dummy data
+        stats?: {
             likes: string;
             comments: string;
             views: string;
             shares: string;
         };
+
+        createdAt: string;
     },
     cardHeight?: number;
 }
@@ -40,23 +61,27 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     const Icon = useMemo(() => {
-        return item.type === 'MEMES' ? FEEDICONS.MemeIcon :
-            item.type === 'POLLS' ? FEEDICONS.PollIcon :
+        return item.postType === 'MEME' ? FEEDICONS.MemeIcon :
+            item.postType === 'POLL' ? FEEDICONS.PollIcon :
                 FEEDICONS.GenralIcon;
-    }, [item.type]);
+    }, [item.postType]);
 
     const renderHeader = useCallback(() => {
+        const avatarSource = item.author?.profilePhoto ? { uri: item.author.profilePhoto } : (item.user?.avatar || null);
+        const name = item.author?.fullName || item.user?.name || 'Unknown User';
+        const handle = item.author?.username ? `@${item.author.username}` : (item.user?.handle || '');
+
         return (
             <View style={styles.header}>
-                <Image source={item.user.avatar} style={styles.avatar} />
+                {avatarSource && <Image source={avatarSource} style={styles.avatar} />}
                 <View style={styles.userInfo}>
-                    <Text style={styles.userName}>{item.user.name}</Text>
-                    <Text style={styles.handle}>{item.user.handle}</Text>
+                    <Text style={styles.userName}>{name}</Text>
+                    <Text style={styles.handle}>{handle}</Text>
                 </View>
                 <View style={styles.headerRight}>
                     <View style={styles.typeBadge}>
                         <Icon width={14} height={14} fill={themeColor.text} />
-                        <Text style={styles.typeText}>{item.type}</Text>
+                        <Text style={styles.typeText}>{item.postType || 'POST'}</Text>
                     </View>
                     <TouchableOpacity activeOpacity={0.7}>
                         <Text style={styles.addTag}>Add Tag</Text>
@@ -64,7 +89,7 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
                 </View>
             </View>
         );
-    }, [item.user, item.type, Icon, styles]);
+    }, [item.author, item.user, item.postType, Icon, styles]);
 
     const renderPoll = useCallback(() => {
         if (!item.poll) return null;
@@ -99,23 +124,28 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
     }, [item.poll, styles]);
 
     const renderPostDetail = useCallback(() => {
+        const likes = item.likeCount ?? item.stats?.likes ?? 0;
+        const comments = item.commentCount ?? item.stats?.comments ?? 0;
+        const views = item.viewCount ?? item.stats?.views ?? 0;
+        const shares = item.shareCount ?? item.stats?.shares ?? 0;
+
         return (
             <View style={styles.statsContainer}>
                 <View style={styles.statItem}>
                     <FEEDICONS.FireIcon width={20} height={20} />
-                    <Text style={styles.statText}>{item.stats.likes}</Text>
+                    <Text style={styles.statText}>{likes}</Text>
                 </View>
                 <View style={styles.statItem}>
                     <FEEDICONS.CommentIcon width={20} height={20} />
-                    <Text style={styles.statText}>{item.stats.comments}</Text>
+                    <Text style={styles.statText}>{comments}</Text>
                 </View>
                 <View style={styles.statItem}>
                     <FEEDICONS.ViewIcon width={20} height={20} />
-                    <Text style={styles.statText}>{item.stats.views}</Text>
+                    <Text style={styles.statText}>{views}</Text>
                 </View>
                 <View style={styles.statItem}>
                     <FEEDICONS.ShareIcon width={20} height={20} />
-                    <Text style={styles.statText}>{item.stats.shares}</Text>
+                    <Text style={styles.statText}>{shares}</Text>
                 </View>
             </View>
         );
@@ -125,18 +155,18 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
         <View style={[styles.container, cardHeight ? { height: cardHeight } : {}]}>
             <View>
                 {renderHeader()}
-                <Text style={styles.content}>{item.content}</Text>
+                <Text style={styles.content}>{item.caption || (item as any).content}</Text>
             </View>
 
-            {item.type === 'POLLS' && renderPoll()}
+            {item.postType === 'POLL' && renderPoll()}
 
-            {item.type !== 'POLLS' && item.image && (
+            {item.postType !== 'POLL' && (item.mediaUrl || (item as any).image) && (
                 <View style={styles.imageContainer}>
-                    <Image source={item.image} style={styles.postImage} resizeMode="cover" />
+                    <FastImage source={item.mediaUrl ? { uri: item.mediaUrl, priority: FastImage.priority.normal } : (item as any).image} style={styles.postImage} resizeMode="cover" />
                 </View>
             )}
 
-            {((item.type !== 'POLLS' && !item.image) || item.type === 'POLLS') && (
+            {((item.postType !== 'POLL' && !item.mediaUrl && !(item as any).image) || item.postType === 'POLL') && (
                 <BannerAdView style={{ flex: 1, height: 'auto' }} />
             )}
 

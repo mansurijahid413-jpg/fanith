@@ -35,6 +35,12 @@ export const ENDPOINTS = {
     ALL_POLLS: (roomId: string) => `rooms/${roomId}/polls`,
     ALL_TRIVIA: (roomId: string) => `rooms/${roomId}/trivias`,
     OLD_GAME_ROOM_MESSAGES: (roomId: string) => `rooms/${roomId}/messages`,
+  },
+  feedUpload: {
+    GET_AND_UPDATE_PRESIGNED_URL: 'posts/upload/presigned-url',
+    UPLOAD_POST_AND_MEME: 'posts/upload/confirm',
+    UPLOAD_POST_AND_MEME_WITHOUT_IMAGE: 'posts',
+    GET_FEED: 'posts/feed'
   }
 };
 

@@ -28,6 +28,10 @@ import { useSocket } from '@/service/socket/SocketContext';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import { SearchIcon } from '@/assets/svg/UploadSvg';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMutation } from '@/service/rtkQuery/endpoints/feedUploadEndpoints';
+import { uploadFileToS3 } from '@/utils/s3Upload.utils';
+import { useToastMessage } from '@/hooks/useToastMessage';
+
 
 const { width } = Dimensions.get('window');
 type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
@@ -38,7 +42,13 @@ const FeedUploadScreen = () => {
     const navigation = useNavigation();
     const route = useRoute<FeedUploadScreenRouteProp>();
     const { createPoll, createTrivia } = useSocket();
+    const [getPresignedUrl, { isLoading: isPresignedLoading }] = useGetPresignedUrlMutation();
+    const [createPost, { isLoading: isPostLoading }] = useCreatePostMutation();
+    const [createTextPost, { isLoading: isTextPostLoading }] = useCreateTextPostMutation();
+    const { showError, showSuccess, showInfo } = useToastMessage();
 
+
+    const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading;
     // Default to 'General Post' if params are missing
     const { uploadType = 'General Post', isLiveChat = false, roomId } = route.params || {};
 
@@ -206,7 +216,10 @@ const FeedUploadScreen = () => {
         navigation.goBack();
     };
 
-    const handlePost = () => {
+    // console.log("selectedMedia------>", selectedMedia);
+
+
+    const handlePost = async () => {
         // If it's a live chat poll, use handleLivePoll
         if (isLiveChat && isPoll) {
             handleLivePoll();
@@ -216,6 +229,70 @@ const FeedUploadScreen = () => {
         // If it's a live chat trivia, use handleLiveTrivia
         if (isLiveChat && isTrivia) {
             handleLiveTrivia();
+            return;
+        }
+
+        if (!isLiveChat && (uploadType === 'General Post' || uploadType === 'Memes')) {
+            const postType = uploadType === 'Memes' ? 'MEME' : 'REGULAR';
+
+            try {
+                // If NO media is selected, use createTextPost
+                if (!selectedMedia) {
+                    if (!text.trim()) {
+                        Alert.alert('Error', 'Please enter some text or select media');
+                        return;
+                    }
+
+                    const result = await createTextPost({
+                        postType,
+                        caption: text,
+                    }).unwrap();
+
+                    console.log('Text Post Creation Result:', result);
+                    showSuccess('Post created successfully');
+                    navigation.goBack();
+                    return;
+                }
+
+                // If media IS selected, proceed with S3 upload
+                // 1. Upload to S3
+                const s3Result = await uploadFileToS3({
+                    file: {
+                        uri: selectedMedia.uri,
+                        type: selectedMedia.type || 'image/jpeg',
+                        name: selectedMedia.name,
+                        size: selectedMedia.size || 0
+                    },
+                    getPresignedUrl: getPresignedUrl
+                });
+
+                console.log('S3 Upload Result:', s3Result);
+
+                const uploadKey = s3Result?.uploadKey; // Adjust based on your actual S3 response
+                console.log('Upload Key:', uploadKey);
+                if (!uploadKey) {
+                    console.error("S3 Result does not contain key:", s3Result);
+                    throw new Error('Failed to get upload key from S3');
+                }
+
+                // 2. Create Post
+                console.log('Post Type:', postType);
+
+                const result = await createPost({
+                    uploadKey,
+                    postType,
+                    caption: text,
+                    contentType: selectedMedia.type || 'image/jpeg', // Fallback or ensure type exists
+                }).unwrap();
+
+                console.log('Post Creation Result:', result);
+                showSuccess('Post created successfully');
+                navigation.goBack();
+
+            } catch (error) {
+                console.error('Post creation failed:', error);
+                showError(error?.message || 'Failed to create post. Please try again.');
+            }
             return;
         }
 
@@ -262,8 +339,8 @@ const FeedUploadScreen = () => {
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>{getTitle()}</Text>
             </View>
-            <TouchableOpacity style={styles.postButton} onPress={handlePost}>
-                <Text style={styles.postButtonText}>Post</Text>
+            <TouchableOpacity style={styles.postButton} onPress={handlePost} disabled={isLoading}>
+                <Text style={styles.postButtonText}>{isLoading ? 'Posting...' : 'Post'}</Text>
             </TouchableOpacity>
         </View>
     );

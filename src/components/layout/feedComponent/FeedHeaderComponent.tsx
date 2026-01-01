@@ -16,7 +16,11 @@ import { themeType } from '@/interface/theme.type';
 import { FEED_CATEGORIES, UPLOAD_OPTIONS } from '@/utils/content.utils';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
-const FeedHeaderComponent = () => {
+interface FeedHeaderProps {
+    onCategoryChange?: (category: { id: string; label: string }) => void;
+}
+
+const FeedHeaderComponent = ({ onCategoryChange }: FeedHeaderProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const navigation = useNavigation<StackNavigationProp<TMainStack>>();
@@ -98,7 +102,10 @@ const FeedHeaderComponent = () => {
                                     selectedCategory === category.id &&
                                     styles.categoryTabActive,
                                 ]}
-                                onPress={() => setSelectedCategory(category.id)}
+                                onPress={() => {
+                                    setSelectedCategory(category.id);
+                                    onCategoryChange?.(category);
+                                }}
                             >
                                 <Text
                                     style={[
