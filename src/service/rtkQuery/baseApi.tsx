@@ -12,7 +12,6 @@ export const baseApi = createApi({
 
       prepareHeaders: async headers => {
         const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
-        console.log("token---->", token);
 
         if (token) {
           headers.set('authorization', `Bearer ${token}`);
@@ -30,6 +29,7 @@ export const baseApi = createApi({
   endpoints: () => ({}),
   refetchOnMountOrArgChange: true,
   tagTypes: [
-
+    'Posts',
+    'Comments',
   ],
 });

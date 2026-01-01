@@ -40,7 +40,14 @@ export const ENDPOINTS = {
     GET_AND_UPDATE_PRESIGNED_URL: 'posts/upload/presigned-url',
     UPLOAD_POST_AND_MEME: 'posts/upload/confirm',
     UPLOAD_POST_AND_MEME_WITHOUT_IMAGE: 'posts',
-    GET_FEED: 'posts/feed'
+    GET_FEED: 'posts/feed',
+    LIKE_POST: (postId: string) => `posts/${postId}/like`,
+    UNLIKE_POST: (postId: string) => `posts/${postId}/unlike`,
+    COMMENT_POST: (postId: string) => `posts/${postId}/comments`,
+    DELETE_POST: (postId: string) => `posts/${postId}`,
+    GET_COMMENTS: (postId: string) => `posts/${postId}/comments`,
+    VIEW_POST: 'posts/views/record',
+
   }
 };
 

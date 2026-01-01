@@ -1,5 +1,8 @@
 import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import React, { useMemo, useState } from 'react';
+import FastImage from '@d11/react-native-fast-image';
+import Video from 'react-native-video';
+import { useFeedActions } from '@/hooks/useFeedActions';
 import { useSelector } from 'react-redux';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootState } from '../../store';
@@ -9,9 +12,10 @@ import MainHeader from '@/components/headers/MainHeader';
 import FeedHeaderComponent from '@/components/layout/feedComponent/FeedHeaderComponent';
 import ScoreMarquee from '@/components/layout/feedComponent/ScoreMarquee';
 import { navigate } from '@/utils/navigation.utils';
-import { feedData } from '@/utils/content.utils';
 import FeedPostComponent, { getFeedListProps } from '@/components/layout/feedComponent/FeedPostComponent';
-import { useGetFeedQuery } from '@/service/rtkQuery/endpoints/feedUploadEndpoints';
+import { useGetFeedQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -23,6 +27,8 @@ const FeedScreen = () => {
     );
     const [availableHeight, setAvailableHeight] = useState(0);
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
+    const [activePostId, setActivePostId] = useState<string | null>(null);
+    const commentSheetRef = React.useRef<BottomSheet>(null);
 
     const { data: feedDataApi, isLoading, isFetching } = useGetFeedQuery({
         postType: selectedPostType
@@ -47,8 +53,30 @@ const FeedScreen = () => {
 
     const cardHeight = useMemo(() => {
         if (!availableHeight) return 0;
-        return availableHeight - (insets.bottom + (Platform.OS === 'ios' ? 60 + 10 : 0));
+        return availableHeight
     }, [availableHeight, insets.bottom]);
+
+    const { recordView } = useFeedActions();
+
+    const onViewableItemsChanged = React.useRef(({ viewableItems }: any) => {
+        if (viewableItems.length > 0) {
+            const visiblePostIds = viewableItems.map((item: any) => item.item.id);
+            if (visiblePostIds.length > 0) {
+                recordView(visiblePostIds[0]); // Recording only the main visible post for now
+            }
+        }
+    }).current;
+
+    const viewabilityConfig = React.useRef({
+        itemVisiblePercentThreshold: 50
+    }).current;
+
+    const handleCommentPress = (postId: string) => {
+        setActivePostId(postId);
+        commentSheetRef.current?.expand();
+    };
+
+    console.log("feedDataApidd", feedDataApi);
 
     return (
         <SafeAreaWrapper
@@ -77,10 +105,13 @@ const FeedScreen = () => {
                             <FeedPostComponent
                                 item={item as any}
                                 cardHeight={cardHeight - 60}
+                                onCommentPress={handleCommentPress}
                             />
                         )}
                         contentContainerStyle={styles.feedListContent}
                         {...getFeedListProps()}
+                        onViewableItemsChanged={onViewableItemsChanged}
+                        viewabilityConfig={viewabilityConfig}
                         refreshing={isFetching}
                         onRefresh={() => { }} // Add refetch logic if needed
                     />
@@ -92,6 +123,7 @@ const FeedScreen = () => {
                     </View>
                 )}
             </View>
+            <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
         </SafeAreaWrapper>
     );
 }

@@ -8,11 +8,14 @@ import BannerAdView from '@/components/ads/BannerAdView';
 import { width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import FastImage from '@d11/react-native-fast-image';
+import Video from 'react-native-video';
+import { useFeedActions } from '@/hooks/useFeedActions';
 
 interface PostProps {
     item: {
         id: string;
         postType: 'REGULAR' | 'MEME' | 'POLL';
+        mediaType?: 'IMAGE' | 'VIDEO';
         author?: {
             id: string;
             username: string;
@@ -41,6 +44,7 @@ interface PostProps {
         commentCount: number;
         shareCount: number;
         viewCount: number;
+        isLikedByUser?: boolean;
 
         // stats field in dummy data
         stats?: {
@@ -53,18 +57,26 @@ interface PostProps {
         createdAt: string;
     },
     cardHeight?: number;
+    onCommentPress?: (postId: string) => void;
 }
 
-// Memoized component to prevent unnecessary re-renders
-const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight }) => {
+const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, onCommentPress }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const { toggleLike } = useFeedActions();
+
+    console.log("item-----", item);
+
 
     const Icon = useMemo(() => {
         return item.postType === 'MEME' ? FEEDICONS.MemeIcon :
             item.postType === 'POLL' ? FEEDICONS.PollIcon :
                 FEEDICONS.GenralIcon;
     }, [item.postType]);
+
+    const handleLike = () => {
+        toggleLike(item.id, !!item.isLikedByUser);
+    };
 
     const renderHeader = useCallback(() => {
         const avatarSource = item.author?.profilePhoto ? { uri: item.author.profilePhoto } : (item.user?.avatar || null);
@@ -131,14 +143,14 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
 
         return (
             <View style={styles.statsContainer}>
-                <View style={styles.statItem}>
-                    <FEEDICONS.FireIcon width={20} height={20} />
-                    <Text style={styles.statText}>{likes}</Text>
-                </View>
-                <View style={styles.statItem}>
+                <TouchableOpacity style={styles.statItem} onPress={handleLike}>
+                    <FEEDICONS.FireIcon width={20} height={20} fill={item.isLikedByUser ? '#C51A1A' : undefined} stroke={item.isLikedByUser ? '#C51A1A' : themeColor.text} />
+                    <Text style={[styles.statText, item.isLikedByUser ? { color: '#C51A1A' } : {}]}>{likes}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.statItem} onPress={() => onCommentPress?.(item.id)}>
                     <FEEDICONS.CommentIcon width={20} height={20} />
                     <Text style={styles.statText}>{comments}</Text>
-                </View>
+                </TouchableOpacity>
                 <View style={styles.statItem}>
                     <FEEDICONS.ViewIcon width={20} height={20} />
                     <Text style={styles.statText}>{views}</Text>
@@ -149,7 +161,7 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
                 </View>
             </View>
         );
-    }, [item.stats, styles]);
+    }, [item.stats, item.likeCount, item.commentCount, item.viewCount, item.shareCount, item.isLikedByUser, styles, onCommentPress]);
 
     return (
         <View style={[styles.container, cardHeight ? { height: cardHeight } : {}]}>
@@ -162,7 +174,23 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight })
 
             {item.postType !== 'POLL' && (item.mediaUrl || (item as any).image) && (
                 <View style={styles.imageContainer}>
-                    <FastImage source={item.mediaUrl ? { uri: item.mediaUrl, priority: FastImage.priority.normal } : (item as any).image} style={styles.postImage} resizeMode="cover" />
+                    {item.mediaType === 'VIDEO' ? (
+                        <Video
+                            source={{ uri: item.mediaUrl || (item as any).image }}
+                            style={styles.postImage}
+                            resizeMode="cover"
+                            repeat
+                            muted
+                            playWhenInactive={false}
+                            ignoreSilentSwitch="obey"
+                        />
+                    ) : (
+                        <FastImage
+                            source={item.mediaUrl ? { uri: item.mediaUrl, priority: FastImage.priority.normal } : (item as any).image}
+                            style={styles.postImage}
+                            resizeMode="cover"
+                        />
+                    )}
                 </View>
             )}
 
@@ -278,10 +306,11 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     },
     imageContainer: {
         width: '100%',
-        height: 300,
+        height: '72%',
         overflow: 'hidden',
         marginVertical: 12,
         position: 'relative',
+        borderRadius: 10
     },
     postImage: {
         width: '100%',

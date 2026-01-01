@@ -28,7 +28,7 @@ import { useSocket } from '@/service/socket/SocketContext';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import { SearchIcon } from '@/assets/svg/UploadSvg';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMutation } from '@/service/rtkQuery/endpoints/feedUploadEndpoints';
+import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 

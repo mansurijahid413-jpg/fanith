@@ -1,0 +1,117 @@
+import { ENDPOINTS } from '@/service/config';
+import { baseApi } from '../baseApi';
+
+export const feedEndpoints = baseApi.injectEndpoints({
+    endpoints: builder => ({
+        getPresignedUrl: builder.mutation<any, { contentType: string; contentLength: number; originalName?: string }>({
+            query: (body) => ({
+                url: ENDPOINTS.feedUpload.GET_AND_UPDATE_PRESIGNED_URL,
+                method: 'POST',
+                body,
+            }),
+        }),
+        createPost: builder.mutation<any, {
+            uploadKey: string;
+            postType: 'REGULAR' | 'MEME';
+            caption?: string;
+            contentType: string;
+        }>({
+            query: (body) => ({
+                url: ENDPOINTS.feedUpload.UPLOAD_POST_AND_MEME,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Posts'],
+        }),
+        createTextPost: builder.mutation<any, {
+            postType: 'REGULAR' | 'MEME';
+            caption?: string;
+        }>({
+            query: (body) => ({
+                url: ENDPOINTS.feedUpload.UPLOAD_POST_AND_MEME_WITHOUT_IMAGE,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Posts'],
+        }),
+        getFeed: builder.query<any, {
+            postType?: 'REGULAR' | 'MEME' | 'POLL' | string;
+            beforeId?: string;
+        }>({
+            query: (params) => ({
+                url: ENDPOINTS.feedUpload.GET_FEED,
+                method: 'GET',
+                params,
+            }),
+            providesTags: (result) =>
+                result?.data
+                    ? [
+                        ...result.data.map(({ id }: { id: string }) => ({ type: 'Posts' as const, id })),
+                        { type: 'Posts', id: 'LIST' },
+                    ]
+                    : [{ type: 'Posts', id: 'LIST' }],
+        }),
+        likePost: builder.mutation<any, string>({
+            query: (postId) => ({
+                url: ENDPOINTS.feedUpload.LIKE_POST(postId),
+                method: 'POST',
+            }),
+            invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
+        }),
+        unlikePost: builder.mutation<any, string>({
+            query: (postId) => ({
+                url: ENDPOINTS.feedUpload.LIKE_POST(postId), // The user said DELETE for unlike
+                method: 'DELETE',
+            }),
+            invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
+        }),
+        commentPost: builder.mutation<any, { postId: string; content: string }>({
+            query: ({ postId, content }) => ({
+                url: ENDPOINTS.feedUpload.COMMENT_POST(postId),
+                method: 'POST',
+                body: { content },
+            }),
+            invalidatesTags: (result, error, { postId }) => [
+                { type: 'Posts', id: postId },
+                { type: 'Comments', id: `LIST_${postId}` }
+            ],
+        }),
+        getComments: builder.query<any, { postId: string; limit?: number; beforeId?: string }>({
+            query: ({ postId, ...params }) => ({
+                url: ENDPOINTS.feedUpload.GET_COMMENTS(postId),
+                method: 'GET',
+                params,
+            }),
+            providesTags: (result, error, { postId }) => [
+                { type: 'Comments', id: `LIST_${postId}` }
+            ],
+        }),
+        viewPost: builder.mutation<any, { postIds: string[] }>({
+            query: (body) => ({
+                url: ENDPOINTS.feedUpload.VIEW_POST,
+                method: 'POST',
+                body,
+            }),
+        }),
+        deletePost: builder.mutation<any, string>({
+            query: (postId) => ({
+                url: ENDPOINTS.feedUpload.DELETE_POST(postId),
+                method: 'DELETE',
+            }),
+            invalidatesTags: [{ type: 'Posts', id: 'LIST' }],
+        }),
+    }),
+});
+
+export const {
+    useGetPresignedUrlMutation,
+    useCreatePostMutation,
+    useCreateTextPostMutation,
+    useGetFeedQuery,
+    useLikePostMutation,
+    useUnlikePostMutation,
+    useCommentPostMutation,
+    useGetCommentsQuery,
+    useViewPostMutation,
+    useDeletePostMutation,
+} = feedEndpoints;
