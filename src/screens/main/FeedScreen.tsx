@@ -29,8 +29,6 @@ const FeedScreen = () => {
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const commentSheetRef = React.useRef<BottomSheet>(null);
-    const [commentText, setCommentText] = useState('');
-    const [isSheetOpen, setIsSheetOpen] = useState(false);
 
 
     const { data: feedDataApi, isLoading, isFetching, refetch } = useGetFeedQuery({

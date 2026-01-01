@@ -1,7 +1,7 @@
 import React, { forwardRef, useMemo, useState, useCallback } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, Image } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList, BottomSheetTextInput } from '@gorhom/bottom-sheet';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { useGetCommentsQuery, useCommentPostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
@@ -9,6 +9,7 @@ import { IMAGES } from '@/assets';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { setTabBarVisible } from '@/store/UISlice';
 
 dayjs.extend(relativeTime);
 
@@ -23,8 +24,17 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
     const { bottom } = useSafeAreaInsets();
     const { data: commentsData, isLoading } = useGetCommentsQuery({ postId }, { skip: !postId });
     const { user } = useSelector((state: RootState) => state.AuthManager);
+    const dispatch = useDispatch();
 
     const [sendComment, { isLoading: isSending }] = useCommentPostMutation();
+
+    const handleSheetChange = useCallback((index: number) => {
+        if (index >= 0) {
+            dispatch(setTabBarVisible(false));
+        } else {
+            dispatch(setTabBarVisible(true));
+        }
+    }, [dispatch]);
 
     const handleSendComment = async () => {
         if (!commentText.trim() || isSending) return;
@@ -74,9 +84,11 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
             backdropComponent={renderBackdrop}
             backgroundStyle={styles.background}
             handleIndicatorStyle={styles.indicator}
+            style={{ zIndex: 99 }}
             keyboardBehavior="interactive"
             keyboardBlurBehavior="restore"
             android_keyboardInputMode="adjustResize"
+            onChange={handleSheetChange}
         >
             <View style={styles.container}>
                 {/* Header */}
@@ -103,7 +115,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 )}
 
                 {/* Fixed Input Container */}
-                <View style={[styles.inputContainer, { paddingBottom: bottom * 2.5 }]}>
+                <View style={[styles.inputContainer, { paddingBottom: bottom + 20 }]}>
                     <Image source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser} style={styles.inputAvatar} />
 
                     <BottomSheetTextInput
@@ -176,7 +188,7 @@ const createStyles = (theme: themeType) =>
         listContent: {
             paddingHorizontal: 20,
             paddingTop: 10,
-            paddingBottom: 90,
+            // paddingBottom: 90,
         },
         commentItem: {
             flexDirection: 'row',

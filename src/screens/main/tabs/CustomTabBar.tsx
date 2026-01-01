@@ -30,6 +30,7 @@ import {
 
 export default function CustomTabBar({ state, navigation }: any) {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const { isTabBarVisible } = useSelector((state: RootState) => state.UIManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { bottom } = useSafeAreaInsets();
 
@@ -40,6 +41,7 @@ export default function CustomTabBar({ state, navigation }: any) {
 
   /* ------------------- Animation ------------------- */
   const slideX = useSharedValue(0);
+  const translateY = useSharedValue(0);
 
   useEffect(() => {
     slideX.value = withTiming(isFanPediaMode ? -width : 0, {
@@ -48,9 +50,22 @@ export default function CustomTabBar({ state, navigation }: any) {
     });
   }, [isFanPediaMode]);
 
+  useEffect(() => {
+    translateY.value = withTiming(isTabBarVisible ? 0 : 150, {
+      duration: 150,
+      easing: Easing.out(Easing.ease),
+    });
+  }, [isTabBarVisible]);
+
   const animatedTabsStyle = useAnimatedStyle(() => {
     return {
       transform: [{ translateX: slideX.value }],
+    };
+  });
+
+  const animatedContainerStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateY: translateY.value }],
     };
   });
 
@@ -98,7 +113,7 @@ export default function CustomTabBar({ state, navigation }: any) {
   };
 
   return (
-    <View style={[styles.container, { marginBottom: -bottom, paddingBottom: bottom * 1.5 }]}>
+    <Animated.View style={[styles.container, animatedContainerStyle, { marginBottom: -bottom, paddingBottom: bottom * 1.5 }]}>
       <Animated.View style={[styles.sliderWrapper, animatedTabsStyle]}>
         {/* ---------- MAIN TABS ---------- */}
         <View style={styles.tabRow}>
@@ -162,7 +177,7 @@ export default function CustomTabBar({ state, navigation }: any) {
           })}
         </View>
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -176,6 +191,7 @@ const createStyle = (theme: themeType) =>
       borderTopLeftRadius: 30,
       borderTopRightRadius: 30,
       overflow: 'hidden',
+      zIndex: 1,
     },
 
     sliderWrapper: {

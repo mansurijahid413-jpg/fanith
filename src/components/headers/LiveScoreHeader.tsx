@@ -42,7 +42,7 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
         if (data) {
             const { homeTeam, awayTeam, status, note, isLive } = data;
             return (
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 10 }}>
                     {/* {isLive && <View style={styles.liveDot} />} */}
                     <Text style={styles.scoreText}>
                         <Text style={styles.teamCode}>{homeTeam?.code || ''}</Text> {homeTeam?.score}/{homeTeam?.wickets}
@@ -111,10 +111,10 @@ const createStyle = (themeColor: themeType) =>
 
         scoreWrapper: {
             flex: 1,
-            flexDirection: 'row',
+            justifyContent: 'center',
             alignItems: 'center',
             paddingHorizontal: 8,
-            backgroundColor: 'rgba(255, 255, 255, 0.1)', // Glassmorphismish / Dark overlay
+            backgroundColor: 'rgba(255, 255, 255, 0.1)',
             borderRadius: 14,
             height: 40,
             borderWidth: 1,
@@ -126,7 +126,7 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
             fontSize: 13,
             fontWeight: '400',
-            flexShrink: 1,
+            textAlign: 'center',
         },
 
         teamCode: {
@@ -136,10 +136,12 @@ const createStyle = (themeColor: themeType) =>
 
         separator: {
             opacity: 0.6,
+            marginHorizontal: 8,
         },
 
         targetText: {
             fontSize: 13,
+            fontWeight: '400',
         },
 
         liveDot: {

@@ -12,12 +12,14 @@ import {
 } from 'redux-persist';
 import { AuthManager } from './AuthSlice';
 import { ThemeManager } from './ThemeSlice';
+import { UIManager } from './UISlice';
 import { baseApi } from '../service/rtkQuery/baseApi';
 import ConfigSlice from './ConfigSlice';
 
 const rootReducer = combineReducers({
   AuthManager,
   ThemeManager,
+  UIManager,
   ConfigSlice,
   [baseApi.reducerPath]: baseApi.reducer,
 });
