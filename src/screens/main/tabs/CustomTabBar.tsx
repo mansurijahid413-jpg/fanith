@@ -98,7 +98,7 @@ export default function CustomTabBar({ state, navigation }: any) {
   };
 
   return (
-    <View style={[styles.container, { marginBottom: bottom }]}>
+    <View style={[styles.container, { marginBottom: -bottom, paddingBottom: bottom * 1.5 }]}>
       <Animated.View style={[styles.sliderWrapper, animatedTabsStyle]}>
         {/* ---------- MAIN TABS ---------- */}
         <View style={styles.tabRow}>

@@ -70,7 +70,7 @@ const NotificationsSettingScreen = () => {
       style={styles.mainContainer}
       statusBarColor={themeColor.primary}
     >
-      <StackHeader title="Notificaitons Setting" titleColor={themeColor.text} />
+      <StackHeader title="Notification Setting" titleColor={themeColor.text} />
 
       <FlatList
         data={notificationSettingsData}

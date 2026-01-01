@@ -16,7 +16,6 @@ import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rt
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  // const { user } = useSelector((state: RootState) => state.AuthManager);
 
   const {
     data: liveData,

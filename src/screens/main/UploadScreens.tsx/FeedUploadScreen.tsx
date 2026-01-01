@@ -39,6 +39,7 @@ type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
 const FeedUploadScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const { user } = useSelector((state: RootState) => state.AuthManager);
     const navigation = useNavigation();
     const route = useRoute<FeedUploadScreenRouteProp>();
     const { createPoll, createTrivia } = useSocket();
@@ -46,6 +47,9 @@ const FeedUploadScreen = () => {
     const [createPost, { isLoading: isPostLoading }] = useCreatePostMutation();
     const [createTextPost, { isLoading: isTextPostLoading }] = useCreateTextPostMutation();
     const { showError, showSuccess, showInfo } = useToastMessage();
+
+    console.log("user------>", user);
+
 
 
     const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading;
@@ -348,8 +352,8 @@ const FeedUploadScreen = () => {
     const renderUserRow = () => (
         <View style={styles.userRow}>
             <View style={styles.userInfo}>
-                <Image source={IMAGES.normalUser} style={styles.avatar} />
-                <Text style={styles.userName}>John Deo</Text>
+                <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
+                <Text style={styles.userName}>{user?.username || user?.fullName}</Text>
             </View>
             <TouchableOpacity style={styles.tagButton} onPress={handleOpenTags}>
                 <TagIcon fill={themeColor.text} />

@@ -8,6 +8,7 @@ import { useGetCommentsQuery, useCommentPostMutation } from '@/service/rtkQuery/
 import { IMAGES } from '@/assets';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 dayjs.extend(relativeTime);
 
@@ -19,10 +20,9 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyles(themeColor), [themeColor]);
     const [commentText, setCommentText] = useState('');
-
+    const { bottom } = useSafeAreaInsets();
     const { data: commentsData, isLoading } = useGetCommentsQuery({ postId }, { skip: !postId });
-
-    console.log("commentsData", commentsData);
+    const { user } = useSelector((state: RootState) => state.AuthManager);
 
     const [sendComment, { isLoading: isSending }] = useCommentPostMutation();
 
@@ -51,10 +51,10 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
 
     const renderComment = ({ item }: { item: any }) => (
         <View style={styles.commentItem}>
-            <Image source={item.user?.profilePhoto ? { uri: item.user.profilePhoto } : IMAGES.normalUser} style={styles.commentAvatar} />
+            <Image source={item.author?.profilePhoto ? { uri: item.author.profilePhoto } : IMAGES.normalUser} style={styles.commentAvatar} />
             <View style={styles.commentContentContainer}>
                 <View style={styles.commentHeader}>
-                    <Text style={styles.commentUserName}>{item.user?.fullName || 'User'}</Text>
+                    <Text style={styles.commentUserName}>{item.author?.username || 'User'}</Text>
                     <Text style={styles.commentTime}>{dayjs(item.createdAt).fromNow()}</Text>
                 </View>
                 <Text style={styles.commentText}>{item.content}</Text>
@@ -69,7 +69,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
         <BottomSheet
             ref={ref}
             index={-1}
-            snapPoints={['70%', '90%']}
+            snapPoints={['80%']}
             enablePanDownToClose={true}
             backdropComponent={renderBackdrop}
             backgroundStyle={styles.background}
@@ -103,8 +103,8 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 )}
 
                 {/* Fixed Input Container */}
-                <View style={styles.inputContainer}>
-                    <Image source={IMAGES.normalUser} style={styles.inputAvatar} />
+                <View style={[styles.inputContainer, { paddingBottom: bottom * 2.5 }]}>
+                    <Image source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser} style={styles.inputAvatar} />
 
                     <BottomSheetTextInput
                         style={styles.input}
@@ -176,7 +176,7 @@ const createStyles = (theme: themeType) =>
         listContent: {
             paddingHorizontal: 20,
             paddingTop: 10,
-            paddingBottom: 100, // Extra padding to ensure last comment is visible above input
+            paddingBottom: 90,
         },
         commentItem: {
             flexDirection: 'row',
@@ -228,9 +228,10 @@ const createStyles = (theme: themeType) =>
             alignItems: 'center',
             paddingHorizontal: 16,
             paddingVertical: 12,
+
             borderTopWidth: 1,
             borderTopColor: theme.borderColor,
-            backgroundColor: theme.primaryLight,
+            backgroundColor: theme.primary,
         },
         inputAvatar: {
             width: 32,
