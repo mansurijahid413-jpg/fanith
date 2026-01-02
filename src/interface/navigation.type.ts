@@ -13,7 +13,7 @@ export type TRootStack = {
 
 export type TBottomTabStack = {
   HomeScreen: undefined;
-  FeedScreen: undefined;
+  FeedScreen: { initialPost?: any };
   GameRoomScreen: undefined;
   FanPediaScreen: undefined;
   TeamPediaScreen: undefined;
@@ -65,6 +65,7 @@ export type TMainStack = {
   SelectedTeamScreen: { selectedTeamIds: string[] };
   AllPollAndTrivia: { roomId?: string }
   SearchScreen: undefined
+  OtherUserProfileDetail: { userId: string };
 
 };
 
@@ -156,3 +157,5 @@ export type TFeedUploadStackProps = StackScreenProps<TMainStack, 'FeedUploadScre
 export type TTeamSelectionStackProps = StackScreenProps<TMainStack, 'TeamSelectionScreen'>;
 export type TSelectedTeamStackProps = StackScreenProps<TMainStack, 'SelectedTeamScreen'>;
 export type TSearchStackProps = StackScreenProps<TMainStack, 'SearchScreen'>
+export type TOtherUserProfileDetailStackProps = StackScreenProps<TMainStack, 'OtherUserProfileDetail'>
+

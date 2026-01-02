@@ -1,27 +1,28 @@
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import FastImage from '@d11/react-native-fast-image';
 import React, { useMemo } from 'react';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   TouchableOpacity,
-  ImageSourcePropType,
 } from 'react-native';
+import Video from 'react-native-video';
 import { useSelector } from 'react-redux';
 
+/* 🔹 API BASED FEED ITEM */
 export interface FeedItem {
   id: string;
-  image: ImageSourcePropType;
-  description: string;
-  hashtags: string[];
-  user: {
-    name: string;
-    handle: string;
-    avatar: ImageSourcePropType;
-    time: string;
+  caption: string;
+  mediaUrl?: string;
+  mediaType?: 'IMAGE' | 'VIDEO';
+  createdAt: string;
+  author: {
+    fullName: string;
+    username: string;
+    profilePhoto: string;
   };
 }
 
@@ -34,37 +35,52 @@ const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
+  const hasMedia = !!item.mediaUrl;
+
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
-      {/* LEFT SIDE IMAGE */}
-      <View style={styles.leftImageContainer}>
-        <Image source={item.image} style={styles.mainImage} />
-      </View>
 
-      {/* RIGHT SIDE CONTENT */}
-      <View style={styles.rightContent}>
-        <Text style={styles.description} numberOfLines={2}>
-          {item.description}
-        </Text>
+      {/* 🔹 MEDIA (IMAGE / VIDEO THUMBNAIL) */}
+      {hasMedia && (
+        <View style={styles.leftImageContainer}>
+          <FastImage
+            source={{ uri: item.mediaUrl }}
+            style={styles.mainImage}
+            resizeMode={FastImage.resizeMode.cover}
+          />
 
-        <View style={styles.hashtagContainer}>
-          {item.hashtags.map((tag, index) => (
-            <Text key={index} style={styles.hashtag}>
-              {tag}{' '}
-            </Text>
-          ))}
+          {/* ▶️ VIDEO BADGE */}
+          {item.mediaType === 'VIDEO' && (
+            <Video
+              source={{ uri: item.mediaUrl }}
+              style={[StyleSheet.absoluteFill, styles.mainImage]}
+              paused={true}
+              resizeMode="cover"
+            />
+          )}
         </View>
+      )}
 
+      {/* 🔹 RIGHT CONTENT */}
+      <View style={[styles.rightContent, !hasMedia && styles.fullWidth]}>
+
+        {/* TEXT / CAPTION */}
+        {!!item.caption && (
+          <Text style={styles.description} numberOfLines={3}>
+            {item.caption}
+          </Text>
+        )}
+
+        {/* USER INFO */}
         <View style={styles.userInfo}>
-          <Image source={item.user.avatar} style={styles.avatar} />
+          <FastImage
+            source={{ uri: item.author.profilePhoto }}
+            style={styles.avatar}
+          />
           <View>
-            <Text style={styles.userName}>{item.user.name}</Text>
-            <Text
-              style={styles.userHandle}
-              ellipsizeMode="tail"
-              numberOfLines={1}
-            >
-              {item.user.handle} • {item.user.time}
+            <Text style={styles.userName}>{item.author.fullName}</Text>
+            <Text style={styles.userHandle} numberOfLines={1}>
+              @{item.author.username}
             </Text>
           </View>
         </View>
@@ -75,6 +91,7 @@ const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
 
 export default HomeFeedCard;
 
+/* 🔹 STYLES */
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     card: {
@@ -85,24 +102,43 @@ const createStyle = (themeColor: themeType) =>
       width: '90%',
       alignSelf: 'center',
       height: 150,
+      marginVertical: 8,
     },
 
-    /* LEFT IMAGE AREA (40% width) */
     leftImageContainer: {
-      width: '50%',
+      width: '45%',
       height: '100%',
     },
+
     mainImage: {
       width: '100%',
       height: '100%',
-      resizeMode: 'cover',
     },
 
-    /* RIGHT CONTENT AREA (60% width) */
+    videoBadge: {
+      position: 'absolute',
+      top: 8,
+      right: 8,
+      backgroundColor: 'rgba(0,0,0,0.6)',
+      borderRadius: 12,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+
+    videoText: {
+      color: '#fff',
+      fontSize: 12,
+      fontFamily: fontFamily.boldfont,
+    },
+
     rightContent: {
-      width: '50%',
+      width: '55%',
       padding: 12,
       justifyContent: 'space-between',
+    },
+
+    fullWidth: {
+      width: '100%',
     },
 
     description: {
@@ -111,27 +147,13 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 14,
       lineHeight: 20,
     },
-    readMore: {
-      color: '#FF4C4C',
-      fontFamily: fontFamily.boldfont,
-    },
-
-    hashtagContainer: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      marginVertical: 6,
-    },
-    hashtag: {
-      color: themeColor.text,
-      fontFamily: fontFamily.semifont,
-      fontSize: 12,
-      marginRight: 5,
-    },
 
     userInfo: {
       flexDirection: 'row',
       alignItems: 'center',
+      marginTop: 8,
     },
+
     avatar: {
       width: 36,
       height: 36,
@@ -140,16 +162,16 @@ const createStyle = (themeColor: themeType) =>
       borderWidth: 1,
       borderColor: themeColor.white,
     },
+
     userName: {
       color: themeColor.text,
       fontFamily: fontFamily.boldfont,
       fontSize: 14,
     },
+
     userHandle: {
       color: themeColor.extraLightText,
       fontFamily: fontFamily.normalfont,
       fontSize: 12,
-      marginTop: 2,
-      width: '90%',
     },
   });

@@ -237,7 +237,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
               </View>
 
               <Pressable style={styles.otpButton} onPress={handleOtpLogin}>
-                <Text style={styles.otpButtonText}>or log in with OTP</Text>
+                {/* <Text style={styles.otpButtonText}>or log in with OTP</Text> */}
               </Pressable>
 
               {/* Login Button */}

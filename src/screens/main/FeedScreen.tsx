@@ -1,5 +1,6 @@
 import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import React, { useMemo, useState } from 'react';
+import { useRoute } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
 import { useFeedActions } from '@/hooks/useFeedActions';
@@ -31,9 +32,30 @@ const FeedScreen = () => {
     const commentSheetRef = React.useRef<BottomSheet>(null);
 
 
+    const route = useRoute<any>();
+    const { initialPost } = route.params || {};
+
     const { data: feedDataApi, isLoading, isFetching, refetch } = useGetFeedQuery({
         postType: selectedPostType
     });
+
+    const mergedFeedData = useMemo(() => {
+        let baseData = feedDataApi?.data || [];
+        if (initialPost) {
+            // Filter out the initial post from the base data to avoid duplicates
+            const filteredData = baseData.filter((item: any) => item.id !== initialPost.id);
+            return [initialPost, ...filteredData];
+        }
+        return baseData;
+    }, [feedDataApi, initialPost]);
+
+    const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const onRefresh = React.useCallback(async () => {
+        setIsRefreshing(true);
+        await refetch();
+        setIsRefreshing(false);
+    }, [refetch]);
 
     const handleCategoryChange = (category: { id: string; label: string }) => {
         if (category.label === 'All') {
@@ -77,7 +99,7 @@ const FeedScreen = () => {
         commentSheetRef.current?.expand();
     };
 
-    console.log("feedDataApidd", feedDataApi);
+    console.log("feedDataApidd-------->", feedDataApi);
 
     return (
         <SafeAreaWrapper
@@ -99,7 +121,7 @@ const FeedScreen = () => {
             <View style={{ flex: 1 }} onLayout={onLayout}>
                 {availableHeight > 0 && (
                     <FlatList
-                        data={feedDataApi?.data || []}
+                        data={mergedFeedData}
                         keyExtractor={(item) => item.id}
                         horizontal
                         renderItem={({ item }) => (
@@ -113,8 +135,8 @@ const FeedScreen = () => {
                         {...getFeedListProps()}
                         onViewableItemsChanged={onViewableItemsChanged}
                         viewabilityConfig={viewabilityConfig}
-                        refreshing={isFetching}
-                        onRefresh={refetch}
+                        refreshing={isRefreshing}
+                        onRefresh={onRefresh}
                     />
                 )}
                 {isLoading && (

@@ -33,11 +33,11 @@ export const useMediaPicker = () => {
     const pickFromGallery = useCallback(async (mediaType: MediaType = 'any') => {
         setIsLoading(true);
         try {
-            const actualMediaType: any = mediaType === 'gif' ? 'photo' : mediaType;
             const options: Options = {
-                mediaType: actualMediaType,
+                mediaType: mediaType === 'gif' ? 'photo' : mediaType,
                 compressImageQuality: 0.8,
                 cropping: false,
+                ...(mediaType === 'gif' && Platform.OS === 'ios' && { smartAlbums: ['Animated'] }),
             };
             const media = await ImagePicker.openPicker(options);
 

@@ -13,6 +13,7 @@ import {
 import { useSelector } from 'react-redux';
 import Svg, { Path } from 'react-native-svg';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
 
 import { RootState } from '@/store';
@@ -39,7 +40,7 @@ type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
 const FeedUploadScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-    const { user } = useSelector((state: RootState) => state.AuthManager);
+    const { user, token } = useSelector((state: RootState) => state.AuthManager);
     const navigation = useNavigation();
     const route = useRoute<FeedUploadScreenRouteProp>();
     const { createPoll, createTrivia } = useSocket();
@@ -48,7 +49,7 @@ const FeedUploadScreen = () => {
     const [createTextPost, { isLoading: isTextPostLoading }] = useCreateTextPostMutation();
     const { showError, showSuccess, showInfo } = useToastMessage();
 
-    console.log("user------>", user);
+    console.log("ustokener------>", token);
 
 
 
@@ -388,10 +389,10 @@ const FeedUploadScreen = () => {
                         paused={true}
                     />
                 ) : (
-                    <Image
-                        source={{ uri: selectedMedia.uri }}
+                    <FastImage
+                        source={{ uri: selectedMedia.uri, priority: FastImage.priority.high }}
                         style={styles.mediaContent}
-                        resizeMode="contain"
+                        resizeMode={FastImage.resizeMode.contain}
                     />
                 )}
             </View>

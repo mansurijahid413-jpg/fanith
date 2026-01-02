@@ -100,6 +100,17 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: [{ type: 'Posts', id: 'LIST' }],
         }),
+        getUserPosts: builder.query<any, { authorId?: string; postType?: string; beforeId?: string }>({
+            query: ({ authorId, postType, beforeId }) => ({
+                url: ENDPOINTS.feedUpload.GET_USER_POSTS,
+                method: 'GET',
+                params: { authorId, postType, beforeId },
+            }),
+            // providesTags: (result, error, { authorId }) => [
+            //     { type: 'Posts', id: authorId },
+            //     { type: 'Posts', id: 'LIST' },
+            // ],
+        }),
     }),
 });
 
@@ -114,4 +125,5 @@ export const {
     useGetCommentsQuery,
     useViewPostMutation,
     useDeletePostMutation,
+    useGetUserPostsQuery,
 } = feedEndpoints;

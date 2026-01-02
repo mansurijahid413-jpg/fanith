@@ -6,13 +6,37 @@ import React, { useMemo, useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSelector } from 'react-redux';
-import HomeFeedCard, { FeedItem } from './HomeFeedCard';
-import { hotFeedData } from '@/utils/content.utils';
+import HomeFeedCard from './HomeFeedCard';
+import HotFeedSkeleton from '../../skelotens/HotFeedSkeleton';
+import { navigate } from '@/utils/navigation.utils';
 
-const HotFeedComponent = () => {
+const HotFeedComponent = ({
+  data,
+  isLoading,
+  isFetching,
+  refetch
+}: {
+  data: any[];
+  isLoading: boolean;
+  isFetching: boolean;
+  refetch: () => void;
+}) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const ref = useRef<ICarouselInstance>(null);
+
+  if (isLoading && (!data || data.length === 0)) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.title}>What’s Hot In The Feed</Text>
+        <HotFeedSkeleton />
+      </View>
+    );
+  }
+
+  if (!data || data.length === 0) {
+    return null;
+  }
 
   return (
     <View style={styles.container}>
@@ -24,11 +48,11 @@ const HotFeedComponent = () => {
           height={150}
           autoPlay
           autoPlayInterval={2500}
-          data={hotFeedData}
+          data={data}
           ref={ref}
           scrollAnimationDuration={1000}
           renderItem={({ item }) => (
-            <HomeFeedCard item={item} onPress={() => console.log(item.id)} />
+            <HomeFeedCard item={item} onPress={() => navigate('FeedScreen', { initialPost: item })} />
           )}
           mode="parallax"
           modeConfig={{

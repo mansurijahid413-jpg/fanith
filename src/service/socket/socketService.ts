@@ -130,6 +130,7 @@ export const connectSocket = async (): Promise<Socket> => {
 
     const socketUrl = BASE_URL.replace('/api/v1/', '');
     const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
+    // console.log("tokentokentokentokentoken", token);
 
     socket = io(`${socketUrl}/rooms`, {
         auth: { token: token },

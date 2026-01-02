@@ -12,6 +12,7 @@ import FanTribeLeaderBoardComponent from '@/components/layout/liveMatchLayout/Fa
 import TopFanithComponent from '@/components/layout/liveMatchLayout/TopFanithComponent';
 import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/TrendingPlayerComponent';
 import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -32,10 +33,18 @@ const HomeScreen = () => {
     refetch: refetchUpcoming
   } = useGetUpcomingMatchesQuery('5');
 
+  const {
+    data: userPostsData,
+    isLoading: userPostsLoading,
+    isFetching: userPostsFetching,
+    refetch: refetchUserPosts
+  } = useGetUserPostsQuery({});
+
   const onRefresh = useCallback(() => {
     refetchLive();
     refetchUpcoming();
-  }, [refetchLive, refetchUpcoming]);
+    refetchUserPosts();
+  }, [refetchLive, refetchUpcoming, refetchUserPosts]);
 
   const isRefreshing = isLiveFetching || upcomingFetching;
 
@@ -44,6 +53,8 @@ const HomeScreen = () => {
     const upcoming = Array.isArray(upcomingMatchesData) ? upcomingMatchesData.map(m => ({ ...m, isLive: false })) : [];
     return [...live, ...upcoming];
   }, [liveData, upcomingMatchesData]);
+
+
 
 
   return (
@@ -70,7 +81,7 @@ const HomeScreen = () => {
         }
       >
         <LiveMatches data={mergedMatches.slice(0, 5)} isLoading={isLiveLoading || upcomingMatchesLoading} />
-        <HotFeedComponent />
+        <HotFeedComponent data={userPostsData?.data.slice(0, 5)} isLoading={userPostsLoading} isFetching={userPostsFetching} refetch={refetchUserPosts} />
         <TopFanithComponent />
         <FanTribeLeaderBoardComponent />
         <TrendingPlayerComponent />

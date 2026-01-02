@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity, FlatList, FlatListProps } from 'react-native'
+import { StyleSheet, Text, View, Image, TouchableOpacity, FlatList, FlatListProps, Pressable, ScrollView } from 'react-native'
 import React, { useMemo, useCallback } from 'react'
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -11,6 +11,7 @@ import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
 import { useFeedActions } from '@/hooks/useFeedActions';
 import { useEffect, useState } from 'react';
+import { navigate } from '@/utils/navigation.utils';
 
 interface PostProps {
     item: {
@@ -78,11 +79,16 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
     const [localLikeCount, setLocalLikeCount] = useState(item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0));
     const [localIsLiked, setLocalIsLiked] = useState(!!item.isLikedByUser);
     const [localCommentCount, setLocalCommentCount] = useState(item.commentCount ?? (item.stats?.comments ? parseInt(item.stats.comments) : 0));
+    const [isExpanded, setIsExpanded] = useState(false);
+
+    const hasMedia = item.postType !== 'POLL' && (item.mediaUrl || (item as any).image);
+    const contentText = item.caption || (item as any).content || '';
 
     useEffect(() => {
         setLocalLikeCount(item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0));
         setLocalIsLiked(!!item.isLikedByUser);
         setLocalCommentCount(item.commentCount ?? (item.stats?.comments ? parseInt(item.stats.comments) : 0));
+        setIsExpanded(false);
     }, [item.likeCount, item.stats?.likes, item.stats?.comments, item.commentCount, item.isLikedByUser, item.id]);
 
 
@@ -101,10 +107,10 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
         return (
             <View style={styles.header}>
                 {avatarSource && <Image source={avatarSource} style={styles.avatar} />}
-                <View style={styles.userInfo}>
+                <Pressable style={styles.userInfo} onPress={() => navigate('OtherUserProfileDetail', { userId: item.author?.id })}>
                     <Text style={styles.userName}>{name}</Text>
                     <Text style={styles.handle}>{handle}</Text>
-                </View>
+                </Pressable>
                 <View style={styles.headerRight}>
                     <View style={styles.typeBadge}>
                         <Icon width={14} height={14} fill={themeColor.text} />
@@ -182,7 +188,33 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
         <View style={[styles.container, cardHeight ? { height: cardHeight } : {}]}>
             <View>
                 {renderHeader()}
-                <Text style={styles.content}>{item.caption || (item as any).content}</Text>
+                {hasMedia ? (
+                    <View>
+                        {isExpanded ? (
+                            <View style={{ maxHeight: 50 }}>
+                                <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
+                                    <Text style={styles.content}>{contentText}</Text>
+                                    <TouchableOpacity onPress={() => setIsExpanded(false)}>
+                                        <Text style={styles.readMoreText}>Read Less</Text>
+                                    </TouchableOpacity>
+                                </ScrollView>
+                            </View>
+                        ) : (
+                            <View>
+                                <Text style={styles.content} numberOfLines={2}>
+                                    {contentText}
+                                </Text>
+                                {contentText.length > 50 && (
+                                    <TouchableOpacity onPress={() => setIsExpanded(true)}>
+                                        <Text style={styles.readMoreText}>Read More</Text>
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+                        )}
+                    </View>
+                ) : (
+                    <Text style={styles.content}>{contentText}</Text>
+                )}
             </View>
 
             {item.postType === 'POLL' && renderPoll()}
@@ -314,7 +346,11 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         fontSize: 14,
         lineHeight: 20,
         fontFamily: fontFamily.normalfont,
-
+    },
+    readMoreText: {
+        color: themeColor.secondery,
+        fontSize: 10,
+        fontFamily: fontFamily.semifont,
     },
     imageContainer: {
         width: '100%',

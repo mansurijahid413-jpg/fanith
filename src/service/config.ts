@@ -1,5 +1,5 @@
-// export const BASE_URL = 'https://api.fanith.com/api/v1/';
-export const BASE_URL = 'http://192.168.0.133:3000/api/v1/';
+export const BASE_URL = 'https://api.fanith.com/api/v1/';
+// export const BASE_URL = 'http://192.168.0.133:3000/api/v1/';
 
 export const ENDPOINTS = {
   auth: {
@@ -47,7 +47,10 @@ export const ENDPOINTS = {
     DELETE_POST: (postId: string) => `posts/${postId}`,
     GET_COMMENTS: (postId: string) => `posts/${postId}/comments`,
     VIEW_POST: 'posts/views/record',
-
+    GET_USER_POSTS: `posts/feed`,
+  },
+  user: {
+    GET_OTHER_USER_PROFILE: (userId: string) => `users/${userId}`,
   }
 };
 
