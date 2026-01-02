@@ -1,23 +1,234 @@
-import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
-import { TOtherUserProfileDetailStackProps } from '@/interface/navigation.type'
-import { useGetOtherUserProfileQuery } from '@/service/rtkQuery/endpoints/userEndpoints'
-import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints'
+import {
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+    Animated,
+    Image,
+    TouchableOpacity,
+    ImageBackground,
+} from 'react-native';
+import React, { memo, useState, useRef, useCallback, useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import { themeType } from '@/interface/theme.type';
+import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
+import { TOtherUserProfileDetailStackProps } from '@/interface/navigation.type';
+import StackHeader from '@/components/headers/StackHeader';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BackArrow } from '@/assets/svg/AuthSvg';
+import CustomButton from '@/components/buttons/CustomButton';
+import { fontFamily } from '@/utils/fontIcon.utils';
+import { useGetOtherUserProfileQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import OtherUserProfileHeader from '@/components/headers/OtherUserProfileHeader';
+import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
+import { IMAGES } from '@/assets';
+import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
+const tabsArray = ['FEED'];
+const STICKY_HEADER_THRESHOLD = 260;
+
+/* ---------------- Sticky Header ---------------- */
+const StickyHeader = memo(({ themeColor, navigation, styles, userData }: any) => (
+    <Animated.View style={styles.stickyHeader}>
+        <ImageBackground
+            style={styles.stickyHeaderContent}
+            source={userData?.coverPhoto ? { uri: userData.coverPhoto } : IMAGES.teamBackgroundImg}
+        >
+            <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: themeColor.primary, opacity: 0.9 }} />
+            <View style={styles.stickyLeftSection}>
+                <TouchableOpacity
+                    onPress={() => navigation.goBack()}
+                    style={{ marginRight: 10 }}
+                    activeOpacity={0.7}
+                >
+                    <BackArrow fill={themeColor.text} />
+                </TouchableOpacity>
+
+                <View style={styles.stickyProfileImageWrapper}>
+                    <Image
+                        source={userData?.profilePhoto ? { uri: userData.profilePhoto } : IMAGES.normalUser}
+                        style={styles.stickyProfileImage}
+                        resizeMode="cover"
+                    />
+                </View>
+
+                <View style={styles.stickyNameWrapper}>
+                    <Text style={styles.stickyNameText} numberOfLines={1}>
+                        {userData?.fullName || userData?.username}
+                    </Text>
+                    <Text style={styles.stickyUsernameText} numberOfLines={1}>
+                        {userData?.followersCount || 0} Fans
+                    </Text>
+                </View>
+            </View>
+
+            <CustomButton
+                title={userData?.isFollowing ? "Following" : userData?.isFollowedBy ? "Follow back" : "Follow"}
+                mainStyle={styles.stickyFollowButton}
+                textStyle={styles.stickyFollowButtonText}
+                onPress={() => { }}
+            />
+        </ImageBackground>
+    </Animated.View >
+));
+
+StickyHeader.displayName = 'StickyHeader';
+
+/* ---------------- Main Screen ---------------- */
 const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailStackProps) => {
     const { userId } = route.params;
-    const { data: userData } = useGetOtherUserProfileQuery(userId)
-    const { data: userPostsData } = useGetUserPostsQuery({ authorId: userId });
+    const { data: userResponse } = useGetOtherUserProfileQuery(userId);
+    const { data: postsResponse } = useGetUserPostsQuery({ authorId: userId });
 
-    console.log("userData=--------->", userData)
-    console.log("userPostsData=--------->", userPostsData)
+    const userData = userResponse?.data;
+    const userPostsData = postsResponse?.data;
+
+    console.log("userPostsData", userPostsData);
+
+
+    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const insets = useSafeAreaInsets();
+    const styles = useMemo(() => createStyle(themeColor, insets.top), [themeColor, insets.top]);
+
+    const scrollY = useRef(new Animated.Value(0)).current;
+    const [showStickyHeader, setShowStickyHeader] = useState(false);
+    const [activePostId, setActivePostId] = useState<string | null>(null);
+    const commentSheetRef = useRef<BottomSheet>(null);
+
+    const handleCommentPress = (postId: string) => {
+        setActivePostId(postId);
+        commentSheetRef.current?.expand();
+    };
+
+    const handleScroll = Animated.event(
+        [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+        {
+            useNativeDriver: false,
+            listener: (event: any) => {
+                const offsetY = event.nativeEvent.contentOffset.y;
+                const shouldShow = offsetY > STICKY_HEADER_THRESHOLD;
+                if (shouldShow !== showStickyHeader) {
+                    setShowStickyHeader(shouldShow);
+                }
+            },
+        },
+    );
+
     return (
-        <View>
-            <Text>OtherUserProfileDetail</Text>
-        </View>
-    )
+        <SafeAreaWrapper
+            useSafeArea
+            StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+            style={styles.mainContainer}
+            statusBarColor={themeColor.primary}
+        >
+            {/* {showStickyHeader && (
+                <StickyHeader
+                    themeColor={themeColor}
+                    navigation={navigation}
+                    styles={styles}
+                    userData={userData}
+                />
+            )} */}
+
+            <ScrollView
+                style={styles.container}
+                contentContainerStyle={[
+                    styles.contentContainer,
+                    showStickyHeader && styles.contentContainerWithSticky,
+                ]}
+                showsVerticalScrollIndicator={false}
+                onScroll={handleScroll}
+                scrollEventThrottle={16}
+            >
+                <OtherUserProfileHeader userData={userData} />
+
+                <ProfileFeedComponent postsData={userPostsData} onCommentPress={handleCommentPress} />
+            </ScrollView>
+            <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
+        </SafeAreaWrapper>
+    );
 }
 
-export default OtherUserProfileDetail
+export default OtherUserProfileDetail;
 
-const styles = StyleSheet.create({})
+const createStyle = (themeColor: themeType, safeAreaTop: number) =>
+    StyleSheet.create({
+        mainContainer: {
+            flex: 1,
+            backgroundColor: themeColor.primary,
+        },
+        container: {
+            flex: 1,
+            backgroundColor: themeColor.primary,
+        },
+        contentContainer: {
+            paddingTop: 0,
+            paddingBottom: 20,
+        },
+        contentContainerWithSticky: {
+            paddingTop: 0,
+        },
+        stickyHeader: {
+            position: 'absolute',
+            top: safeAreaTop,
+            left: 0,
+            right: 0,
+            zIndex: 1,
+            backgroundColor: themeColor.primary,
+            paddingTop: 12,
+        },
+        stickyHeaderContent: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: 15,
+            paddingVertical: 5
+        },
+        stickyLeftSection: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            flex: 1,
+        },
+        stickyProfileImageWrapper: {
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            overflow: 'hidden',
+            borderWidth: 2,
+            borderColor: themeColor.text,
+            marginRight: 10,
+        },
+        stickyProfileImage: {
+            width: '100%',
+            height: '100%',
+        },
+        stickyNameWrapper: {
+            flex: 1,
+            marginRight: 10,
+        },
+        stickyNameText: {
+            fontSize: 15,
+            fontFamily: fontFamily.mediumfont,
+            color: themeColor.text,
+        },
+        stickyUsernameText: {
+            fontSize: 12,
+            fontFamily: fontFamily.normalfont,
+            color: themeColor.lightBlack || '#888',
+        },
+        stickyFollowButton: {
+            height: 38,
+            borderRadius: 10,
+            paddingHorizontal: 18,
+            backgroundColor: themeColor.secondery,
+            marginTop: 0
+        },
+        stickyFollowButtonText: {
+            fontSize: 14,
+            fontFamily: fontFamily.mediumfont,
+            color: themeColor.white,
+        },
+    });

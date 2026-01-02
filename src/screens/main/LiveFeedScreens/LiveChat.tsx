@@ -602,7 +602,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       statusBarColor={themeColor.primary}
     >
       <LiveScoreHeader
-        scoreText="This Match Or Not Started"
+        scoreText=""
         data={matchScore}
         BackIcon={BackArrow}
         PollIcon={PollIcon}

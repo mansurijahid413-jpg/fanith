@@ -1,5 +1,7 @@
-export const BASE_URL = 'https://api.fanith.com/api/v1/';
-// export const BASE_URL = 'http://192.168.0.133:3000/api/v1/';
+import { AccessibilityInfo } from "react-native";
+
+// export const BASE_URL = 'https://api.fanith.com/api/v1/';
+export const BASE_URL = 'http://192.168.0.133:3000/api/v1/';
 
 export const ENDPOINTS = {
   auth: {
@@ -51,6 +53,13 @@ export const ENDPOINTS = {
   },
   user: {
     GET_OTHER_USER_PROFILE: (userId: string) => `users/${userId}`,
+    FOLLOW_USER_UNFOLLOW_USER: (userId: string) => `follow/${userId}`,
+    ACCEPT_FOLLOW_REQUEST: (userId: string) => `follow/requests/${userId}/accept`,
+    REJECT_FOLLOW_REQUEST: (userId: string) => `follow/requests/${userId}/reject`,
+    CANCEL_FOLLOW_REQUEST: (userId: string) => `follow/requests/${userId}`,
+    GET_FOLLOWERS: (userId: string) => `follow/${userId}/followers`,
+    GET_FOLLOWING: (userId: string) => `follow/${userId}/following`,
+    GET_FOLLOW_REQUESTS: 'follow/requests/pending',
   }
 };
 

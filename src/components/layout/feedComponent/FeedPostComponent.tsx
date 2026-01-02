@@ -65,9 +65,9 @@ interface PostProps {
 const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, onCommentPress }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const { user } = useSelector((state: RootState) => state.AuthManager);
     const { toggleLike } = useFeedActions();
 
-    console.log("item-----", item);
 
 
     const Icon = useMemo(() => {
@@ -107,7 +107,16 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
         return (
             <View style={styles.header}>
                 {avatarSource && <Image source={avatarSource} style={styles.avatar} />}
-                <Pressable style={styles.userInfo} onPress={() => navigate('OtherUserProfileDetail', { userId: item.author?.id })}>
+                <Pressable
+                    style={styles.userInfo}
+                    onPress={() => {
+                        if (user?.id === item.author?.id) {
+                            navigate('ProfileDetailScreen');
+                        } else {
+                            navigate('OtherUserProfileDetail', { userId: item.author?.id });
+                        }
+                    }}
+                >
                     <Text style={styles.userName}>{name}</Text>
                     <Text style={styles.handle}>{handle}</Text>
                 </Pressable>
@@ -116,9 +125,9 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
                         <Icon width={14} height={14} fill={themeColor.text} />
                         <Text style={styles.typeText}>{item.postType || 'POST'}</Text>
                     </View>
-                    <TouchableOpacity activeOpacity={0.7}>
+                    {/* <TouchableOpacity activeOpacity={0.7}>
                         <Text style={styles.addTag}>Add Tag</Text>
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                 </View>
             </View>
         );
@@ -191,7 +200,7 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
                 {hasMedia ? (
                     <View>
                         {isExpanded ? (
-                            <View style={{ maxHeight: 50 }}>
+                            <View style={{ maxHeight: 40 }}>
                                 <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
                                     <Text style={styles.content}>{contentText}</Text>
                                     <TouchableOpacity onPress={() => setIsExpanded(false)}>
@@ -201,10 +210,10 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
                             </View>
                         ) : (
                             <View>
-                                <Text style={styles.content} numberOfLines={2}>
+                                <Text style={styles.content} numberOfLines={1}>
                                     {contentText}
                                 </Text>
-                                {contentText.length > 50 && (
+                                {contentText.length > 40 && (
                                     <TouchableOpacity onPress={() => setIsExpanded(true)}>
                                         <Text style={styles.readMoreText}>Read More</Text>
                                     </TouchableOpacity>
@@ -354,7 +363,7 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     },
     imageContainer: {
         width: '100%',
-        height: '72%',
+        height: '70%',
         overflow: 'hidden',
         marginVertical: 12,
         position: 'relative',

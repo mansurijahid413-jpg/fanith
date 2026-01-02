@@ -82,10 +82,13 @@ const FeedScreen = () => {
     const { recordView } = useFeedActions();
 
     const onViewableItemsChanged = React.useRef(({ viewableItems }: any) => {
+
+        console.log("viewableItems", viewableItems);
+
         if (viewableItems.length > 0) {
             const visiblePostIds = viewableItems.map((item: any) => item.item.id);
             if (visiblePostIds.length > 0) {
-                recordView(visiblePostIds[0]); // Recording only the main visible post for now
+                recordView(visiblePostIds[0]);
             }
         }
     }).current;

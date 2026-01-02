@@ -4,72 +4,96 @@ import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { useSelector } from 'react-redux';
 import { ProfilePost } from '@/utils/content.utils';
-import { POST_ICONS } from '@/assets/svg/SettingScreenSvg';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import Video from 'react-native-video';
+import moment from 'moment';
+import { useState, useEffect } from 'react';
+import { useFeedActions } from '@/hooks/useFeedActions';
 
 interface PostCardProps {
   post: ProfilePost;
+  onCommentPress?: (postId: string) => void;
 }
 
-const PostCard: React.FC<PostCardProps> = ({ post }) => {
+const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { toggleLike } = useFeedActions();
 
   const formatNumber = (num: number): string => {
+    if (!num) return '0';
     if (num >= 1000) {
       return `${(num / 1000).toFixed(1)}k`;
     }
     return num.toString();
   };
 
+  const author = post.author || {};
+  const caption = post.caption || '';
+  const createdAt = post.createdAt || '';
+  const mediaUrl = post.mediaUrl || '';
+  const mediaType = post.mediaType || (post.type === 'photo' ? 'IMAGE' : post.type === 'video' ? 'VIDEO' : null);
+
+  const likes = post.likeCount !== undefined ? post.likeCount : 0;
+  const comments = post.commentCount !== undefined ? post.commentCount : 0;
+  const views = post.viewCount !== undefined ? post.viewCount : 0;
+  const shares = post.shareCount !== undefined ? post.shareCount : 0;
+
+  const [localLikeCount, setLocalLikeCount] = useState(Number(likes));
+  const [localIsLiked, setLocalIsLiked] = useState(!!post.isLikedByUser);
+
+  useEffect(() => {
+    setLocalLikeCount(Number(likes));
+    setLocalIsLiked(!!post.isLikedByUser);
+  }, [likes, post.isLikedByUser]);
+
+  const handleLike = () => {
+    const newIsLiked = !localIsLiked;
+    setLocalIsLiked(newIsLiked);
+    setLocalLikeCount(prev => newIsLiked ? prev + 1 : Math.max(0, prev - 1));
+    toggleLike(post.id, localIsLiked);
+  };
+
+  const profilePhoto = author?.profilePhoto
+    ? typeof author.profilePhoto === 'string'
+      ? { uri: author.profilePhoto }
+      : author.profilePhoto
+    : author?.avatar;
+
   return (
     <View style={styles.container}>
       {/* User Info Header */}
       <View style={styles.header}>
-        <Image source={post.user.avatar} style={styles.avatar} />
+        <Image source={profilePhoto} style={styles.avatar} />
         <View style={styles.userInfo}>
           <View style={styles.nameRow}>
-            <Text style={styles.userName}>{post.user.name}</Text>
-            <Text style={styles.username}>{post.user.username}</Text>
-            <Text style={styles.timestamp}>· {post.timestamp}</Text>
+            <Text style={styles.userName}>{author?.fullName || author?.name}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Text style={styles.username}>@{author?.username}</Text>
+              <Text style={styles.timestamp}>· {moment(createdAt).fromNow()}</Text>
+            </View>
           </View>
         </View>
-        {/* {post.user.badge && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{post.user.badge}</Text>
-          </View>
-        )}
-        <TouchableOpacity style={styles.addTagButton}>
-          <Text style={styles.addTagText}>Add Tag</Text>
-        </TouchableOpacity> */}
       </View>
 
       {/* Post Content */}
-      {post.text && <Text style={styles.postText}>{post.text}</Text>}
+      {caption && <Text style={styles.postText}>{caption}</Text>}
 
       {/* Hashtags */}
-      {post.hashtags && post.hashtags.length > 0 && (
-        <View style={styles.hashtagContainer}>
-          {post.hashtags.map((tag, index) => (
-            <Text key={index} style={styles.hashtag}>
-              {tag}
-            </Text>
-          ))}
-        </View>
-      )}
+
 
       {/* Media Content */}
-      {post.type === 'photo' && post.image && (
+      {mediaType === 'IMAGE' && mediaUrl && (
         <Image
-          source={post.image}
+          source={typeof mediaUrl === 'string' ? { uri: mediaUrl } : mediaUrl}
           style={styles.postImage}
           resizeMode="cover"
         />
       )}
 
-      {post.type === 'video' && post.video && (
+      {mediaType === 'VIDEO' && mediaUrl && (
         <Video
-          source={{ uri: post.video }}
+          source={typeof mediaUrl === 'string' ? { uri: mediaUrl } : mediaUrl}
           style={styles.postVideo}
           resizeMode="contain"
           controls={true}
@@ -79,27 +103,31 @@ const PostCard: React.FC<PostCardProps> = ({ post }) => {
 
       {/* Stats/Engagement Row */}
       <View style={styles.statsContainer}>
-        <TouchableOpacity style={styles.statItem}>
-          <POST_ICONS.LikeIcon />
-          <Text style={styles.statText}>{formatNumber(post.stats.likes)}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.statItem}>
-          <POST_ICONS.CommentIcon />
-
-          <Text style={styles.statText}>
-            {formatNumber(post.stats.comments)}
+        <TouchableOpacity style={styles.statItem} onPress={handleLike}>
+          <FEEDICONS.FireIcon
+            width={20}
+            height={20}
+            fill={localIsLiked ? '#C51A1A' : undefined}
+            stroke={localIsLiked ? '#C51A1A' : themeColor.text}
+          />
+          <Text style={[styles.statText, localIsLiked ? { color: '#C51A1A' } : {}]}>
+            {formatNumber(localLikeCount)}
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.statItem}>
-          <POST_ICONS.ViewIcon />
-          <Text style={styles.statText}>{formatNumber(post.stats.views)}</Text>
+        <TouchableOpacity style={styles.statItem} onPress={() => onCommentPress?.(post.id)}>
+          <FEEDICONS.CommentIcon width={20} height={20} />
+          <Text style={styles.statText}>{formatNumber(comments)}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.statItem}>
-          <POST_ICONS.ShareIcon />
-          <Text style={styles.statText}>{formatNumber(post.stats.shares)}</Text>
+          <FEEDICONS.ViewIcon width={20} height={20} />
+          <Text style={styles.statText}>{formatNumber(views)}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.statItem}>
+          <FEEDICONS.ShareIcon width={20} height={20} />
+          <Text style={styles.statText}>{formatNumber(shares)}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -132,9 +160,9 @@ const createStyle = (themeColor: themeType) =>
       flex: 1,
     },
     nameRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flexWrap: 'wrap',
+      // flexDirection: 'row',
+      // alignItems: 'center',
+      // flexWrap: 'wrap',
     },
     userName: {
       fontSize: 15,

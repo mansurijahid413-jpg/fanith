@@ -1122,7 +1122,24 @@ export interface ProfilePost {
   id: string;
   type: PostType;
   user: PostUser;
+  author?: {
+    id: string;
+    username: string;
+    profilePhoto: string;
+    fullName: string;
+  };
+  postType?: string;
+  caption?: string;
+  mediaUrl?: string | null;
+  mediaType?: 'VIDEO' | 'IMAGE' | null;
+  likeCount?: number;
+  commentCount?: number;
+  shareCount?: number;
+  viewCount?: number;
+  isLikedByUser?: boolean;
   timestamp: string;
+  createdAt?: string;
+  updatedAt?: string;
   text?: string;
   image?: any;
   video?: string;
