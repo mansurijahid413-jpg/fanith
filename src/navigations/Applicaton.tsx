@@ -33,7 +33,6 @@ export default function Application() {
   const { data, isLoading: isLoadingUser } = useGetUserQuery(
     shouldFetchUser ? {} : skipToken
   );
-
   const navigationHandledRef = useRef(false);
   const lastOnboardingStepRef = useRef<number | undefined>(user?.onboardingStep);
   const lastTokenRef = useRef<string | null | undefined>(reduxToken);

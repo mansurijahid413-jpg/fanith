@@ -75,15 +75,14 @@ const FollowListScreen = ({ route, navigation }: TFollowListStackProps) => {
                 <Text style={styles.fullName}>{item.fullName || item.username}</Text>
                 <Text style={styles.username}>@{item.username}</Text>
             </View>
-            {/* Don't show follow button for current user if they are in the list */}
-            {item.id !== currentUserId && (
+            {/* {item.id !== currentUserId && (
                 <CustomButton
                     title={item.isFollowing ? "Following" : item.followStatus === 'pending' ? 'Pending' : "Follow"}
                     onPress={() => handleFollowToggle(item)}
                     mainStyle={[styles.followButton, (item.isFollowing || item.followStatus === 'pending') && styles.followingButton]}
                     textStyle={[styles.followButtonText, (item.isFollowing || item.followStatus === 'pending') && styles.followingButtonText]}
                 />
-            )}
+            )} */}
         </TouchableOpacity>
     );
 

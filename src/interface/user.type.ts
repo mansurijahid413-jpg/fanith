@@ -1,6 +1,7 @@
 export interface User {
   id?: string;
   name?: string;
+  fullName?: string;
   phone?: number;
   username?: string;
   skipSync?: boolean;
@@ -8,7 +9,13 @@ export interface User {
   createdAt?: Date | null | any;
   email?: string;
   profilePhoto?: string;
+  coverPhoto?: string | null;
   mobile?: string;
   dob?: string;
   onboardingStep?: number;
+  totalPosts?: number;
+  followersCount?: number;
+  followingCount?: number;
+  isPublic?: boolean;
+  referralCode?: string;
 }

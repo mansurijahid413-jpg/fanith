@@ -26,6 +26,9 @@ import { BackArrow } from '@/assets/svg/AuthSvg';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
 import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
 import { navigate } from '@/utils/navigation.utils';
+import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -51,10 +54,10 @@ const StickyHeader = memo(
           </View>
           <View style={styles.stickyNameWrapper}>
             <Text style={styles.stickyNameText} numberOfLines={1}>
-              {user?.fullName || staticUserdata.teamName}
+              {user?.fullName || user?.username || staticUserdata.teamName}
             </Text>
             <Text style={styles.stickyUsernameText} numberOfLines={1}>
-              {user?.username || staticUserdata.status}
+              {user?.followersCount || 0} Fans
             </Text>
           </View>
         </View>
@@ -87,9 +90,9 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor }: any) => {
+const TabContent = memo(({ activeTab, themeColor, postsData, onCommentPress }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent />;
-  if (activeTab === 1) return <ProfileFeedComponent />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} />;
   if (activeTab === 2)
     return <Text style={{ color: themeColor.text }}>STATS</Text>;
   return null;
@@ -111,8 +114,29 @@ const ProfileDetailScreen = ({
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-    const { user } = useSelector((state: RootState) => state.AuthManager);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
+  const { data: postsResponse } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
+  const userPostsData = postsResponse?.data;
 
+  const [activePostId, setActivePostId] = useState<string | null>(null);
+  const commentSheetRef = useRef<BottomSheet>(null);
+
+  const handleCommentPress = (postId: string) => {
+    setActivePostId(postId);
+    commentSheetRef.current?.expand();
+  };
+
+  const handleStatsPress = (type: 'Fans' | 'Following' | 'Posts') => {
+    if (type === 'Fans' || type === 'Following') {
+      if (user?.id) {
+        navigation.navigate('FollowList', {
+          userId: user.id as string,
+          initialTab: type === 'Fans' ? 0 : 1,
+          username: user?.username || user?.fullName || 'Profile',
+        });
+      }
+    }
+  };
 
   // Memoize callback to prevent recreation
   const handleTabChange = useCallback((index: number) => {
@@ -191,7 +215,7 @@ const ProfileDetailScreen = ({
         scrollEventThrottle={16}
         removeClippedSubviews={true}
       >
-        <ProfileDetailHeader item={staticUserdata} />
+        <ProfileDetailHeader item={staticUserdata} onStatsPress={handleStatsPress} />
         {!showStickyHeader && (
           <CustomTopTabs
             tabs={tabsArray}
@@ -199,8 +223,14 @@ const ProfileDetailScreen = ({
             onTabChange={handleTabChange}
           />
         )}
-        <TabContent activeTab={activeTab} themeColor={themeColor} />
+        <TabContent
+          activeTab={activeTab}
+          themeColor={themeColor}
+          postsData={userPostsData}
+          onCommentPress={handleCommentPress}
+        />
       </ScrollView>
+      <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
     </SafeAreaWrapper>
   );
 };

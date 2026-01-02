@@ -18,7 +18,7 @@ import { navigate } from '@/utils/navigation.utils';
 
 const { width } = Dimensions.get('window');
 
-const ProfileDetailHeader = ({ item }: { item?: any }) => {
+const ProfileDetailHeader = ({ item, onStatsPress }: { item?: any, onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -28,7 +28,7 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
     <View style={styles.container}>
       {/* Banner Image */}
       <ImageBackground
-        source={item.teamBackgroundImg}
+        source={user?.coverPhoto ? { uri: user.coverPhoto } : item.teamBackgroundImg}
         style={styles.bannerImage}
         resizeMode="cover"
       />
@@ -64,18 +64,18 @@ const ProfileDetailHeader = ({ item }: { item?: any }) => {
         {/* Right Side - Stats and Button */}
         <View style={styles.rightSection}>
           <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>{user?.posts || item.posts}</Text>
+            <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Posts')}>
+              <Text style={styles.statValue}>{user?.totalPosts ?? 0}</Text>
               <Text style={styles.statLabel}>Post</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>{user?.fans || item.fans}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Fans')}>
+              <Text style={styles.statValue}>{user?.followersCount ?? 0}</Text>
               <Text style={styles.statLabel}>My Fan</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>{user?.iAmFan || item.iAmFan}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Following')}>
+              <Text style={styles.statValue}>{user?.followingCount ?? 0}</Text>
               <Text style={styles.statLabel}>I'm Fan</Text>
-            </View>
+            </TouchableOpacity>
           </View>
 
           <CustomButton
