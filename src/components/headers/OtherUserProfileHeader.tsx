@@ -5,6 +5,7 @@ import {
     StyleSheet,
     Text,
     View,
+    TouchableOpacity,
 } from 'react-native';
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
@@ -19,13 +20,20 @@ const { width } = Dimensions.get('window');
 
 interface OtherUserProfileHeaderProps {
     userData?: any;
+    currentUserId?: string;
+    onFollowPress?: () => void;
+    followLoading?: boolean;
+    onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void;
 }
 
-const OtherUserProfileHeader = ({ userData }: OtherUserProfileHeaderProps) => {
+const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, followLoading, onStatsPress }: OtherUserProfileHeaderProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
+    const isSelf = userData?.id === currentUserId;
+
     const followButtonTitle = useMemo(() => {
+        if (userData?.followStatus === 'pending') return 'Pending';
         if (userData?.isFollowing) return 'Following';
         if (userData?.isFollowedBy) return 'Follow back';
         return 'Follow';
@@ -60,30 +68,37 @@ const OtherUserProfileHeader = ({ userData }: OtherUserProfileHeaderProps) => {
 
                 <View style={styles.statsRow}>
                     {stats.map((stat, index) => (
-                        <View key={index} style={styles.statItem}>
+                        <TouchableOpacity
+                            key={index}
+                            style={styles.statItem}
+                            onPress={() => onStatsPress?.(stat.label as any)}
+                        >
                             <Text style={styles.statValue}>{stat.value}</Text>
                             <Text style={styles.statLabel}>{stat.label}</Text>
-                        </View>
+                        </TouchableOpacity>
                     ))}
                 </View>
 
-                <View style={styles.buttonRow}>
-                    <CustomButton
-                        title={followButtonTitle}
-                        onPress={() => { }}
-                        mainStyle={styles.followButton}
-                        textStyle={styles.followButtonText}
-                        icon={!userData?.isFollowing && <FollowIcon width={16} height={16} fill={themeColor.white} />}
-                    />
-                    {userData?.isPublic && (
+                {!isSelf && (
+                    <View style={styles.buttonRow}>
                         <CustomButton
-                            title="Message"
-                            onPress={() => { }}
-                            mainStyle={styles.messageButton}
-                            textStyle={styles.messageButtonText}
+                            title={followButtonTitle}
+                            onPress={() => onFollowPress?.()}
+                            loading={followLoading}
+                            mainStyle={styles.followButton}
+                            textStyle={styles.followButtonText}
+                            icon={!userData?.isFollowing && userData?.followStatus !== 'pending' && <FollowIcon width={16} height={16} fill={themeColor.white} />}
                         />
-                    )}
-                </View>
+                        {userData?.id !== undefined && ( // Show message button if it's not the current user and profile is public or followed
+                            <CustomButton
+                                title="Message"
+                                onPress={() => { }}
+                                mainStyle={styles.messageButton}
+                                textStyle={styles.messageButtonText}
+                            />
+                        )}
+                    </View>
+                )}
             </View>
         </View>
     );

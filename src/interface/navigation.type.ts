@@ -66,7 +66,7 @@ export type TMainStack = {
   AllPollAndTrivia: { roomId?: string }
   SearchScreen: undefined
   OtherUserProfileDetail: { userId: string };
-
+  FollowList: { userId: string; initialTab: number; username?: string };
 };
 
 export type TAuthStack = {
@@ -158,4 +158,5 @@ export type TTeamSelectionStackProps = StackScreenProps<TMainStack, 'TeamSelecti
 export type TSelectedTeamStackProps = StackScreenProps<TMainStack, 'SelectedTeamScreen'>;
 export type TSearchStackProps = StackScreenProps<TMainStack, 'SearchScreen'>
 export type TOtherUserProfileDetailStackProps = StackScreenProps<TMainStack, 'OtherUserProfileDetail'>
+export type TFollowListStackProps = StackScreenProps<TMainStack, 'FollowList'>
 

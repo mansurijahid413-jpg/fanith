@@ -18,8 +18,8 @@ interface props {
   activeOpacity?: number;
   loading?: boolean;
   disable?: boolean;
-  mainStyle?: ViewStyle | any;
-  textStyle?: TextStyle;
+  mainStyle?: any;
+  textStyle?: any;
   onPress: () => void;
   img?: any;
   icon?: any;

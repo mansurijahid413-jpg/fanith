@@ -21,6 +21,7 @@ import { connectSocket, offEvent, onNewMessage, onTeamCounts, roomJoined } from 
 import AllPollAndTrivia from '@/screens/main/LiveFeedScreens/AllPollAndTrivia';
 import SearchScreen from '@/screens/main/SearchScreen';
 import OtherUserProfileDetail from '@/screens/main/drawer/profileScreens/OtherUserProfileDetail';
+import FollowListScreen from '@/screens/main/drawer/profileScreens/FollowListScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -84,6 +85,7 @@ export default function MainStack() {
       <MainNavigator.Screen component={AllPollAndTrivia} name="AllPollAndTrivia" />
       <MainNavigator.Screen component={SearchScreen} name="SearchScreen" />
       <MainNavigator.Screen component={OtherUserProfileDetail} name="OtherUserProfileDetail" />
+      <MainNavigator.Screen component={FollowListScreen} name="FollowList" />
     </MainNavigator.Navigator>
   );
 }

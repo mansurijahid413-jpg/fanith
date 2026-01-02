@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { useGetOtherUserProfileQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetOtherUserProfileQuery, useFollowUserMutation, useUnfollowUserMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import OtherUserProfileHeader from '@/components/headers/OtherUserProfileHeader';
 import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
@@ -31,7 +31,7 @@ const tabsArray = ['FEED'];
 const STICKY_HEADER_THRESHOLD = 260;
 
 /* ---------------- Sticky Header ---------------- */
-const StickyHeader = memo(({ themeColor, navigation, styles, userData }: any) => (
+const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowPress, followLoading }: any) => (
     <Animated.View style={styles.stickyHeader}>
         <ImageBackground
             style={styles.stickyHeaderContent}
@@ -66,10 +66,11 @@ const StickyHeader = memo(({ themeColor, navigation, styles, userData }: any) =>
             </View>
 
             <CustomButton
-                title={userData?.isFollowing ? "Following" : userData?.isFollowedBy ? "Follow back" : "Follow"}
+                title={userData?.followStatus === 'pending' ? 'Pending' : userData?.isFollowing ? "Following" : userData?.isFollowedBy ? "Follow back" : "Follow"}
                 mainStyle={styles.stickyFollowButton}
                 textStyle={styles.stickyFollowButtonText}
-                onPress={() => { }}
+                onPress={onFollowPress}
+                loading={followLoading}
             />
         </ImageBackground>
     </Animated.View >
@@ -83,6 +84,9 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const { data: userResponse } = useGetOtherUserProfileQuery(userId);
     const { data: postsResponse } = useGetUserPostsQuery({ authorId: userId });
 
+    const [followUser, { isLoading: isFollowingLoading }] = useFollowUserMutation();
+    const [unfollowUser, { isLoading: isUnfollowingLoading }] = useUnfollowUserMutation();
+
     const userData = userResponse?.data;
     const userPostsData = postsResponse?.data;
 
@@ -90,6 +94,9 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
 
 
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
+    const currentUserId = currentUser?.id;
+
     const insets = useSafeAreaInsets();
     const styles = useMemo(() => createStyle(themeColor, insets.top), [themeColor, insets.top]);
 
@@ -101,6 +108,28 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const handleCommentPress = (postId: string) => {
         setActivePostId(postId);
         commentSheetRef.current?.expand();
+    };
+
+    const handleFollowPress = async () => {
+        try {
+            if (userData?.isFollowing) {
+                await unfollowUser(userId).unwrap();
+            } else {
+                await followUser(userId).unwrap();
+            }
+        } catch (error) {
+            console.error('Follow/Unfollow error:', error);
+        }
+    };
+
+    const handleStatsPress = (type: 'Fans' | 'Following' | 'Posts') => {
+        if (type === 'Fans' || type === 'Following') {
+            navigation.navigate('FollowList', {
+                userId,
+                initialTab: type === 'Fans' ? 0 : 1,
+                username: userData?.username || userData?.fullName
+            });
+        }
     };
 
     const handleScroll = Animated.event(
@@ -124,14 +153,16 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
             style={styles.mainContainer}
             statusBarColor={themeColor.primary}
         >
-            {/* {showStickyHeader && (
+            {showStickyHeader && (
                 <StickyHeader
                     themeColor={themeColor}
                     navigation={navigation}
                     styles={styles}
                     userData={userData}
+                    onFollowPress={handleFollowPress}
+                    followLoading={isFollowingLoading || isUnfollowingLoading}
                 />
-            )} */}
+            )}
 
             <ScrollView
                 style={styles.container}
@@ -143,7 +174,13 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                 onScroll={handleScroll}
                 scrollEventThrottle={16}
             >
-                <OtherUserProfileHeader userData={userData} />
+                <OtherUserProfileHeader
+                    userData={userData}
+                    currentUserId={currentUserId}
+                    onFollowPress={handleFollowPress}
+                    followLoading={isFollowingLoading || isUnfollowingLoading}
+                    onStatsPress={handleStatsPress}
+                />
 
                 <ProfileFeedComponent postsData={userPostsData} onCommentPress={handleCommentPress} />
             </ScrollView>

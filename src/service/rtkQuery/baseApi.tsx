@@ -31,5 +31,6 @@ export const baseApi = createApi({
   tagTypes: [
     'Posts',
     'Comments',
+    'User',
   ],
 });
