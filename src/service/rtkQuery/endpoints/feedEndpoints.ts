@@ -1,5 +1,7 @@
 import { ENDPOINTS } from '@/service/config';
 import { baseApi } from '../baseApi';
+import { FlagReason } from '@Interface/feed.type';
+
 
 export const feedEndpoints = baseApi.injectEndpoints({
     endpoints: builder => ({
@@ -111,6 +113,14 @@ export const feedEndpoints = baseApi.injectEndpoints({
             //     { type: 'Posts', id: 'LIST' },
             // ],
         }),
+        flagPost: builder.mutation<any, { postId: string; reason: FlagReason; details?: string }>({
+            query: ({ postId, ...body }) => ({
+                url: ENDPOINTS.feedUpload.FLAG_POST(postId),
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }],
+        }),
     }),
 });
 
@@ -126,4 +136,5 @@ export const {
     useViewPostMutation,
     useDeletePostMutation,
     useGetUserPostsQuery,
+    useFlagPostMutation,
 } = feedEndpoints;

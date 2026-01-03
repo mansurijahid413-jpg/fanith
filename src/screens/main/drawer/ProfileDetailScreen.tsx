@@ -29,6 +29,7 @@ import { navigate } from '@/utils/navigation.utils';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
+import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 
 const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -158,6 +159,19 @@ const ProfileDetailScreen = ({
       },
     },
   );
+
+  if (!postsResponse) {
+    return (
+      <SafeAreaWrapper
+        useSafeArea
+        style={styles.mainContainer}
+        statusBarColor={themeColor.primary}
+      >
+        <StackHeader title="My Profile" titleColor={themeColor.text} />
+        <ProfileDetailSkeleton />
+      </SafeAreaWrapper>
+    );
+  }
 
   return (
     <SafeAreaWrapper

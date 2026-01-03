@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity, FlatList, FlatListProps, Pressable, ScrollView } from 'react-native'
-import React, { useMemo, useCallback } from 'react'
+import { StyleSheet, Text, View, Image, TouchableOpacity, Pressable, ScrollView } from 'react-native'
+import React, { useMemo, useCallback, useEffect, useState, useRef, memo } from 'react'
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -10,8 +10,14 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
 import { useFeedActions } from '@/hooks/useFeedActions';
-import { useEffect, useState } from 'react';
 import { navigate } from '@/utils/navigation.utils';
+import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
+import { FlagReason } from '@Interface/feed.type';
+import { useFlagPostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useToastMessage } from '@/hooks/useToastMessage';
+import { CheckIcon } from '@/assets/svg/AuthSvg';
+import { TeamIcon } from '@/assets/svg/MainSvg';
 
 interface PostProps {
     item: {
@@ -24,51 +30,241 @@ interface PostProps {
             profilePhoto: string;
             fullName: string;
         };
-        // Fallback for current dummy data compatibility if needed, or migration
         user?: {
             name: string;
             handle: string;
             avatar: any;
         };
-        caption: string; // was content
-        // content: string; // for backward compatibility if needed
-
-        mediaUrl?: string; // was image
-        // image?: any;
-
+        caption: string;
+        mediaUrl?: string;
         poll?: {
             options: { id: string; label: string; percentage: number; logo: any }[];
             totalVotes: string;
             endsIn: string;
         };
-
         likeCount: number;
         commentCount: number;
         shareCount: number;
         viewCount: number;
         isLikedByUser?: boolean;
-
-        // stats field in dummy data
         stats?: {
             likes: string;
             comments: string;
             views: string;
             shares: string;
         };
-
         createdAt: string;
     },
     cardHeight?: number;
     onCommentPress?: (postId: string) => void;
 }
 
-const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, onCommentPress }) => {
+// Memoized sub-components for better performance
+const PostHeader = memo(({
+    item,
+    user,
+    Icon,
+    styles,
+    themeColor,
+    showReportButton,
+    setShowReportButton,
+    onReportPress
+}: any) => {
+    const avatarSource = item.author?.profilePhoto ? { uri: item.author.profilePhoto } : (item.user?.avatar || null);
+    const name = item.author?.fullName || item.user?.name || 'Unknown User';
+    const handle = item.author?.username ? `@${item.author.username}` : (item.user?.handle || '');
+
+    const handleProfilePress = useCallback(() => {
+        if (user?.id === item.author?.id) {
+            navigate('ProfileDetailScreen');
+        } else {
+            navigate('OtherUserProfileDetail', { userId: item.author?.id });
+        }
+    }, [user?.id, item.author?.id]);
+
+    return (
+        <View style={styles.header}>
+            {avatarSource && (
+                <Pressable onPress={handleProfilePress}>
+                    <Image source={avatarSource} style={styles.avatar} />
+                </Pressable>
+            )}
+            <Pressable style={styles.userInfo} onPress={handleProfilePress}>
+                <Text style={styles.userName}>{name}</Text>
+                <Text style={styles.handle}>{handle}</Text>
+            </Pressable>
+            <View style={styles.headerRight}>
+                <View style={styles.typeBadge}>
+                    <Icon width={14} height={14} fill={themeColor.text} />
+                    <Text style={styles.typeText}>{item.postType || 'POST'}</Text>
+                </View>
+                {user?.id !== item.author?.id && (
+                    <View style={{ position: 'relative' }}>
+                        <TouchableOpacity
+                            activeOpacity={0.7}
+                            onPress={() => setShowReportButton(!showReportButton)}
+                        >
+                            <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
+                        </TouchableOpacity>
+                        {showReportButton && (
+                            <TouchableOpacity
+                                style={styles.reportButton}
+                                onPress={onReportPress}
+                            >
+                                <Text style={styles.reportText}>Report</Text>
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                )}
+            </View>
+        </View>
+    );
+});
+
+PostHeader.displayName = 'PostHeader';
+
+const PostContent = memo(({ contentText, styles, isExpanded, setIsExpanded, hasMedia }: any) => {
+    if (hasMedia) {
+        return (
+            <View>
+                {isExpanded ? (
+                    <View style={{ maxHeight: 40 }}>
+                        <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
+                            <Text style={styles.content}>{contentText}</Text>
+                            <TouchableOpacity onPress={() => setIsExpanded(false)}>
+                                <Text style={styles.readMoreText}>Read Less</Text>
+                            </TouchableOpacity>
+                        </ScrollView>
+                    </View>
+                ) : (
+                    <View>
+                        <Text style={styles.content} numberOfLines={1}>
+                            {contentText}
+                        </Text>
+                        {contentText.length > 40 && (
+                            <TouchableOpacity onPress={() => setIsExpanded(true)}>
+                                <Text style={styles.readMoreText}>Read More</Text>
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                )}
+            </View>
+        );
+    }
+    return <Text style={styles.content}>{contentText}</Text>;
+});
+
+PostContent.displayName = 'PostContent';
+
+const PollView = memo(({ poll, styles }: any) => {
+    if (!poll) return null;
+
+    return (
+        <View style={styles.pollContainer}>
+            <View style={styles.pollOptionsRow}>
+                {poll.options.map((option: any, index: number) => (
+                    <View key={option.id} style={[
+                        styles.pollOption,
+                        {
+                            backgroundColor: index === 0 ? '#0082FB' : '#F1B200',
+                            borderTopLeftRadius: index === 0 ? 8 : 0,
+                            borderBottomLeftRadius: index === 0 ? 8 : 0,
+                            borderTopRightRadius: index === 1 ? 8 : 0,
+                            borderBottomRightRadius: index === 1 ? 8 : 0,
+                            flex: option.percentage / 100
+                        }
+                    ]}>
+                        <View style={styles.pollOptionContent}>
+                            <View style={styles.optionHeader}>
+                                <Image source={option.logo} style={styles.optionLogo} />
+                                <Text style={styles.optionLabel}>{option.label}</Text>
+                            </View>
+                            <Text style={styles.optionPercentage}>{option.percentage}%</Text>
+                        </View>
+                    </View>
+                ))}
+            </View>
+            <Text style={styles.pollMeta}>{poll.totalVotes} votes • Poll closes in {poll.endsIn}</Text>
+        </View>
+    );
+});
+
+PollView.displayName = 'PollView';
+
+const MediaView = memo(({ item, styles }: any) => {
+    if (item.postType === 'POLL' || (!item.mediaUrl && !(item as any).image)) return null;
+
+    return (
+        <View style={styles.imageContainer}>
+            {item.mediaType === 'VIDEO' ? (
+                <Video
+                    source={{ uri: item.mediaUrl || (item as any).image }}
+                    style={styles.postImage}
+                    resizeMode="cover"
+                    repeat
+                    muted
+                    playWhenInactive={false}
+                    ignoreSilentSwitch="obey"
+                />
+            ) : (
+                <FastImage
+                    source={item.mediaUrl ? { uri: item.mediaUrl, priority: FastImage.priority.normal } : (item as any).image}
+                    style={styles.postImage}
+                    resizeMode="cover"
+                />
+            )}
+        </View>
+    );
+});
+
+MediaView.displayName = 'MediaView';
+
+const PostStats = memo(({
+    localIsLiked,
+    localLikeCount,
+    localCommentCount,
+    views,
+    shares,
+    styles,
+    themeColor,
+    onLike,
+    onCommentPress
+}: any) => (
+    <View style={styles.statsContainer}>
+        <TouchableOpacity style={styles.statItem} onPress={onLike}>
+            <FEEDICONS.FireIcon
+                width={20}
+                height={20}
+                fill={localIsLiked ? '#C51A1A' : undefined}
+                stroke={localIsLiked ? '#C51A1A' : themeColor.text}
+            />
+            <Text style={[styles.statText, localIsLiked && { color: '#C51A1A' }]}>
+                {localLikeCount}
+            </Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.statItem} onPress={onCommentPress}>
+            <FEEDICONS.CommentIcon width={20} height={20} />
+            <Text style={styles.statText}>{localCommentCount}</Text>
+        </TouchableOpacity>
+        <View style={styles.statItem}>
+            <FEEDICONS.ViewIcon width={20} height={20} />
+            <Text style={styles.statText}>{views}</Text>
+        </View>
+        <View style={styles.statItem}>
+            <FEEDICONS.ShareIcon width={20} height={20} />
+            <Text style={styles.statText}>{shares}</Text>
+        </View>
+    </View>
+));
+
+PostStats.displayName = 'PostStats';
+
+const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onCommentPress }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const { user } = useSelector((state: RootState) => state.AuthManager);
+    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const { toggleLike } = useFeedActions();
-
-
+    const { showError, showSuccess } = useToastMessage();
 
     const Icon = useMemo(() => {
         return item.postType === 'MEME' ? FEEDICONS.MemeIcon :
@@ -76,13 +272,27 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
                 FEEDICONS.GenralIcon;
     }, [item.postType]);
 
-    const [localLikeCount, setLocalLikeCount] = useState(item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0));
+    const [localLikeCount, setLocalLikeCount] = useState(
+        item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0)
+    );
     const [localIsLiked, setLocalIsLiked] = useState(!!item.isLikedByUser);
-    const [localCommentCount, setLocalCommentCount] = useState(item.commentCount ?? (item.stats?.comments ? parseInt(item.stats.comments) : 0));
+    const [localCommentCount, setLocalCommentCount] = useState(
+        item.commentCount ?? (item.stats?.comments ? parseInt(item.stats.comments) : 0)
+    );
     const [isExpanded, setIsExpanded] = useState(false);
+    const [showReportButton, setShowReportButton] = useState(false);
+
+    const bottomSheetRef = useRef<BottomSheet>(null);
+    const [flagPost] = useFlagPostMutation();
 
     const hasMedia = item.postType !== 'POLL' && (item.mediaUrl || (item as any).image);
     const contentText = item.caption || (item as any).content || '';
+
+    // Computed values
+    const stats = useMemo(() => ({
+        views: item.viewCount ?? item.stats?.views ?? 0,
+        shares: item.shareCount ?? item.stats?.shares ?? 0,
+    }), [item.viewCount, item.shareCount, item.stats]);
 
     useEffect(() => {
         setLocalLikeCount(item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0));
@@ -91,174 +301,110 @@ const FeedPostComponent: React.FC<PostProps> = React.memo(({ item, cardHeight, o
         setIsExpanded(false);
     }, [item.likeCount, item.stats?.likes, item.stats?.comments, item.commentCount, item.isLikedByUser, item.id]);
 
-
-    const handleLike = () => {
+    const handleLike = useCallback(() => {
         const newIsLiked = !localIsLiked;
         setLocalIsLiked(newIsLiked);
         setLocalLikeCount(prev => newIsLiked ? Number(prev) + 1 : Math.max(0, Number(prev) - 1));
         toggleLike(item.id, localIsLiked);
-    };
+    }, [localIsLiked, item.id, toggleLike]);
 
-    const renderHeader = useCallback(() => {
-        const avatarSource = item.author?.profilePhoto ? { uri: item.author.profilePhoto } : (item.user?.avatar || null);
-        const name = item.author?.fullName || item.user?.name || 'Unknown User';
-        const handle = item.author?.username ? `@${item.author.username}` : (item.user?.handle || '');
+    const handleReportPress = useCallback(() => {
+        setShowReportButton(false);
+        bottomSheetRef.current?.expand();
+    }, []);
 
-        return (
-            <View style={styles.header}>
-                {avatarSource && <Image source={avatarSource} style={styles.avatar} />}
-                <Pressable
-                    style={styles.userInfo}
-                    onPress={() => {
-                        if (user?.id === item.author?.id) {
-                            navigate('ProfileDetailScreen');
-                        } else {
-                            navigate('OtherUserProfileDetail', { userId: item.author?.id });
-                        }
-                    }}
-                >
-                    <Text style={styles.userName}>{name}</Text>
-                    <Text style={styles.handle}>{handle}</Text>
-                </Pressable>
-                <View style={styles.headerRight}>
-                    <View style={styles.typeBadge}>
-                        <Icon width={14} height={14} fill={themeColor.text} />
-                        <Text style={styles.typeText}>{item.postType || 'POST'}</Text>
-                    </View>
-                    {/* <TouchableOpacity activeOpacity={0.7}>
-                        <Text style={styles.addTag}>Add Tag</Text>
-                    </TouchableOpacity> */}
-                </View>
-            </View>
-        );
-    }, [item.author, item.user, item.postType, Icon, styles]);
+    const handleCommentPress = useCallback(() => {
+        onCommentPress?.(item.id);
+    }, [item.id, onCommentPress]);
 
-    const renderPoll = useCallback(() => {
-        if (!item.poll) return null;
-        return (
-            <View style={styles.pollContainer}>
-                <View style={styles.pollOptionsRow}>
-                    {item.poll.options.map((option, index) => (
-                        <View key={option.id} style={[
-                            styles.pollOption,
-                            {
-                                backgroundColor: index === 0 ? '#0082FB' : '#F1B200',
-                                borderTopLeftRadius: index === 0 ? 8 : 0,
-                                borderBottomLeftRadius: index === 0 ? 8 : 0,
-                                borderTopRightRadius: index === 1 ? 8 : 0,
-                                borderBottomRightRadius: index === 1 ? 8 : 0,
-                                flex: option.percentage / 100
-                            }
-                        ]}>
-                            <View style={styles.pollOptionContent}>
-                                <View style={styles.optionHeader}>
-                                    <Image source={option.logo} style={styles.optionLogo} />
-                                    <Text style={styles.optionLabel}>{option.label}</Text>
-                                </View>
-                                <Text style={styles.optionPercentage}>{option.percentage}%</Text>
-                            </View>
-                        </View>
-                    ))}
-                </View>
-                <Text style={styles.pollMeta}>{item.poll.totalVotes} votes • Poll closes in {item.poll.endsIn}</Text>
-            </View>
-        );
-    }, [item.poll, styles]);
+    const handleFlagPost = useCallback(async (reason: FlagReason) => {
+        try {
+            const res = await flagPost({ postId: item.id, reason, details: '' }).unwrap();
+            bottomSheetRef.current?.close();
+            showSuccess(res?.message || 'Post reported successfully');
+        } catch (error: any) {
+            console.error('Error flagging post:', error);
+            showError(error?.data?.message || 'Failed to report post');
+        }
+    }, [item.id, flagPost, showSuccess, showError]);
 
-    const renderPostDetail = useCallback(() => {
-        const likes = item.likeCount ?? item.stats?.likes ?? 0;
-        const comments = item.commentCount ?? item.stats?.comments ?? 0;
-        const views = item.viewCount ?? item.stats?.views ?? 0;
-        const shares = item.shareCount ?? item.stats?.shares ?? 0;
-
-        return (
-            <View style={styles.statsContainer}>
-                <TouchableOpacity style={styles.statItem} onPress={handleLike}>
-                    <FEEDICONS.FireIcon width={20} height={20} fill={localIsLiked ? '#C51A1A' : undefined} stroke={localIsLiked ? '#C51A1A' : themeColor.text} />
-                    <Text style={[styles.statText, localIsLiked ? { color: '#C51A1A' } : {}]}>{localLikeCount}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.statItem} onPress={() => onCommentPress?.(item.id)}>
-                    <FEEDICONS.CommentIcon width={20} height={20} />
-                    <Text style={styles.statText}>{localCommentCount}</Text>
-                </TouchableOpacity>
-                <View style={styles.statItem}>
-                    <FEEDICONS.ViewIcon width={20} height={20} />
-                    <Text style={styles.statText}>{views}</Text>
-                </View>
-                <View style={styles.statItem}>
-                    <FEEDICONS.ShareIcon width={20} height={20} />
-                    <Text style={styles.statText}>{shares}</Text>
-                </View>
-            </View>
-        );
-    }, [item.stats, item.viewCount, item.shareCount, localIsLiked, localLikeCount, localCommentCount, styles, onCommentPress]);
+    const reportReasons = useMemo(() => Object.values(FlagReason), []);
 
     return (
         <View style={[styles.container, cardHeight ? { height: cardHeight } : {}]}>
             <View>
-                {renderHeader()}
-                {hasMedia ? (
-                    <View>
-                        {isExpanded ? (
-                            <View style={{ maxHeight: 40 }}>
-                                <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
-                                    <Text style={styles.content}>{contentText}</Text>
-                                    <TouchableOpacity onPress={() => setIsExpanded(false)}>
-                                        <Text style={styles.readMoreText}>Read Less</Text>
-                                    </TouchableOpacity>
-                                </ScrollView>
-                            </View>
-                        ) : (
-                            <View>
-                                <Text style={styles.content} numberOfLines={1}>
-                                    {contentText}
-                                </Text>
-                                {contentText.length > 40 && (
-                                    <TouchableOpacity onPress={() => setIsExpanded(true)}>
-                                        <Text style={styles.readMoreText}>Read More</Text>
-                                    </TouchableOpacity>
-                                )}
-                            </View>
-                        )}
-                    </View>
-                ) : (
-                    <Text style={styles.content}>{contentText}</Text>
-                )}
+                <PostHeader
+                    item={item}
+                    user={user}
+                    Icon={Icon}
+                    styles={styles}
+                    themeColor={themeColor}
+                    showReportButton={showReportButton}
+                    setShowReportButton={setShowReportButton}
+                    onReportPress={handleReportPress}
+                />
+                <PostContent
+                    contentText={contentText}
+                    styles={styles}
+                    isExpanded={isExpanded}
+                    setIsExpanded={setIsExpanded}
+                    hasMedia={hasMedia}
+                />
             </View>
 
-            {item.postType === 'POLL' && renderPoll()}
-
-            {item.postType !== 'POLL' && (item.mediaUrl || (item as any).image) && (
-                <View style={styles.imageContainer}>
-                    {item.mediaType === 'VIDEO' ? (
-                        <Video
-                            source={{ uri: item.mediaUrl || (item as any).image }}
-                            style={styles.postImage}
-                            resizeMode="cover"
-                            repeat
-                            muted
-                            playWhenInactive={false}
-                            ignoreSilentSwitch="obey"
-                        />
-                    ) : (
-                        <FastImage
-                            source={item.mediaUrl ? { uri: item.mediaUrl, priority: FastImage.priority.normal } : (item as any).image}
-                            style={styles.postImage}
-                            resizeMode="cover"
-                        />
-                    )}
-                </View>
-            )}
+            <PollView poll={item.poll} styles={styles} />
+            <MediaView item={item} styles={styles} />
 
             {((item.postType !== 'POLL' && !item.mediaUrl && !(item as any).image) || item.postType === 'POLL') && (
                 <BannerAdView style={{ flex: 1, height: 'auto' }} />
             )}
 
             <View style={{ marginTop: 'auto' }}>
-                {renderPostDetail()}
+                <PostStats
+                    localIsLiked={localIsLiked}
+                    localLikeCount={localLikeCount}
+                    localCommentCount={localCommentCount}
+                    views={stats.views}
+                    shares={stats.shares}
+                    styles={styles}
+                    themeColor={themeColor}
+                    onLike={handleLike}
+                    onCommentPress={handleCommentPress}
+                />
             </View>
+
+            <CustomBottomSheet
+                ref={bottomSheetRef}
+                title="Report Post"
+                snapPoints={['100%']}
+            >
+                <View style={styles.reportContainer}>
+                    <Text style={styles.reportTitle}>Why are you reporting this post?</Text>
+                    <Text style={styles.reportSubtitle}>
+                        Your report is anonymous. If someone is in immediate danger, call local emergency services.
+                    </Text>
+                    <View style={styles.reasonsContainer}>
+                        {reportReasons.map((reason) => (
+                            <TouchableOpacity
+                                key={reason}
+                                style={styles.reasonItem}
+                                onPress={() => handleFlagPost(reason)}
+                                activeOpacity={0.7}
+                            >
+                                <View style={styles.reasonContent}>
+                                    <FEEDICONS.DotIcon width={20} height={20} fill={themeColor.text} />
+                                    <Text style={styles.reasonText}>
+                                        {reason.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}
+                                    </Text>
+                                </View>
+                                <FEEDICONS.RightIcon width={20} height={20} fill={themeColor.lightBlack} />
+                            </TouchableOpacity>
+                        ))}
+                    </View>
+                </View>
+            </CustomBottomSheet>
         </View>
-    )
+    );
 });
 
 FeedPostComponent.displayName = 'FeedPostComponent';
@@ -272,7 +418,6 @@ const SNAP_INTERVAL = CARD_WIDTH;
 
 // Optimized FlatList configuration
 export const getFeedListProps = () => ({
-    // Snap to interval for smooth one-at-a-time scrolling
     snapToInterval: SNAP_INTERVAL,
     snapToAlignment: 'start' as const,
     decelerationRate: 'fast' as const,
@@ -281,12 +426,8 @@ export const getFeedListProps = () => ({
     updateCellsBatchingPeriod: 50,
     initialNumToRender: 3,
     windowSize: 5,
-
-    // Smooth scrolling
     showsHorizontalScrollIndicator: false,
-    pagingEnabled: false, // Use snapToInterval instead
-
-    // Optimize rendering
+    pagingEnabled: false,
     getItemLayout: (data: any, index: number) => ({
         length: SNAP_INTERVAL,
         offset: SNAP_INTERVAL * index,
@@ -294,14 +435,12 @@ export const getFeedListProps = () => ({
     }),
 });
 
-
 const createStyle = (themeColor: themeType) => StyleSheet.create({
     container: {
         width: CARD_WIDTH,
         borderRadius: 16,
         padding: 12,
         marginRight: CARD_MARGIN,
-
     },
     header: {
         flexDirection: 'row',
@@ -329,6 +468,7 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     },
     headerRight: {
         alignItems: 'flex-end',
+        flexDirection: 'row',
     },
     typeBadge: {
         flexDirection: 'row',
@@ -343,12 +483,6 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         color: themeColor.text,
         fontSize: 10,
         fontFamily: fontFamily.semifont,
-    },
-    addTag: {
-        color: themeColor.secondery,
-        fontSize: 12,
-        marginTop: 4,
-        fontWeight: 'bold',
     },
     content: {
         color: themeColor.text,
@@ -372,19 +506,6 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     postImage: {
         width: '100%',
         height: '100%',
-    },
-    memeOverlay: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        backgroundColor: 'rgba(0,0,0,0.4)',
-        padding: 10,
-    },
-    memeOverlayText: {
-        color: themeColor.text,
-        fontSize: 14,
-        fontFamily: fontFamily.normalfont,
     },
     pollContainer: {
         marginBottom: 12,
@@ -436,7 +557,6 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingTop: 12,
-
     },
     statItem: {
         flexDirection: 'row',
@@ -446,5 +566,62 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     statText: {
         color: themeColor.lightBlack,
         fontSize: 12,
+    },
+    reportButton: {
+        position: 'absolute',
+        top: 30,
+        right: 1,
+        width: 100,
+        backgroundColor: themeColor.primary,
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: themeColor.text,
+        zIndex: 1000,
+    },
+    reportText: {
+        color: themeColor.text,
+        fontSize: 14,
+        fontFamily: fontFamily.normalfont,
+    },
+    reportContainer: {
+        padding: 20,
+    },
+    reportTitle: {
+        fontSize: 18,
+        fontFamily: fontFamily.semifont,
+        color: themeColor.text,
+        marginBottom: 8,
+    },
+    reportSubtitle: {
+        fontSize: 13,
+        fontFamily: fontFamily.normalfont,
+        color: themeColor.lightBlack,
+        marginBottom: 24,
+        lineHeight: 18,
+    },
+    reasonsContainer: {
+        gap: 2,
+    },
+    reasonItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: 10,
+        paddingHorizontal: 12,
+        backgroundColor: themeColor.cardBg,
+        borderRadius: 12,
+        marginBottom: 8,
+    },
+    reasonContent: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+    },
+    reasonText: {
+        fontSize: 15,
+        fontFamily: fontFamily.normalfont,
+        color: themeColor.text,
     },
 });

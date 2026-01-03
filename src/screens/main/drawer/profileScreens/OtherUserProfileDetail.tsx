@@ -26,6 +26,7 @@ import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileF
 import { IMAGES } from '@/assets';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
+import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 
 const tabsArray = ['FEED'];
 const STICKY_HEADER_THRESHOLD = 260;
@@ -145,6 +146,19 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
             },
         },
     );
+
+    if (!userResponse || !postsResponse) {
+        return (
+            <SafeAreaWrapper
+                useSafeArea
+                style={styles.mainContainer}
+                statusBarColor={themeColor.primary}
+            >
+                <StackHeader title="Profile" titleColor={themeColor.text} />
+                <ProfileDetailSkeleton />
+            </SafeAreaWrapper>
+        );
+    }
 
     return (
         <SafeAreaWrapper

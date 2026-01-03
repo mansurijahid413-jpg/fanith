@@ -82,13 +82,10 @@ const FeedScreen = () => {
     const { recordView } = useFeedActions();
 
     const onViewableItemsChanged = React.useRef(({ viewableItems }: any) => {
-
-        console.log("viewableItems", viewableItems);
-
         if (viewableItems.length > 0) {
-            const visiblePostIds = viewableItems.map((item: any) => item.item.id);
-            if (visiblePostIds.length > 0) {
-                recordView(visiblePostIds[0]);
+            const firstItem = viewableItems[0].item;
+            if (firstItem && !firstItem.isViewedByUser) {
+                recordView(firstItem.id);
             }
         }
     }).current;

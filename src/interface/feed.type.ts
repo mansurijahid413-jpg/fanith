@@ -1,0 +1,8 @@
+export enum FlagReason {
+    SPAM = 'SPAM',
+    HATE_SPEECH = 'HATE_SPEECH',
+    HARASSMENT = 'HARASSMENT',
+    INAPPROPRIATE = 'INAPPROPRIATE',
+    VIOLENCE = 'VIOLENCE',
+    OTHER = 'OTHER',
+}

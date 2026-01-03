@@ -50,6 +50,7 @@ export const ENDPOINTS = {
     GET_COMMENTS: (postId: string) => `posts/${postId}/comments`,
     VIEW_POST: 'posts/views/record',
     GET_USER_POSTS: `posts/feed`,
+    FLAG_POST: (postId: string) => `posts/${postId}/flag`,
   },
   user: {
     GET_OTHER_USER_PROFILE: (userId: string) => `users/${userId}`,
