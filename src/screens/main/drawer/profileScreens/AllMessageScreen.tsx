@@ -1,107 +1,43 @@
-import { FlatList, StyleSheet, View } from 'react-native'
-import React, { useMemo } from 'react'
-import { themeType } from '@/interface/theme.type'
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
-import { RootState } from '@/store';
+import { useNavigation } from '@react-navigation/native';
+import moment from 'moment';
+
+import { IMAGES } from '@/assets';
+import { SearchIcon } from '@/assets/svg/MainSvg';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
-import { SearchIcon } from '@/assets/svg/MainSvg';
 import MessageItem from '@/components/layout/chatComponent/MessageItem';
-import { useNavigation } from '@react-navigation/native';
-import { IMAGES } from '@/assets';
+import { themeType } from '@/interface/theme.type';
 import { useGetAllConversationsQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
-
-// Static Data based on Screenshot
-const MESSAGES_DATA = [
-    {
-        id: '1',
-        name: 'Jacob Jones',
-        message: 'Get ready to rock and roll with us! We...',
-        time: '2:30 PM',
-        avatar: IMAGES.normalUser,
-        unreadCount: 1,
-    },
-    {
-        id: '2',
-        name: 'Robert Fox',
-        message: 'About what we spoke the other time ...',
-        time: '2:30 PM',
-        avatar: IMAGES.normalUser,
-        unreadCount: 1,
-    },
-    {
-        id: '3',
-        name: 'Guy Hawkins',
-        message: 'Just checking up on you',
-        time: '2:30 PM',
-        avatar: IMAGES.normalUser,
-        unreadCount: 3,
-    },
-    {
-        id: '4',
-        name: 'Leslie Alexander',
-        message: 'How are okay in doing this morning?',
-        time: '2:30 PM',
-        avatar: IMAGES.normalUser,
-        unreadCount: 1,
-    },
-    {
-        id: '5',
-        name: 'Jacob Jones',
-        message: 'Are you okay in this difficult times',
-        time: '2:30 PM',
-        avatar: IMAGES.normalUser,
-        isRead: true,
-    },
-    {
-        id: '6',
-        name: 'Albert Flores',
-        message: 'Hi',
-        time: '2:30 PM',
-        avatar: IMAGES.normalUser,
-        isRead: true,
-    },
-    {
-        id: '7',
-        name: 'Ronald Richards',
-        message: 'The Event was wonderful!',
-        time: 'Sat',
-        avatar: IMAGES.normalUser,
-    },
-    {
-        id: '8',
-        name: 'Darlene Robertson',
-        message: 'I just got employed into my dream job',
-        time: 'Sat',
-        avatar: IMAGES.normalUser,
-    },
-    {
-        id: '9',
-        name: 'Theresa Webb',
-        message: 'I am sad',
-        time: 'Sat',
-        avatar: IMAGES.normalUser,
-    },
-    {
-        id: '10',
-        name: 'Dianne Russell',
-        message: 'Reminder of our meeting has been sent to...',
-        time: 'Sat',
-        avatar: IMAGES.normalUser,
-    },
-];
+import { RootState } from '@/store';
 
 const AllMessageScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const navigation = useNavigation<any>();
-    const { data: conversations } = useGetAllConversationsQuery();
+    const { data: conversationsData, isLoading } = useGetAllConversationsQuery();
 
-    console.log('conversations', conversations);
-
+    const conversations = conversationsData?.data?.conversations || [];
 
     const handlePress = (item: any) => {
-        navigation.navigate('OneToOneChatScreen', { user: item });
+        // Pass the otherUser details and roomId to OneToOneChatScreen
+        navigation.navigate('OneToOneChatScreen', {
+            user: {
+                ...item.otherUser,
+                roomId: item.roomId
+            }
+        });
+    };
+
+    const renderEmpty = () => {
+        if (isLoading) return null;
+        return (
+            <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No conversations found</Text>
+            </View>
+        );
     };
 
     return (
@@ -112,21 +48,36 @@ const AllMessageScreen = () => {
             statusBarColor={themeColor.primary}
         >
             <StackHeader title='Message' titleColor={themeColor.text} RightIcon={<SearchIcon />} />
-            <FlatList
-                data={MESSAGES_DATA}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
-                    // Logic to handle "require" being resolved or use uri if provided in future
-                    // For now using the static require which might fail if file doesn't exist
-                    // Will swap to a safe object or vector icon in MessageItem if image fails to load?
-                    // actually let's pass a placeholder uri if local asset missing
-                    <MessageItem
-                        item={{ ...item, avatar: { uri: 'https://i.pravatar.cc/150?u=' + item.id } }}
-                        onPress={() => handlePress(item)}
-                    />
-                )}
-                contentContainerStyle={styles.listContent}
-            />
+            {isLoading ? (
+                <View style={styles.loaderContainer}>
+                    <ActivityIndicator size="large" color={themeColor.secondery} />
+                </View>
+            ) : (
+                <FlatList
+                    data={conversations}
+                    keyExtractor={(item) => item.id}
+                    ListEmptyComponent={renderEmpty}
+                    renderItem={({ item }) => {
+                        const otherUser = item.otherUser || {};
+                        const lastMsg = item.lastMessage || {};
+
+                        return (
+                            <MessageItem
+                                item={{
+                                    id: item.id,
+                                    name: otherUser.fullName || otherUser.username || 'User',
+                                    message: lastMsg.content || 'No messages yet',
+                                    time: lastMsg.createdAt ? moment(lastMsg.createdAt).fromNow() : '',
+                                    avatar: otherUser.profilePhoto ? { uri: otherUser.profilePhoto } : IMAGES.normalUser,
+                                    unreadCount: item.unreadCount,
+                                }}
+                                onPress={() => handlePress(item)}
+                            />
+                        )
+                    }}
+                    contentContainerStyle={styles.listContent}
+                />
+            )}
         </SafeAreaWrapper>
     )
 }
@@ -141,5 +92,22 @@ const createStyle = (themeColor: themeType) =>
         },
         listContent: {
             paddingBottom: 20,
+            flexGrow: 1,
+        },
+        loaderContainer: {
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        emptyContainer: {
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginTop: 100,
+        },
+        emptyText: {
+            color: themeColor.text,
+            fontSize: 16,
+            opacity: 0.6,
         }
     })

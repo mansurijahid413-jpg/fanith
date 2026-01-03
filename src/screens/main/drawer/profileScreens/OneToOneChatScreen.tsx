@@ -1,5 +1,5 @@
 import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { themeType } from '@/interface/theme.type'
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -9,46 +9,215 @@ import { navigateBack } from '@/utils/navigation.utils';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import ChatBubble from '@/components/layout/chatComponent/ChatBubble';
 import { IMAGES } from '@/assets';
-import MessageActionOverlay from '@/components/layout/chatComponent/MessageInlineActions';
 import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
-import { useGetConversationByIdQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
-
-// Static Data
-const CHAT_DATA = [
-    {
-        id: '1',
-        message: 'Good morning, thank you for having me. My name is Sarah and I have a background in marketing with a focus on digital strategies.',
-        time: '5:45 PM',
-        isMyMessage: false,
-    },
-    {
-        id: '2',
-        message: 'Good morning, thank you for having me. My name is Sarah and I have a background in marketing with a focus on digital strategies.',
-        time: '5:45 PM',
-        isMyMessage: true,
-        isRead: true,
-    },
-];
+import { useGetConversationByIdQuery, useGetDMMessagesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, startTyping, stopTyping, readAllMessages, onDMTyping, offDMEvent, onDMJoined, onReadConfirmed, onReadReceipt } from '@/service/socket/dmSocketService';
+import moment from 'moment';
 
 const OneToOneChatScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const route = useRoute<any>();
     const navigation = useNavigation();
     const { user } = route.params || {};
     const [message, setMessage] = useState('');
-    console.log("OneToOneChatScreen", user);
-    const [selectedMessage, setSelectedMessage] = useState<any>(null)
-    const [showActions, setShowActions] = useState(false)
+    const [messages, setMessages] = useState<any[]>([]);
     const [activeMessageId, setActiveMessageId] = useState<string | null>(null)
-    const { data: chatData, isLoading: chatLoading } = useGetConversationByIdQuery(
-        user?.id || '',
-    )
-    console.log(
-        "chatData--->", chatData
-    );
+    const [isTyping, setIsTyping] = useState(false);
+    const flatListRef = useRef<FlatList>(null);
 
+    // Get conversation details to get roomId
+    const { data: chatDetails } = useGetConversationByIdQuery(user?.id || '', {
+        skip: !user?.id
+    });
+
+    // Priority: roomId from navigation params, then from conversation API
+    const roomId = user?.roomId || chatDetails?.data?.roomId || '';
+
+    // Get old messages
+    const { data: oldMessagesData, isLoading: isMessagesLoading } = useGetDMMessagesQuery(roomId, {
+        skip: !roomId
+    });
+
+    // Initialize messages from API
+    useEffect(() => {
+        if (oldMessagesData?.data?.messages) {
+            setMessages(oldMessagesData.data.messages);
+        }
+    }, [oldMessagesData]);
+
+    // Socket Setup
+    useEffect(() => {
+        if (!roomId) return;
+
+        const setupSocket = async () => {
+            try {
+                await connectDMSocket();
+                joinDMRoom(roomId);
+                readAllMessages(roomId);
+
+                onDMJoined((data) => {
+                    console.log('Joined DM Room:', data);
+                });
+
+                onDMMessage((newMessage: any) => {
+                    console.log('New DM Message received:', newMessage);
+                    console.log("newMessage.roomId === roomId", newMessage.roomId === roomId);
+
+
+                    // Filter messages by current roomId
+                    if (newMessage.roomId === roomId) {
+                        setMessages((prev) => {
+                            // Prevent duplicates from optimistic updates
+                            const exists = prev.some(m =>
+                                (m.id === newMessage.id || m._id === newMessage.id) ||
+                                (m.id?.startsWith('temp-') && m.content === newMessage.content)
+                            );
+                            if (exists) {
+                                // Replace optimistic message with server message to get real ID and status
+                                return prev.map(m =>
+                                    (m.id?.startsWith('temp-') && m.content === newMessage.content) ? newMessage : m
+                                );
+                            }
+                            return [...prev, newMessage];
+                        });
+
+                        // Auto read when a new message is received and we are in the chat
+                        readAllMessages(roomId);
+                    }
+                });
+
+                onDMTyping((data: any) => {
+                    console.log('Typing event:', data);
+                    // Check if typing event is for this room and not from current user
+                    if (data.userId !== currentUser?.id) {
+                        setIsTyping(data.isTyping ?? (data.state === 'start' || !!data.userId));
+                    }
+                });
+
+                onReadConfirmed((data: any) => {
+                    console.log('data.roomId === roomIdll):', data.roomId === roomId);
+                    if (data.roomId === roomId) {
+                        setMessages((prev) =>
+                            prev.map((msg) => ({ ...msg, isRead: true }))
+                        );
+                    }
+                });
+
+                onReadReceipt((data: any) => {
+                    console.log('Read receipt (individual):', data);
+                    if (data.roomId === roomId) {
+                        setMessages((prev) =>
+                            prev.map((msg) =>
+                                (msg.id === data.messageId || msg._id === data.messageId)
+                                    ? { ...msg, isRead: true }
+                                    : msg
+                            )
+                        );
+                    }
+                });
+
+            } catch (error) {
+                console.error('Socket connection error:', error);
+            }
+        };
+
+        setupSocket();
+
+        return () => {
+            leaveDMRoom(roomId);
+            offDMEvent('dm:message');
+            offDMEvent('dm:typing');
+            offDMEvent('dm:joined');
+            offDMEvent('dm:read:all:confirmed');
+            offDMEvent('dm:read:receipt');
+        };
+    }, [roomId, currentUser?.id]);
+
+    const handleSendMessage = () => {
+        if (!message.trim()) return;
+
+        const receiverId = user?.id || user?.otherUser?.id;
+
+        // Optimistic message object
+        const optimisticMessage = {
+            id: `temp-${Date.now()}`,
+            roomId: roomId,
+            sender: {
+                id: currentUser?.id,
+                username: currentUser?.username,
+                profilePhoto: currentUser?.profilePhoto
+            },
+            content: message,
+            messageType: 'text',
+            isRead: false,
+            createdAt: new Date().toISOString()
+        };
+
+        // Push locally for instant feedback
+        setMessages((prev) => [...prev, optimisticMessage]);
+
+        sendDMMessage({
+            receiverId: receiverId,
+            content: message,
+            messageType: 'text'
+        });
+
+        setMessage('');
+        stopTyping(roomId);
+    };
+
+    const handleTextChange = (text: string) => {
+        setMessage(text);
+        if (text.length > 0) {
+            startTyping(roomId);
+        } else {
+            stopTyping(roomId);
+        }
+    };
+
+    const renderItem = ({ item, index }: { item: any, index: number }) => {
+        const isMyMessage = (item.sender?.id || item.senderId || item.userId) === currentUser?.id;
+        const prevMessage = index > 0 ? messages[index - 1] : null;
+        const showDate = !prevMessage || moment(item.createdAt).format('YYYY-MM-DD') !== moment(prevMessage.createdAt).format('YYYY-MM-DD');
+
+        return (
+            <View>
+                {showDate && (
+                    <Text style={styles.dateSeparator}>{moment(item.createdAt).format('MMMM DD, YYYY')}</Text>
+                )}
+                <ChatBubble
+                    message={item.content || item.message}
+                    time={moment(item.createdAt).format('hh:mm A')}
+                    isMyMessage={isMyMessage}
+                    isRead={item.isRead}
+                    onLongPress={() => {
+                        setActiveMessageId(item.id || item._id)
+                    }}
+                />
+                {activeMessageId === (item.id || item._id) && (
+                    <MessageInlineActions
+                        isMyMessage={isMyMessage}
+                        themeColor={themeColor}
+                        onReact={(emoji) => {
+                            console.log('React:', emoji, item)
+                            setActiveMessageId(null)
+                        }}
+                        onReply={() => {
+                            console.log('Reply:', item)
+                            setActiveMessageId(null)
+                        }}
+                        onDelete={() => {
+                            console.log('Delete:', item)
+                            setActiveMessageId(null)
+                        }}
+                    />
+                )}
+            </View>
+        );
+    };
 
     return (
         <SafeAreaWrapper
@@ -63,7 +232,10 @@ const OneToOneChatScreen = () => {
                         <BackArrow fill="#FFF" />
                     </TouchableOpacity>
                     <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
-                    <Text style={styles.headerTitle}>{user?.fullName || 'Jacob Jones'}</Text>
+                    <View>
+                        <Text style={styles.headerTitle}>{user?.fullName || user?.name || 'User'}</Text>
+                        {isTyping && <Text style={styles.typingText}>typing...</Text>}
+                    </View>
                 </View>
                 <TouchableOpacity style={styles.menuButton}>
                     <FEEDICONS.ThreeDotIcon />
@@ -80,73 +252,33 @@ const OneToOneChatScreen = () => {
                     onPress={() => setActiveMessageId(null)}
                 >
                     <FlatList
-                        data={CHAT_DATA}
-                        keyExtractor={(item) => item.id}
-                        style={{}}
-                        renderItem={({ item }) => (
-                            // Date separator logic can be added here (e.g. check if date changed from prev msg)
-                            // For now hardcoding "November 11" wrapper if it's the first message?
-                            // Ideally we want a separate component for date separator or handle it in renderItem
-                            <View>
-                                {item.id === '1' && (
-                                    <Text style={styles.dateSeparator}>November 11</Text>
-                                )}
-                                <ChatBubble
-                                    message={item.message}
-                                    time={item.time}
-                                    isMyMessage={item.isMyMessage}
-                                    isRead={item.isRead}
-                                    onLongPress={() => {
-                                        setActiveMessageId(item.id)
-                                    }}
-                                />
-                                {activeMessageId === item.id && (
-                                    <MessageInlineActions
-                                        isMyMessage={item.isMyMessage}
-                                        themeColor={themeColor}
-                                        onReact={(emoji) => {
-                                            console.log('React:', emoji, item)
-                                            setActiveMessageId(null)
-                                        }}
-                                        onReply={() => {
-                                            console.log('Reply:', item)
-                                            setActiveMessageId(null)
-                                        }}
-                                        onDelete={() => {
-                                            console.log('Delete:', item)
-                                            setActiveMessageId(null)
-                                        }}
-                                    />
-                                )}
-
-                            </View>
-                        )}
+                        ref={flatListRef}
+                        data={messages}
+                        keyExtractor={(item, index) => item.id || item._id || index.toString()}
+                        renderItem={renderItem}
                         contentContainerStyle={styles.chatContent}
+                        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
+                        onLayout={() => flatListRef.current?.scrollToEnd({ animated: true })}
                     />
                 </Pressable>
 
                 {/* Input Area */}
                 <View style={styles.inputContainer}>
                     <TouchableOpacity style={styles.iconButton}>
-                        {/* Smiley Icon Placeholder */}
-                        {/* <View style={styles.smileyPlaceholder}>
-                            <Text style={styles.smileyText}>☺</Text>
-                        </View> */}
                     </TouchableOpacity>
                     <TextInput
                         style={styles.input}
                         placeholder="Type your message"
                         placeholderTextColor={themeColor.lightBlack}
                         value={message}
-                        onChangeText={setMessage}
+                        onChangeText={handleTextChange}
+                        onSubmitEditing={handleSendMessage}
                     />
-                    {/* <TouchableOpacity style={styles.iconButton}>
-                        <Text style={styles.attachText}>📎</Text>
-                    </TouchableOpacity> */}
+                    <TouchableOpacity onPress={handleSendMessage} style={styles.iconButton}>
+                        <Text style={styles.sendButtonText}>Send</Text>
+                    </TouchableOpacity>
                 </View>
             </KeyboardAvoidingView>
-
-
         </SafeAreaWrapper>
     )
 }
@@ -157,10 +289,10 @@ const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         mainContainer: {
             flex: 1,
-            backgroundColor: themeColor.primary, // Black background as per screenshot
+            backgroundColor: themeColor.primary,
         },
         header: {
-            backgroundColor: themeColor.secondery, // Red header
+            backgroundColor: themeColor.secondery,
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -188,25 +320,21 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 18,
             fontWeight: 'bold',
         },
+        typingText: {
+            color: '#FFF',
+            fontSize: 10,
+            opacity: 0.8,
+        },
         menuButton: {
             padding: 5,
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            height: 18,
-        },
-        dot: {
-            width: 4,
-            height: 4,
-            borderRadius: 2,
-            backgroundColor: '#FFF',
         },
         keyboardAvoidingView: {
             flex: 1,
         },
         chatContent: {
             flexGrow: 1,
-            justifyContent: 'flex-end'
-
+            justifyContent: 'flex-end',
+            paddingBottom: 20,
         },
         dateSeparator: {
             textAlign: 'center',
@@ -227,13 +355,6 @@ const createStyle = (themeColor: themeType) =>
         iconButton: {
             padding: 8,
         },
-        smileyPlaceholder: {
-            // Placeholder styles
-        },
-        smileyText: {
-            color: '#FFF',
-            fontSize: 20,
-        },
         input: {
             flex: 1,
             color: '#FFF',
@@ -241,9 +362,8 @@ const createStyle = (themeColor: themeType) =>
             paddingHorizontal: 10,
             height: 40,
         },
-        attachText: {
-            color: '#FFF',
-            fontSize: 20,
-            transform: [{ rotate: '45deg' }]
+        sendButtonText: {
+            color: themeColor.secondery,
+            fontWeight: 'bold',
         }
     })

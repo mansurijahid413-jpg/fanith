@@ -73,6 +73,12 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getDMMessages: builder.query<any, string>({
+            query: (roomId) => ({
+                url: ENDPOINTS.chat.GET_DM_MESSAGES(roomId),
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -87,5 +93,6 @@ export const {
     useRejectFollowRequestMutation,
     useCancelFollowRequestMutation,
     useGetAllConversationsQuery,
-    useGetConversationByIdQuery
+    useGetConversationByIdQuery,
+    useGetDMMessagesQuery
 } = userEndpoints;

@@ -65,6 +65,7 @@ export const ENDPOINTS = {
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',
     GET_CONVERSATION_BY_ID: (conversationId: string) => `dm/conversations/${conversationId}`,
+    GET_DM_MESSAGES: (roomId: string) => `dm/messages/${roomId}`,
   }
 };
 
