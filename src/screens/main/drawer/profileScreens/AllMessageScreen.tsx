@@ -9,6 +9,7 @@ import { SearchIcon } from '@/assets/svg/MainSvg';
 import MessageItem from '@/components/layout/chatComponent/MessageItem';
 import { useNavigation } from '@react-navigation/native';
 import { IMAGES } from '@/assets';
+import { useGetAllConversationsQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 // Static Data based on Screenshot
 const MESSAGES_DATA = [
@@ -17,7 +18,7 @@ const MESSAGES_DATA = [
         name: 'Jacob Jones',
         message: 'Get ready to rock and roll with us! We...',
         time: '2:30 PM',
-        avatar: IMAGES.normalUser, // Placeholder, need to check if exists or use uri
+        avatar: IMAGES.normalUser,
         unreadCount: 1,
     },
     {
@@ -94,6 +95,10 @@ const AllMessageScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const navigation = useNavigation<any>();
+    const { data: conversations } = useGetAllConversationsQuery();
+
+    console.log('conversations', conversations);
+
 
     const handlePress = (item: any) => {
         navigation.navigate('OneToOneChatScreen', { user: item });

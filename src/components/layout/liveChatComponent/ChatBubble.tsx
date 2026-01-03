@@ -250,6 +250,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                             style={[
                                 styles.bubble,
                                 isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                                {
+                                    // paddingVertical: 5,
+                                    // paddingHorizontal: 10
+                                }
                             ]}
                         >
                             {message.replyTo && (message as any).type !== 'poll' && (

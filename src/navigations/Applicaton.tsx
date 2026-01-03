@@ -31,7 +31,8 @@ export default function Application() {
 
   const shouldFetchUser = (!user || !user.id) && !isGuest;
   const { data, isLoading: isLoadingUser } = useGetUserQuery(
-    shouldFetchUser ? {} : skipToken
+    // shouldFetchUser ? {} : skipToken
+    {}
   );
   const navigationHandledRef = useRef(false);
   const lastOnboardingStepRef = useRef<number | undefined>(user?.onboardingStep);

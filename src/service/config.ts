@@ -61,6 +61,10 @@ export const ENDPOINTS = {
     GET_FOLLOWERS: (userId: string) => `follow/${userId}/followers`,
     GET_FOLLOWING: (userId: string) => `follow/${userId}/following`,
     GET_FOLLOW_REQUESTS: 'follow/requests/pending',
+  },
+  chat: {
+    GET_ALL_CONVERSATIONS: 'dm/conversations',
+    GET_CONVERSATION_BY_ID: (conversationId: string) => `dm/conversations/${conversationId}`,
   }
 };
 

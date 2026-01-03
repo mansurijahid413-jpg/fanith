@@ -15,6 +15,7 @@ import { FollowIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import CustomButton from '../buttons/CustomButton';
 import { IMAGES } from '@/assets';
+import { navigate } from '@/utils/navigation.utils';
 
 const { width } = Dimensions.get('window');
 
@@ -92,7 +93,7 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                         {userData?.id !== undefined && ( // Show message button if it's not the current user and profile is public or followed
                             <CustomButton
                                 title="Message"
-                                onPress={() => { }}
+                                onPress={() => { navigate('OneToOneChatScreen', { user: userData }) }}
                                 mainStyle={styles.messageButton}
                                 textStyle={styles.messageButtonText}
                             />

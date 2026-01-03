@@ -11,6 +11,8 @@ import ChatBubble from '@/components/layout/chatComponent/ChatBubble';
 import { IMAGES } from '@/assets';
 import MessageActionOverlay from '@/components/layout/chatComponent/MessageInlineActions';
 import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
+import { useGetConversationByIdQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 // Static Data
 const CHAT_DATA = [
@@ -36,11 +38,17 @@ const OneToOneChatScreen = () => {
     const navigation = useNavigation();
     const { user } = route.params || {};
     const [message, setMessage] = useState('');
-
-
+    console.log("OneToOneChatScreen", user);
     const [selectedMessage, setSelectedMessage] = useState<any>(null)
     const [showActions, setShowActions] = useState(false)
     const [activeMessageId, setActiveMessageId] = useState<string | null>(null)
+    const { data: chatData, isLoading: chatLoading } = useGetConversationByIdQuery(
+        user?.id || '',
+    )
+    console.log(
+        "chatData--->", chatData
+    );
+
 
     return (
         <SafeAreaWrapper
@@ -54,13 +62,11 @@ const OneToOneChatScreen = () => {
                     <TouchableOpacity onPress={() => navigateBack()} style={styles.backButton}>
                         <BackArrow fill="#FFF" />
                     </TouchableOpacity>
-                    <Image source={user?.avatar || IMAGES.normalUser} style={styles.avatar} />
-                    <Text style={styles.headerTitle}>{user?.name || 'Jacob Jones'}</Text>
+                    <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
+                    <Text style={styles.headerTitle}>{user?.fullName || 'Jacob Jones'}</Text>
                 </View>
                 <TouchableOpacity style={styles.menuButton}>
-                    <View style={styles.dot} />
-                    <View style={styles.dot} />
-                    <View style={styles.dot} />
+                    <FEEDICONS.ThreeDotIcon />
                 </TouchableOpacity>
             </View>
 
@@ -134,10 +140,9 @@ const OneToOneChatScreen = () => {
                         value={message}
                         onChangeText={setMessage}
                     />
-                    <TouchableOpacity style={styles.iconButton}>
-                        {/* Attach Icon Placeholder (Paperclip) */}
+                    {/* <TouchableOpacity style={styles.iconButton}>
                         <Text style={styles.attachText}>📎</Text>
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                 </View>
             </KeyboardAvoidingView>
 

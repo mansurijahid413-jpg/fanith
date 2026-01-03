@@ -61,6 +61,18 @@ export const userEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
         }),
+        getAllConversations: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.chat.GET_ALL_CONVERSATIONS,
+                method: 'GET',
+            }),
+        }),
+        getConversationById: builder.query<any, string>({
+            query: (conversationId) => ({
+                url: ENDPOINTS.chat.GET_CONVERSATION_BY_ID(conversationId),
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -73,5 +85,7 @@ export const {
     useGetFollowRequestsQuery,
     useAcceptFollowRequestMutation,
     useRejectFollowRequestMutation,
-    useCancelFollowRequestMutation
+    useCancelFollowRequestMutation,
+    useGetAllConversationsQuery,
+    useGetConversationByIdQuery
 } = userEndpoints;
