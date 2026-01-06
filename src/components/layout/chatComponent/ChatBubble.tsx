@@ -10,6 +10,16 @@ type ChatBubbleProps = {
     isMyMessage: boolean
     isRead?: boolean
     onLongPress?: () => void
+    reactions?: any[]
+    onReactionPress?: (reaction: any) => void
+}
+
+const EMOJI_MAP: { [key: string]: string } = {
+    like: '👍',
+    love: '❤️',
+    laugh: '😂',
+    wow: '😮',
+    sad: '😢',
 }
 
 const ChatBubble = ({
@@ -18,6 +28,8 @@ const ChatBubble = ({
     isMyMessage,
     isRead,
     onLongPress,
+    reactions,
+    onReactionPress,
 }: ChatBubbleProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager)
     const styles = useMemo(
@@ -32,6 +44,18 @@ const ChatBubble = ({
                     <Text style={styles.messageText}>{message}</Text>
                 </View>
             </Pressable>
+
+            {reactions && reactions.length > 0 && (
+                <View style={styles.reactionContainer}>
+                    {reactions.map((r, index) => (
+                        <Pressable key={index} onPress={() => onReactionPress?.(r)}>
+                            <Text style={styles.reactionEmoji}>
+                                {EMOJI_MAP[r.emoji] || r.emoji}
+                            </Text>
+                        </Pressable>
+                    ))}
+                </View>
+            )}
 
             <View style={styles.footer}>
                 <Text style={styles.time}>{time}</Text>
@@ -83,5 +107,21 @@ const createStyle = (themeColor: themeType, isMyMessage: boolean) =>
             fontSize: 10,
             color: themeColor.secondery,
             marginLeft: 4,
+        },
+        reactionContainer: {
+            flexDirection: 'row',
+            backgroundColor: '#333',
+            borderRadius: 12,
+            paddingHorizontal: 6,
+            paddingVertical: 2,
+            alignSelf: isMyMessage ? 'flex-end' : 'flex-start',
+            marginTop: -8,
+            marginBottom: 2,
+            borderWidth: 1,
+            borderColor: '#555',
+            zIndex: 1,
+        },
+        reactionEmoji: {
+            fontSize: 12,
         },
     })

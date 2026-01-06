@@ -18,8 +18,13 @@ export const uploadFileToS3 = async ({ file, getPresignedUrl }: S3UploadParams) 
             originalName: file.name,
         });
 
+        console.log("presignedResponse", presignedResponse);
+
         const uploadUrl = presignedResponse?.data?.uploadUrl;
         if (!uploadUrl) throw new Error('No upload URL');
+
+        console.log("uploadUrl", uploadUrl);
+
 
         // 2. Upload using XMLHttpRequest (ANDROID SAFE)
         await new Promise<void>((resolve, reject) => {

@@ -28,7 +28,7 @@ const SetPasswordScreen = ({
   const dispatch = useDispatch();
   const { user } = useSelector((state: RootState) => state.AuthManager);
 
-  console.log("user----->", user);
+  console.log("isForgot----->", isForgot);
 
 
 
@@ -102,8 +102,8 @@ const SetPasswordScreen = ({
 
   return (
     <AuthWrapper
-      title="Create Password"
-      subtitle="Choose a strong password for your account."
+      title={isForgot ? "Reset Password" : "Create Password"}
+      subtitle={isForgot ? "Choose a strong password for your account." : "Choose a strong password for your account."}
       onBack={() => navigation.goBack()}
     >
       <KeyboardAwareScrollView

@@ -12,7 +12,7 @@ import { IMAGES } from '@/assets';
 import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import { useGetConversationByIdQuery, useGetDMMessagesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
-import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, startTyping, stopTyping, readAllMessages, onDMTyping, offDMEvent, onDMJoined, onReadConfirmed, onReadReceipt } from '@/service/socket/dmSocketService';
+import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, startTyping, stopTyping, readAllMessages, onDMTyping, offDMEvent, onDMJoined, onReadConfirmed, onReadReceipt, reactToDM, unreactToDM, onDMReactionUpdated } from '@/service/socket/dmSocketService';
 import moment from 'moment';
 
 const OneToOneChatScreen = () => {
@@ -62,51 +62,47 @@ const OneToOneChatScreen = () => {
                     console.log('Joined DM Room:', data);
                 });
 
-                onDMMessage((newMessage: any) => {
+                const handleMessage = (newMessage: any) => {
                     console.log('New DM Message received:', newMessage);
-                    console.log("newMessage.roomId === roomId", newMessage.roomId === roomId);
 
-
-                    // Filter messages by current roomId
                     if (newMessage.roomId === roomId) {
                         setMessages((prev) => {
-                            // Prevent duplicates from optimistic updates
-                            const exists = prev.some(m =>
+                            const existsIndex = prev.findIndex(m =>
                                 (m.id === newMessage.id || m._id === newMessage.id) ||
                                 (m.id?.startsWith('temp-') && m.content === newMessage.content)
                             );
-                            if (exists) {
-                                // Replace optimistic message with server message to get real ID and status
-                                return prev.map(m =>
-                                    (m.id?.startsWith('temp-') && m.content === newMessage.content) ? newMessage : m
-                                );
+
+                            if (existsIndex !== -1) {
+                                const newMsgs = [...prev];
+                                newMsgs[existsIndex] = newMessage;
+                                return newMsgs;
                             }
                             return [...prev, newMessage];
                         });
 
-                        // Auto read when a new message is received and we are in the chat
-                        readAllMessages(roomId);
+                        // If message is from other user, mark as read
+                        if (newMessage.senderId !== currentUser?.id && newMessage.sender?.id !== currentUser?.id) {
+                            readAllMessages(roomId);
+                        }
                     }
-                });
+                };
 
-                onDMTyping((data: any) => {
-                    console.log('Typing event:', data);
-                    // Check if typing event is for this room and not from current user
+                const handleTyping = (data: any) => {
                     if (data.userId !== currentUser?.id) {
                         setIsTyping(data.isTyping ?? (data.state === 'start' || !!data.userId));
                     }
-                });
+                };
 
-                onReadConfirmed((data: any) => {
-                    console.log('data.roomId === roomIdll):', data.roomId === roomId);
+                const handleReadConfirmed = (data: any) => {
+                    console.log('Read confirmed (all):', data);
                     if (data.roomId === roomId) {
                         setMessages((prev) =>
                             prev.map((msg) => ({ ...msg, isRead: true }))
                         );
                     }
-                });
+                };
 
-                onReadReceipt((data: any) => {
+                const handleReadReceipt = (data: any) => {
                     console.log('Read receipt (individual):', data);
                     if (data.roomId === roomId) {
                         setMessages((prev) =>
@@ -117,22 +113,42 @@ const OneToOneChatScreen = () => {
                             )
                         );
                     }
-                });
+                };
 
+                const handleReactionUpdated = (data: any) => {
+                    console.log('Reaction updated:', data);
+                    setMessages((prev) =>
+                        prev.map((msg) =>
+                            (msg.id === data.messageId || msg._id === data.messageId)
+                                ? { ...msg, reactions: data.reactions }
+                                : msg
+                        )
+                    );
+                };
+
+                onDMMessage(handleMessage);
+                onDMTyping(handleTyping);
+                onReadConfirmed(handleReadConfirmed);
+                onReadReceipt(handleReadReceipt);
+                onDMReactionUpdated(handleReactionUpdated);
+
+                return () => {
+                    offDMEvent('dm:message', handleMessage);
+                    offDMEvent('dm:typing', handleTyping);
+                    offDMEvent('dm:read:all:confirmed', handleReadConfirmed);
+                    offDMEvent('dm:read:receipt', handleReadReceipt);
+                    offDMEvent('dm:reaction:updated', handleReactionUpdated);
+                };
             } catch (error) {
                 console.error('Socket connection error:', error);
             }
         };
 
-        setupSocket();
+        const cleanup = setupSocket();
 
         return () => {
             leaveDMRoom(roomId);
-            offDMEvent('dm:message');
-            offDMEvent('dm:typing');
-            offDMEvent('dm:joined');
-            offDMEvent('dm:read:all:confirmed');
-            offDMEvent('dm:read:receipt');
+            cleanup.then(cleanFn => cleanFn && cleanFn());
         };
     }, [roomId, currentUser?.id]);
 
@@ -193,6 +209,13 @@ const OneToOneChatScreen = () => {
                     time={moment(item.createdAt).format('hh:mm A')}
                     isMyMessage={isMyMessage}
                     isRead={item.isRead}
+                    reactions={item.reactions}
+                    onReactionPress={(r) => {
+                        const reactionUserId = r.userId || r.senderId || r.sender?.id;
+                        if (reactionUserId === currentUser?.id) {
+                            unreactToDM({ messageId: item.id || item._id });
+                        }
+                    }}
                     onLongPress={() => {
                         setActiveMessageId(item.id || item._id)
                     }}
@@ -203,6 +226,13 @@ const OneToOneChatScreen = () => {
                         themeColor={themeColor}
                         onReact={(emoji) => {
                             console.log('React:', emoji, item)
+                            const myReaction = item.reactions?.find((r: any) => (r.userId || r.senderId) === currentUser?.id);
+
+                            if (myReaction && myReaction.emoji === emoji) {
+                                unreactToDM({ messageId: item.id || item._id });
+                            } else {
+                                reactToDM({ messageId: item.id || item._id, emoji });
+                            }
                             setActiveMessageId(null)
                         }}
                         onReply={() => {
@@ -218,6 +248,9 @@ const OneToOneChatScreen = () => {
             </View>
         );
     };
+
+    console.log("messages", messages);
+
 
     return (
         <SafeAreaWrapper
@@ -245,6 +278,8 @@ const OneToOneChatScreen = () => {
             {/* Chat Area */}
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
+                // keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 30}
+
                 style={styles.keyboardAvoidingView}
             >
                 <Pressable
@@ -272,6 +307,7 @@ const OneToOneChatScreen = () => {
                         placeholderTextColor={themeColor.lightBlack}
                         value={message}
                         onChangeText={handleTextChange}
+                        multiline
                         onSubmitEditing={handleSendMessage}
                     />
                     <TouchableOpacity onPress={handleSendMessage} style={styles.iconButton}>

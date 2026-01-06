@@ -99,7 +99,7 @@ const FeedScreen = () => {
         commentSheetRef.current?.expand();
     };
 
-    console.log("feedDataApidd-------->", feedDataApi);
+    console.log("feedDataApidd------->", feedDataApi);
 
     return (
         <SafeAreaWrapper

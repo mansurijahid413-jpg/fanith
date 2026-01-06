@@ -10,7 +10,13 @@ type Props = {
     onDelete: () => void
 }
 
-const reactions = ['😀', '😂', '😮', '😢', '😡', '❤️']
+const reactionList = [
+    { name: 'like', emoji: '👍' },
+    { name: 'love', emoji: '❤️' },
+    { name: 'laugh', emoji: '😂' },
+    { name: 'wow', emoji: '😮' },
+    { name: 'sad', emoji: '😢' },
+]
 
 const MessageInlineActions = ({
     isMyMessage,
@@ -28,13 +34,13 @@ const MessageInlineActions = ({
         >
             {/* Reactions */}
             <View style={styles.reactionRow}>
-                {reactions.map((emoji) => (
+                {reactionList.map((item) => (
                     <Pressable
-                        key={emoji}
-                        onPress={() => onReact(emoji)}
+                        key={item.name}
+                        onPress={() => onReact(item.name)}
                         style={styles.reaction}
                     >
-                        <Text style={styles.reactionText}>{emoji}</Text>
+                        <Text style={styles.reactionText}>{item.emoji}</Text>
                     </Pressable>
                 ))}
             </View>

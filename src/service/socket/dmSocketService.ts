@@ -23,6 +23,14 @@ export interface TypingStatus {
     isTyping: boolean;
 }
 
+export enum ReactionEmoji {
+    LIKE = 'like',
+    LOVE = 'love',
+    LAUGH = 'laugh',
+    WOW = 'wow',
+    SAD = 'sad',
+}
+
 /* ===================== STATE ===================== */
 
 let socket: Socket | null = null;
@@ -143,6 +151,18 @@ export const readAllMessages = (roomId: string) => {
     socket.emit('dm:read:all', { roomId });
 };
 
+export const reactToDM = (payload: { messageId: string; emoji: string }) => {
+    if (!socket?.connected) return;
+    console.log('📤 Reacting to DM:', payload);
+    socket.emit('dm:react', payload);
+};
+
+export const unreactToDM = (payload: { messageId: string }) => {
+    if (!socket?.connected) return;
+    console.log('📤 Unreacting to DM:', payload);
+    socket.emit('dm:unreact', payload);
+};
+
 /* ===================== LISTENERS ===================== */
 
 export const onDMJoined = (cb: (data: any) => void) => {
@@ -167,6 +187,10 @@ export const onReadConfirmed = (cb: (data: any) => void) => {
 
 export const onReadReceipt = (cb: (data: any) => void) => {
     socket?.on('dm:read:receipt', cb);
+};
+
+export const onDMReactionUpdated = (cb: (data: any) => void) => {
+    socket?.on('dm:reaction:updated', cb);
 };
 
 export const onDMError = (cb: (data: any) => void) => {
