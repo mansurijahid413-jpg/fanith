@@ -110,14 +110,14 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
 
     return (
         <AuthWrapper
-            title="Choose your Team !"
+            title="Support Your Tribe"
             subtitle=""
             onBack={() => navigation.goBack()}
             showBack={true}
             showSkip
             onSkip={async () => {
-            const res =    await skipStep({ step: 1 })
-            console.log("res------>", res);
+                const res = await skipStep({ step: 1 })
+                console.log("res------>", res);
                 navigateAndSimpleReset('MainStack')
             }}
         >

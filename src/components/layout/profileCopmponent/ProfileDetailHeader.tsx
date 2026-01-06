@@ -2,6 +2,7 @@ import {
   Dimensions,
   Image,
   ImageBackground,
+  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,6 +16,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import CustomButton from '@/components/buttons/CustomButton';
 import { EditArrowIcon } from '@/assets/svg/MainSvg';
 import { navigate } from '@/utils/navigation.utils';
+import { SettingIcon } from '@/assets/svg/DrawerIcon';
 
 const { width } = Dimensions.get('window');
 
@@ -32,6 +34,14 @@ const ProfileDetailHeader = ({ item, onStatsPress }: { item?: any, onStatsPress?
         style={styles.bannerImage}
         resizeMode="cover"
       />
+      <Pressable onPress={() => navigate('SettingScreen')} style={styles.settingIconContainer}>
+        <SettingIcon
+          fill={themeColor.text}
+          width={24}
+          height={24}
+          stroke={themeColor.text}
+        />
+      </Pressable>
 
       {/* Profile Section */}
       <View style={styles.profileSection}>
@@ -79,7 +89,7 @@ const ProfileDetailHeader = ({ item, onStatsPress }: { item?: any, onStatsPress?
           </View>
 
           <CustomButton
-            title="Message"
+            title="Chat"
             mainStyle={styles.messageButton}
             textStyle={styles.messageButtonText}
             onPress={() => { navigate('AllMessageScreen') }}
@@ -192,5 +202,10 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.backgroundColor2,
       justifyContent: 'center',
       alignItems: 'center',
+    },
+    settingIconContainer: {
+      position: 'absolute',
+      top: 15,
+      right: 15,
     },
   });

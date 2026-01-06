@@ -180,7 +180,7 @@ const ProfileDetailScreen = ({
       style={styles.mainContainer}
       statusBarColor={themeColor.primary}
     >
-      <StackHeader
+      {/* <StackHeader
         title="My Profile"
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
@@ -195,7 +195,7 @@ const ProfileDetailScreen = ({
         onRightIconPress={() => {
           navigation.navigate('SettingScreen');
         }}
-      />
+      /> */}
 
       {/* Sticky Header */}
       {showStickyHeader && (
@@ -256,7 +256,7 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
     mainContainer: {
       flex: 1,
       backgroundColor: themeColor.primary,
-      rowGap: 10,
+      // rowGap: 10,
     },
     container: {
       flex: 1,

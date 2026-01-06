@@ -97,7 +97,7 @@ export default function CustomTabBar({ state, navigation }: any) {
     },
     {
       name: 'FanithScreen',
-      label: 'Fanith',
+      label: 'F Points',
       Icon: FanithIcon,
       activeIcon: FanithActiveIcon,
     },

@@ -14,7 +14,7 @@ const FanTribeLeaderBoardComponent = () => {
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.title}>IPL Fan Tribe Leaderboard</Text>
+        <Text style={styles.title}>Fan Tribe Leaderboard</Text>
       </View>
 
       <FlatList

@@ -12,7 +12,7 @@ import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matc
 
 import TeamPediaSkeleton from '@/components/skelotens/TeamPediaSkeleton';
 
-const tabsArray = ['IPL', 'FANTRIBE'];
+const tabsArray = ['IPL', 'Tribe Leaderboard'];
 
 const TeamPediaScreen = () => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -32,7 +32,7 @@ const TeamPediaScreen = () => {
       statusBarColor={themeColor.primary}
     >
       <StackHeader
-        title="Team Pedia"
+        title="Tribe Pedia"
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
       />

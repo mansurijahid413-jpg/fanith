@@ -17,8 +17,8 @@ const PlayerPediaList = () => {
   return (
     <View style={styles.main}>
       <View style={styles.headerContainer}>
-        <Text style={styles.title}>Choose your Player</Text>
-        <SearchIcon width={24} height={24} fill={themeColor.text} />
+        {/* <Text style={styles.title}>Choose your Player</Text> */}
+        {/* <SearchIcon width={24} height={24} fill={themeColor.text} /> */}
       </View>
       <FlatList
         data={playerPediaBoardData}

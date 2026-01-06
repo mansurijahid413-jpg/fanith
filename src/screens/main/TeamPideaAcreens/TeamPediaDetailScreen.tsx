@@ -25,7 +25,7 @@ import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { teamDetailData } from '@/utils/content.utils';
 
-const tabsArray = ['PROFILE', 'FEED', 'STATS'];
+const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const STICKY_HEADER_THRESHOLD = 260;
 
 /* ---------------- Sticky Header ---------------- */

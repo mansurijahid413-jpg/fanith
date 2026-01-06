@@ -35,8 +35,10 @@ const FeedScreen = () => {
     const route = useRoute<any>();
     const { initialPost } = route.params || {};
 
+    const [beforeId, setBeforeId] = useState<string | undefined>(undefined);
     const { data: feedDataApi, isLoading, isFetching, refetch } = useGetFeedQuery({
-        postType: selectedPostType
+        postType: selectedPostType,
+        beforeId
     });
 
     const mergedFeedData = useMemo(() => {
@@ -53,11 +55,13 @@ const FeedScreen = () => {
 
     const onRefresh = React.useCallback(async () => {
         setIsRefreshing(true);
+        setBeforeId(undefined);
         await refetch();
         setIsRefreshing(false);
     }, [refetch]);
 
     const handleCategoryChange = (category: { id: string; label: string }) => {
+        setBeforeId(undefined); // Reset pagination on category change
         if (category.label === 'All') {
             setSelectedPostType(undefined);
         } else if (category.label === 'Memes') {
@@ -67,6 +71,16 @@ const FeedScreen = () => {
         } else {
             // Handle other categories if necessary
             setSelectedPostType(undefined);
+        }
+    };
+
+    const loadMore = () => {
+        if (!isFetching && feedDataApi?.meta?.hasNext) {
+            const lastItem = mergedFeedData[mergedFeedData.length - 1];
+            if (lastItem?.id) {
+                console.log("Loading more data with beforeId:", lastItem.id);
+                setBeforeId(lastItem.id);
+            }
         }
     };
 
@@ -112,7 +126,7 @@ const FeedScreen = () => {
                 onSearchPress={() => console.log('Search pressed')}
                 onNotificationPress={() => console.log('Notification pressed')}
                 showLeft={false}
-                title="My Feed"
+                title="My Fanboard"
             />
             <ScoreMarquee scoreText={score} onPressGameRoom={() => navigate('LiveChat')} />
 
@@ -137,6 +151,8 @@ const FeedScreen = () => {
                         viewabilityConfig={viewabilityConfig}
                         refreshing={isRefreshing}
                         onRefresh={onRefresh}
+                        onEndReached={loadMore}
+                        onEndReachedThreshold={3} // Trigger when 3 items are remaining (since 1 item per screen)
                     />
                 )}
                 {isLoading && (

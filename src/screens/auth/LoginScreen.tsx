@@ -172,8 +172,8 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
 
   return (
     <AuthWrapper
-      title="Welcome Back"
-      subtitle="Sign in to continue your journey"
+      title="Resume the Roar"
+      subtitle="Don't just watch. Get back in the conversation"
       onBack={() => navigation.goBack()}
     >
       <View style={styles.container}>

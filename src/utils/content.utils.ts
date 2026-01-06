@@ -809,16 +809,16 @@ export const fanithPointsData = {
   categories: [
     {
       id: 'engagement',
-      title: 'Engagement',
-      description: 'Likes, comments, posts.',
+      title: 'Fanboard',
+      description: 'points that users will get from General Feed',
       points: 750,
       color: '#9E1D1D',
       navigation: 'ProfileEngagement',
     },
     {
       id: 'streaks',
-      title: 'Streaks',
-      description: 'Login & activity streaks.',
+      title: 'Fandom',
+      description: 'points for maintaining streaks',
       points: 450,
       color: '#3B82F6',
       navigation: 'ProfileEngagement',
@@ -1054,7 +1054,7 @@ export const PersonalizationData: SettingSection[] = [
       // },
       {
         id: 'TeamSelectionScreen',
-        title: 'Teams',
+        title: 'Tribes',
         icon: SING_SCREEN_SVG.TeamsIcon,
       },
       // {

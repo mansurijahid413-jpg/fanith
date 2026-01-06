@@ -20,7 +20,7 @@ const TopFanithComponent = () => {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Top Fanith</Text>
+        <Text style={styles.title}>FanZen - Fans at the Zenith</Text>
         <TouchableOpacity>
           <Text style={styles.seeAll}>See all</Text>
         </TouchableOpacity>

@@ -89,7 +89,7 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
                 style={styles.gameRoomBtn}
                 onPress={onPressGameRoom}
             >
-                <Text style={styles.gameRoomText}>Game Room {'>>'}</Text>
+                <Text style={styles.gameRoomText}>Fan Room {'>>'}</Text>
             </TouchableOpacity>
         </View>
     );

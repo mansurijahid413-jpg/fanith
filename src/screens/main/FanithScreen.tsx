@@ -24,7 +24,7 @@ const FanithScreen = () => {
       statusBarColor={themeColor.primaryLight}
     >
       <StackHeader
-        title="Fandom Leaderboard"
+        title="Fanith Leaderboard"
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
         style={{ backgroundColor: themeColor.primaryLight }}

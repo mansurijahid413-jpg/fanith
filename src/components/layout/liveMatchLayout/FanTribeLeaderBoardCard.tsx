@@ -37,10 +37,10 @@ const FanTribeLeaderBoardCard = ({ item }: FanTribeLeaderBoardCardProps) => {
           <Text style={styles.pointLabel}>Fan Tribe points</Text>
           <Text style={styles.pointValue}>{item.fanTribePoints}</Text>
         </View>
-        <View style={styles.pointRow}>
+        {/* <View style={styles.pointRow}>
           <Text style={styles.pointLabel}>IPL points</Text>
           <Text style={styles.pointValue}>{item.iplPoints}</Text>
-        </View>
+        </View> */}
       </View>
     </View>
   );

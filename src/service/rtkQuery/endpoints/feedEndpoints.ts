@@ -45,6 +45,22 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
                 params,
             }),
+            serializeQueryArgs: ({ endpointName, queryArgs }) => {
+                const { beforeId, ...rest } = queryArgs;
+                return `${endpointName}-${JSON.stringify(rest)}`;
+            },
+            merge: (currentCache, newItems, { arg }) => {
+                if (arg.beforeId) {
+                    return {
+                        ...newItems,
+                        data: [...(currentCache.data || []), ...(newItems.data || [])],
+                    };
+                }
+                return newItems;
+            },
+            forceRefetch({ currentArg, previousArg }) {
+                return currentArg !== previousArg;
+            },
             providesTags: (result) =>
                 result?.data
                     ? [

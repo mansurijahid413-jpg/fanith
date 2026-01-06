@@ -92,7 +92,7 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                         />
                         {userData?.id !== undefined && ( // Show message button if it's not the current user and profile is public or followed
                             <CustomButton
-                                title="Message"
+                                title="Chat"
                                 onPress={() => { navigate('OneToOneChatScreen', { user: userData }) }}
                                 mainStyle={styles.messageButton}
                                 textStyle={styles.messageButtonText}
