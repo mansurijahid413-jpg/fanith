@@ -46,17 +46,11 @@ const MessageInlineActions = ({
             </View>
 
             {/* Actions */}
-            <View style={styles.actionRow}>
+            {/* <View style={styles.actionRow}>
                 <Pressable onPress={onReply} style={styles.actionBtn}>
                     <Text style={styles.actionText}>Reply</Text>
                 </Pressable>
-
-                <Pressable onPress={onDelete} style={styles.actionBtn}>
-                    <Text style={[styles.actionText, { color: 'red' }]}>
-                        Delete
-                    </Text>
-                </Pressable>
-            </View>
+            </View> */}
         </View>
     )
 }
@@ -65,7 +59,7 @@ export default MessageInlineActions
 
 const styles = StyleSheet.create({
     container: {
-        marginTop: 6,
+        marginBottom: 6,
         backgroundColor: '#1E1E1E',
         borderRadius: 12,
         padding: 8,
