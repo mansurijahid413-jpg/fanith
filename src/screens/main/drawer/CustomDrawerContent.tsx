@@ -19,7 +19,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { SocialIcon } from '@/assets/svg/DrawerIcon';
-import { setGuest, setUserData } from '@/store/AuthSlice';
+import { resetUser, setGuest } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
@@ -97,10 +97,13 @@ const CustomDrawerContent = ({ navigation }: any) => {
                     style={styles.menuItem}
                     activeOpacity={0.7}
                     onPress={async () => {
-                        dispatch(setUserData({}));
-                        dispatch(setGuest(false));
-                        await GoogleSignin.revokeAccess();
-                        await GoogleSignin.signOut();
+                        dispatch(resetUser());
+                        try {
+                            await GoogleSignin.revokeAccess();
+                            await GoogleSignin.signOut();
+                        } catch (error) {
+                            console.log('Google Sign-In logout error:', error);
+                        }
                         await setAsyncStorage(
                             ASYNC_KEYS.ACCESS_TOKEN,
                             '',

@@ -8,6 +8,7 @@ import { useSelector } from 'react-redux';
 import { OtpInput } from 'react-native-otp-entry';
 import CustomButton from '../../components/buttons/CustomButton';
 import { useVerifyOtpMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+import { getFCMToken } from '@/utils/notificationSrevice';
 
 const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
   const { identifier, type } = route.params || {};
@@ -38,10 +39,12 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
 
   const handleVerify = async () => {
     if (otp.length === 6) {
+      const fcmToken = await getFCMToken();
       const payload: any = {
         identifier: identifier || '',
         code: otp || '',
         type: type || '',
+        fcmToken: fcmToken || '',
       };
       try {
         console.log('payload -----', payload);

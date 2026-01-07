@@ -31,6 +31,7 @@ import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { hideLoading, showLoading } from '@/store/ConfigSlice';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { getFCMToken } from '@/utils/notificationSrevice';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -51,11 +52,13 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     values: typeof loginInitialValues,
     { setFieldError }: any,
   ) => {
+    const fcmToken = await getFCMToken();
     const payload = {
       identifier: /[a-zA-Z]/.test(values.identifier)
         ? values.identifier.toLocaleLowerCase()
         : values.identifier,
       password: values.password,
+      fcmToken: fcmToken || '',
     };
 
     try {
@@ -115,8 +118,10 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
       }
 
       // Send the token to your backend
+      const fcmToken = await getFCMToken();
       const payload = {
         token: idToken,
+        fcmToken: fcmToken || '',
       };
 
       console.log('Google Sign-In payload:', payload);

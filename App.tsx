@@ -12,6 +12,7 @@ import { ToastProvider } from 'react-native-toast-notifications';
 import { initAds } from '@/utils/ads';
 import { SocketProvider } from '@/service/socket';
 import { connectSocket, offEvent, onNewMessage } from '@/service/socket/socketService';
+import { getFCMToken, initializeNotificationService } from '@/utils/notificationSrevice';
 
 function ThemeInitializer() {
   const systemTheme = useColorScheme();
@@ -25,6 +26,9 @@ function ThemeInitializer() {
     initAds();
   }, []);
 
+  useEffect(() => {
+    initializeNotificationService();
+  }, []);
 
 
   useEffect(() => {

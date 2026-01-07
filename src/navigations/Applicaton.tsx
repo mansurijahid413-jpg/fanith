@@ -29,10 +29,9 @@ export default function Application() {
   console.log('isGuest------>', isGuest);
 
 
-  const shouldFetchUser = (!user || !user.id) && !isGuest;
+  const shouldFetchUser = reduxToken && (!user || !user.id) && !isGuest;
   const { data, isLoading: isLoadingUser } = useGetUserQuery(
-    // shouldFetchUser ? {} : skipToken
-    {}
+    shouldFetchUser ? {} : skipToken
   );
   const navigationHandledRef = useRef(false);
   const lastOnboardingStepRef = useRef<number | undefined>(user?.onboardingStep);
@@ -68,8 +67,8 @@ export default function Application() {
       return;
     }
 
-    // If token changed from null to something, reset navigation handled flag
-    if (!lastTokenRef.current && reduxToken) {
+    // If token changed from null to something, or something to null, reset navigation handled flag
+    if ((!lastTokenRef.current && reduxToken) || (lastTokenRef.current && !reduxToken)) {
       navigationHandledRef.current = false;
       lastTokenRef.current = reduxToken;
     }
