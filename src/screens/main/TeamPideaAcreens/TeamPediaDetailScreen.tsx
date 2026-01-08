@@ -24,6 +24,7 @@ import { BackArrow } from '@/assets/svg/AuthSvg';
 import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { teamDetailData } from '@/utils/content.utils';
+import { useGetPlayerDetailQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const STICKY_HEADER_THRESHOLD = 260;
@@ -100,11 +101,12 @@ TabContent.displayName = 'TabContent';
 /* ---------------- Main Screen ---------------- */
 const TeamPediaDetailScreen = ({
   navigation,
+  route,
 }: TTeamPediaDetailScreenStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
-
+  const { playerId } = route.params || {};
   const insets = useSafeAreaInsets();
   const styles = useMemo(
     () => createStyle(themeColor, insets.top),
@@ -114,6 +116,10 @@ const TeamPediaDetailScreen = ({
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
+  const { data, isLoading } = useGetPlayerDetailQuery(playerId)
+
+  console.log("data------->", data);
+
 
   const handleTabChange = useCallback((index: number) => {
     setActiveTab(index);

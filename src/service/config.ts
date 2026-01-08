@@ -66,6 +66,10 @@ export const ENDPOINTS = {
     GET_ALL_CONVERSATIONS: 'dm/conversations',
     GET_CONVERSATION_BY_ID: (conversationId: string) => `dm/conversations/${conversationId}`,
     GET_DM_MESSAGES: (roomId: string) => `dm/messages/${roomId}`,
+  },
+  common: {
+    GLOBAL_SEARCH: 'posts/search',
+    GET_PLAYER_DETAIL: (playerId: string) => `players/${playerId}`,
   }
 };
 

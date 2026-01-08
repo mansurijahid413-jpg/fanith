@@ -1,5 +1,11 @@
-import { StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native'
-import React, { useMemo } from 'react'
+import {
+    StyleSheet,
+    TextInput,
+    View,
+    FlatList,
+    ActivityIndicator,
+} from 'react-native';
+import React, { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -8,11 +14,79 @@ import StackHeader from '@/components/headers/StackHeader';
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { fontSizes } from '@/utils/helper.utils';
+import { useGlobalSearchQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
+import SearchUserItem from '@/components/layout/SearchScreen/SearchUserItem';
+import { useDebounce } from '@/hooks/useDebounce';
+import { navigate } from '@/utils/navigation.utils';
+import SearchPlayerItem from '@/components/layout/SearchScreen/SearchPlayerItem';
+import SearchSectionHeader from '@/components/layout/SearchScreen/SectionHeader';
 
 const SearchScreen = () => {
-
-    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { themeColor, isDarkTheme } = useSelector(
+        (state: RootState) => state.ThemeManager
+    );
+    const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const [searchText, setSearchText] = useState('');
+    const debouncedSearch = useDebounce(searchText, 500);
+    const { data, isLoading } = useGlobalSearchQuery(debouncedSearch, {
+        skip: debouncedSearch.length < 2,
+    });
+
+    console.log(
+        "data", data
+    );
+
+
+    const renderUsers = () => {
+        if (!data?.users?.length) return null;
+
+        return (
+            <>
+                <SearchSectionHeader title="Users" themeColor={themeColor} />
+
+                {data.users.map((item: any) => (
+                    <SearchUserItem
+                        key={item.id}
+                        item={item}
+                        themeColor={themeColor}
+                        onPress={() => {
+                            if (user?.id === item.id) {
+                                navigate('ProfileDetailScreen');
+                                return;
+                            }
+                            navigate('OtherUserProfileDetail', {
+                                userId: item.id,
+                            });
+                        }}
+                    />
+                ))}
+            </>
+        );
+    };
+
+    const renderPlayers = () => {
+        if (!data?.players?.length) return null;
+
+        return (
+            <>
+                <SearchSectionHeader title="Players" themeColor={themeColor} />
+                {data.players.map((item: any) => (
+                    <SearchPlayerItem
+                        key={item.id}
+                        item={item}
+                        themeColor={themeColor}
+                        onPress={() => {
+                            navigate('TeamPediaDetailScreen', {
+                                playerId: item.id,
+                            });
+                        }}
+                    />
+                ))}
+            </>
+        );
+    };
+
 
     return (
         <SafeAreaWrapper
@@ -24,23 +98,44 @@ const SearchScreen = () => {
             <StackHeader title="Search" titleColor={themeColor.text} />
 
             <View style={styles.contentContainer}>
+                {/* Search Bar */}
                 <View style={styles.searchBarContainer}>
                     <TextInput
                         style={styles.input}
-                        placeholder="Enter your text here"
+                        placeholder="Search"
                         placeholderTextColor={themeColor.lightBlack}
-                        autoFocus={true}
+                        value={searchText}
+                        onChangeText={setSearchText}
+                        autoCorrect={false}
                     />
-                    <TouchableOpacity style={styles.searchButton}>
-                        <SearchIcon width={24} height={24} fill={themeColor.text} />
-                    </TouchableOpacity>
+                    <SearchIcon width={20} height={20} fill={themeColor.text} />
                 </View>
+
+                {/* Results */}
+                {isLoading && <ActivityIndicator style={{ marginTop: 20 }} />}
+
+                <FlatList
+                    data={[1]} // dummy for single scroll
+                    renderItem={() => (
+                        <>
+                            {renderUsers()}
+                            {renderPlayers()}
+                            {/* Future:
+                  renderPosts()
+                  renderHashtags()
+                  renderPlaces()
+              */}
+                        </>
+                    )}
+                    keyExtractor={() => 'search'}
+                    showsVerticalScrollIndicator={false}
+                />
             </View>
         </SafeAreaWrapper>
-    )
-}
+    );
+};
 
-export default SearchScreen
+export default SearchScreen;
 
 const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
@@ -54,7 +149,6 @@ const createStyle = (themeColor: themeType) =>
         searchBarContainer: {
             flexDirection: 'row',
             alignItems: 'center',
-            backgroundColor: themeColor.primary,
             borderWidth: 1,
             borderColor: themeColor.gray,
             borderRadius: 25,
@@ -66,9 +160,5 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.normalfont,
             fontSize: fontSizes.FONT16,
             color: themeColor.text,
-            height: '100%',
         },
-        searchButton: {
-            marginLeft: 8,
-        },
-    })
+    });

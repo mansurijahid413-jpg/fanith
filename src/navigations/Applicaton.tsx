@@ -27,10 +27,12 @@ export default function Application() {
   const { isLoading } = useSelector((state: RootState) => state.ConfigSlice);
   const { user, isGuest, token: reduxToken } = useSelector((state: RootState) => state.AuthManager);
 
-  console.log('isGuest------>', isGuest);
+  console.log('isGuest------>', reduxToken);
+  console.log('user------>', user);
 
 
-  const shouldFetchUser = reduxToken && (!user || !user.id) && !isGuest;
+  // const shouldFetchUser = reduxToken && (!user || !user.id) && !isGuest;
+  const shouldFetchUser = reduxToken && !isGuest;
   const { data, isLoading: isLoadingUser } = useGetUserQuery(
     shouldFetchUser ? {} : skipToken
   );

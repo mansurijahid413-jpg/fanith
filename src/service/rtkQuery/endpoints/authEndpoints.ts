@@ -114,7 +114,7 @@ export const authEndpoints = baseApi.injectEndpoints({
       query: step => ({
         url: ENDPOINTS.auth.SKIP_STEP,
         method: 'POST',
-        body: { step },
+        body: step,
       }),
     }),
   }),

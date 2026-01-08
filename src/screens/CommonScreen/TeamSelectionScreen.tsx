@@ -12,7 +12,7 @@ import React, { useMemo, useState } from 'react';
 import Video from 'react-native-video';
 import { VIDEOS } from '@/assets';
 import { TTeamSelectionStackProps } from '@/interface/navigation.type';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { IPL_TEAMS, IPLTeam } from '@/utils/content.utils';
@@ -21,6 +21,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import AuthWrapper from '@/components/layout/AuthWrapper';
 import { useGetTeamDataQuery, useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { updateUser } from '@/store/AuthSlice';
 
 const { width, height } = Dimensions.get('window');
 const ITEM_WIDTH = width * 0.5;
@@ -32,6 +33,7 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
 
     const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
     const [selectAll, setSelectAll] = useState(false);
+    const dispatch = useDispatch();
     const [isVideoVisible, setIsVideoVisible] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
     const { data: teamData, isLoading } = useGetTeamDataQuery({});
@@ -116,8 +118,8 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
             showBack={true}
             showSkip
             onSkip={async () => {
-                const res = await skipStep({ step: 1 })
-                console.log("res------>", res);
+                const res = await skipStep(1)
+                dispatch(updateUser(res.data?.data));
                 navigateAndSimpleReset('MainStack')
             }}
         >

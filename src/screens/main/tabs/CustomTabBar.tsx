@@ -73,25 +73,25 @@ export default function CustomTabBar({ state, navigation }: any) {
   const mainTabs = [
     {
       name: 'HomeScreen',
-      label: 'Home',
+      label: 'Hub',
       Icon: HomeIcon,
       activeIcon: HomeActiveIcon,
     },
     {
       name: 'FeedScreen',
-      label: 'Feed',
+      label: 'Fanboard',
       Icon: FeedIcon,
       activeIcon: FeedActiveIcon,
     },
     {
       name: 'GameRoomScreen',
-      label: 'Game',
+      label: 'Fan Room',
       Icon: GameRoomIcon,
       activeIcon: GameRoomActiveIcon,
     },
     {
       name: 'FanPediaScreen',
-      label: 'FanPedia',
+      label: 'Fan Pedia',
       Icon: FanPidiaIcon,
       activeIcon: FanPidiaIcon,
     },
@@ -137,7 +137,7 @@ export default function CustomTabBar({ state, navigation }: any) {
                 hitSlop={20}
               >
                 {isFocused && <View style={styles.bottomLine} />}
-                <Icon width={24} height={24} fill={themeColor.white} />
+                <Icon width={24} height={24} />
                 {isFocused && <Text style={styles.tabLabel}>{tab.label}</Text>}
               </Pressable>
             );
