@@ -55,7 +55,16 @@ export type TMainStack = {
     supportedTeamId: string;
   };
   AllMessageScreen: undefined;
-  OneToOneChatScreen: undefined;
+  OneToOneChatScreen: {
+    user: {
+      id: string;
+      username?: string;
+      profilePhoto?: string;
+      roomId?: string;
+      fullName?: string;
+      name?: string;
+    };
+  };
   FeedUploadScreen: {
     uploadType: string;
     isLiveChat?: boolean;

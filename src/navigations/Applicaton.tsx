@@ -18,6 +18,7 @@ import Loading from '@/components/layout/Loading';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { updateUser } from '@/store/AuthSlice';
+import { processPendingNotification } from '@/utils/notificationSrevice';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
@@ -127,6 +128,15 @@ export default function Application() {
 
     handleNavigation();
   }, [user, isLoadingUser, isGuest, reduxToken]);
+
+  // Process pending notifications after navigation is ready
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      processPendingNotification();
+    }, 1000); // Small delay to ensure navigation is fully ready
+
+    return () => clearTimeout(timer);
+  }, []);
 
 
   return (

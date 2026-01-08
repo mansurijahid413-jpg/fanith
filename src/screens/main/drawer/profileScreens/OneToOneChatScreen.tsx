@@ -32,6 +32,8 @@ const OneToOneChatScreen = () => {
     const { data: chatDetails } = useGetConversationByIdQuery(user?.id || '', {
         skip: !user?.id
     });
+    console.log("user---->", user);
+
 
     // Priority: roomId from navigation params, then from conversation API
     const roomId = user?.roomId || chatDetails?.data?.roomId || '';
@@ -266,7 +268,7 @@ const OneToOneChatScreen = () => {
                     </TouchableOpacity>
                     <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
                     <View>
-                        <Text style={styles.headerTitle}>{user?.fullName || user?.name || 'User'}</Text>
+                        <Text style={styles.headerTitle}>{user?.fullName || user?.name || user?.username || 'User'}</Text>
                         {isTyping && <Text style={styles.typingText}>typing...</Text>}
                     </View>
                 </View>

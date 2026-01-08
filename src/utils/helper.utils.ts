@@ -98,3 +98,71 @@ export const fontSizes = {
   FONT28: 28,
   FONT30: 30,
 };
+
+/**
+ * Notification navigation types
+ */
+export enum NotificationType {
+  DM_MESSAGE = 'dm_message',
+  // Add more types as needed
+  // POST_LIKE = 'post_like',
+  // POST_COMMENT = 'post_comment',
+  // FOLLOW = 'follow',
+}
+
+/**
+ * Navigation route information
+ */
+export interface NotificationNavigationRoute {
+  screen: string;
+  params?: any;
+}
+
+/**
+ * Handle notification navigation based on notification type and data
+ * @param notificationData - The notification data object
+ * @returns Navigation route information or null if no navigation needed
+ */
+export const handleNotificationNavigation = (
+  notificationData: any
+): NotificationNavigationRoute | null => {
+  try {
+    const { type, senderId, senderUsername, senderPhoto, roomId } = notificationData;
+
+    console.log('📍 Processing notification navigation:', { type, senderId, roomId });
+
+    switch (type) {
+      case NotificationType.DM_MESSAGE:
+        if (!senderId) {
+          console.warn('⚠️ DM notification missing senderId');
+          return null;
+        }
+
+        return {
+          screen: 'OneToOneChatScreen',
+          params: {
+            user: {
+              id: senderId,
+              username: senderUsername || 'User',
+              profilePhoto: senderPhoto || null,
+              roomId: roomId || null,
+            },
+          },
+        };
+
+      // Add more cases for other notification types
+      // case NotificationType.POST_LIKE:
+      //   return {
+      //     screen: 'FeedScreen',
+      //     params: { postId: notificationData.postId }
+      //   };
+
+      default:
+        console.log('ℹ️ Unknown notification type:', type);
+        return null;
+    }
+  } catch (error) {
+    console.error('❌ Error processing notification navigation:', error);
+    return null;
+  }
+};
