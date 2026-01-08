@@ -51,6 +51,8 @@ export const ENDPOINTS = {
     VIEW_POST: 'posts/views/record',
     GET_USER_POSTS: `posts/feed`,
     FLAG_POST: (postId: string) => `posts/${postId}/flag`,
+    VOTE_POLL: (postId: string) => `posts/${postId}/vote`,
+    CREATE_POLL: 'posts/polls',
   },
   user: {
     GET_OTHER_USER_PROFILE: (userId: string) => `users/${userId}`,

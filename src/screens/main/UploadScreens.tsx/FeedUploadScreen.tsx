@@ -29,7 +29,7 @@ import { useSocket } from '@/service/socket/SocketContext';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import { SearchIcon } from '@/assets/svg/UploadSvg';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMutation, useCreatePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 
@@ -47,27 +47,19 @@ const FeedUploadScreen = () => {
     const [getPresignedUrl, { isLoading: isPresignedLoading }] = useGetPresignedUrlMutation();
     const [createPost, { isLoading: isPostLoading }] = useCreatePostMutation();
     const [createTextPost, { isLoading: isTextPostLoading }] = useCreateTextPostMutation();
+    const [createPollPost, { isLoading: isPollLoading }] = useCreatePollMutation();
     const { showError, showSuccess, showInfo } = useToastMessage();
 
     console.log("ustokener------>", token);
-
-
-
-    const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading;
-    // Default to 'General Post' if params are missing
+    const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading || isPollLoading;
     const { uploadType = 'General Post', isLiveChat = false, roomId } = route.params || {};
-
-    // Custom Hook for Media
     const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
-
-    // State for inputs
     const [text, setText] = useState('');
     const [pollOptions, setPollOptions] = useState(['', '']);
     const [pollDuration, setPollDuration] = useState('1 hour');
     const [correctAnswer, setCorrectAnswer] = useState<number>(1);
-
-    // Tag Search State
     const tagsSheetRef = useRef<BottomSheet>(null);
+    const durationSheetRef = useRef<BottomSheet>(null);
     const [tagSearch, setTagSearch] = useState('');
     const [allTags] = useState([
         '#michael_tony',
@@ -81,6 +73,19 @@ const FeedUploadScreen = () => {
         '#champions',
         '#fitness_goals'
     ]);
+
+    const DURATION_OPTIONS = [
+        { label: '2 min', seconds: 120 },
+        { label: '5 min', seconds: 300 },
+        { label: '10 min', seconds: 600 },
+        { label: '15 min', seconds: 900 },
+        { label: '30 min', seconds: 1800 },
+        { label: '1 hour', seconds: 3600 },
+        { label: '24 hours', seconds: 86400 },
+    ];
+
+    console.log("uploadType---->", uploadType);
+
 
     const filteredTags = useMemo(() => {
         if (!tagSearch) return allTags;
@@ -221,8 +226,34 @@ const FeedUploadScreen = () => {
         navigation.goBack();
     };
 
-    // console.log("selectedMedia------>", selectedMedia);
+    const handlePollPost = async () => {
+        const validOptions = pollOptions.filter(opt => opt.trim().length > 0);
+        if (validOptions.length < 2) {
+            Alert.alert('Error', 'Please provide at least 2 poll options');
+            return;
+        }
 
+        if (!text.trim()) {
+            Alert.alert('Error', 'Please enter a poll question');
+            return;
+        }
+
+        const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
+
+        try {
+            await createPollPost({
+                question: text.trim(),
+                options: validOptions,
+                durationSeconds: durationSeconds,
+            }).unwrap();
+
+            showSuccess('Poll created successfully');
+            navigation.goBack();
+        } catch (error: any) {
+            console.error('Poll creation failed:', error);
+            showError(error?.data?.message || 'Failed to create poll. Please try again.');
+        }
+    };
 
     const handlePost = async () => {
         // If it's a live chat poll, use handleLivePoll
@@ -237,90 +268,97 @@ const FeedUploadScreen = () => {
             return;
         }
 
-        if (!isLiveChat && (uploadType === 'General Post' || uploadType === 'Memes')) {
-            const postType = uploadType === 'Memes' ? 'MEME' : 'REGULAR';
+        // Handle normal post types
+        if (!isLiveChat) {
+            if (uploadType === 'Polls') {
+                handlePollPost();
+                return;
+            }
 
-            try {
-                // If NO media is selected, use createTextPost
-                if (!selectedMedia) {
-                    if (!text.trim()) {
-                        Alert.alert('Error', 'Please enter some text or select media');
+            if (uploadType === 'General Post' || uploadType === 'Memes') {
+                const postType = uploadType === 'Memes' ? 'MEME' : 'REGULAR';
+
+                try {
+                    // If NO media is selected, use createTextPost
+                    if (!selectedMedia) {
+                        if (!text.trim()) {
+                            Alert.alert('Error', 'Please enter some text or select media');
+                            return;
+                        }
+
+                        const result = await createTextPost({
+                            postType,
+                            caption: text,
+                        }).unwrap();
+
+                        console.log('Text Post Creation Result:', result);
+                        showSuccess('Post created successfully');
+                        navigation.goBack();
                         return;
                     }
 
-                    const result = await createTextPost({
+                    // If media IS selected, proceed with S3 upload
+                    // 1. Upload to S3
+                    const s3Result = await uploadFileToS3({
+                        file: {
+                            uri: selectedMedia.uri,
+                            type: selectedMedia.type || 'image/jpeg',
+                            name: selectedMedia.name,
+                            size: selectedMedia.size || 0
+                        },
+                        getPresignedUrl: getPresignedUrl
+                    });
+                    console.log('S3 Upload Result:', s3Result);
+
+                    const uploadKey = s3Result?.uploadKey; // Adjust based on your actual S3 response
+                    console.log('Upload Key:', uploadKey);
+                    if (!uploadKey) {
+                        console.error("S3 Result does not contain key:", s3Result);
+                        throw new Error('Failed to get upload key from S3');
+                    }
+
+                    // 2. Create Post
+                    console.log('Post Type:', postType);
+
+                    const result = await createPost({
+                        uploadKey,
                         postType,
                         caption: text,
+                        contentType: selectedMedia.type || 'image/jpeg', // Fallback or ensure type exists
                     }).unwrap();
 
-                    console.log('Text Post Creation Result:', result);
+                    console.log('Post Creation Result:', result);
                     showSuccess('Post created successfully');
                     navigation.goBack();
-                    return;
+
+                } catch (error) {
+                    console.error('Post creation failed:', error);
+                    showError(error?.message || 'Failed to create post. Please try again.');
                 }
-
-                // If media IS selected, proceed with S3 upload
-                // 1. Upload to S3
-                const s3Result = await uploadFileToS3({
-                    file: {
-                        uri: selectedMedia.uri,
-                        type: selectedMedia.type || 'image/jpeg',
-                        name: selectedMedia.name,
-                        size: selectedMedia.size || 0
-                    },
-                    getPresignedUrl: getPresignedUrl
-                });
-
-                console.log('S3 Upload Result:', s3Result);
-
-                const uploadKey = s3Result?.uploadKey; // Adjust based on your actual S3 response
-                console.log('Upload Key:', uploadKey);
-                if (!uploadKey) {
-                    console.error("S3 Result does not contain key:", s3Result);
-                    throw new Error('Failed to get upload key from S3');
-                }
-
-                // 2. Create Post
-                console.log('Post Type:', postType);
-
-                const result = await createPost({
-                    uploadKey,
-                    postType,
-                    caption: text,
-                    contentType: selectedMedia.type || 'image/jpeg', // Fallback or ensure type exists
-                }).unwrap();
-
-                console.log('Post Creation Result:', result);
-                showSuccess('Post created successfully');
-                navigation.goBack();
-
-            } catch (error) {
-                console.error('Post creation failed:', error);
-                showError(error?.message || 'Failed to create post. Please try again.');
+                return;
             }
-            return;
-        }
 
-        const postData = {
-            type: uploadType,
-            content: text,
-            media: selectedMedia,
-            pollData: isPoll ? {
-                options: pollOptions,
-                duration: pollDuration
-            } : null,
-            timestamp: new Date().toISOString(),
+            const postData = {
+                type: uploadType,
+                content: text,
+                media: selectedMedia,
+                pollData: isPoll ? {
+                    options: pollOptions,
+                    duration: pollDuration
+                } : null,
+                timestamp: new Date().toISOString(),
+            };
+
+            console.log('--------------------------');
+            console.log('🚀 NEW POST SUBMITTED');
+            console.log('--------------------------');
+            console.log(JSON.stringify(postData, null, 2));
+            console.log('--------------------------');
+
+            Alert.alert('Post Created', 'Check console for logged data.', [
+                { text: 'OK', onPress: () => navigation.goBack() }
+            ]);
         };
-
-        console.log('--------------------------');
-        console.log('🚀 NEW POST SUBMITTED');
-        console.log('--------------------------');
-        console.log(JSON.stringify(postData, null, 2));
-        console.log('--------------------------');
-
-        Alert.alert('Post Created', 'Check console for logged data.', [
-            { text: 'OK', onPress: () => navigation.goBack() }
-        ]);
     };
 
     const addPollOption = () => {
@@ -460,7 +498,10 @@ const FeedUploadScreen = () => {
             )}
 
             <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Duration :</Text>
-            <TouchableOpacity style={styles.durationSelector}>
+            <TouchableOpacity
+                style={styles.durationSelector}
+                onPress={() => durationSheetRef.current?.expand()}
+            >
                 <Text style={styles.durationText}>{pollDuration}</Text>
                 <ChevronDown color={themeColor.text} />
             </TouchableOpacity>
@@ -649,6 +690,45 @@ const FeedUploadScreen = () => {
         </CustomBottomSheet>
     );
 
+    const renderDurationSheet = () => (
+        <CustomBottomSheet
+            ref={durationSheetRef}
+            snapPoints={['50%']}
+            title="Poll Duration"
+        >
+            <BottomSheetScrollView
+                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+            >
+                {DURATION_OPTIONS.map((opt, index) => (
+                    <TouchableOpacity
+                        key={index}
+                        style={{
+                            paddingVertical: 16,
+                            borderBottomWidth: index === DURATION_OPTIONS.length - 1 ? 0 : 1,
+                            borderBottomColor: themeColor.borderColor,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between'
+                        }}
+                        onPress={() => {
+                            setPollDuration(opt.label);
+                            durationSheetRef.current?.close();
+                        }}
+                    >
+                        <Text style={{
+                            fontSize: 16,
+                            fontWeight: opt.label === pollDuration ? '700' : '400',
+                            color: themeColor.text
+                        }}>{opt.label}</Text>
+                        {opt.label === pollDuration && (
+                            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: themeColor.secondery }} />
+                        )}
+                    </TouchableOpacity>
+                ))}
+            </BottomSheetScrollView>
+        </CustomBottomSheet>
+    );
+
     return (
         <SafeAreaWrapper
             useSafeArea
@@ -665,6 +745,7 @@ const FeedUploadScreen = () => {
             {!isPoll && !isTrivia && renderBottomToolbar()}
 
             {renderTagSheet()}
+            {renderDurationSheet()}
         </SafeAreaWrapper>
     );
 };

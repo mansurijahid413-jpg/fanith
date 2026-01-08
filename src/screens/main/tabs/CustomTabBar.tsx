@@ -137,7 +137,7 @@ export default function CustomTabBar({ state, navigation }: any) {
                 hitSlop={20}
               >
                 {isFocused && <View style={styles.bottomLine} />}
-                <Icon width={24} height={24} />
+                <Icon />
                 {isFocused && <Text style={styles.tabLabel}>{tab.label}</Text>}
               </Pressable>
             );

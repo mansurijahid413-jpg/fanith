@@ -14,10 +14,11 @@ import { navigate } from '@/utils/navigation.utils';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { FlagReason } from '@Interface/feed.type';
-import { useFlagPostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useFlagPostMutation, useVotePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { CheckIcon } from '@/assets/svg/AuthSvg';
 import { TeamIcon } from '@/assets/svg/MainSvg';
+import PollOption from '../liveChatComponent/PollOption';
 
 interface PostProps {
     item: {
@@ -38,9 +39,20 @@ interface PostProps {
         caption: string;
         mediaUrl?: string;
         poll?: {
-            options: { id: string; label: string; percentage: number; logo: any }[];
-            totalVotes: string;
-            endsIn: string;
+            question: string;
+            option1: string;
+            option2: string;
+            option3: string | null;
+            option4: string | null;
+            option1Votes: number;
+            option2Votes: number;
+            option3Votes: number;
+            option4Votes: number;
+            totalVotes: number;
+            expiresAt: string;
+            isClosed: boolean;
+            hasVoted: boolean;
+            userVote: number | null;
         };
         likeCount: number;
         commentCount: number;
@@ -156,35 +168,77 @@ const PostContent = memo(({ contentText, styles, isExpanded, setIsExpanded, hasM
 
 PostContent.displayName = 'PostContent';
 
-const PollView = memo(({ poll, styles }: any) => {
+const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
     if (!poll) return null;
+
+    const [timeLeft, setTimeLeft] = useState<number>(0);
+
+    useEffect(() => {
+        const calculateTimeLeft = () => {
+            if (!poll.expiresAt) return 0;
+            const now = new Date().getTime();
+            const expires = new Date(poll.expiresAt).getTime();
+            const diff = Math.max(0, Math.floor((expires - now) / 1000));
+            setTimeLeft(diff);
+            return diff;
+        };
+
+        const initialDiff = calculateTimeLeft();
+        if (initialDiff <= 0) return;
+
+        const timer = setInterval(() => {
+            const currentDiff = calculateTimeLeft();
+            if (currentDiff <= 0) {
+                clearInterval(timer);
+            }
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [poll.expiresAt]);
+
+    const isExpired = timeLeft <= 0 || poll.isClosed;
+
+    const options = useMemo(() => {
+        return [
+            { label: poll.option1, votes: poll.option1Votes, number: 1 },
+            { label: poll.option2, votes: poll.option2Votes, number: 2 },
+            { label: poll.option3, votes: poll.option3Votes, number: 3 },
+            { label: poll.option4, votes: poll.option4Votes, number: 4 },
+        ].filter(opt => opt.label !== null && opt.label !== '');
+    }, [poll]);
+
+    const totalVotes = poll.totalVotes || 0;
+    const revealed = poll.hasVoted || isExpired;
 
     return (
         <View style={styles.pollContainer}>
-            <View style={styles.pollOptionsRow}>
-                {poll.options.map((option: any, index: number) => (
-                    <View key={option.id} style={[
-                        styles.pollOption,
-                        {
-                            backgroundColor: index === 0 ? '#0082FB' : '#F1B200',
-                            borderTopLeftRadius: index === 0 ? 8 : 0,
-                            borderBottomLeftRadius: index === 0 ? 8 : 0,
-                            borderTopRightRadius: index === 1 ? 8 : 0,
-                            borderBottomRightRadius: index === 1 ? 8 : 0,
-                            flex: option.percentage / 100
-                        }
-                    ]}>
-                        <View style={styles.pollOptionContent}>
-                            <View style={styles.optionHeader}>
-                                <Image source={option.logo} style={styles.optionLogo} />
-                                <Text style={styles.optionLabel}>{option.label}</Text>
-                            </View>
-                            <Text style={styles.optionPercentage}>{option.percentage}%</Text>
-                        </View>
-                    </View>
-                ))}
+            <View style={styles.pollOptionsContainer}>
+                {options.map((opt) => {
+                    const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
+                    return (
+                        <PollOption
+                            key={opt.number}
+                            label={opt.label!}
+                            percent={percentage}
+                            votes={opt.votes}
+                            revealed={revealed}
+                            onPress={() => {
+                                if (!poll.hasVoted && !isExpired) {
+                                    onVote(opt.number);
+                                }
+                            }}
+                        />
+                    );
+                })}
             </View>
-            <Text style={styles.pollMeta}>{poll.totalVotes} votes • Poll closes in {poll.endsIn}</Text>
+
+            <View style={styles.pollFooter}>
+                <Text style={styles.pollMeta}>
+                    {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
+                    {timeLeft > 0 && !poll.isClosed ? ` • Ends in: ${timeLeft}s` : ''}
+                    {isExpired ? ' • Poll Closed' : ''}
+                </Text>
+            </View>
         </View>
     );
 });
@@ -284,9 +338,10 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
 
     const bottomSheetRef = useRef<BottomSheet>(null);
     const [flagPost] = useFlagPostMutation();
+    const [votePoll] = useVotePollMutation();
 
     const hasMedia = item.postType !== 'POLL' && (item.mediaUrl || (item as any).image);
-    const contentText = item.caption || (item as any).content || '';
+    const contentText = (item.postType === 'POLL' ? item.poll?.question : item.caption) || (item as any).content || '';
 
     // Computed values
     const stats = useMemo(() => ({
@@ -316,6 +371,16 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
     const handleCommentPress = useCallback(() => {
         onCommentPress?.(item.id);
     }, [item.id, onCommentPress]);
+
+    const handleVotePoll = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
+        try {
+            await votePoll({ postId: item.id, optionNumber }).unwrap();
+            showSuccess('Vote recorded successfully');
+        } catch (error: any) {
+            console.error('Error voting in poll:', error);
+            showError(error?.data?.message || 'Failed to record vote');
+        }
+    }, [item.id, votePoll, showSuccess, showError]);
 
     const handleFlagPost = useCallback(async (reason: FlagReason) => {
         try {
@@ -352,7 +417,12 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                 />
             </View>
 
-            <PollView poll={item.poll} styles={styles} />
+            <PollView
+                poll={item.poll}
+                styles={styles}
+                onVote={handleVotePoll}
+                themeColor={themeColor}
+            />
             <MediaView item={item} styles={styles} />
 
             {((item.postType !== 'POLL' && !item.mediaUrl && !(item as any).image) || item.postType === 'POLL') && (
@@ -510,47 +580,16 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     pollContainer: {
         marginBottom: 12,
     },
-    pollOptionsRow: {
-        flexDirection: 'row',
-        height: 60,
+    pollOptionsContainer: {
         width: '100%',
-        borderRadius: 8,
-        overflow: 'hidden',
     },
-    pollOption: {
-        height: '100%',
-        justifyContent: 'center',
-        paddingHorizontal: 8,
-    },
-    pollOptionContent: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    optionHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
-    optionLogo: {
-        width: 20,
-        height: 20,
-        borderRadius: 10,
-    },
-    optionLabel: {
-        color: 'white',
-        fontSize: 12,
-        fontWeight: 'bold',
-    },
-    optionPercentage: {
-        color: 'white',
-        fontSize: 16,
-        fontWeight: 'bold',
+    pollFooter: {
+        marginTop: 8,
     },
     pollMeta: {
         color: themeColor.lightBlack,
         fontSize: 11,
-        marginTop: 6,
+        fontFamily: fontFamily.normalfont,
     },
     statsContainer: {
         flexDirection: 'row',

@@ -137,6 +137,26 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }],
         }),
+        votePoll: builder.mutation<any, { postId: string; optionNumber: 1 | 2 | 3 | 4 }>({
+            query: ({ postId, optionNumber }) => ({
+                url: ENDPOINTS.feedUpload.VOTE_POLL(postId),
+                method: 'POST',
+                body: { optionNumber },
+            }),
+            invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }],
+        }),
+        createPoll: builder.mutation<any, {
+            question: string;
+            options: string[];
+            durationSeconds: number;
+        }>({
+            query: (body) => ({
+                url: ENDPOINTS.feedUpload.CREATE_POLL,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Posts'],
+        }),
     }),
 });
 
@@ -153,4 +173,6 @@ export const {
     useDeletePostMutation,
     useGetUserPostsQuery,
     useFlagPostMutation,
+    useVotePollMutation,
+    useCreatePollMutation,
 } = feedEndpoints;
