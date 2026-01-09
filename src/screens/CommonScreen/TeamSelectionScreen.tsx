@@ -8,7 +8,7 @@ import {
     Dimensions,
     Modal,
 } from 'react-native';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Video from 'react-native-video';
 import { VIDEOS } from '@/assets';
 import { TTeamSelectionStackProps } from '@/interface/navigation.type';
@@ -19,7 +19,7 @@ import { IPL_TEAMS, IPLTeam } from '@/utils/content.utils';
 import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import AuthWrapper from '@/components/layout/AuthWrapper';
-import { useGetTeamDataQuery, useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useGetSelectedTeamQuery, useGetTeamDataQuery, useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { updateUser } from '@/store/AuthSlice';
 
@@ -30,7 +30,7 @@ const ITEM_HEIGHT = height * 0.35;
 const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-
+    const { user } = useSelector((state: RootState) => state.AuthManager);
     const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
     const [selectAll, setSelectAll] = useState(false);
     const dispatch = useDispatch();
@@ -46,6 +46,28 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
         setIsVideoVisible(!isVideoVisible);
         setIsPaused(false);
     };
+
+
+    const {
+        data: selectedTeamData,
+        isLoading: isSelectedTeamLoading,
+        isFetching: isSelectedTeamFetching,
+        refetch: refetchSelectedTeam
+    } = useGetSelectedTeamQuery(user?.id);
+
+    console.log('selectedTeamData', selectedTeamData);
+
+    useEffect(() => {
+        if (selectedTeamData?.data?.teams?.length) {
+            const teamIds = selectedTeamData.data.teams.map(
+                (team: any) => team.teamId
+            );
+
+            setSelectedTeams(teamIds);
+            setSelectAll(teamIds.length === IPL_TEAMS.length);
+        }
+    }, [selectedTeamData]);
+
 
     const handleTeamSelect = (teamId: string) => {
         if (selectedTeams.includes(teamId)) {

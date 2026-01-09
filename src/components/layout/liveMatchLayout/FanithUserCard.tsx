@@ -7,10 +7,10 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 
 interface FanithUserCardProps {
   item: {
-    id: string;
-    name: string;
-    points: string;
-    image: any;
+    userId: string;
+    username: string;
+    points: number;
+    profileImage: string;
   };
 }
 
@@ -21,10 +21,10 @@ const FanithUserCard: React.FC<FanithUserCardProps> = ({ item }) => {
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
-        <Image source={item.image} style={styles.image} />
+        <Image source={{ uri: item.profileImage }} style={styles.image} />
       </View>
-      <Text style={styles.name}>{item.name}</Text>
-      <Text style={styles.points}>{item.points}</Text>
+      <Text style={styles.name}>{item.username}</Text>
+      <Text style={styles.points}>{item.points} pts</Text>
     </View>
   );
 };
@@ -35,7 +35,7 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       alignItems: 'center',
-      marginRight: 60,
+      marginRight: 30,
     },
     imageContainer: {
       position: 'relative',

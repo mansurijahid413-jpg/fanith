@@ -117,6 +117,12 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: step,
       }),
     }),
+    getSelectedTeam: builder.query<any, any>({
+      query: (id: string) => ({
+        url: ENDPOINTS.auth.GET_SELECTED_TEAM(id),
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -137,4 +143,5 @@ export const {
   useGetUserQuery,
   useSelectTeamMutation,
   useSkipStepMutation,
+  useGetSelectedTeamQuery,
 } = authEndpoints;

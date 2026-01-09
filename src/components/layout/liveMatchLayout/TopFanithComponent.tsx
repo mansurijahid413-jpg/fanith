@@ -9,11 +9,17 @@ import {
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
-import { topFanithData } from '@/utils/content.utils';
 import FanithUserCard from './FanithUserCard';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { ActivityIndicator } from 'react-native';
 
-const TopFanithComponent = () => {
+interface TopFanithComponentProps {
+  data?: any[];
+  isLoading?: boolean;
+  onSeeAll?: () => void;
+}
+
+const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -21,18 +27,22 @@ const TopFanithComponent = () => {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>FanZen - Fans at the Zenith</Text>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={onSeeAll}>
           <Text style={styles.seeAll}>See all</Text>
         </TouchableOpacity>
       </View>
-      <FlatList
-        data={topFanithData}
-        renderItem={({ item }) => <FanithUserCard item={item} />}
-        keyExtractor={item => item.id}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
-      />
+      {isLoading ? (
+        <ActivityIndicator size="small" color={themeColor.secondery} />
+      ) : (
+        <FlatList
+          data={data}
+          renderItem={({ item }) => <FanithUserCard item={item} />}
+          keyExtractor={item => item.userId}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+        />
+      )}
     </View>
   );
 };
@@ -62,6 +72,6 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.mediumfont,
     },
     listContent: {
-      paddingHorizontal: 16,
+      paddingHorizontal: 10,
     },
   });

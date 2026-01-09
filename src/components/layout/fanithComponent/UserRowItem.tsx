@@ -7,11 +7,11 @@ import { fontSizes, width } from '@/utils/helper.utils';
 
 interface UserRowItemProps {
   item: {
-    id?: string;
-    name?: string;
-    points?: string;
+    userId?: string;
+    username?: string;
+    points?: number;
     rank?: number;
-    image?: any;
+    profileImage?: string;
   };
   isCurrentUser?: boolean;
 }
@@ -29,10 +29,10 @@ const UserRowItem = ({ item, isCurrentUser }: UserRowItemProps) => {
         <Text style={styles.rankText}>
           {isCurrentUser ? `#${item.rank}` : item.rank}
         </Text>
-        <Image source={item.image} style={styles.avatar} />
-        <Text style={styles.nameText}>{item.name}</Text>
+        <Image source={{ uri: item.profileImage }} style={styles.avatar} />
+        <Text style={styles.nameText}>{item.username}</Text>
       </View>
-      <Text style={styles.pointsText}>{item.points}</Text>
+      <Text style={styles.pointsText}>{item.points} pts</Text>
     </View>
   );
 };

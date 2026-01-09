@@ -21,6 +21,7 @@ export const ENDPOINTS = {
     GET_TEAMS: 'sports/seasons/1624',
     ME: 'users/me',
     SELECT_TEAM: (id: string) => `users/${id}/preferred-teams`,
+    GET_SELECTED_TEAM: (id: string) => `users/${id}/preferred-teams`,
     SKIP_STEP: 'users/skip-onboarding',
     UPDATE_USER: (id: string) => `users/${id}`,
     UPDATE_COVER_PHOTO: (id: string) => `users/${id}/cover-photo`,
@@ -76,8 +77,20 @@ export const ENDPOINTS = {
   common: {
     GLOBAL_SEARCH: 'posts/search',
     GET_PLAYER_DETAIL: (playerId: string) => `players/${playerId}`,
+  },
+  points: {
+    GET_POINT_LEADERBOARD: 'points/leaderboard',
   }
 };
+
+export enum LeaderboardPeriod {
+  OVERALL = 'overall',
+  TODAY = 'today',
+}
+
+export class LeaderboardQueryDto {
+  period?: LeaderboardPeriod;
+}
 
 export const SOCKET_EVENTS_ENDPOINT = {
   gameRoom: {

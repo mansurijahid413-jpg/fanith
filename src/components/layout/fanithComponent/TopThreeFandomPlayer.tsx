@@ -7,11 +7,11 @@ import { fontSizes, width } from '@/utils/helper.utils';
 import { BronzeMedal, GoldMedal, SilverMedal } from '@/assets/svg/FanithSvg';
 
 interface PlayerProps {
-  id: string;
-  name: string;
-  points: string;
+  userId: string;
+  username: string;
+  points: number;
   rank: number;
-  image: any;
+  profileImage: string;
 }
 
 interface TopThreeProps {
@@ -39,7 +39,7 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
       >
         <View>
           <Image
-            source={item.image}
+            source={{ uri: item.profileImage }}
             style={[
               styles.avatar,
               {
@@ -56,9 +56,9 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
         </View>
 
         <Text style={styles.nameText} numberOfLines={1}>
-          {item.name}
+          {item.username}
         </Text>
-        <Text style={styles.pointsText}>{item.points}</Text>
+        <Text style={styles.pointsText}>{item.points} pts</Text>
       </View>
     );
   };

@@ -14,6 +14,8 @@ import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/Trendin
 import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
+import { LeaderboardPeriod } from '@/service/config';
 
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -45,12 +47,19 @@ const HomeScreen = () => {
     refetch: refetchUser
   } = useGetUserQuery(undefined);
 
+  const {
+    data: leaderboardData,
+    isLoading: isLeaderboardLoading,
+    refetch: refetchLeaderboard
+  } = useGetPointLeaderboardQuery({ period: LeaderboardPeriod.OVERALL });
+
   const onRefresh = useCallback(() => {
     refetchLive();
     refetchUpcoming();
     refetchUserPosts();
     refetchUser();
-  }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser]);
+    refetchLeaderboard();
+  }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser, refetchLeaderboard]);
 
   const isRefreshing = isLiveFetching || upcomingFetching;
 
@@ -88,7 +97,11 @@ const HomeScreen = () => {
       >
         <LiveMatches data={mergedMatches.slice(0, 5)} isLoading={isLiveLoading || upcomingMatchesLoading} />
         <HotFeedComponent data={userPostsData?.data.slice(0, 5)} isLoading={userPostsLoading} isFetching={userPostsFetching} refetch={refetchUserPosts} />
-        <TopFanithComponent />
+        <TopFanithComponent
+          data={leaderboardData?.data?.topUsers}
+          isLoading={isLeaderboardLoading}
+          onSeeAll={() => navigate('FanithScreen')}
+        />
         <FanTribeLeaderBoardComponent />
         <TrendingPlayerComponent />
       </ScrollView>

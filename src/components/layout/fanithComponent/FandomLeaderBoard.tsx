@@ -5,12 +5,17 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import TopThreeFandomPlayer from './TopThreeFandomPlayer';
 import UserRowItem from './UserRowItem';
-import { fandomLeaderBoardData } from '@/utils/content.utils';
-const FandomLeaderBoard = ({ style }: { style?: ViewStyle }) => {
+
+interface FandomLeaderBoardProps {
+  style?: ViewStyle;
+  data: any[];
+}
+const FandomLeaderBoard = ({ style, data }: FandomLeaderBoardProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  const { topThree, list } = fandomLeaderBoardData;
+  const topThree = useMemo(() => data.slice(0, 3), [data]);
+  const list = useMemo(() => data.slice(3), [data]);
 
   const renderItem = ({ item }: { item: any }) => {
     return <UserRowItem item={item} />;
@@ -24,7 +29,7 @@ const FandomLeaderBoard = ({ style }: { style?: ViewStyle }) => {
         <FlatList
           data={list}
           renderItem={renderItem}
-          keyExtractor={item => item.id}
+          keyExtractor={item => item.userId}
           showsVerticalScrollIndicator={false}
           bounces={false}
         />

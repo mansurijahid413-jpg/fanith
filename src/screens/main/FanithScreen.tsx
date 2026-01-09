@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import React, { useMemo, useState } from 'react';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import { themeType } from '@/interface/theme.type';
@@ -8,6 +8,9 @@ import StackHeader from '@/components/headers/StackHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
 import { width } from '@/utils/helper.utils';
 import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
+import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
+import { LeaderboardPeriod } from '@/service/config';
+
 const tabsArray = ['TODAY', 'OVERALL'];
 
 const FanithScreen = () => {
@@ -16,6 +19,13 @@ const FanithScreen = () => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
+
+  const { data: leaderboardData, isLoading, error } = useGetPointLeaderboardQuery({
+    period: activeTab === 0 ? LeaderboardPeriod.TODAY : LeaderboardPeriod.OVERALL,
+  });
+
+  console.log('leaderboardData:-----', leaderboardData);
+
   return (
     <SafeAreaWrapper
       useSafeArea
@@ -47,8 +57,13 @@ const FanithScreen = () => {
         }}
       />
       <View style={{ flex: 1, marginBottom: 60 }}>
-        {activeTab === 0 && <FandomLeaderBoard />}
-        {activeTab === 1 && <FandomLeaderBoard />}
+        {isLoading ? (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <ActivityIndicator size="large" color={themeColor.tertiary} />
+          </View>
+        ) : (
+          <FandomLeaderBoard data={leaderboardData?.data?.topUsers || []} />
+        )}
       </View>
     </SafeAreaWrapper>
   );
