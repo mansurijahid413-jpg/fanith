@@ -64,7 +64,7 @@ const FeedScreen = () => {
     }, [refetch, refetchUser]);
 
     const handleCategoryChange = (category: { id: string; label: string }) => {
-        setBeforeId(undefined); // Reset pagination on category change
+        setBeforeId(undefined);
         if (category.label === 'All') {
             setSelectedPostType(undefined);
         } else if (category.label === 'Memes') {
@@ -129,6 +129,7 @@ const FeedScreen = () => {
                 onSearchPress={() => console.log('Search pressed')}
                 onNotificationPress={() => console.log('Notification pressed')}
                 title="My Fanboard"
+                showLeft={false}
             />
             <ScoreMarquee scoreText={score} onPressGameRoom={() => navigate('LiveChat')} />
 

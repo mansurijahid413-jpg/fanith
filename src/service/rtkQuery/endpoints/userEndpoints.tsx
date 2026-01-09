@@ -15,14 +15,14 @@ export const userEndpoints = baseApi.injectEndpoints({
                 url: ENDPOINTS.user.FOLLOW_USER_UNFOLLOW_USER(userId),
                 method: 'POST',
             }),
-            invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }, { type: 'User', id: 'me' }],
+            invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
         }),
         unfollowUser: builder.mutation<any, string>({
             query: (userId) => ({
                 url: ENDPOINTS.user.FOLLOW_USER_UNFOLLOW_USER(userId),
                 method: 'DELETE',
             }),
-            invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }, { type: 'User', id: 'me' }],
+            invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
         }),
         getFollowers: builder.query<any, string>({
             query: (userId) => ({
@@ -47,14 +47,12 @@ export const userEndpoints = baseApi.injectEndpoints({
                 url: ENDPOINTS.user.ACCEPT_FOLLOW_REQUEST(requestId),
                 method: 'POST',
             }),
-            invalidatesTags: [{ type: 'User', id: 'me' }],
         }),
         rejectFollowRequest: builder.mutation<any, string>({
             query: (requestId) => ({
                 url: ENDPOINTS.user.REJECT_FOLLOW_REQUEST(requestId),
                 method: 'POST',
             }),
-            invalidatesTags: [{ type: 'User', id: 'me' }],
         }),
         cancelFollowRequest: builder.mutation<any, string>({
             query: (userId) => ({

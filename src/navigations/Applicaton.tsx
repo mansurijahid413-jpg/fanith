@@ -43,8 +43,12 @@ export default function Application() {
   // Update user data when fetched
   useEffect(() => {
     if (data?.data) {
+      const prevStep = user?.onboardingStep;
       dispatch(updateUser(data.data));
-      navigationHandledRef.current = false;
+      // Only reset navigation flag if onboarding step changed or we don't have a user yet
+      if (prevStep !== data.data.onboardingStep || !user || !user.id) {
+        navigationHandledRef.current = false;
+      }
     }
   }, [data, dispatch]);
 

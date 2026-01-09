@@ -78,7 +78,7 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
   return (
     <AuthWrapper
       title="Verify Your Account"
-      subtitle="Enter the 4-digit code sent to your Email/Phone."
+      subtitle="Enter the 6-digit code sent to your Email/Phone."
       onBack={() => navigation.goBack()}
     >
       <View style={styles.container}>
@@ -191,6 +191,7 @@ const createStyle = (theme: themeType) =>
     resendContainer: {
       alignItems: 'center',
       gap: 8,
+      marginTop: 20,
     },
     didntReceiveText: {
       fontSize: 14,
@@ -199,7 +200,7 @@ const createStyle = (theme: themeType) =>
     },
     resendText: {
       fontSize: 14,
-      color: theme.primary || '#8B2D2D',
+      color: theme.secondery,
       fontWeight: '600',
     },
     resendTextDisabled: {

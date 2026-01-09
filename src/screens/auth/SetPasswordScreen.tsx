@@ -103,7 +103,7 @@ const SetPasswordScreen = ({
   return (
     <AuthWrapper
       title={isForgot ? "Reset Password" : "Create Password"}
-      subtitle={isForgot ? "Choose a strong password for your account." : "Choose a strong password for your account."}
+      subtitle={isForgot ? "Create a new password" : "Choose a strong password for your account."}
       onBack={() => navigation.goBack()}
     >
       <KeyboardAwareScrollView
@@ -114,7 +114,7 @@ const SetPasswordScreen = ({
       >
         {/* PASSWORD INPUT */}
         <CustomTextInput
-          label="Password"
+          label={isForgot ? "New Password" : "Password"}
           placeholder="********"
           mode="password"
           value={password}

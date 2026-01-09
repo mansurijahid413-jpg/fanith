@@ -41,10 +41,12 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const displayName = userName?.trim() || user?.username || 'Guest User';
+  const showTitleOnly = Boolean(title) && !showLeft;
+
   return (
     <View style={styles.container}>
       {/* ---------- LEFT SECTION ---------- */}
-      {showLeft ? (
+      {showLeft && !showTitleOnly ? (
         <View style={styles.leftSection}>
           <Pressable
             style={styles.avatarContainer}

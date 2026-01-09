@@ -183,7 +183,6 @@ const createStyle = (themeColor: themeType) =>
         teamCard: {
             flex: 1,
             aspectRatio: 1,
-            backgroundColor: themeColor.secondery + '20',
             borderRadius: 16,
             justifyContent: 'center',
             alignItems: 'center',
