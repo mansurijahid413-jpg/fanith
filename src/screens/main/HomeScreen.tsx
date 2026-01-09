@@ -13,6 +13,7 @@ import TopFanithComponent from '@/components/layout/liveMatchLayout/TopFanithCom
 import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/TrendingPlayerComponent';
 import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -40,11 +41,16 @@ const HomeScreen = () => {
     refetch: refetchUserPosts
   } = useGetUserPostsQuery({});
 
+  const {
+    refetch: refetchUser
+  } = useGetUserQuery(undefined);
+
   const onRefresh = useCallback(() => {
     refetchLive();
     refetchUpcoming();
     refetchUserPosts();
-  }, [refetchLive, refetchUpcoming, refetchUserPosts]);
+    refetchUser();
+  }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser]);
 
   const isRefreshing = isLiveFetching || upcomingFetching;
 

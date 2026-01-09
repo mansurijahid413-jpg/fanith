@@ -47,12 +47,14 @@ export const userEndpoints = baseApi.injectEndpoints({
                 url: ENDPOINTS.user.ACCEPT_FOLLOW_REQUEST(requestId),
                 method: 'POST',
             }),
+            invalidatesTags: [{ type: 'User', id: 'me' }],
         }),
         rejectFollowRequest: builder.mutation<any, string>({
             query: (requestId) => ({
                 url: ENDPOINTS.user.REJECT_FOLLOW_REQUEST(requestId),
                 method: 'POST',
             }),
+            invalidatesTags: [{ type: 'User', id: 'me' }],
         }),
         cancelFollowRequest: builder.mutation<any, string>({
             query: (userId) => ({
@@ -79,6 +81,39 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        updateUserProfile: builder.mutation<any, { userId: string; body: any }>({
+            query: ({ userId, body }) => ({
+                url: ENDPOINTS.auth.UPDATE_USER(userId),
+                method: 'PATCH',
+                body,
+            }),
+            invalidatesTags: (result, error, { userId }) => [{ type: 'User', id: userId }, { type: 'User', id: 'me' }],
+        }),
+        updateCoverPhoto: builder.mutation<any, { userId: string; formData: FormData }>({
+            query: ({ userId, formData }) => ({
+                url: ENDPOINTS.auth.UPDATE_COVER_PHOTO(userId),
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            }),
+            invalidatesTags: (result, error, { userId }) => [{ type: 'User', id: userId }, { type: 'User', id: 'me' }],
+        }),
+        sendContactOtp: builder.mutation<any, { contactValue: string; contactType: 'email' | 'phone' }>({
+            query: (body) => ({
+                url: ENDPOINTS.auth.SEND_CONTACT_OTP,
+                method: 'POST',
+                body,
+            }),
+        }),
+        verifyContactOtp: builder.mutation<any, { contactValue: string; code: string; contactType: 'email' | 'phone' }>({
+            query: (body) => ({
+                url: ENDPOINTS.auth.VERIFY_CONTACT_OTP,
+                method: 'POST',
+                body,
+            }),
+        }),
     }),
 });
 
@@ -94,5 +129,9 @@ export const {
     useCancelFollowRequestMutation,
     useGetAllConversationsQuery,
     useGetConversationByIdQuery,
-    useGetDMMessagesQuery
+    useGetDMMessagesQuery,
+    useUpdateUserProfileMutation,
+    useUpdateCoverPhotoMutation,
+    useSendContactOtpMutation,
+    useVerifyContactOtpMutation,
 } = userEndpoints;

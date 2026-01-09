@@ -1,7 +1,7 @@
 import { AccessibilityInfo } from "react-native";
 
-// export const BASE_URL = 'https://api.fanith.com/api/v1/';
-export const BASE_URL = 'http://192.168.0.134:3000/api/v1/';
+export const BASE_URL = 'https://api.fanith.com/api/v1/';
+// export const BASE_URL = 'http://192.168.0.135:3000/api/v1/';
 
 export const ENDPOINTS = {
   auth: {
@@ -21,7 +21,11 @@ export const ENDPOINTS = {
     GET_TEAMS: 'sports/seasons/1624',
     ME: 'users/me',
     SELECT_TEAM: (id: string) => `users/${id}/preferred-teams`,
-    SKIP_STEP: 'users/skip-onboarding'
+    SKIP_STEP: 'users/skip-onboarding',
+    UPDATE_USER: (id: string) => `users/${id}`,
+    UPDATE_COVER_PHOTO: (id: string) => `users/${id}/cover-photo`,
+    SEND_CONTACT_OTP: 'users/send-contact-otp',
+    VERIFY_CONTACT_OTP: 'users/verify-contact-otp',
   },
   matches: {
     LIVE_MATCHES: 'sports/matches/live',

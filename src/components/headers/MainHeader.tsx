@@ -41,14 +41,10 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const displayName = userName?.trim() || user?.username || 'Guest User';
-
-  const showTitleOnly = Boolean(title) && !showLeft;
-
   return (
     <View style={styles.container}>
-
       {/* ---------- LEFT SECTION ---------- */}
-      {showLeft && !showTitleOnly ? (
+      {showLeft ? (
         <View style={styles.leftSection}>
           <Pressable
             style={styles.avatarContainer}
@@ -69,18 +65,18 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 
           <View style={styles.textContainer}>
             <Text style={styles.greetingText} numberOfLines={1}>
-              Hi, {displayName}
+              {user?.totalPoints} Pts
             </Text>
             <Text style={styles.subText} numberOfLines={1}>
-              Welcome to the app
+              {user?.followersCount} Followers
             </Text>
           </View>
         </View>
       ) : null}
 
       {/* ---------- TITLE SECTION ---------- */}
-      {showTitleOnly && (
-        <View style={styles.centerTitleContainer}>
+      {title && (
+        <View style={[styles.centerTitleContainer, showLeft && { alignItems: 'center' }]}>
           <Text style={styles.centerTitle}>{title}</Text>
         </View>
       )}

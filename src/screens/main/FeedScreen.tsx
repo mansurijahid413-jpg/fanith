@@ -15,6 +15,7 @@ import ScoreMarquee from '@/components/layout/feedComponent/ScoreMarquee';
 import { navigate } from '@/utils/navigation.utils';
 import FeedPostComponent, { getFeedListProps } from '@/components/layout/feedComponent/FeedPostComponent';
 import { useGetFeedQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 
@@ -53,12 +54,14 @@ const FeedScreen = () => {
 
     const [isRefreshing, setIsRefreshing] = useState(false);
 
+    const { refetch: refetchUser } = useGetUserQuery(undefined);
+
     const onRefresh = React.useCallback(async () => {
         setIsRefreshing(true);
         setBeforeId(undefined);
-        await refetch();
+        await Promise.all([refetch(), refetchUser()]);
         setIsRefreshing(false);
-    }, [refetch]);
+    }, [refetch, refetchUser]);
 
     const handleCategoryChange = (category: { id: string; label: string }) => {
         setBeforeId(undefined); // Reset pagination on category change
@@ -125,7 +128,6 @@ const FeedScreen = () => {
             <MainHeader
                 onSearchPress={() => console.log('Search pressed')}
                 onNotificationPress={() => console.log('Notification pressed')}
-                showLeft={false}
                 title="My Fanboard"
             />
             <ScoreMarquee scoreText={score} onPressGameRoom={() => navigate('LiveChat')} />

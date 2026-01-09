@@ -23,7 +23,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: ['Posts'],
+            invalidatesTags: ['Posts', { type: 'User', id: 'me' }],
         }),
         createTextPost: builder.mutation<any, {
             postType: 'REGULAR' | 'MEME';
@@ -34,7 +34,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: ['Posts'],
+            invalidatesTags: ['Posts', { type: 'User', id: 'me' }],
         }),
         getFeed: builder.query<any, {
             postType?: 'REGULAR' | 'MEME' | 'POLL' | string;
@@ -155,7 +155,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: ['Posts'],
+            invalidatesTags: ['Posts', { type: 'User', id: 'me' }],
         }),
     }),
 });

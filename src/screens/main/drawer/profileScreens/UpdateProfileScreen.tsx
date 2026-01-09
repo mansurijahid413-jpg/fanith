@@ -4,13 +4,12 @@ import {
   View,
   TouchableOpacity,
   Image,
-  ScrollView,
   Modal,
   Pressable,
 } from 'react-native';
 import React, { useMemo, useState } from 'react';
 import { themeType } from '@/interface/theme.type';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
@@ -32,30 +31,65 @@ import {
   getMinDateForAdult,
 } from '@/utils/helper.utils';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { EditArrowIcon } from '@/assets/svg/MainSvg';
+import { EditArrowIcon, UploadCoverIcon } from '@/assets/svg/MainSvg';
+import { OtpInput } from 'react-native-otp-entry';
+import {
+  useUpdateUserProfileMutation,
+  useUpdateCoverPhotoMutation,
+  useSendContactOtpMutation,
+  useVerifyContactOtpMutation,
+} from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useProfileUpdateMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { updateUser } from '@/store/AuthSlice';
+import { useToastMessage } from '@/hooks/useToastMessage';
+
+import { useNavigation } from '@react-navigation/native';
 
 const updateProfileValidationSchema = Yup.object().shape({
-  username: Yup.string().required('Username is required'),
+  fullName: Yup.string().required('Full name is required').min(3, 'Too short'),
   email: Yup.string().email('Invalid email'),
   mobile: Yup.string(),
   dob: Yup.string().required('Date of birth is required'),
 });
 
 const UpdateProfileScreen = () => {
+  const navigation = useNavigation<any>();
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { user } = useSelector((state: RootState) => state.AuthManager);
+  console.log("userrrrrrrrrr", user);
 
-  const [selectedImage, setSelectedImage] = useState<ImagePickerResult | null>(
-    null,
-  );
+  const dispatch = useDispatch();
+  const { showSuccess, showError, showInfo } = useToastMessage();
+
+  const [updateProfile] = useUpdateUserProfileMutation();
+  const [updateProfilePhoto] = useProfileUpdateMutation();
+  const [updateCoverPhoto] = useUpdateCoverPhotoMutation();
+  const [sendOtp] = useSendContactOtpMutation();
+  const [verifyOtp] = useVerifyContactOtpMutation();
+
+  const [selectedProfileImage, setSelectedProfileImage] = useState<ImagePickerResult | null>(null);
+  const [selectedCoverImage, setSelectedCoverImage] = useState<ImagePickerResult | null>(null);
+
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [pickerDate, setPickerDate] = useState<Date>(new Date());
-  const [showImagePickerModal, setShowImagePickerModal] = useState(false);
 
-  console.log('user-------->', user);
+  const [showPickerModal, setShowPickerModal] = useState<{
+    visible: boolean;
+    type: 'profile' | 'cover' | null;
+  }>({ visible: false, type: null });
+
+  const [otpModal, setOtpModal] = useState<{
+    visible: boolean;
+    contactValue: string;
+    contactType: 'email' | 'phone';
+  }>({ visible: false, contactValue: '', contactType: 'email' });
+
+  const [isVerified, setIsVerified] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
 
   // Format the date from ISO to DD/MM/YYYY
   const formatDate = (dateString: string | null) => {
@@ -67,8 +101,8 @@ const UpdateProfileScreen = () => {
     return `${day}/${month}/${year}`;
   };
 
-  // Initial values from user object
   const initialValues = {
+    fullName: user?.fullName || '',
     username: user?.username || '',
     email: user?.email || '',
     mobile: user?.mobile || '',
@@ -76,67 +110,116 @@ const UpdateProfileScreen = () => {
     createdAt: user?.createdAt ? formatDate(user.createdAt) : '',
   };
 
-  const handleImagePicker = async () => {
-    setShowImagePickerModal(false);
-    const result = await openGallery({
-      width: 500,
+  const handleImagePick = async (pickType: 'camera' | 'gallery') => {
+    const options = {
+      width: showPickerModal.type === 'profile' ? 500 : 1000,
       height: 500,
       cropping: true,
-      cropperCircleOverlay: true,
+      cropperCircleOverlay: showPickerModal.type === 'profile',
       compressImageQuality: 0.8,
-    });
+    };
+
+    const result = pickType === 'gallery' ? await openGallery(options) : await openCamera(options);
 
     if (result) {
-      setSelectedImage(result);
+      if (showPickerModal.type === 'profile') {
+        setSelectedProfileImage(result);
+      } else {
+        setSelectedCoverImage(result);
+      }
+    }
+    setShowPickerModal({ visible: false, type: null });
+  };
+
+  const handleSendOtp = async (contactValue: string, contactType: 'email' | 'phone') => {
+    if (!contactValue) return;
+    try {
+      setIsVerifying(true);
+      const res = await sendOtp({ contactValue, contactType }).unwrap();
+      if (res.success) {
+        setOtpModal({ visible: true, contactValue, contactType });
+        showSuccess('OTP sent successfully');
+      }
+    } catch (error: any) {
+      showError(error?.data?.message || 'Failed to send OTP');
+    } finally {
+      setIsVerifying(false);
     }
   };
 
-  const handleCameraCapture = async () => {
-    setShowImagePickerModal(false);
-    const result = await openCamera({
-      width: 500,
-      height: 500,
-      cropping: true,
-      cropperCircleOverlay: true,
-      compressImageQuality: 0.8,
-    });
+  const handleVerifyOtp = async (code: string) => {
+    try {
+      const res = await verifyOtp({
+        contactValue: otpModal.contactValue,
+        contactType: otpModal.contactType,
+        code,
+      }).unwrap();
 
-    if (result) {
-      setSelectedImage(result);
+      console.log('res000', res);
+
+      if (res.success) {
+        setIsVerified(true);
+        if (res.data?.user) {
+          dispatch(updateUser(res.data.user));
+        }
+        setOtpModal({ ...otpModal, visible: false });
+        showSuccess('Contact verified successfully');
+      } else {
+        showError('Invalid OTP');
+      }
+    } catch (error: any) {
+      showError(error?.data?.message || 'Verification failed');
     }
   };
 
-  const handleSubmit = (values: typeof initialValues) => {
-    const formData = new FormData();
+  const handleSubmit = async (values: typeof initialValues) => {
+    setIsUpdating(true);
+    try {
+      const userId = user?.id || '';
 
-    // Add profile photo if selected
-    if (selectedImage) {
-      formData.append('file', {
-        uri: selectedImage.uri,
-        type: selectedImage.mime,
-        name: 'profile.jpg',
-      } as any);
+      // 1. Update Profile Photo if selected
+      if (selectedProfileImage) {
+        const formData = new FormData();
+        formData.append('file', {
+          uri: selectedProfileImage.uri,
+          type: selectedProfileImage.mime,
+          name: 'profile.jpg',
+        } as any);
+        await updateProfilePhoto({ id: userId, formData }).unwrap();
+      }
+
+      // 2. Update Cover Photo if selected
+      if (selectedCoverImage) {
+        const formData = new FormData();
+        formData.append('file', {
+          uri: selectedCoverImage.uri,
+          type: selectedCoverImage.mime,
+          name: 'cover.jpg',
+        } as any);
+        await updateCoverPhoto({ userId, formData }).unwrap();
+      }
+
+      // 3. Update Profile Data
+      const updateData: any = {
+        fullName: values.fullName,
+        isPublic: user?.isPublic ?? true,
+      };
+
+      const res = await updateProfile({ userId, body: updateData }).unwrap();
+      if (res.success) {
+        dispatch(updateUser(res.data));
+        showSuccess('Profile updated successfully');
+        navigation.goBack();
+      }
+    } catch (error: any) {
+      showError(error?.data?.message || 'Failed to update profile');
+    } finally {
+      setIsUpdating(false);
     }
-
-    // Add other fields
-    formData.append('username', values.username);
-    if (values.email) formData.append('email', values.email);
-    if (values.mobile) formData.append('mobile', values.mobile);
-    formData.append('dob', values.dob);
-
-    console.log('FormData contents:', {
-      username: values.username,
-      email: values.email || 'N/A',
-      mobile: values.mobile || 'N/A',
-      dob: values.dob,
-      profilePhoto: selectedImage ? 'Image selected' : 'No image',
-      createdAt: values.createdAt,
-    });
-
-    console.log('FormData object:', formData);
   };
 
-  const profileImageUri = selectedImage?.uri || user?.profilePhoto;
+  const profileImageUri = selectedProfileImage?.uri || user?.profilePhoto;
+  const coverImageUri = selectedCoverImage?.uri || user?.coverPhoto;
 
   return (
     <SafeAreaWrapper
@@ -155,190 +238,233 @@ const UpdateProfileScreen = () => {
       >
         {({
           handleChange,
-          handleBlur,
-          handleSubmit,
           values,
           errors,
           touched,
           setFieldValue,
-        }) => (
-          <KeyboardAwareScrollView
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.scrollContainer}
-          >
-            {/* Profile Photo */}
-            <View style={styles.photoContainer}>
+          dirty
+        }) => {
+          const isEmailAdded = !user?.email && values.email.length > 0;
+          const isMobileAdded = !user?.mobile && values.mobile.length > 0;
+
+          const isSaveDisabled =
+            (isEmailAdded && !isVerified) ||
+            (isMobileAdded && !isVerified) ||
+            (!dirty && !selectedProfileImage && !selectedCoverImage);
+
+          return (
+            <KeyboardAwareScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.scrollContainer}
+            >
+              {/* Cover Photo */}
               <TouchableOpacity
-                style={styles.photoCircle}
-                onPress={() => setShowImagePickerModal(true)}
-                activeOpacity={0.8}
+                style={styles.coverContainer}
+                onPress={() => setShowPickerModal({ visible: true, type: 'cover' })}
+                activeOpacity={0.9}
               >
-                {profileImageUri ? (
-                  <Image
-                    source={{ uri: profileImageUri }}
-                    style={styles.profileImage}
-                  />
+                {coverImageUri ? (
+                  <Image source={{ uri: coverImageUri }} style={styles.coverImage} />
                 ) : (
-                  <View style={styles.placeholderCircle}>
-                    <Text style={styles.placeholderText}>
-                      {user?.username?.charAt(0).toUpperCase() || 'U'}
-                    </Text>
+                  <View style={styles.coverPlaceholder}>
+                    <UploadCoverIcon />
                   </View>
                 )}
-
-                {/* Edit Icon */}
-                <View style={styles.editIconContainer}>
-                  <View style={styles.editIcon}>
-                    <EditArrowIcon />
-                  </View>
-                </View>
               </TouchableOpacity>
-            </View>
 
-            {/* Form Fields */}
-            <View style={styles.formContainer}>
-              {/* Full Name / Username */}
-              <CustomTextInput
-                label="Full name"
-                placeholder="John Deo"
-                value={values.username}
-                onChangeText={handleChange('username')}
-                errorMsg={touched.username ? errors.username : ''}
-                style={styles.inputWrapper}
-              />
+              {/* Profile Photo */}
+              <View style={styles.profilePhotoWrapper}>
+                <TouchableOpacity
+                  style={styles.photoCircle}
+                  onPress={() => setShowPickerModal({ visible: true, type: 'profile' })}
+                  activeOpacity={0.8}
+                >
+                  {profileImageUri ? (
+                    <Image source={{ uri: profileImageUri }} style={styles.profileImage} />
+                  ) : (
+                    <View style={styles.placeholderCircle}>
+                      <Text style={styles.placeholderText}>
+                        {user?.username?.charAt(0).toUpperCase() || 'U'}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={styles.editIconCircle}>
+                    <EditArrowIcon width={12} height={12} />
+                  </View>
+                </TouchableOpacity>
+              </View>
 
-              {/* Email - Only show if not null */}
-              {user?.email && (
+              {/* Form Fields */}
+              <View style={styles.formContainer}>
                 <CustomTextInput
-                  label="Email"
-                  placeholder="johndeo@gmail.com"
-                  value={values.email}
-                  onChangeText={handleChange('email')}
-                  errorMsg={touched.email ? errors.email : ''}
+                  label="Full name"
+                  placeholder="Enter full name"
+                  value={values.fullName}
+                  onChangeText={handleChange('fullName')}
+                  errorMsg={touched.fullName ? errors.fullName : ''}
+                  style={styles.inputWrapper}
+                />
+
+                <View style={styles.rowInput}>
+                  <View style={{ flex: 1 }}>
+                    <CustomTextInput
+                      label="Email"
+                      placeholder="johndeo@gmail.com"
+                      value={values.email}
+                      onChangeText={handleChange('email')}
+                      errorMsg={touched.email ? errors.email : ''}
+                      isEditable={!user?.email && !isVerified}
+                      keyboardType="email-address"
+                    />
+                  </View>
+                  {!user?.email && values.email.length > 5 && !isVerified && (
+                    <TouchableOpacity
+                      style={styles.verifyBtn}
+                      onPress={() => handleSendOtp(values.email, 'email')}
+                      disabled={isVerifying}
+                    >
+                      <Text style={styles.verifyBtnText}>{isVerifying ? '...' : 'Verify'}</Text>
+                    </TouchableOpacity>
+                  )}
+                  {isVerified && otpModal.contactType === 'email' && (
+                    <View style={styles.verifiedBadge}>
+                      <Text style={styles.verifiedText}>Verified</Text>
+                    </View>
+                  )}
+                </View>
+
+                <View style={styles.rowInput}>
+                  <View style={{ flex: 1 }}>
+                    <CustomTextInput
+                      label="Phone number"
+                      placeholder="Enter mobile number"
+                      value={values.mobile}
+                      onChangeText={handleChange('mobile')}
+                      errorMsg={touched.mobile ? errors.mobile : ''}
+                      isEditable={!user?.mobile && !isVerified}
+                      keyboardType="phone-pad"
+                    />
+                  </View>
+                  {!user?.mobile && values.mobile.length > 9 && !isVerified && (
+                    <TouchableOpacity
+                      style={styles.verifyBtn}
+                      onPress={() => handleSendOtp(values.mobile, 'phone')}
+                      disabled={isVerifying}
+                    >
+                      <Text style={styles.verifyBtnText}>{isVerifying ? '...' : 'Verify'}</Text>
+                    </TouchableOpacity>
+                  )}
+                  {isVerified && otpModal.contactType === 'phone' && (
+                    <View style={styles.verifiedBadge}>
+                      <Text style={styles.verifiedText}>Verified</Text>
+                    </View>
+                  )}
+                </View>
+
+                <CustomTextInput
+                  label="Date of birth"
+                  placeholder="DD / MM / YYYY"
+                  value={values.dob}
+                  onChangeText={() => { }}
+                  isEditable={false}
+                  onRightPress={() => {
+                    setPickerDate(
+                      values.dob
+                        ? new Date(convertToCalendarFormat(values.dob))
+                        : new Date()
+                    );
+                    setShowDatePicker(true);
+                  }}
+                  errorMsg={touched.dob ? errors.dob : ''}
+                  style={styles.inputWrapper}
+                />
+
+                <CustomTextInput
+                  label="Joining Date"
+                  placeholder="Joining Date"
+                  onChangeText={() => { }}
+                  value={values.createdAt}
                   style={styles.inputWrapper}
                   isEditable={false}
-                  keyboardType="email-address"
                 />
-              )}
 
-              {/* Phone Number - Only show if not null */}
-              {user?.mobile && (
-                <CustomTextInput
-                  label="Phone number"
-                  placeholder="687298161"
-                  value={values.mobile}
-                  onChangeText={handleChange('mobile')}
-                  errorMsg={touched.mobile ? errors.mobile : ''}
-                  style={styles.inputWrapper}
-                  isEditable={false}
-                  keyboardType="phone-pad"
+                <CustomButton
+                  title="Save"
+                  onPress={() => handleSubmit(values)}
+                  loading={isUpdating}
+                  disable={isSaveDisabled}
+                  mainStyle={{
+                    backgroundColor: isSaveDisabled ? themeColor.gray : themeColor.secondery,
+                    borderRadius: 25,
+                    marginTop: 20,
+                    height: 50,
+                  }}
                 />
-              )}
+              </View>
 
-              {/* Date of Birth - Editable */}
-              <CustomTextInput
-                label="Date of birth"
-                placeholder="1 / 2 / 1997"
-                value={values.dob}
-                mode="date"
-                isEditable={false}
-                onChangeText={() => {}}
-                onRightPress={() => {
-                  setPickerDate(
-                    values.dob
-                      ? new Date(convertToCalendarFormat(values.dob))
-                      : new Date(),
-                  );
-                  setShowDatePicker(true);
-                }}
-                errorMsg={touched.dob ? errors.dob : ''}
-                style={styles.inputWrapper}
-              />
-
-              {/* Joining Date - Not Editable */}
-              <CustomTextInput
-                label="Joining Date"
-                placeholder="1 / 12 / 2025"
-                value={values.createdAt}
-                onChangeText={() => {}}
-                style={styles.inputWrapper}
-                isEditable={false}
-              />
-
-              {/* Save Button */}
-              <CustomButton
-                title="Save"
-                onPress={() => handleSubmit()}
-                mainStyle={{
-                  backgroundColor: themeColor.secondery,
-                  borderRadius: 20,
-                  marginTop: 20,
-                }}
-              />
-            </View>
-
-            {/* Date Picker Modal */}
-            {showDatePicker && (
-              <DateTimePicker
-                value={pickerDate}
-                mode="date"
-                display="spinner"
-                maximumDate={new Date(getMaxDate())}
-                minimumDate={new Date(getMinDateForAdult())}
-                onChange={(event, selectedDate) => {
-                  if (event.type === 'dismissed') {
+              {/* Date Picker */}
+              {showDatePicker && (
+                <DateTimePicker
+                  value={pickerDate}
+                  mode="date"
+                  display="spinner"
+                  maximumDate={new Date(getMaxDate())}
+                  minimumDate={new Date(getMinDateForAdult())}
+                  onChange={(event, selectedDate) => {
                     setShowDatePicker(false);
-                    return;
-                  }
-
-                  const picked = selectedDate || pickerDate;
-                  setPickerDate(picked);
-
-                  const formattedDate = formatDateToDDMMYYYY(picked);
-                  setFieldValue('dob', formattedDate);
-
-                  setShowDatePicker(false);
-                }}
-              />
-            )}
-          </KeyboardAwareScrollView>
-        )}
+                    if (event.type !== 'dismissed' && selectedDate) {
+                      setFieldValue('dob', formatDateToDDMMYYYY(selectedDate));
+                    }
+                  }}
+                />
+              )}
+            </KeyboardAwareScrollView>
+          );
+        }}
       </Formik>
 
-      <Modal
-        visible={showImagePickerModal}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setShowImagePickerModal(false)}
-      >
+      {/* OTP Modal */}
+      <Modal visible={otpModal.visible} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { paddingBottom: 50 }]}>
+            <Text style={styles.modalTitle}>Verify {otpModal.contactType === 'email' ? 'Email' : 'Phone'}</Text>
+            <Text style={styles.modalSubTitle}>Enter the OTP sent to {otpModal.contactValue}</Text>
+
+            <OtpInput
+              numberOfDigits={6}
+              onFilled={handleVerifyOtp}
+              theme={{
+                containerStyle: styles.otpContainer,
+                pinCodeContainerStyle: styles.otpPinCodeContainer,
+                pinCodeTextStyle: styles.otpPinCodeText,
+              }}
+            />
+
+            <TouchableOpacity onPress={() => setOtpModal({ ...otpModal, visible: false })} style={{ marginTop: 20 }}>
+              <Text style={styles.cancelText}>Cancel</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Image Picker Modal */}
+      <Modal visible={showPickerModal.visible} transparent animationType="fade">
         <Pressable
           style={styles.modalOverlay}
-          onPress={() => setShowImagePickerModal(false)}
+          onPress={() => setShowPickerModal({ visible: false, type: null })}
         >
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Select Photo</Text>
-
-            <TouchableOpacity
-              style={styles.modalButton}
-              onPress={handleCameraCapture}
-              activeOpacity={0.7}
-            >
+            <Text style={styles.modalTitle}>Select {showPickerModal.type === 'profile' ? 'Profile' : 'Cover'} Photo</Text>
+            <TouchableOpacity style={styles.modalButton} onPress={() => handleImagePick('camera')}>
               <Text style={styles.modalButtonText}>Take Photo</Text>
             </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.modalButton}
-              onPress={handleImagePicker}
-              activeOpacity={0.7}
-            >
+            <TouchableOpacity style={styles.modalButton} onPress={() => handleImagePick('gallery')}>
               <Text style={styles.modalButtonText}>Choose from Gallery</Text>
             </TouchableOpacity>
             <CustomButton
               title="Cancel"
-              onPress={() => setShowImagePickerModal(false)}
-              mainStyle={{
-                borderRadius: 15,
-              }}
+              onPress={() => setShowPickerModal({ visible: false, type: null })}
+              mainStyle={{ borderRadius: 15 }}
             />
           </View>
         </Pressable>
@@ -358,14 +484,31 @@ const createStyle = (themeColor: themeType) =>
     scrollContainer: {
       paddingBottom: 40,
     },
-    photoContainer: {
+    coverContainer: {
+      height: 180,
+      backgroundColor: '#7D7D7D',
+      width: '100%',
+    },
+    coverImage: {
+      width: '100%',
+      height: '100%',
+    },
+    coverPlaceholder: {
+      flex: 1,
+      justifyContent: 'center',
       alignItems: 'center',
-      paddingVertical: 30,
+    },
+    profilePhotoWrapper: {
+      alignItems: 'center',
+      marginTop: -60,
     },
     photoCircle: {
       width: 120,
       height: 120,
       borderRadius: 60,
+      borderWidth: 4,
+      borderColor: themeColor.primary,
+      backgroundColor: themeColor.primary,
       position: 'relative',
     },
     profileImage: {
@@ -386,49 +529,80 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.boldfont,
       color: themeColor.text,
     },
-    editIconContainer: {
+    editIconCircle: {
       position: 'absolute',
-      bottom: 0,
-      right: 0,
-    },
-    editIcon: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      backgroundColor: themeColor.backgroundColor2,
+      bottom: 2,
+      right: 2,
+      backgroundColor: 'white',
+      width: 26,
+      height: 26,
+      borderRadius: 13,
       justifyContent: 'center',
       alignItems: 'center',
     },
-    editIconText: {
-      color: themeColor.white,
-      fontSize: 16,
-      fontFamily: fontFamily.boldfont,
-    },
     formContainer: {
       paddingHorizontal: 20,
+      marginTop: 20,
     },
     inputWrapper: {
       marginBottom: 16,
     },
+    rowInput: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    verifyBtn: {
+      backgroundColor: themeColor.secondery,
+      paddingHorizontal: 15,
+      paddingVertical: 8,
+      borderRadius: 8,
+      marginLeft: 10,
+      marginTop: 15,
+    },
+    verifyBtnText: {
+      color: 'white',
+      fontFamily: fontFamily.boldfont,
+      fontSize: 12,
+    },
+    verifiedBadge: {
+      backgroundColor: '#4CAF50',
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      borderRadius: 5,
+      marginLeft: 10,
+      marginTop: 15,
+    },
+    verifiedText: {
+      color: 'white',
+      fontSize: 10,
+      fontFamily: fontFamily.boldfont,
+    },
     modalOverlay: {
       flex: 1,
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      backgroundColor: 'rgba(0, 0, 0, 0.7)',
       justifyContent: 'flex-end',
     },
     modalContent: {
       backgroundColor: themeColor.primary,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
-      paddingHorizontal: 20,
-      paddingVertical: 25,
-      paddingBottom: 35,
+      borderTopLeftRadius: 30,
+      borderTopRightRadius: 30,
+      paddingHorizontal: 25,
+      paddingVertical: 30,
     },
     modalTitle: {
-      fontSize: 18,
+      fontSize: 20,
       fontFamily: fontFamily.boldfont,
       color: themeColor.text,
       textAlign: 'center',
-      marginBottom: 20,
+      marginBottom: 10,
+    },
+    modalSubTitle: {
+      fontSize: 14,
+      fontFamily: fontFamily.normalfont,
+      color: themeColor.gray,
+      textAlign: 'center',
+      marginBottom: 30,
     },
     modalButton: {
       backgroundColor: themeColor.primaryLight,
@@ -442,12 +616,25 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.semifont,
       color: themeColor.text,
     },
-    cancelButton: {
-      backgroundColor: 'transparent',
-      borderWidth: 1,
-      borderColor: themeColor.secondery,
+    otpContainer: {
+      width: '100%',
+      justifyContent: 'space-between',
     },
-    cancelButtonText: {
+    otpPinCodeContainer: {
+      width: 45,
+      height: 50,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: themeColor.gray,
+    },
+    otpPinCodeText: {
+      color: themeColor.text,
+      fontSize: 18,
+      fontFamily: fontFamily.boldfont,
+    },
+    cancelText: {
       color: themeColor.secondery,
+      textAlign: 'center',
+      fontFamily: fontFamily.semifont,
     },
   });

@@ -9,7 +9,10 @@
     "start": "react-native start",
     "test": "jest",
     "debugbuild": "cd android && ./gradlew clean && cd .. && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res && cd android && ./gradlew assembleDebug",
-    "androidReleaseApk": "cd android && ./gradlew clean && cd .. && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res && cd android && ./gradlew assembleRelease"
+    "iosCleaner": "cd ios && rm -rf Pods Podfile.lock build && pod install && clear",
+    "androidCleaner": "rm -rf android/app/.cxx && cd android && ./gradlew clean && cd .. && clear",
+    "bundleRelease": "rm -rf android/app/.cxx && cd android && ./gradlew clean && cd .. && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res && cd android && ./gradlew bundleRelease",
+    "releaseBuild": "rm -rf android/app/.cxx && cd android && ./gradlew clean && cd .. && npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res && cd android && ./gradlew assembleRelease"
   },
   "dependencies": {
     "@d11/react-native-fast-image": "^8.13.0",
