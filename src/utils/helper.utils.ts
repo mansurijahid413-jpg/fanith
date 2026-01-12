@@ -2,6 +2,7 @@ import { RootState } from '@/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Dimensions } from 'react-native';
 import { useSelector } from 'react-redux';
+import ShareModal from 'react-native-share'
 
 export const formatDateToDDMMYYYY = (date: Date | string): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
@@ -165,4 +166,41 @@ export const handleNotificationNavigation = (
     console.error('❌ Error processing notification navigation:', error);
     return null;
   }
+};
+
+
+export const useSharePost = () => {
+  const sharePost = async (postId: string, postCaption: string) => {
+    // try {
+    //   if (!postId) {
+    //     console.log('sharePost: postId missing');
+    //     return;
+    //   }
+
+    //   const postUrl = ${BASE_URL}link/post/${postId};
+
+    //   const message = postCaption
+    //     ? `Check out this post: ${postCaption.substring(0, 100)}${
+    //         postCaption.length > 100 ? '...' : ''
+    //       }\n\nView it here: ${postUrl}`
+    //     : Check out this amazing post!\n\nView it here: ${postUrl};
+
+    // const result = await ShareModal.open({
+    //   title: 'Share post',
+    //   // message,
+    //   failOnCancel: false,
+    // });
+
+    //   console.log('Share result----->', result);
+    //   if (result?.success) {
+    //     await API_POST(${ENDPOINTS.sharePostCount}/${postId});
+    //   }
+    // } catch (err: any) {
+    //   if (err?.message !== 'User did not share') {
+    //     console.log('Error sharing post ----->', err);
+    //   }
+    // }
+  };
+
+  return { sharePost };
 };

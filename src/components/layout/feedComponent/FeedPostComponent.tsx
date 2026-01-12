@@ -5,7 +5,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import BannerAdView from '@/components/ads/BannerAdView';
-import { width } from '@/utils/helper.utils';
+import { useSharePost, width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
@@ -304,10 +304,13 @@ const PostStats = memo(({
             <FEEDICONS.ViewIcon width={20} height={20} />
             <Text style={styles.statText}>{views}</Text>
         </View>
-        <View style={styles.statItem}>
+        <TouchableOpacity style={styles.statItem} onPress={() => {
+            // setShareVisible(true)
+            useSharePost();
+        }}>
             <FEEDICONS.ShareIcon width={20} height={20} />
             <Text style={styles.statText}>{shares}</Text>
-        </View>
+        </TouchableOpacity>
     </View>
 ));
 
