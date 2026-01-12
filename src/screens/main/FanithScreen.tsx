@@ -31,13 +31,13 @@ const FanithScreen = () => {
       useSafeArea
       StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
       style={styles.mainContainer}
-      statusBarColor={themeColor.primaryLight}
+      statusBarColor={themeColor.primary}
     >
       <StackHeader
         title="Fanith Leaderboard"
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
-        style={{ backgroundColor: themeColor.primaryLight }}
+        style={{ backgroundColor: themeColor.primary }}
       />
       <CustomTopTabs
         tabs={tabsArray}
@@ -75,6 +75,6 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     mainContainer: {
       flex: 1,
-      backgroundColor: themeColor.primaryLight,
+      backgroundColor: themeColor.primary,
     },
   });

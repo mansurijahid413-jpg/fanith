@@ -116,8 +116,6 @@ const FeedScreen = () => {
         commentSheetRef.current?.expand();
     };
 
-    console.log("feedDataApidd------->", feedDataApi);
-
     return (
         <SafeAreaWrapper
             useSafeArea
@@ -126,7 +124,7 @@ const FeedScreen = () => {
             statusBarColor={themeColor.primary}
         >
             <MainHeader
-                onSearchPress={() => console.log('Search pressed')}
+                onSearchPress={() => navigate('SearchScreen')}
                 onNotificationPress={() => console.log('Notification pressed')}
                 title="My Fanboard"
                 showLeft={false}

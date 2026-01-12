@@ -45,7 +45,7 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      backgroundColor: themeColor.primaryLight,
+      backgroundColor: themeColor.primary,
       paddingVertical: 10,
       paddingHorizontal: 16,
       borderRadius: 12,

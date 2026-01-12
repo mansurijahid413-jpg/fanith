@@ -1,3 +1,5 @@
+import { PollIcon } from '@/assets/svg/LiveChatSVg';
+import { HomeIcon } from '@/assets/svg/MainSvg';
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
@@ -17,7 +19,7 @@ export interface FeedItem {
   id: string;
   caption: string;
   mediaUrl?: string;
-  mediaType?: 'IMAGE' | 'VIDEO';
+  mediaType?: 'IMAGE' | 'VIDEO' | 'POLL';
   createdAt: string;
   author: {
     fullName: string;
@@ -34,30 +36,44 @@ interface HomeFeedCardProps {
 const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const isPoll = item.postType === 'POLL';
+  const hasMedia = !!item.mediaUrl || isPoll;
 
-  const hasMedia = !!item.mediaUrl;
 
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
 
       {/* 🔹 MEDIA (IMAGE / VIDEO THUMBNAIL) */}
+      {/* 🔹 MEDIA (IMAGE / VIDEO / POLL) */}
       {hasMedia && (
         <View style={styles.leftImageContainer}>
-          <FastImage
-            source={{ uri: item.mediaUrl }}
-            style={styles.mainImage}
-            resizeMode={FastImage.resizeMode.cover}
-          />
 
-          {/* ▶️ VIDEO BADGE */}
-          {item.mediaType === 'VIDEO' && (
+          {/* IMAGE */}
+          {item.mediaUrl && item.mediaType === 'IMAGE' && (
+            <FastImage
+              source={{ uri: item.mediaUrl }}
+              style={styles.mainImage}
+              resizeMode={FastImage.resizeMode.cover}
+            />
+          )}
+
+          {/* VIDEO */}
+          {item.mediaUrl && item.mediaType === 'VIDEO' && (
             <Video
               source={{ uri: item.mediaUrl }}
-              style={[StyleSheet.absoluteFill, styles.mainImage]}
-              paused={true}
+              style={styles.mainImage}
+              paused
               resizeMode="cover"
             />
           )}
+
+          {/* POLL */}
+          {/* {item.postType === 'POLL' && (
+            <View style={styles.pollIconWrapper}>
+              <PollIcon width={40} height={40} />
+            </View>
+          )} */}
+
         </View>
       )}
 
@@ -174,4 +190,21 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.normalfont,
       fontSize: 12,
     },
+    // pollIconContainer: {
+    //   height: 50,
+    //   width: 50,
+    //   justifyContent: 'center',
+    //   alignItems: 'center',
+    //   backgroundColor: 'red'
+    // },
+    // pollIconWrapper: {
+    //   position: 'absolute',
+    //   top: 0,
+    //   left: 0,
+    //   right: 0,
+    //   bottom: 0,
+    //   justifyContent: 'center',
+    //   alignItems: 'center',
+    // },
+
   });

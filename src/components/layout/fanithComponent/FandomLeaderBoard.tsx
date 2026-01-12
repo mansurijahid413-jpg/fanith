@@ -44,14 +44,14 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: themeColor.primaryLight,
+      backgroundColor: themeColor.primary,
     },
 
     listContainer: {
       flex: 1,
       paddingHorizontal: 28,
       paddingTop: 15,
-      backgroundColor: themeColor.primary,
+      backgroundColor: themeColor.primaryLight,
       borderTopRightRadius: 32,
       borderTopLeftRadius: 32,
     },

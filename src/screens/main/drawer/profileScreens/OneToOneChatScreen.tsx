@@ -272,9 +272,9 @@ const OneToOneChatScreen = () => {
                         {isTyping && <Text style={styles.typingText}>typing...</Text>}
                     </View>
                 </View>
-                <TouchableOpacity style={styles.menuButton}>
+                {/* <TouchableOpacity style={styles.menuButton}>
                     <FEEDICONS.ThreeDotIcon />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
             </View>
 
             {/* Chat Area */}

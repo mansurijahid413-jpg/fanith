@@ -1,7 +1,7 @@
 import { AccessibilityInfo } from "react-native";
 
-// export const BASE_URL = 'https://api.fanith.com/api/v1/';
-export const BASE_URL = 'http://192.168.0.135:3000/api/v1/';
+export const BASE_URL = 'https://api.fanith.com/api/v1/';
+// export const BASE_URL = 'http://192.168.0.135:3000/api/v1/';
 
 export const ENDPOINTS = {
   auth: {

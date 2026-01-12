@@ -1,6 +1,12 @@
 import { ENDPOINTS } from '@/service/config';
 import { baseApi } from '../baseApi';
 
+export enum MatchStatusFilter {
+    SCHEDULED = 'scheduled',
+    ONGOING = 'ongoing',
+    COMPLETED = 'completed',
+}
+
 export const matchEndpoints = baseApi.injectEndpoints({
     endpoints: builder => ({
         getLiveMatches: builder.query<any, void>({
@@ -21,10 +27,11 @@ export const matchEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getAllMatches: builder.query<any, void>({
-            query: () => ({
+        getAllMatches: builder.query<any, { matchStatus?: MatchStatusFilter }>({
+            query: (params) => ({
                 url: `${ENDPOINTS.matches.ALL_MATCHES}`,
                 method: 'GET',
+                params
             }),
         }),
     }),

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import moment from 'moment';
 import { themeType } from '../../../interface/theme.type';
 import { useSelector } from 'react-redux';
@@ -10,6 +10,7 @@ import {
   GameRoomCardSvg2,
   RedDivider,
   VSIcon,
+  TimerIcon,
 } from '@/assets/svg/GameRoomComponentSvg';
 import GameRoomButton from '@/components/buttons/GameRoomButton';
 import LinearGradient from 'react-native-linear-gradient';
@@ -38,6 +39,7 @@ interface GameRoomCardProps {
     };
     matchTitle: string;
     timer: string;
+    showTimer?: boolean;
   };
 }
 
@@ -48,6 +50,33 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [showTeamModal, setShowTeamModal] = useState(false);
+  const [timeLeft, setTimeLeft] = useState('');
+
+  useEffect(() => {
+    if (!item.showTimer) return;
+
+    const updateTimer = () => {
+      const now = moment();
+      const start = moment(item.timer);
+      const duration = moment.duration(start.diff(now));
+
+      if (duration.asSeconds() <= 0) {
+        setTimeLeft('');
+        return;
+      }
+
+      const totalHours = Math.floor(duration.asHours());
+      const minutes = duration.minutes();
+      const seconds = duration.seconds();
+
+      const formatted = `${totalHours > 0 ? totalHours + ':' : ''}${minutes < 10 ? '0' + minutes : minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
+      setTimeLeft(formatted);
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [item.timer, item.showTimer]);
 
   const handleEnterChatRoom = () => {
     if (item.status === 'UPCOMING') {
@@ -105,10 +134,16 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
             </View>
 
             <View style={styles.vsSection}>
+              {item.showTimer && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
+                  <TimerIcon fill={themeColor.secondery} width={20} height={20} />
+                  {timeLeft ? <Text style={styles.countdownText}>{timeLeft}</Text> : null}
+                </View>
+              )}
               <VSIcon
                 fill={isDarkTheme ? themeColor.white : themeColor.secondery}
               />
-              {item.status === 'UPCOMING' && (
+              {(item.status === 'UPCOMING' || item.showTimer) && (
                 <Text style={styles.startTimeText}>
                   {moment(item.timer).format('ddd, DD MMM - hh:mm A')}
                 </Text>
@@ -227,6 +262,12 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 10,
       marginTop: 5,
       textAlign: 'center',
+    },
+    countdownText: {
+      color: themeColor.secondery,
+      fontFamily: fontFamily.boldfont,
+      fontSize: 12,
+      marginLeft: 5,
     },
     timerIcon: {
       color: themeColor.secondery,

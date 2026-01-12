@@ -1,9 +1,10 @@
 import React, { useMemo } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { navigate } from '@/utils/navigation.utils';
 
 interface FanithUserCardProps {
   item: {
@@ -17,15 +18,24 @@ interface FanithUserCardProps {
 const FanithUserCard: React.FC<FanithUserCardProps> = ({ item }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
+
+
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={() => {
+      if (user?.id === item.userId) {
+        navigate('ProfileDetailScreen')
+      } else {
+        navigate('OtherUserProfileDetail', { userId: item.userId })
+      }
+    }}>
       <View style={styles.imageContainer}>
         <Image source={{ uri: item.profileImage }} style={styles.image} />
       </View>
       <Text style={styles.name}>{item.username}</Text>
       <Text style={styles.points}>{item.points} pts</Text>
-    </View>
+    </TouchableOpacity>
   );
 };
 
@@ -35,7 +45,7 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       alignItems: 'center',
-      marginRight: 30,
+      marginRight: 20,
     },
     imageContainer: {
       position: 'relative',
@@ -53,6 +63,7 @@ const createStyle = (themeColor: themeType) =>
       marginBottom: 2,
       textAlign: 'center',
       fontFamily: fontFamily.semifont,
+      width: '75%',
     },
     points: {
       color: themeColor.text,

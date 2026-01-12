@@ -4,7 +4,10 @@ import {
     View,
     FlatList,
     ActivityIndicator,
+    TouchableOpacity,
 } from 'react-native';
+import FastImage from '@d11/react-native-fast-image';
+import Video from 'react-native-video';
 import React, { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -13,13 +16,14 @@ import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { fontSizes } from '@/utils/helper.utils';
+import { fontSizes, width } from '@/utils/helper.utils';
 import { useGlobalSearchQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import SearchUserItem from '@/components/layout/SearchScreen/SearchUserItem';
 import { useDebounce } from '@/hooks/useDebounce';
 import { navigate } from '@/utils/navigation.utils';
 import SearchPlayerItem from '@/components/layout/SearchScreen/SearchPlayerItem';
 import SearchSectionHeader from '@/components/layout/SearchScreen/SectionHeader';
+import SearchPostItem from '@/components/layout/SearchScreen/SearchPostItem';
 
 const SearchScreen = () => {
     const { themeColor, isDarkTheme } = useSelector(
@@ -86,6 +90,29 @@ const SearchScreen = () => {
             </>
         );
     };
+    const renderPosts = () => {
+        if (!data?.posts?.length) return null;
+
+        return (
+            <>
+                <SearchSectionHeader title="Posts" themeColor={themeColor} />
+                {data.posts.map((item: any) => (
+                    <SearchPostItem
+                        key={item.id}
+                        item={item}
+                        themeColor={themeColor}
+                        onPress={() => navigate('DrawerStack', {
+                            screen: 'TabStack',
+                            params: {
+                                screen: 'FeedScreen',
+                                params: { initialPost: item }
+                            }
+                        })}
+                    />
+                ))}
+            </>
+        );
+    };
 
 
     return (
@@ -118,10 +145,10 @@ const SearchScreen = () => {
                     data={[1]} // dummy for single scroll
                     renderItem={() => (
                         <>
+                            {renderPosts()}
                             {renderUsers()}
                             {renderPlayers()}
                             {/* Future:
-                  renderPosts()
                   renderHashtags()
                   renderPlaces()
               */}

@@ -35,7 +35,7 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
         <ActivityIndicator size="small" color={themeColor.secondery} />
       ) : (
         <FlatList
-          data={data}
+          data={data?.slice(0, 5)}
           renderItem={({ item }) => <FanithUserCard item={item} />}
           keyExtractor={item => item.userId}
           horizontal

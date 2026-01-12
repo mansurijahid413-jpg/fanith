@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View, FlatList } from 'react-native';
 import React, { useMemo, useState } from 'react';
+import moment from 'moment';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { themeType } from '../../interface/theme.type';
@@ -8,7 +9,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import GameRoomTab from '@/components/layout/gameRoomComponent/GameRoomTab';
 import GameRoomCard from '@/components/layout/gameRoomComponent/GameRoomCard';
 import { gameRoomData } from '@/utils/content.utils';
-import { useGetAllMatchesQuery, useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import { useGetAllMatchesQuery, MatchStatusFilter } from '@/service/rtkQuery/endpoints/matchEndpoints';
 
 import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
 
@@ -18,72 +19,62 @@ export default function GameRoomScreen() {
     );
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [selectedTab, setSelectedTab] = useState('ONGOING');
-    const { data: liveData, isLoading: isLiveLoading, isFetching: isLiveFetching } = useGetLiveMatchesQuery();
-    const { data: upcomingData, isLoading: isUpcomingLoading, isFetching: isUpcomingFetching } = useGetUpcomingMatchesQuery('5');
-    const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery();
 
-    console.log("AllDtata =--->", allData);
-    console.log("upcomingData=>", upcomingData);
+    const matchStatus = useMemo(() => {
+        if (selectedTab === 'ONGOING') return MatchStatusFilter.ONGOING;
+        if (selectedTab === 'UPCOMING') return MatchStatusFilter.SCHEDULED;
+        if (selectedTab === 'PREVIOUS') return MatchStatusFilter.COMPLETED;
+        return MatchStatusFilter.ONGOING;
+    }, [selectedTab]);
 
+    const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery({ matchStatus });
 
+    const isDataLoading = isAllLoading || isAllFetching;
 
+    console.log("allData------->", allData);
 
-    const isDataLoading = useMemo(() => {
-        if (selectedTab === 'ONGOING') return isLiveLoading || isLiveFetching;
-        if (selectedTab === 'UPCOMING') return isUpcomingLoading || isUpcomingFetching;
-        return false;
-    }, [selectedTab, isLiveLoading, isLiveFetching, isUpcomingLoading, isUpcomingFetching]);
 
     const filteredData = useMemo(() => {
-        if (selectedTab === 'ONGOING') {
-            return Array.isArray(allData) ? allData.map(item => ({
+        return Array.isArray(allData) ? allData.map(item => {
+            const homeScore = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
+            const awayScore = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
+
+            const liveScore = item.liveScore;
+
+            // If liveScore is available, use it as priority
+            const homeTeamScore = liveScore ? `${liveScore.homeTeam.score}/${liveScore.homeTeam.wickets}` : (homeScore ? `${homeScore.score}/${homeScore.wickets}` : (selectedTab === 'UPCOMING' ? '' : '0/0'));
+            const homeTeamOvers = liveScore ? `(${liveScore.homeTeam.overs})` : (homeScore ? `(${homeScore.overs})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
+
+            const awayTeamScore = liveScore ? `${liveScore.awayTeam.score}/${liveScore.awayTeam.wickets}` : (awayScore ? `${awayScore.score}/${awayScore.wickets}` : (selectedTab === 'UPCOMING' ? '' : '0/0'));
+            const awayTeamOvers = liveScore ? `(${liveScore.awayTeam.overs})` : (awayScore ? `(${awayScore.overs})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
+
+            const isFuture = moment(item.startTime).isAfter(moment());
+
+            return {
                 id: item.id,
-                status: 'ONGOING',
+                status: selectedTab,
                 teamA: {
                     id: item.homeTeam.id,
                     name: item.homeTeam.name,
                     shortName: item.homeTeam.shortName,
                     logo: { uri: item.homeTeam.logoUrl },
-                    score: item.runs?.find((r: any) => r.team_id == item.homeTeam.id)?.score ? `${item.runs.find((r: any) => r.team_id == item.homeTeam.id).score}/${item.runs.find((r: any) => r.team_id == item.homeTeam.id).wickets}` : '0/0',
-                    overs: item.runs?.find((r: any) => r.team_id == item.homeTeam.id)?.overs ? `(${item.runs.find((r: any) => r.team_id == item.homeTeam.id).overs})` : '(0)',
+                    score: homeTeamScore,
+                    overs: homeTeamOvers,
                 },
                 teamB: {
                     id: item.awayTeam.id,
                     name: item.awayTeam.name,
                     shortName: item.awayTeam.shortName,
                     logo: { uri: item.awayTeam.logoUrl },
-                    score: item.runs?.find((r: any) => r.team_id == item.awayTeam.id)?.score ? `${item.runs.find((r: any) => r.team_id == item.awayTeam.id).score}/${item.runs.find((r: any) => r.team_id == item.awayTeam.id).wickets}` : '0/0',
-                    overs: item.runs?.find((r: any) => r.team_id == item.awayTeam.id)?.overs ? `(${item.runs.find((r: any) => r.team_id == item.awayTeam.id).overs})` : '(0)',
+                    score: awayTeamScore,
+                    overs: awayTeamOvers,
                 },
                 matchTitle: item.leagueName,
                 timer: item.startTime,
-            })) : [];
-        } else if (selectedTab === 'UPCOMING') {
-            return Array.isArray(upcomingData) ? upcomingData.map(item => ({
-                id: item.id,
-                status: 'UPCOMING',
-                teamA: {
-                    id: item.homeTeam.id,
-                    name: item.homeTeam.name,
-                    shortName: item.homeTeam.shortName,
-                    logo: { uri: item.homeTeam.logoUrl },
-                    score: '',
-                    overs: '',
-                },
-                teamB: {
-                    id: item.awayTeam.id,
-                    name: item.awayTeam.name,
-                    shortName: item.awayTeam.shortName,
-                    logo: { uri: item.awayTeam.logoUrl },
-                    score: '',
-                    overs: '',
-                },
-                matchTitle: item.leagueName,
-                timer: item.startTime,
-            })) : [];
-        }
-        return [];
-    }, [selectedTab, allData, upcomingData]);
+                showTimer: isFuture,
+            };
+        }) : [];
+    }, [selectedTab, allData]);
 
     return (
         <SafeAreaWrapper
