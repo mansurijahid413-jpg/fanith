@@ -31,7 +31,7 @@ interface SocketContextType {
         correctOption: number;
     }) => void;
     voteTrivia: (messageId: string, optionNumber: 1 | 2 | 3 | 4) => void;
-    sendSticker: (payload: { stickerName: string; roomId: string; replyToId?: string }) => void;
+    sendSticker: (payload: { stickerId: string; roomId: string; replyToId?: string }) => void;
 
     // Real-time event handlers
     onNewMessage: (callback: (message: Message) => void) => void;
@@ -179,7 +179,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         socketService.voteTrivia(messageId, optionNumber);
     }, []);
 
-    const sendSticker = useCallback((payload: { stickerName: string; roomId: string; replyToId?: string }) => {
+    const sendSticker = useCallback((payload: { stickerId: string; roomId: string; replyToId?: string }) => {
+        console.log("🔹 Payload:--------->", payload);
         socketService.sendSticker(payload);
     }, []);
 

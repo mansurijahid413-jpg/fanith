@@ -42,6 +42,8 @@ export const useMediaPicker = () => {
             const media = await ImagePicker.openPicker(options);
 
             if (mediaType === 'gif') {
+                console.log("🔹 Media:--------->", media);
+                
                 if (media.mime === 'image/gif') {
                     console.log('GIF selected:', media.path);
                     setSelectedMedia(processMedia(media));

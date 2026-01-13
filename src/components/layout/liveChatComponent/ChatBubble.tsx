@@ -14,455 +14,477 @@ import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
 
 interface ChatBubbleProps {
-    message: Message;
-    isOwnTeam: boolean;
-    onVotePoll?: (messageId: string, optionNumber: number) => void;
-    onVoteTrivia?: (messageId: string, optionNumber: number) => void;
-    onReply?: (message: Message) => void;
-    activeReplyId?: string | null;
-    onShowReplyMenu?: (messageId: string | null) => void;
+  message: Message;
+  isOwnTeam: boolean;
+  onVotePoll?: (messageId: string, optionNumber: number) => void;
+  onVoteTrivia?: (messageId: string, optionNumber: number) => void;
+  onReply?: (message: Message) => void;
+  activeReplyId?: string | null;
+  onShowReplyMenu?: (messageId: string | null) => void;
 }
 
 const ChatBubble: React.FC<ChatBubbleProps> = ({
-    message,
-    isOwnTeam,
-    onVotePoll,
-    onVoteTrivia,
-    onReply,
-    activeReplyId,
-    onShowReplyMenu,
+  message,
+  isOwnTeam,
+  onVotePoll,
+  onVoteTrivia,
+  onReply,
+  activeReplyId,
+  onShowReplyMenu,
 }) => {
-    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-    const { user } = useSelector((state: RootState) => state.AuthManager);
-    const styles = useMemo(
-        () => createStyle(themeColor, isOwnTeam),
-        [themeColor, isOwnTeam]
-    );
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
+  const styles = useMemo(
+    () => createStyle(themeColor, isOwnTeam),
+    [themeColor, isOwnTeam],
+  );
 
-    const isOwnMessage = message.userId === user?.id;
-    const showReplyMenu = activeReplyId === message.id;
+  const isOwnMessage = message.userId === user?.id;
+  const showReplyMenu = activeReplyId === message.id;
 
-    const [lastTap, setLastTap] = React.useState<number>(0);
+  const [lastTap, setLastTap] = React.useState<number>(0);
 
-    const handlePress = () => {
-        if (showReplyMenu) {
-            onShowReplyMenu?.(null);
-            return;
-        }
+  const handlePress = () => {
+    if (showReplyMenu) {
+      onShowReplyMenu?.(null);
+      return;
+    }
 
-        if (isOwnMessage) return;
+    if (isOwnMessage) return;
 
-        const now = Date.now();
-        const DOUBLE_TAP_DELAY = 300;
-        if (lastTap && now - lastTap < DOUBLE_TAP_DELAY) {
-            if (!isPoll && !isTrivia) {
-                onReply?.(message);
-            }
-        } else {
-            setLastTap(now);
-        }
-    };
-
-    const handleLongPress = () => {
-        if (!isPoll && !isTrivia && !isOwnMessage) {
-            onShowReplyMenu?.(message.id);
-        }
-    };
-
-    const handleReplyPress = () => {
+    const now = Date.now();
+    const DOUBLE_TAP_DELAY = 300;
+    if (lastTap && now - lastTap < DOUBLE_TAP_DELAY) {
+      if (!isPoll && !isTrivia) {
         onReply?.(message);
-        onShowReplyMenu?.(null);
-    };
+      }
+    } else {
+      setLastTap(now);
+    }
+  };
 
-    const renderPoll = () => {
-        if (message.poll) {
-            return (
-                <LivePoll
-                    poll={message.poll}
-                    messageId={message.id}
-                    onVote={(mid, optNum) => onVotePoll?.(mid, optNum)}
-                    themeColor={themeColor}
-                />
-            );
-        }
+  const handleLongPress = () => {
+    if (!isPoll && !isTrivia && !isOwnMessage) {
+      onShowReplyMenu?.(message.id);
+    }
+  };
 
-        if (!message.pollData) return null;
+  const handleReplyPress = () => {
+    onReply?.(message);
+    onShowReplyMenu?.(null);
+  };
 
-        return (
-            <View style={styles.pollContainer}>
-                <Text style={styles.pollQuestion}>
-                    {/* 🚨 */} {message.pollData.question}
-                </Text>
+  const renderPoll = () => {
+    if (message.poll) {
+      return (
+        <LivePoll
+          poll={message.poll}
+          messageId={message.id}
+          onVote={(mid, optNum) => onVotePoll?.(mid, optNum)}
+          themeColor={themeColor}
+        />
+      );
+    }
 
-                {message.pollData.options.map((option, index) => (
-                    <PollOption
-                        key={option.id}
-                        label={option.text}
-                        percent={option.percentage}
-                        votes={option.votes}
-                        revealed
-                        onPress={() =>
-                            onVotePoll?.(
-                                message.pollData!.messageId,
-                                index + 1
-                            )
-                        }
-                    />
-                ))}
-
-                <Text style={styles.pollFooter}>
-                    {message.pollData.totalVotes} votes • Get 50 points for your
-                    insight!
-                </Text>
-                <Text style={styles.pollCreator}>
-                    Created by: {message.pollData.createdBy}
-                </Text>
-            </View>
-        );
-    };
-
-    const renderTrivia = () => {
-        if (!message.trivia) return null;
-
-        return (
-            <LiveTrivia
-                trivia={message.trivia}
-                messageId={message.id}
-                onVote={(mid, optNum) => onVoteTrivia?.(mid, optNum)}
-                themeColor={themeColor}
-            />
-        );
-    };
-
-    const renderSticker = () => {
-        const stickerId = message.stickerId || message.content;
-        if (!stickerId) return null;
-
-        const sticker = LiveChatStikers.find(s => s.id === stickerId);
-        if (!sticker) return null;
-
-        return (
-            <FastImage
-                source={sticker.image}
-                style={styles.stickerImage}
-                resizeMode={FastImage.resizeMode.contain}
-            />
-        );
-    };
-
-    const userAvatar =
-        message.userAvatar || (message as any).user?.profilePhoto;
-
-    const userName =
-        message.userName ||
-        (message as any).user?.username ||
-        (message as any).user?.name ||
-        'User';
-
-    // For polls and trivia, always center them
-    const isPoll = message.type === 'poll' || message.messageType === 'poll';
-    const isTrivia = message.type === 'trivia' || message.messageType === 'trivia';
-    const isSticker = message.type === 'sticker' || message.messageType === 'sticker';
+    if (!message.pollData) return null;
 
     return (
-        <View
-            style={[
-                styles.container,
-                (isPoll || isTrivia) ? styles.centerPoll : (isOwnTeam ? styles.ownTeam : styles.otherTeam),
-            ]}
-        >
-            {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
-            {!isOwnTeam && !isPoll && !isTrivia && (
-                <View style={styles.avatarContainer}>
-                    {userAvatar && (
-                        <Image source={{ uri: userAvatar }} style={styles.avatar} />
-                    )}
-                    <Text
-                        style={styles.userNameBelow}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                    >
-                        {userName}
-                    </Text>
-                </View>
-            )}
+      <View style={styles.pollContainer}>
+        <Text style={styles.pollQuestion}>
+          {/* 🚨 */} {message.pollData.question}
+        </Text>
 
-            {/* MESSAGE BUBBLE */}
-            {isPoll ? (
-                /* Polls move outside the bubble wrapper to take full device width */
-                <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
-                    {renderPoll()}
-                </View>
-            ) : isTrivia ? (
-                /* Trivia move outside the bubble wrapper to take full device width */
-                <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
-                    {renderTrivia()}
-                </View>
-            ) : isSticker ? (
-                <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
-                    <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={handlePress}
-                        onLongPress={handleLongPress}
-                        style={styles.bubbleWrapper}
-                    >
-                        {message.replyTo && (message as any).type !== 'poll' && (
-                            <View style={[
-                                styles.replyBubblePreview,
-                                {
-                                    backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
-                                    borderRadius: 12,
-                                    marginBottom: 4,
-                                    maxWidth: 200,
-                                    alignSelf: isOwnTeam ? 'flex-end' : 'flex-start'
-                                }
-                            ]}>
-                                <Text style={styles.replyUserName}>
-                                    {message.replyTo.userName}
-                                </Text>
-                                <Text style={styles.replyContentText} numberOfLines={1}>
-                                    {message.replyTo.content}
-                                </Text>
-                            </View>
-                        )}
-                        {renderSticker()}
-                    </TouchableOpacity>
+        {message.pollData.options.map((option, index) => (
+          <PollOption
+            key={option.id}
+            label={option.text}
+            percent={option.percentage}
+            votes={option.votes}
+            revealed
+            onPress={() => onVotePoll?.(message.pollData!.messageId, index + 1)}
+          />
+        ))}
 
-                    {showReplyMenu && (
-                        <TouchableOpacity
-                            style={styles.replyMenuButton}
-                            onPress={handleReplyPress}
-                        >
-                            <BackIcon width={16} height={16} fill="#FFFFFF" style={styles.replyIcon} />
-                            <Text style={styles.replyButtonText}>Reply</Text>
-                        </TouchableOpacity>
-                    )}
-                </View>
-            ) : (
-                <View style={styles.bubbleCol}>
-                    <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={handlePress}
-                        onLongPress={handleLongPress}
-                        style={styles.bubbleWrapper}
-                    >
-                        <View
-                            style={[
-                                styles.bubble,
-                                isOwnTeam ? styles.ownBubble : styles.otherBubble,
-                                {
-                                    // paddingVertical: 5,
-                                    // paddingHorizontal: 10
-                                }
-                            ]}
-                        >
-                            {message.replyTo && (message as any).type !== 'poll' && (
-                                <View style={styles.replyBubblePreview}>
-                                    <Text style={styles.replyUserName}>
-                                        {message.replyTo.userName}
-                                    </Text>
-                                    <Text style={styles.replyContentText} numberOfLines={1}>
-                                        {message.replyTo.content}
-                                    </Text>
-                                </View>
-                            )}
-                            <Text style={styles.messageText}>
-                                {message.content}
-                            </Text>
-                        </View>
-                    </TouchableOpacity>
-
-                    {showReplyMenu && (
-                        <TouchableOpacity
-                            style={styles.replyMenuButton}
-                            onPress={handleReplyPress}
-                        >
-                            <BackIcon width={16} height={16} fill="#FFFFFF" style={styles.replyIcon} />
-                            <Text style={styles.replyButtonText}>Reply</Text>
-                        </TouchableOpacity>
-                    )}
-                </View>
-            )}
-
-            {/* OWN TEAM AVATAR - Hide for polls and trivia */}
-            {isOwnTeam && !isPoll && !isTrivia && (
-                <View style={styles.avatarContainer}>
-                    {userAvatar && (
-                        <Image source={{ uri: userAvatar }} style={styles.avatar} />
-                    )}
-                    <Text
-                        style={styles.userNameBelow}
-                        numberOfLines={1}
-                        ellipsizeMode="tail"
-                    >
-                        {userName}
-                    </Text>
-                </View>
-            )}
-        </View>
+        <Text style={styles.pollFooter}>
+          {message.pollData.totalVotes} votes • Get 50 points for your insight!
+        </Text>
+        <Text style={styles.pollCreator}>
+          Created by: {message.pollData.createdBy}
+        </Text>
+      </View>
     );
+  };
+
+  const renderTrivia = () => {
+    if (!message.trivia) return null;
+
+    return (
+      <LiveTrivia
+        trivia={message.trivia}
+        messageId={message.id}
+        onVote={(mid, optNum) => onVoteTrivia?.(mid, optNum)}
+        themeColor={themeColor}
+      />
+    );
+  };
+
+  const renderSticker = () => {
+    const stickerUrl = message.stickerUrl || message.sticker?.imageUrl;
+
+    if (stickerUrl) {
+      return (
+        <FastImage
+          source={{ uri: stickerUrl }}
+          style={styles.stickerInChat}
+          resizeMode="contain"
+        />
+      );
+    }
+
+    const stickerId = message.stickerId || message.content;
+    if (!stickerId) return null;
+
+    const sticker = LiveChatStikers.find(s => s.id === stickerId);
+    if (!sticker) return null;
+
+    return (
+      <FastImage
+        source={sticker.image}
+        style={styles.stickerInChat}
+        resizeMode="contain"
+      />
+    );
+  };
+
+  const userAvatar = message.userAvatar || (message as any).user?.profilePhoto;
+
+  const userName =
+    message.userName ||
+    (message as any).user?.username ||
+    (message as any).user?.name ||
+    'User';
+
+  // For polls and trivia, always center them
+  const isPoll = message.type === 'poll' || message.messageType === 'poll';
+  const isTrivia =
+    message.type === 'trivia' || message.messageType === 'trivia';
+  const isSticker =
+    message.type === 'sticker' || message.messageType === 'sticker';
+
+  return (
+    <View
+      style={[
+        styles.container,
+        isPoll || isTrivia
+          ? styles.centerPoll
+          : isOwnTeam
+            ? styles.ownTeam
+            : styles.otherTeam,
+      ]}
+    >
+      {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
+      {!isOwnTeam && !isPoll && !isTrivia && (
+        <View style={styles.avatarContainer}>
+          {userAvatar && (
+            <Image source={{ uri: userAvatar }} style={styles.avatar} />
+          )}
+          <Text
+            style={styles.userNameBelow}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {userName}
+          </Text>
+        </View>
+      )}
+
+      {/* MESSAGE BUBBLE */}
+      {isPoll ? (
+        /* Polls move outside the bubble wrapper to take full device width */
+        <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
+          {renderPoll()}
+        </View>
+      ) : isTrivia ? (
+        /* Trivia move outside the bubble wrapper to take full device width */
+        <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
+          {renderTrivia()}
+        </View>
+      ) : isSticker ? (
+        <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handlePress}
+            onLongPress={handleLongPress}
+            style={styles.bubbleWrapper}
+          >
+            {message.replyTo && (message as any).type !== 'poll' && (
+              <View
+                style={[
+                  styles.replyBubblePreview,
+                  {
+                    backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
+                    borderRadius: 12,
+                    marginBottom: 4,
+                    maxWidth: 200,
+                    alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+                  },
+                ]}
+              >
+                <Text style={styles.replyUserName}>
+                  {message.replyTo.userName}
+                </Text>
+                <Text style={styles.replyContentText} numberOfLines={1}>
+                  {message.replyTo.content}
+                </Text>
+              </View>
+            )}
+            {renderSticker()}
+          </TouchableOpacity>
+
+          {showReplyMenu && (
+            <TouchableOpacity
+              style={styles.replyMenuButton}
+              onPress={handleReplyPress}
+            >
+              <BackIcon
+                width={16}
+                height={16}
+                fill="#FFFFFF"
+                style={styles.replyIcon}
+              />
+              <Text style={styles.replyButtonText}>Reply</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      ) : (
+        <View style={styles.bubbleCol}>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handlePress}
+            onLongPress={handleLongPress}
+            style={styles.bubbleWrapper}
+          >
+            <View
+              style={[
+                styles.bubble,
+                isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                {
+                  // paddingVertical: 5,
+                  // paddingHorizontal: 10
+                },
+              ]}
+            >
+              {message.replyTo && (message as any).type !== 'poll' && (
+                <View style={styles.replyBubblePreview}>
+                  <Text style={styles.replyUserName}>
+                    {message.replyTo.userName}
+                  </Text>
+                  <Text style={styles.replyContentText} numberOfLines={1}>
+                    {message.replyTo.content}
+                  </Text>
+                </View>
+              )}
+              <Text style={styles.messageText}>{message.content}</Text>
+            </View>
+          </TouchableOpacity>
+
+          {showReplyMenu && (
+            <TouchableOpacity
+              style={styles.replyMenuButton}
+              onPress={handleReplyPress}
+            >
+              <BackIcon
+                width={16}
+                height={16}
+                fill="#FFFFFF"
+                style={styles.replyIcon}
+              />
+              <Text style={styles.replyButtonText}>Reply</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+
+      {/* OWN TEAM AVATAR - Hide for polls and trivia */}
+      {isOwnTeam && !isPoll && !isTrivia && (
+        <View style={styles.avatarContainer}>
+          {userAvatar && (
+            <Image source={{ uri: userAvatar }} style={styles.avatar} />
+          )}
+          <Text
+            style={styles.userNameBelow}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {userName}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
 };
 
 export default ChatBubble;
 
 const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
-    StyleSheet.create({
-        container: {
-            flexDirection: 'row',
-            marginVertical: 6,
-            // paddingHorizontal: 8, // ⬅️ reduced
-            alignItems: 'flex-start',
-        },
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      marginVertical: 6,
+      // paddingHorizontal: 8, // ⬅️ reduced
+      alignItems: 'flex-start',
+    },
 
-        ownTeam: {
-            justifyContent: 'flex-end',
-        },
+    ownTeam: {
+      justifyContent: 'flex-end',
+    },
 
-        otherTeam: {
-            justifyContent: 'flex-start',
-        },
+    otherTeam: {
+      justifyContent: 'flex-start',
+    },
 
-        centerPoll: {
-            justifyContent: 'center',
-        },
+    centerPoll: {
+      justifyContent: 'center',
+    },
 
-        avatarContainer: {
-            alignItems: 'center',
-            marginHorizontal: 2, // ⬅️ reduced gap
-        },
+    avatarContainer: {
+      alignItems: 'center',
+      marginHorizontal: 2, // ⬅️ reduced gap
+    },
 
-        avatar: {
-            width: 32,
-            height: 32,
-            borderRadius: 16,
-            marginBottom: 2,
-        },
+    avatar: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      marginBottom: 2,
+    },
 
-        bubbleWrapper: {
-            maxWidth: '100%',
-        },
+    bubbleWrapper: {
+      maxWidth: '100%',
+    },
 
-        bubbleCol: {
-            maxWidth: '75%',
-            alignItems: isOwnTeam ? 'flex-end' : 'flex-start',
-        },
+    bubbleCol: {
+      maxWidth: '75%',
+      alignItems: isOwnTeam ? 'flex-end' : 'flex-start',
+    },
 
-        pollBubbleWrapper: {
-            width: width * 0.9, // 90% of device width
-            alignSelf: 'center',
-        },
+    pollBubbleWrapper: {
+      width: width * 0.9, // 90% of device width
+      alignSelf: 'center',
+    },
 
-        bubble: {
-            borderRadius: 16,
-            paddingHorizontal: 14,
-            paddingVertical: 10,
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 1 },
-            shadowOpacity: 0.1,
-            shadowRadius: 2,
-            elevation: 2,
-        },
+    bubble: {
+      borderRadius: 16,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.1,
+      shadowRadius: 2,
+      elevation: 2,
+    },
 
-        ownBubble: {
-            backgroundColor: '#1E5AA8',
-            borderBottomRightRadius: 4,
-        },
+    ownBubble: {
+      backgroundColor: '#1E5AA8',
+      borderBottomRightRadius: 4,
+    },
 
-        otherBubble: {
-            backgroundColor: '#9E1D1D',
-            borderBottomLeftRadius: 4,
-        },
+    otherBubble: {
+      backgroundColor: '#9E1D1D',
+      borderBottomLeftRadius: 4,
+    },
 
-        pollBubble: {
-            backgroundColor: themeColor.primaryLight,
-            borderRadius: 16,
-            width: '100%', // Take full width of wrapper
-        },
+    pollBubble: {
+      backgroundColor: themeColor.primaryLight,
+      borderRadius: 16,
+      width: '100%', // Take full width of wrapper
+    },
 
-        userNameBelow: {
-            color: themeColor.text,
-            fontSize: 10,
-            fontFamily: fontFamily.normalfont,
-            marginTop: 2,
-            maxWidth: 44, // ⬅️ keeps name compact
-            textAlign: 'center',
-        },
+    userNameBelow: {
+      color: themeColor.text,
+      fontSize: 10,
+      fontFamily: fontFamily.normalfont,
+      marginTop: 2,
+      maxWidth: 44, // ⬅️ keeps name compact
+      textAlign: 'center',
+    },
 
-        messageText: {
-            color: '#FFFFFF',
-            fontSize: 15,
-            fontFamily: fontFamily.normalfont,
-            lineHeight: 20,
-        },
-        replyBubblePreview: {
-            backgroundColor: 'rgba(0,0,0,0.1)',
-            padding: 8,
-            borderRadius: 8,
-            borderLeftWidth: 3,
-            borderLeftColor: '#FFFFFF',
-            marginBottom: 6,
-        },
-        replyUserName: {
-            color: '#FFFFFF',
-            fontSize: 12,
-            fontFamily: fontFamily.boldfont,
-        },
-        replyContentText: {
-            color: 'rgba(255,255,255,0.7)',
-            fontSize: 12,
-            fontFamily: fontFamily.normalfont,
-        },
-        pollContainer: {
-            marginTop: 8,
-        },
+    messageText: {
+      color: '#FFFFFF',
+      fontSize: 15,
+      fontFamily: fontFamily.normalfont,
+      lineHeight: 20,
+    },
+    replyBubblePreview: {
+      backgroundColor: 'rgba(0,0,0,0.1)',
+      padding: 8,
+      borderRadius: 8,
+      borderLeftWidth: 3,
+      borderLeftColor: '#FFFFFF',
+      marginBottom: 6,
+    },
+    replyUserName: {
+      color: '#FFFFFF',
+      fontSize: 12,
+      fontFamily: fontFamily.boldfont,
+    },
+    replyContentText: {
+      color: 'rgba(255,255,255,0.7)',
+      fontSize: 12,
+      fontFamily: fontFamily.normalfont,
+    },
+    pollContainer: {
+      marginTop: 8,
+    },
 
-        pollQuestion: {
-            color: '#FFFFFF',
-            fontSize: 16,
-            fontFamily: fontFamily.boldfont,
-            marginBottom: 12,
-        },
+    pollQuestion: {
+      color: '#FFFFFF',
+      fontSize: 16,
+      fontFamily: fontFamily.boldfont,
+      marginBottom: 12,
+    },
 
-        pollFooter: {
-            color: '#FFFFFF',
-            fontSize: 11,
-            fontFamily: fontFamily.normalfont,
-            marginTop: 8,
-            opacity: 0.8,
-        },
+    pollFooter: {
+      color: '#FFFFFF',
+      fontSize: 11,
+      fontFamily: fontFamily.normalfont,
+      marginTop: 8,
+      opacity: 0.8,
+    },
 
-        pollCreator: {
-            color: '#FFFFFF',
-            fontSize: 10,
-            fontFamily: fontFamily.normalfont,
-            marginTop: 4,
-            opacity: 0.7,
-        },
-        replyMenuButton: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: 'rgba(30, 30, 30, 0.95)',
-            paddingHorizontal: 16,
-            paddingVertical: 10,
-            borderRadius: 24,
-            marginTop: 4,
-            alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 2 },
-            shadowOpacity: 0.3,
-            shadowRadius: 4,
-            elevation: 4,
-        },
-        replyIcon: {
-            marginRight: 8,
-        },
-        replyButtonText: {
-            color: '#FFFFFF',
-            fontSize: 14,
-            fontFamily: fontFamily.semifont,
-        },
-        stickerImage: {
-            width: 120,
-            height: 120,
-        },
-    });
+    pollCreator: {
+      color: '#FFFFFF',
+      fontSize: 10,
+      fontFamily: fontFamily.normalfont,
+      marginTop: 4,
+      opacity: 0.7,
+    },
+    replyMenuButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'rgba(30, 30, 30, 0.95)',
+      paddingHorizontal: 16,
+      paddingVertical: 10,
+      borderRadius: 24,
+      marginTop: 4,
+      alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.3,
+      shadowRadius: 4,
+      elevation: 4,
+    },
+    replyIcon: {
+      marginRight: 8,
+    },
+    replyButtonText: {
+      color: '#FFFFFF',
+      fontSize: 14,
+      fontFamily: fontFamily.semifont,
+    },
+    stickerInChat: {
+      width: 120,
+      height: 120,
+      marginVertical: 4,
+    },
+  });

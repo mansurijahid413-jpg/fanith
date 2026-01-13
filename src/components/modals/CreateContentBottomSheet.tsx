@@ -17,6 +17,8 @@ interface CreateContentBottomSheetProps {
     onClose: () => void;
     onCreatePoll: () => void;
     onCreateTrivia: () => void;
+    onCreatePost?: () => void;
+    onCreateMeme?: () => void;
 }
 
 const CreateContentBottomSheet: React.FC<CreateContentBottomSheetProps> = ({
@@ -24,6 +26,8 @@ const CreateContentBottomSheet: React.FC<CreateContentBottomSheetProps> = ({
     onClose,
     onCreatePoll,
     onCreateTrivia,
+    onCreatePost,
+    onCreateMeme,
 }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -36,6 +40,16 @@ const CreateContentBottomSheet: React.FC<CreateContentBottomSheetProps> = ({
     const handleCreateTrivia = () => {
         onClose();
         onCreateTrivia();
+    };
+
+    const handleCreatePost = () => {
+        onClose();
+        onCreatePost?.();
+    };
+
+    const handleCreateMeme = () => {
+        onClose();
+        onCreateMeme?.();
     };
 
     return (
@@ -60,6 +74,18 @@ const CreateContentBottomSheet: React.FC<CreateContentBottomSheetProps> = ({
                         <CustomButton
                             title="Create Trivia"
                             onPress={handleCreateTrivia}
+                            mainStyle={styles.button}
+                            icon={<PlusIcon width={24} height={24} fill="white" />}
+                        />
+                        <CustomButton
+                            title="Create Post"
+                            onPress={handleCreatePost}
+                            mainStyle={styles.button}
+                            icon={<PlusIcon width={24} height={24} fill="white" />}
+                        />
+                        <CustomButton
+                            title="Create Meme"
+                            onPress={handleCreateMeme}
                             mainStyle={styles.button}
                             icon={<PlusIcon width={24} height={24} fill="white" />}
                         />

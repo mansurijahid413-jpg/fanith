@@ -23,6 +23,12 @@ export interface Message {
     replyTo?: Message;
     createdAt?: string;
     stickerId?: string;
+    stickerUrl?: string;
+    sticker?: {
+        id: string;
+        name: string;
+        imageUrl: string;
+    };
 }
 
 export interface Poll {
@@ -241,7 +247,7 @@ export const voteTrivia = (
     socket.emit('trivia:vote', { messageId, optionNumber });
 };
 
-export const sendSticker = (payload: { stickerName: string; roomId: string; replyToId?: string }) => {
+export const sendSticker = (payload: { stickerId: string; roomId: string; replyToId?: string }) => {
     if (!socket?.connected) return;
     console.log("sendSticker", payload);
     socket.emit('sticker:send', payload);

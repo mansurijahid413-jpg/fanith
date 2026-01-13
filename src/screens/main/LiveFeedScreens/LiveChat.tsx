@@ -23,12 +23,14 @@ import {
   Message,
   RoomInfo,
   useLazyGetOldGameRoomMessagesQuery,
+  useGetGameRoomStickersQuery,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { TeamCounts, PollData } from '@/service/socket';
 import LiveScoreHeader from '@/components/headers/LiveScoreHeader';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { PollIcon } from '@/assets/svg/LiveChatSVg';
+import { KeyboardBackgroundView } from 'react-native-keyboard-controller';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -60,6 +62,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [matchScore, setMatchScore] = useState<any>(null);
 
+  const { data: roomStickers } = useGetGameRoomStickersQuery();
   // API hooks
   const [getRoomInfo, { isLoading: isRoomInfoLoading }] = useLazyGetRoomInfoQuery();
   const [joinRoom] = useJoinRoomMutation();
@@ -105,7 +108,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
         // Step 2: Get room info from API
         const roomInfoResult = await getRoomInfo(matchId).unwrap();
-        console.log('📋 Full Room Info Result:', JSON.stringify(roomInfoResult, null, 2));
+        console.log('📋 Full Room Info Result:--------->', roomInfo);
 
         setRoomInfo(roomInfoResult);
         setTeamCounts({
@@ -140,6 +143,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           userName: msg.userName || msg.user?.username || msg.user?.name || 'User',
           userAvatar: msg.userAvatar || msg.user?.profilePhoto,
           timestamp: msg.timestamp || msg.createdAt,
+          type: msg.messageType || msg.type || 'text',
+          stickerUrl: msg.sticker?.imageUrl || msg.stickerUrl,
         }));
 
         // Second pass to link replyTo objects
@@ -205,6 +210,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         userName: message.userName || message.user?.username || message.user?.name || 'User',
         userAvatar: message.userAvatar || message.user?.profilePhoto,
         timestamp: message.timestamp || message.createdAt || new Date().toISOString(),
+        type: message.messageType || message.type || 'text',
+        stickerUrl: message.sticker?.imageUrl || message.stickerUrl,
       };
 
       setMessages((prev) => {
@@ -390,6 +397,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     if (!roomInfo?.id) return;
 
     const replyToId = replyingTo?.id;
+    const selectedSticker = roomStickers?.data?.find(s => s.id === stickerId);
+
 
     // Create optimistic message for sticker
     const optimisticMessage: Message = {
@@ -397,12 +406,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       userId: user?.id || '',
       userName: user?.username || user?.name || 'You',
       userAvatar: user?.profilePhoto,
-      content: stickerId,
+      content: selectedSticker?.name || stickerId,
       team: selectedTeam,
       supportedTeamId: supportedTeamId,
       timestamp: new Date().toISOString(),
       type: 'sticker',
       stickerId: stickerId,
+      stickerUrl: selectedSticker?.imageUrl, // Add sticker URL
       replyToId: replyToId,
       replyTo: replyingTo || undefined,
     };
@@ -417,14 +427,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     // Send via socket
     socketSendSticker({
-      stickerName: stickerId,
+      stickerId: stickerId,
       roomId: roomInfo.id.toString(),
       replyToId: replyToId
     });
 
     // Clear reply state
     setReplyingTo(null);
-  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo]);
+  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, roomStickers, setMessages]);
 
   // Handle bottom sheet actions
   const handleCreatePoll = useCallback(() => {
@@ -446,6 +456,30 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }
     navigation.navigate('FeedUploadScreen', {
       uploadType: 'Trivia',
+      isLiveChat: true,
+      roomId: roomInfo.id.toString(),
+    });
+  }, [roomInfo?.id, navigation]);
+
+  const handleCreatePost = useCallback(() => {
+    if (!roomInfo?.id) {
+      Alert.alert('Error', 'Room not initialized');
+      return;
+    }
+    navigation.navigate('FeedUploadScreen', {
+      uploadType: 'Post',
+      isLiveChat: true,
+      roomId: roomInfo.id.toString(),
+    });
+  }, [roomInfo?.id, navigation]);
+
+  const handleCreateMeme = useCallback(() => {
+    if (!roomInfo?.id) {
+      Alert.alert('Error', 'Room not initialized');
+      return;
+    }
+    navigation.navigate('FeedUploadScreen', {
+      uploadType: 'Meme',
       isLiveChat: true,
       roomId: roomInfo.id.toString(),
     });
@@ -581,7 +615,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             </View>
           }
         />
-
         <ChatInput
           onSend={handleSendMessage}
           onSendSticker={handleSendSticker}
@@ -589,6 +622,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           onOpenBottomSheet={handleOpenBottomSheet}
           replyingTo={replyingTo}
           onCancelReply={handleCancelReply}
+          isChatEnabled={roomInfo?.chatEnabled || false}
         />
       </KeyboardAvoidingView>
     );
@@ -632,6 +666,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         onClose={handleCloseBottomSheet}
         onCreatePoll={handleCreatePoll}
         onCreateTrivia={handleCreateTrivia}
+        onCreatePost={handleCreatePost}
+        onCreateMeme={handleCreateMeme}
       />
     </SafeAreaWrapper>
   );

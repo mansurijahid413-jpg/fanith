@@ -18,6 +18,7 @@ import { useGetFeedQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
+import FeedPostSkeleton from '@/components/skelotens/FeedPostSkeleton';
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -134,33 +135,34 @@ const FeedScreen = () => {
             <FeedHeaderComponent onCategoryChange={handleCategoryChange} />
 
             <View style={{ flex: 1 }} onLayout={onLayout}>
-                {availableHeight > 0 && (
-                    <FlatList
-                        data={mergedFeedData}
-                        keyExtractor={(item) => item.id}
-                        horizontal
-                        renderItem={({ item }) => (
-                            <FeedPostComponent
-                                item={item as any}
-                                cardHeight={cardHeight - 60}
-                                onCommentPress={handleCommentPress}
-                            />
-                        )}
-                        contentContainerStyle={styles.feedListContent}
-                        {...getFeedListProps()}
-                        onViewableItemsChanged={onViewableItemsChanged}
-                        viewabilityConfig={viewabilityConfig}
-                        refreshing={isRefreshing}
-                        onRefresh={onRefresh}
-                        onEndReached={loadMore}
-                        onEndReachedThreshold={3} // Trigger when 3 items are remaining (since 1 item per screen)
-                    />
-                )}
-                {isLoading && (
-                    <View style={StyleSheet.absoluteFillObject}>
-                        {/* You might want a better loader here */}
-                        <Text style={{ color: themeColor.text, alignSelf: 'center', marginTop: 20 }}>Loading Feed...</Text>
+                {isLoading ? (
+                    <View style={[StyleSheet.absoluteFillObject, { flexDirection: 'row' }]}>
+                        <FeedPostSkeleton cardHeight={cardHeight - 60} />
+                        <FeedPostSkeleton cardHeight={cardHeight - 60} />
                     </View>
+                ) : (
+                    availableHeight > 0 && (
+                        <FlatList
+                            data={mergedFeedData}
+                            keyExtractor={(item) => item.id}
+                            horizontal
+                            renderItem={({ item }) => (
+                                <FeedPostComponent
+                                    item={item as any}
+                                    cardHeight={cardHeight - 60}
+                                    onCommentPress={handleCommentPress}
+                                />
+                            )}
+                            contentContainerStyle={styles.feedListContent}
+                            {...getFeedListProps()}
+                            onViewableItemsChanged={onViewableItemsChanged}
+                            viewabilityConfig={viewabilityConfig}
+                            refreshing={isRefreshing}
+                            onRefresh={onRefresh}
+                            onEndReached={loadMore}
+                            onEndReachedThreshold={3} // Trigger when 3 items are remaining (since 1 item per screen)
+                        />
+                    )
                 )}
             </View>
             <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

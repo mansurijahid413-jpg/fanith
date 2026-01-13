@@ -84,8 +84,6 @@ const FeedUploadScreen = () => {
         { label: '24 hours', seconds: 86400 },
     ];
 
-    console.log("uploadType---->", uploadType);
-
 
     const filteredTags = useMemo(() => {
         if (!tagSearch) return allTags;
@@ -134,7 +132,7 @@ const FeedUploadScreen = () => {
             Alert.alert('Error', 'Please enter a poll question');
             return;
         }
-
+        const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
         // Prepare poll payload
         const pollPayload: {
             roomId: string;
@@ -149,7 +147,7 @@ const FeedUploadScreen = () => {
             question: text.trim(),
             option1: validOptions[0].trim(),
             option2: validOptions[1].trim(),
-            durationSeconds: 240
+            durationSeconds: durationSeconds
         };
 
         // Add optional options if they exist
@@ -308,10 +306,10 @@ const FeedUploadScreen = () => {
                         },
                         getPresignedUrl: getPresignedUrl
                     });
-                    console.log('S3 Upload Result:', s3Result);
+                    console.log('S3 Upload Result:------->', s3Result);
 
                     const uploadKey = s3Result?.uploadKey; // Adjust based on your actual S3 response
-                    console.log('Upload Key:', uploadKey);
+                    console.log('Upload Key:------->', uploadKey);
                     if (!uploadKey) {
                         console.error("S3 Result does not contain key:", s3Result);
                         throw new Error('Failed to get upload key from S3');

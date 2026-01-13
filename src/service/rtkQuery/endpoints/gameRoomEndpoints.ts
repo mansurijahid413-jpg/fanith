@@ -7,6 +7,7 @@ export interface RoomInfo {
     teamACount: number;
     teamBCount: number;
     participants: Participant[];
+    chatEnabled: boolean;
 }
 
 export interface Participant {
@@ -34,6 +35,12 @@ export interface Message {
     replyTo?: Message;
     createdAt?: string;
     stickerId?: string;
+    stickerUrl?: string;
+    sticker?: {
+        id: string;
+        name: string;
+        imageUrl: string;
+    };
 }
 
 export interface Poll {
@@ -88,7 +95,7 @@ export interface PollOption {
 
 export interface Sticker {
     id: string;
-    url: string;
+    imageUrl: string;
     name: string;
 }
 
@@ -160,7 +167,12 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 };
             },
         }),
-
+        getGameRoomStickers: builder.query<{ data: Sticker[] }, void>({
+            query: () => ({
+                url: ENDPOINTS.gameRoom.GAME_ROOM_STICKERS,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -177,4 +189,5 @@ export const {
     useGetAllPollsQuery,
     useGetAllTriviaQuery,
     useLazyGetOldGameRoomMessagesQuery,
+    useGetGameRoomStickersQuery,
 } = gameRoomEndpoints;

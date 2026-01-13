@@ -188,6 +188,9 @@ const UpdateProfileScreen = () => {
         await updateProfilePhoto({ id: userId, formData }).unwrap();
       }
 
+    
+      
+
       // 2. Update Cover Photo if selected
       if (selectedCoverImage) {
         const formData = new FormData();
@@ -206,6 +209,10 @@ const UpdateProfileScreen = () => {
       };
 
       const res = await updateProfile({ userId, body: updateData }).unwrap();
+      console.log(
+        "res", res
+      );
+      
       if (res.success) {
         dispatch(updateUser(res.data));
         showSuccess('Profile updated successfully');
