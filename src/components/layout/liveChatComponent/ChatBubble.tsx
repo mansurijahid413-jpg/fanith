@@ -12,6 +12,7 @@ import LiveTrivia from './LiveTrivia';
 import { BackIcon } from '@/assets/svg/MainSvg';
 import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
+import Video from 'react-native-video';
 
 interface ChatBubbleProps {
   message: Message;
@@ -156,6 +157,41 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     );
   };
 
+  const renderMediaPost = () => {
+    const mediaPost = message.mediaPost;
+    const mediaUrl = mediaPost?.mediaUrl || message.mediaUrl;
+    const mediaType = mediaPost?.mediaType || (message.contentType?.includes('video') ? 'VIDEO' : 'IMAGE');
+    const isVideo = mediaType === 'VIDEO';
+    const caption = mediaPost?.caption || message.caption;
+
+    if (!mediaUrl) return null;
+
+    return (
+      <View style={styles.whatsappMediaContainer}>
+        {isVideo ? (
+          <Video
+            source={{ uri: mediaUrl }}
+            style={styles.whatsappMedia}
+            resizeMode="cover"
+            controls={true}
+            paused={true}
+          />
+        ) : (
+          <FastImage
+            source={{ uri: mediaUrl }}
+            style={styles.whatsappMedia}
+            resizeMode="cover"
+          />
+        )}
+        {caption && (
+          <View style={styles.whatsappCaptionContainer}>
+            <Text style={styles.messageText}>{caption}</Text>
+          </View>
+        )}
+      </View>
+    );
+  };
+
   const userAvatar = message.userAvatar || (message as any).user?.profilePhoto;
 
   const userName =
@@ -170,6 +206,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     message.type === 'trivia' || message.messageType === 'trivia';
   const isSticker =
     message.type === 'sticker' || message.messageType === 'sticker';
+  const isMediaPost =
+    message.type === 'media_post' ||
+    message.messageType === 'media_post' ||
+    !!message.mediaPost;
 
   return (
     <View
@@ -239,6 +279,61 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
               </View>
             )}
             {renderSticker()}
+          </TouchableOpacity>
+
+          {showReplyMenu && (
+            <TouchableOpacity
+              style={styles.replyMenuButton}
+              onPress={handleReplyPress}
+            >
+              <BackIcon
+                width={16}
+                height={16}
+                fill="#FFFFFF"
+                style={styles.replyIcon}
+              />
+              <Text style={styles.replyButtonText}>Reply</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      ) : isMediaPost ? (
+        <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handlePress}
+            onLongPress={handleLongPress}
+            style={styles.bubbleWrapper}
+          >
+            {message.replyTo && (message as any).type !== 'poll' && (
+              <View
+                style={[
+                  styles.replyBubblePreview,
+                  {
+                    backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
+                    borderRadius: 12,
+                    marginBottom: 4,
+                    maxWidth: 200,
+                    alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+                  },
+                ]}
+              >
+                <Text style={styles.replyUserName}>
+                  {message.replyTo.userName}
+                </Text>
+                <Text style={styles.replyContentText} numberOfLines={1}>
+                  {message.replyTo.content}
+                </Text>
+              </View>
+            )}
+            <View
+              style={[
+                styles.bubble,
+                isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                { padding: 4 }, // Reduced padding for media bubbles
+              ]}
+            >
+              {renderMediaPost()}
+            </View>
           </TouchableOpacity>
 
           {showReplyMenu && (
@@ -486,5 +581,17 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       width: 120,
       height: 120,
       marginVertical: 4,
+    },
+    whatsappMediaContainer: {
+      borderRadius: 12,
+      overflow: 'hidden',
+      backgroundColor: 'rgba(0,0,0,0.1)',
+    },
+    whatsappMedia: {
+      width: width * 0.7,
+      aspectRatio: 1,
+    },
+    whatsappCaptionContainer: {
+      padding: 8,
     },
   });

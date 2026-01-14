@@ -26,8 +26,19 @@ export interface Message {
     team: 'teamA' | 'teamB';
     supportedTeamId?: string;
     timestamp: string;
-    type: 'text' | 'poll' | 'sticker' | 'trivia';
-    messageType?: 'text' | 'poll' | 'sticker' | 'trivia';
+    type: 'text' | 'poll' | 'sticker' | 'trivia' | 'media_post';
+    messageType?: 'text' | 'poll' | 'sticker' | 'trivia' | 'media_post';
+    postType?: 'REGULAR' | 'MEME';
+    mediaUrl?: string;
+    contentType?: string;
+    caption?: string;
+    mediaPost?: {
+        id: string;
+        postType: 'REGULAR' | 'MEME';
+        mediaUrl: string;
+        mediaType: 'IMAGE' | 'VIDEO';
+        caption?: string;
+    };
     pollData?: PollData;
     poll?: Poll;
     trivia?: Trivia;

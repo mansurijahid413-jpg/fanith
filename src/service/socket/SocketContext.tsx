@@ -20,6 +20,7 @@ interface SocketContextType {
         option2: string;
         option3?: string;
         option4?: string;
+        replyToId?: string;
     }) => void;
     createTrivia: (payload: {
         roomId: string;
@@ -29,9 +30,18 @@ interface SocketContextType {
         option3?: string;
         option4?: string;
         correctOption: number;
+        replyToId?: string;
     }) => void;
     voteTrivia: (messageId: string, optionNumber: 1 | 2 | 3 | 4) => void;
     sendSticker: (payload: { stickerId: string; roomId: string; replyToId?: string }) => void;
+    createMediaPost: (payload: {
+        roomId: string;
+        postType: 'REGULAR' | 'MEME';
+        uploadKey: string;
+        contentType: string;
+        caption?: string;
+        replyToId?: string;
+    }) => void;
 
     // Real-time event handlers
     onNewMessage: (callback: (message: Message) => void) => void;
@@ -153,6 +163,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         option2: string;
         option3?: string;
         option4?: string;
+        replyToId?: string;
     }) => {
         socketService.createPoll(payload);
     }, []);
@@ -168,6 +179,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         option3?: string;
         option4?: string;
         correctOption: number;
+        replyToId?: string;
     }) => {
         socketService.createTrivia(payload);
     }, []);
@@ -182,6 +194,17 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     const sendSticker = useCallback((payload: { stickerId: string; roomId: string; replyToId?: string }) => {
         console.log("🔹 Payload:--------->", payload);
         socketService.sendSticker(payload);
+    }, []);
+
+    const createMediaPost = useCallback((payload: {
+        roomId: string;
+        postType: 'REGULAR' | 'MEME';
+        uploadKey: string;
+        contentType: string;
+        caption?: string;
+        replyToId?: string;
+    }) => {
+        socketService.createMediaPost(payload);
     }, []);
 
     /**
@@ -270,6 +293,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         createTrivia,
         voteTrivia,
         sendSticker,
+        createMediaPost,
         onNewMessage,
         onPollUpdated,
         onTriviaUpdated,

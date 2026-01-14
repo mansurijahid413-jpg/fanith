@@ -43,7 +43,7 @@ const FeedUploadScreen = () => {
     const { user, token } = useSelector((state: RootState) => state.AuthManager);
     const navigation = useNavigation();
     const route = useRoute<FeedUploadScreenRouteProp>();
-    const { createPoll, createTrivia } = useSocket();
+    const { createPoll, createTrivia, createMediaPost } = useSocket();
     const [getPresignedUrl, { isLoading: isPresignedLoading }] = useGetPresignedUrlMutation();
     const [createPost, { isLoading: isPostLoading }] = useCreatePostMutation();
     const [createTextPost, { isLoading: isTextPostLoading }] = useCreateTextPostMutation();
@@ -52,7 +52,7 @@ const FeedUploadScreen = () => {
 
     console.log("ustokener------>", token);
     const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading || isPollLoading;
-    const { uploadType = 'General Post', isLiveChat = false, roomId } = route.params || {};
+    const { uploadType = 'General Post', isLiveChat = false, roomId, replyToId } = route.params || {};
     const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
     const [text, setText] = useState('');
     const [pollOptions, setPollOptions] = useState(['', '']);
@@ -142,12 +142,14 @@ const FeedUploadScreen = () => {
             option3?: string;
             option4?: string;
             durationSeconds?: number | string;
+            replyToId?: string;
         } = {
             roomId: roomId,
             question: text.trim(),
             option1: validOptions[0].trim(),
             option2: validOptions[1].trim(),
-            durationSeconds: durationSeconds
+            durationSeconds: durationSeconds,
+            replyToId: replyToId
         };
 
         // Add optional options if they exist
@@ -199,12 +201,14 @@ const FeedUploadScreen = () => {
             option3?: string;
             option4?: string;
             correctOption: number;
+            replyToId?: string;
         } = {
             roomId: roomId,
             question: text.trim(),
             option1: validOptions[0].trim(),
             option2: validOptions[1].trim(),
-            correctOption: correctAnswer
+            correctOption: correctAnswer,
+            replyToId: replyToId
         };
 
         // Add optional options if they exist
@@ -263,6 +267,49 @@ const FeedUploadScreen = () => {
         // If it's a live chat trivia, use handleLiveTrivia
         if (isLiveChat && isTrivia) {
             handleLiveTrivia();
+            return;
+        }
+
+        // If it's a live chat post or meme
+        if (isLiveChat && (uploadType === 'Post' || uploadType === 'Meme' || uploadType === 'Memes')) {
+            if (!selectedMedia) {
+                Alert.alert('Error', 'Please select media to upload');
+                return;
+            }
+
+            try {
+                // 1. Upload to S3
+                const s3Result = await uploadFileToS3({
+                    file: {
+                        uri: selectedMedia.uri,
+                        type: selectedMedia.type || 'image/jpeg',
+                        name: selectedMedia.name,
+                        size: selectedMedia.size || 0
+                    },
+                    getPresignedUrl: getPresignedUrl
+                });
+
+                const uploadKey = s3Result?.uploadKey;
+                if (!uploadKey) {
+                    throw new Error('Failed to get upload key from S3');
+                }
+
+                // 2. Emit via socket
+                createMediaPost({
+                    roomId: roomId!,
+                    postType: (uploadType === 'Meme' || uploadType === 'Memes') ? 'MEME' : 'REGULAR',
+                    uploadKey,
+                    contentType: selectedMedia.type || 'image/jpeg',
+                    caption: text.trim() || undefined,
+                    replyToId: replyToId,
+                });
+
+                showSuccess('Post uploaded to chat');
+                navigation.goBack();
+            } catch (error: any) {
+                console.error('Live chat media upload failed:', error);
+                showError(error?.message || 'Failed to upload. Please try again.');
+            }
             return;
         }
 
@@ -329,7 +376,7 @@ const FeedUploadScreen = () => {
                     showSuccess('Post created successfully');
                     navigation.goBack();
 
-                } catch (error) {
+                } catch (error: any) {
                     console.error('Post creation failed:', error);
                     showError(error?.message || 'Failed to create post. Please try again.');
                 }

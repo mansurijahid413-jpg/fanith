@@ -74,7 +74,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
         []
     );
 
-    const CommentItem = ({ item, isReply = false, onReply }: { item: any; isReply?: boolean; onReply: (comment: any) => void }) => {
+    const CommentItem = ({ item, isReply = false, onReply, level = 0 }: { item: any; isReply?: boolean; onReply: (comment: any) => void, level?: number }) => {
         const [extraReplies, setExtraReplies] = useState<any[]>([]);
         const [getReplies, { isLoading: isFetchingReplies }] = useLazyGetCommentRepliesQuery();
         const [hasLoadedExtra, setHasLoadedExtra] = useState(false);
@@ -124,18 +124,20 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                         <Text style={styles.commentTime}>{dayjs(item.createdAt).fromNow()}</Text>
                     </View>
                     <Text style={styles.commentText}>{item.content}</Text>
-                    <TouchableOpacity
-                        style={styles.replyButton}
-                        onPress={() => onReply(item)}
-                    >
-                        <Text style={styles.replyText}>Reply</Text>
-                    </TouchableOpacity>
+                    {level < 2 && (
+                        <TouchableOpacity
+                            style={styles.replyButton}
+                            onPress={() => onReply(item)}
+                        >
+                            <Text style={styles.replyText}>Reply</Text>
+                        </TouchableOpacity>
+                    )}
 
                     {/* Main Replies List */}
                     {allReplies.length > 0 && (
                         <View style={styles.repliesList}>
                             {allReplies.map((reply: any) => (
-                                <CommentItem key={reply.id} item={reply} isReply={true} onReply={onReply} />
+                                <CommentItem key={reply.id} item={reply} isReply={true} onReply={onReply} level={level + 1} />
                             ))}
                         </View>
                     )}
@@ -215,7 +217,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 ) : (
                     <BottomSheetFlatList
                         data={commentsData || []}
-                        keyExtractor={(item) => item.id}
+                        keyExtractor={(item: any) => item.id}
                         renderItem={renderComment}
                         contentContainerStyle={styles.listContent}
                         showsVerticalScrollIndicator={false}

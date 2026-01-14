@@ -137,16 +137,15 @@ const ChatInput: React.FC<ChatInputProps> = ({
             onFocus={handleFocusInput}
           />
 
-          {/* 🔁 TOGGLE BUTTON */}
-          {!isTyping ? (
-            <TouchableOpacity
-              style={styles.plusButton}
-              onPress={handlePlusPress}
-              disabled={disabled}
-            >
-              <PlusIcon />
-            </TouchableOpacity>
-          ) : (
+          <TouchableOpacity
+            style={styles.plusButton}
+            onPress={handlePlusPress}
+            disabled={disabled}
+          >
+            <PlusIcon />
+          </TouchableOpacity>
+
+          {isTyping && (
             <TouchableOpacity
               style={styles.sendButton}
               onPress={handleSend}

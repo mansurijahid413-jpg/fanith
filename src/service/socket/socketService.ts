@@ -14,8 +14,19 @@ export interface Message {
     team: 'teamA' | 'teamB';
     supportedTeamId?: string;
     timestamp: string;
-    type: 'text' | 'poll' | 'sticker' | 'trivia';
-    messageType?: 'text' | 'poll' | 'sticker' | 'trivia'; // Supporting both
+    type: 'text' | 'poll' | 'sticker' | 'trivia' | 'media_post';
+    messageType?: 'text' | 'poll' | 'sticker' | 'trivia' | 'media_post';
+    postType?: 'REGULAR' | 'MEME';
+    mediaUrl?: string;
+    contentType?: string;
+    caption?: string;
+    mediaPost?: {
+        id: string;
+        postType: 'REGULAR' | 'MEME';
+        mediaUrl: string;
+        mediaType: 'IMAGE' | 'VIDEO';
+        caption?: string;
+    };
     pollData?: PollData;
     poll?: Poll; // New poll structure
     trivia?: Trivia; // New trivia structure
@@ -218,6 +229,7 @@ export const createPoll = (payload: {
     option2: string;
     option3?: string;
     option4?: string;
+    replyToId?: string;
 }) => {
     if (!socket?.connected) return;
     console.log('📤 Emitting poll:create:', payload);
@@ -232,6 +244,7 @@ export const createTrivia = (payload: {
     option3?: string;
     option4?: string;
     correctOption: number;
+    replyToId?: string;
 }) => {
     if (!socket?.connected) return;
     console.log('📤 Emitting trivia:create:', payload);
@@ -245,6 +258,19 @@ export const voteTrivia = (
     if (!socket?.connected) return;
     console.log('📤 Emitting trivia:vote:', { messageId, optionNumber });
     socket.emit('trivia:vote', { messageId, optionNumber });
+};
+
+export const createMediaPost = (payload: {
+    roomId: string;
+    postType: 'REGULAR' | 'MEME';
+    uploadKey: string;
+    contentType: string;
+    caption?: string;
+    replyToId?: string;
+}) => {
+    if (!socket?.connected) return;
+    console.log('📤 Emitting media_post:create:', payload);
+    socket.emit('media_post:create', payload);
 };
 
 export const sendSticker = (payload: { stickerId: string; roomId: string; replyToId?: string }) => {

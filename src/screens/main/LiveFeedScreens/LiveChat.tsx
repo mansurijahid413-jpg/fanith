@@ -20,11 +20,12 @@ import {
   useJoinRoomMutation,
   useLazyGetMessagesQuery,
   useLazyGetStickersQuery,
-  Message,
+  Message as APIMessage,
   RoomInfo,
   useLazyGetOldGameRoomMessagesQuery,
   useGetGameRoomStickersQuery,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { Message } from '@/service/socket/socketService';
 import { KeyboardAvoidingView, Platform } from 'react-native';
 import { TeamCounts, PollData } from '@/service/socket';
 import LiveScoreHeader from '@/components/headers/LiveScoreHeader';
@@ -114,6 +115,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         setTeamCounts({
           teamA: roomInfoResult.teamACount,
           teamB: roomInfoResult.teamBCount,
+          home: roomInfoResult.teamACount,
+          away: roomInfoResult.teamBCount,
         });
 
         const roomId = roomInfoResult.id;
@@ -446,8 +449,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       uploadType: 'Polls',
       isLiveChat: true,
       roomId: roomInfo.id.toString(),
+      replyToId: replyingTo?.id,
     });
-  }, [roomInfo?.id, navigation]);
+  }, [roomInfo?.id, navigation, replyingTo]);
 
   const handleCreateTrivia = useCallback(() => {
     if (!roomInfo?.id) {
@@ -458,8 +462,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       uploadType: 'Trivia',
       isLiveChat: true,
       roomId: roomInfo.id.toString(),
+      replyToId: replyingTo?.id,
     });
-  }, [roomInfo?.id, navigation]);
+  }, [roomInfo?.id, navigation, replyingTo]);
 
   const handleCreatePost = useCallback(() => {
     if (!roomInfo?.id) {
@@ -470,8 +475,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       uploadType: 'Post',
       isLiveChat: true,
       roomId: roomInfo.id.toString(),
+      replyToId: replyingTo?.id,
     });
-  }, [roomInfo?.id, navigation]);
+  }, [roomInfo?.id, navigation, replyingTo]);
 
   const handleCreateMeme = useCallback(() => {
     if (!roomInfo?.id) {
@@ -482,8 +488,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       uploadType: 'Meme',
       isLiveChat: true,
       roomId: roomInfo.id.toString(),
+      replyToId: replyingTo?.id,
     });
-  }, [roomInfo?.id, navigation]);
+  }, [roomInfo?.id, navigation, replyingTo]);
 
   const handleOpenBottomSheet = useCallback(() => {
     setIsBottomSheetVisible(true);
@@ -544,14 +551,44 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   };
 
   const loadOldMessages = async () => {
+    if (messages.length === 0 || !roomInfo?.id) return;
+
     try {
-      const oldMessagesResult = await getOldGameRoomMessages(roomInfo?.id || '', {
+      // Find oldest message for pagination
+      // Assuming messages are ordered oldest to newest, messages[0] is oldest
+      const oldestId = messages[0].id;
+
+      const oldMessagesResult = await getOldGameRoomMessages({
+        roomId: roomInfo.id,
         limit: 10,
-        beforeId: messages[messages.length - 1].id,
+        beforeId: oldestId,
       }).unwrap();
-      setMessages((prevMessages) => [...oldMessagesResult, ...prevMessages]);
+
+      if (!oldMessagesResult || oldMessagesResult.length === 0) {
+        return;
+      }
+
+      // Transform and enrich old messages
+      const transformedOld = oldMessagesResult.map((msg: any) => ({
+        ...msg,
+        userName: msg.userName || msg.user?.username || msg.user?.name || 'User',
+        userAvatar: msg.userAvatar || msg.user?.profilePhoto,
+        timestamp: msg.timestamp || msg.createdAt,
+        type: msg.messageType || msg.type || 'text',
+        stickerUrl: msg.sticker?.imageUrl || msg.stickerUrl,
+      }));
+
+      setMessages((prev) => {
+        const existingIds = new Set(prev.map((m) => m.id));
+        const uniqueNew = transformedOld.filter((m: any) => !existingIds.has(m.id));
+        return [...uniqueNew, ...prev];
+      });
+
+      // Allow fetching more old messages later if needed
+      setIsEndReached(false);
     } catch (error) {
       console.error('Failed to load old messages:', error);
+      setIsEndReached(false);
     }
   };
 
@@ -641,7 +678,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         BackIcon={BackArrow}
         PollIcon={PollIcon}
         onBackPress={() => navigation.goBack()}
-        onPollPress={() => { navigation.navigate('AllPollAndTrivia', { roomId: roomInfo.id || '' }) }}
+        onPollPress={() => { navigation.navigate('AllPollAndTrivia', { roomId: roomInfo?.id || '' }) }}
       />
       <CustomTopTabs
         tabs={tabsArray}
@@ -657,7 +694,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       <View style={{ flex: 1 }}>
         {activeTab === 0 && renderLiveFeed()}
         {activeTab === 1 && (
-          <FandomLeaderBoard style={{ backgroundColor: themeColor.primary }} />
+          <FandomLeaderBoard data={[]} style={{ backgroundColor: themeColor.primary }} />
         )}
       </View>
 

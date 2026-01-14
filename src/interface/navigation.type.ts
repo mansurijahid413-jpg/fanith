@@ -69,6 +69,7 @@ export type TMainStack = {
     uploadType: string;
     isLiveChat?: boolean;
     roomId?: string;
+    replyToId?: string;
   };
   TeamSelectionScreen: undefined;
   SelectedTeamScreen: { selectedTeamIds: string[] };
