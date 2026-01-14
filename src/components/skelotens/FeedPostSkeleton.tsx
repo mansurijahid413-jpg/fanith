@@ -33,7 +33,7 @@ const FeedPostSkeleton = ({ cardHeight }: FeedPostSkeletonProps) => {
                     {/* Content */}
                     <View style={styles.contentContainer}>
                         <View style={styles.textLine} />
-                        <View style={[styles.textLine, { width: '80%', height: 100 }]} />
+                        <View style={[styles.textLine, { width: '80%', }]} />
                     </View>
 
                     {/* Media */}
@@ -97,12 +97,14 @@ const styles = StyleSheet.create({
         height: 14,
         borderRadius: 4,
         marginBottom: 6,
+        marginTop: 20
     },
     mediaPlaceholder: {
         width: '100%',
-        height: '65%',
+        height: 400,
         borderRadius: 10,
         marginBottom: 12,
+        marginTop: 30
     },
     statsContainer: {
         flexDirection: 'row',

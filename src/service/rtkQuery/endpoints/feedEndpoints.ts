@@ -83,11 +83,11 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
         }),
-        commentPost: builder.mutation<any, { postId: string; content: string }>({
-            query: ({ postId, content }) => ({
+        commentPost: builder.mutation<any, { postId: string; content: string; parentCommentId?: string }>({
+            query: ({ postId, content, parentCommentId }) => ({
                 url: ENDPOINTS.feedUpload.COMMENT_POST(postId),
                 method: 'POST',
-                body: { content },
+                body: { content, parentCommentId },
             }),
             invalidatesTags: (result, error, { postId }) => [
                 { type: 'Posts', id: postId },
@@ -103,6 +103,13 @@ export const feedEndpoints = baseApi.injectEndpoints({
             providesTags: (result, error, { postId }) => [
                 { type: 'Comments', id: `LIST_${postId}` }
             ],
+        }),
+        getCommentReplies: builder.query<any, { commentId: string; beforeId?: string }>({
+            query: ({ commentId, ...params }) => ({
+                url: ENDPOINTS.feedUpload.GET_COMMENT_REPLIES(commentId),
+                method: 'GET',
+                params,
+            }),
         }),
         viewPost: builder.mutation<any, { postIds: string[] }>({
             query: (body) => ({
@@ -169,6 +176,8 @@ export const {
     useUnlikePostMutation,
     useCommentPostMutation,
     useGetCommentsQuery,
+    useGetCommentRepliesQuery,
+    useLazyGetCommentRepliesQuery,
     useViewPostMutation,
     useDeletePostMutation,
     useGetUserPostsQuery,

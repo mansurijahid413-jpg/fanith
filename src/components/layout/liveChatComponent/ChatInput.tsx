@@ -96,6 +96,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
         </View>
       )}
 
+
+
       {replyingTo && (
         <View style={styles.replyPreviewContainer}>
           <View style={styles.replyContent}>
@@ -114,45 +116,47 @@ const ChatInput: React.FC<ChatInputProps> = ({
           </TouchableOpacity>
         </View>
       )}
-      <View style={styles.inputContainer}>
-        <TouchableOpacity
-          style={styles.emojiButton}
-          onPress={toggleStickerPicker}
-        >
-          <StickerSelectionSvg />
-        </TouchableOpacity>
-
-        <TextInput
-          style={styles.input}
-          value={message}
-          onChangeText={setMessage}
-          placeholder={placeholder}
-          placeholderTextColor={themeColor.lightBlack}
-          multiline
-          maxLength={500}
-          editable={!disabled}
-          onFocus={handleFocusInput}
-        />
-
-        {/* 🔁 TOGGLE BUTTON */}
-        {!isTyping ? (
+      {isChatEnabled && (
+        <View style={styles.inputContainer}>
           <TouchableOpacity
-            style={styles.plusButton}
-            onPress={handlePlusPress}
-            disabled={disabled}
+            style={styles.emojiButton}
+            onPress={toggleStickerPicker}
           >
-            <PlusIcon />
+            <StickerSelectionSvg />
           </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={styles.sendButton}
-            onPress={handleSend}
-            disabled={disabled}
-          >
-            <SendMessageSvg />
-          </TouchableOpacity>
-        )}
-      </View>
+
+          <TextInput
+            style={styles.input}
+            value={message}
+            onChangeText={setMessage}
+            placeholder={placeholder}
+            placeholderTextColor={themeColor.lightBlack}
+            multiline
+            maxLength={500}
+            editable={!disabled}
+            onFocus={handleFocusInput}
+          />
+
+          {/* 🔁 TOGGLE BUTTON */}
+          {!isTyping ? (
+            <TouchableOpacity
+              style={styles.plusButton}
+              onPress={handlePlusPress}
+              disabled={disabled}
+            >
+              <PlusIcon />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={styles.sendButton}
+              onPress={handleSend}
+              disabled={disabled}
+            >
+              <SendMessageSvg />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
 
       {/* Sticker Picker */}
       {showStickerPicker && (

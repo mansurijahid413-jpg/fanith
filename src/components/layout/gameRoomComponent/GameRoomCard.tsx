@@ -40,6 +40,7 @@ interface GameRoomCardProps {
     matchTitle: string;
     timer: string;
     showTimer?: boolean;
+    statusReason?: string;
   };
 }
 
@@ -125,7 +126,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
                 resizeMode="contain"
               />
               <Text style={styles.teamName}>{item.teamA.shortName}</Text>
-              {item.status !== 'UPCOMING' && (
+              {item.status !== 'UPCOMING' && item.status !== 'PREVIOUS' && (
                 <>
                   <Text style={styles.score}>{item.teamA.score}</Text>
                   <Text style={styles.overs}>{item.teamA.overs}</Text>
@@ -157,7 +158,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
                 resizeMode="contain"
               />
               <Text style={styles.teamName}>{item.teamB.shortName}</Text>
-              {item.status !== 'UPCOMING' && (
+              {item.status !== 'UPCOMING' && item.status !== 'PREVIOUS' && (
                 <>
                   <Text style={styles.score}>{item.teamB.score}</Text>
                   <Text style={styles.overs}>{item.teamB.overs}</Text>
@@ -165,6 +166,9 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
               )}
             </View>
           </View>
+          {item.status === 'PREVIOUS' && item.statusReason && (
+            <Text style={styles.statusReasonText}>{item.statusReason}</Text>
+          )}
           <RedDivider color={themeColor.secondery} />
 
           <GameRoomButton
@@ -309,5 +313,13 @@ const createStyle = (themeColor: themeType) =>
       height: 1,
       backgroundColor: themeColor.secondery,
       alignSelf: 'center',
+    },
+    statusReasonText: {
+      color: themeColor.text,
+      fontFamily: fontFamily.mediumfont,
+      fontSize: 12,
+      textAlign: 'center',
+      marginTop: 5,
+      paddingHorizontal: 10,
     },
   });
