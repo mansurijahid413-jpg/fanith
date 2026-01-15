@@ -1,6 +1,6 @@
 
 // export const BASE_URL = 'https://api.fanith.com/api/v1/';
-export const BASE_URL = 'http://192.168.0.134:3000/api/v1/';
+export const BASE_URL = 'http://192.168.0.135:3000/api/v1/';
 
 export const ENDPOINTS = {
   auth: {
@@ -12,6 +12,13 @@ export const ENDPOINTS = {
     CONFIRM_PASSWORD: 'auth/set-password',
     LOGIN: 'auth/login',
     UPDATE_PROFILE_PHOTO: (id: string | any) => `users/${id}/profile-photo`,
+    GET_PROFILE_PHOTO_PRESIGNED: (id: string) => `users/${id}/profile-photo/presigned-url`,
+    CONFIRM_PROFILE_PHOTO: (id: string) => `users/${id}/profile-photo/confirm`,
+
+    UPDATE_COVER_PHOTO: (id: string) => `users/${id}/cover-photo`,
+    GET_COVER_PHOTO_PRESIGNED: (id: string) => `users/${id}/cover-photo/presigned-url`,
+    CONFIRM_COVER_PHOTO: (id: string) => `users/${id}/cover-photo/confirm`,
+
     FORGOT_PASSWORD: 'auth/forgot-password',
     FORGOT_USERNAME: 'auth/forgot-username',
     RESET_PASSWORD: 'auth/reset-password',
@@ -23,7 +30,7 @@ export const ENDPOINTS = {
     GET_SELECTED_TEAM: (id: string) => `users/${id}/preferred-teams`,
     SKIP_STEP: 'users/skip-onboarding',
     UPDATE_USER: (id: string) => `users/${id}`,
-    UPDATE_COVER_PHOTO: (id: string) => `users/${id}/cover-photo`,
+    UPDATE_COVER_PHOTO_OLD: (id: string) => `users/${id}/cover-photo`,
     SEND_CONTACT_OTP: 'users/send-contact-otp',
     VERIFY_CONTACT_OTP: 'users/verify-contact-otp',
   },

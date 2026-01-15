@@ -35,13 +35,16 @@ import { EditArrowIcon, UploadCoverIcon } from '@/assets/svg/MainSvg';
 import { OtpInput } from 'react-native-otp-entry';
 import {
   useUpdateUserProfileMutation,
-  useUpdateCoverPhotoMutation,
   useSendContactOtpMutation,
   useVerifyContactOtpMutation,
+  useGetProfilePhotoPresignedUrlMutation,
+  useConfirmProfilePhotoMutation,
+  useGetCoverPhotoPresignedUrlMutation,
+  useConfirmCoverPhotoMutation,
 } from '@/service/rtkQuery/endpoints/userEndpoints';
-import { useProfileUpdateMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { updateUser } from '@/store/AuthSlice';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 
 import { useNavigation } from '@react-navigation/native';
 
@@ -65,8 +68,10 @@ const UpdateProfileScreen = () => {
   const { showSuccess, showError, showInfo } = useToastMessage();
 
   const [updateProfile] = useUpdateUserProfileMutation();
-  const [updateProfilePhoto] = useProfileUpdateMutation();
-  const [updateCoverPhoto] = useUpdateCoverPhotoMutation();
+  const [getProfilePresignedUrl] = useGetProfilePhotoPresignedUrlMutation();
+  const [confirmProfilePhoto] = useConfirmProfilePhotoMutation();
+  const [getCoverPresignedUrl] = useGetCoverPhotoPresignedUrlMutation();
+  const [confirmCoverPhoto] = useConfirmCoverPhotoMutation();
   const [sendOtp] = useSendContactOtpMutation();
   const [verifyOtp] = useVerifyContactOtpMutation();
 
@@ -179,27 +184,44 @@ const UpdateProfileScreen = () => {
 
       // 1. Update Profile Photo if selected
       if (selectedProfileImage) {
-        const formData = new FormData();
-        formData.append('file', {
-          uri: selectedProfileImage.uri,
-          type: selectedProfileImage.mime,
-          name: 'profile.jpg',
-        } as any);
-        await updateProfilePhoto({ id: userId, formData }).unwrap();
-      }
+        const s3Result = await uploadFileToS3({
+          file: {
+            uri: selectedProfileImage.uri,
+            type: selectedProfileImage.mime,
+            name: 'profile_photo',
+            size: selectedProfileImage.size,
+          },
+          getPresignedUrl: (data) => getProfilePresignedUrl({ userId, ...data }).unwrap(),
+        });
 
-    
-      
+        if (s3Result?.uploadKey) {
+          await confirmProfilePhoto({
+            userId,
+            uploadKey: s3Result.uploadKey,
+            contentType: selectedProfileImage.mime,
+          }).unwrap();
+        }
+      }
 
       // 2. Update Cover Photo if selected
       if (selectedCoverImage) {
-        const formData = new FormData();
-        formData.append('file', {
-          uri: selectedCoverImage.uri,
-          type: selectedCoverImage.mime,
-          name: 'cover.jpg',
-        } as any);
-        await updateCoverPhoto({ userId, formData }).unwrap();
+        const s3Result = await uploadFileToS3({
+          file: {
+            uri: selectedCoverImage.uri,
+            type: selectedCoverImage.mime,
+            name: 'cover_photo',
+            size: selectedCoverImage.size,
+          },
+          getPresignedUrl: (data) => getCoverPresignedUrl({ userId, ...data }).unwrap(),
+        });
+
+        if (s3Result?.uploadKey) {
+          await confirmCoverPhoto({
+            userId,
+            uploadKey: s3Result.uploadKey,
+            contentType: selectedCoverImage.mime,
+          }).unwrap();
+        }
       }
 
       // 3. Update Profile Data
@@ -212,7 +234,7 @@ const UpdateProfileScreen = () => {
       console.log(
         "res", res
       );
-      
+
       if (res.success) {
         dispatch(updateUser(res.data));
         showSuccess('Profile updated successfully');

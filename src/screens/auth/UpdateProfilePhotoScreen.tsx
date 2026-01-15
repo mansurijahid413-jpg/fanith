@@ -18,7 +18,9 @@ import {
 } from '../../store/AuthSlice';
 import { navigateAndSimpleReset } from '../../utils/navigation.utils';
 import { CameraIcon } from '../../assets/svg/AuthSvg';
-import { useProfileUpdateMutation, useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useGetProfilePhotoPresignedUrlMutation, useConfirmProfilePhotoMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 
 const UpdateProfilePhotoScreen = ({
   navigation,
@@ -29,7 +31,8 @@ const UpdateProfilePhotoScreen = ({
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const dispatch = useDispatch();
   const { userId, profilePhoto } = route.params || {};
-  const [profileUpdate, profileUpdateRes] = useProfileUpdateMutation();
+  const [getPresignedUrl] = useGetProfilePhotoPresignedUrlMutation();
+  const [confirmProfilePhoto] = useConfirmProfilePhotoMutation();
   const [skipStep, skipStepRes] = useSkipStepMutation();
 
   const [selectedImage, setSelectedImage] = useState<ImagePickerResult | null>(
@@ -97,40 +100,34 @@ const UpdateProfilePhotoScreen = ({
 
     setIsUploading(true);
     try {
-      const formData = new FormData();
-      formData.append('file', {
-        uri: selectedImage.uri,
-        type: selectedImage.mime,
-        name: 'profile.jpg',
-      } as any);
+      const s3Result = await uploadFileToS3({
+        file: {
+          uri: selectedImage.uri,
+          type: selectedImage.mime,
+          name: 'profile_photo',
+          size: selectedImage.size,
+        },
+        getPresignedUrl: (data) => getPresignedUrl({ userId: currentUserId, ...data }).unwrap(),
+      });
 
-      console.log('formdata------>', formData);
-      console.log('userId------>', currentUserId);
+      if (s3Result?.uploadKey) {
+        const response = await confirmProfilePhoto({
+          userId: currentUserId,
+          uploadKey: s3Result.uploadKey,
+          contentType: selectedImage.mime,
+        }).unwrap();
 
-      const response = await profileUpdate({
-        id: currentUserId,
-        formData: formData,
-      }).unwrap();
-      console.log('profile Upload res---->', response);
+        console.log('profile Upload res---->', response);
 
-      if (response?.success && response?.data) {
-        // Update both profilePhoto and onboardingStep to prevent navigation back
-        dispatch(
-          updateUser({
-            profilePhoto: response.data.profilePhoto,
-            onboardingStep: response.data.onboardingStep ?? 1, // Update to step 1 after photo upload
-          }),
-        );
-        // Don't navigate manually - let Application.tsx handle navigation based on onboardingStep
-        // This prevents double navigation
+        if (response?.success && response?.data) {
+          dispatch(
+            updateUser({
+              profilePhoto: response.data.profilePhoto,
+              onboardingStep: response.data.onboardingStep ?? 1,
+            }),
+          );
+        }
       }
-      // if (user?.isOnboarded) {
-      //   navigateAndSimpleReset('MainStack');
-      // }
-      // else if (user?.onboardingStep === 1) {
-      //   navigation.navigate('TeamSelectionScreen', { userId: currentUserId });
-      // }
-
     } catch (error) {
       console.error('Error uploading profile photo:', error);
     } finally {
@@ -199,7 +196,7 @@ const UpdateProfilePhotoScreen = ({
                 borderRadius: 20,
                 marginBottom: 15,
               }}
-              loading={profileUpdateRes?.isLoading}
+              loading={isUploading}
             />
           )}
           {!selectedImage && (

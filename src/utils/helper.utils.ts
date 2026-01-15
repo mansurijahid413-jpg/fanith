@@ -185,11 +185,11 @@ export const useSharePost = () => {
     //       }\n\nView it here: ${postUrl}`
     //     : Check out this amazing post!\n\nView it here: ${postUrl};
 
-    // const result = await ShareModal.open({
-    //   title: 'Share post',
-    //   // message,
-    //   failOnCancel: false,
-    // });
+    const result = await ShareModal.open({
+      title: 'Share post',
+      // message,
+      failOnCancel: false,
+    });
 
     //   console.log('Share result----->', result);
     //   if (result?.success) {

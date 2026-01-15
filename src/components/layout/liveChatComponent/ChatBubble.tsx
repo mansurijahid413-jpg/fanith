@@ -13,6 +13,15 @@ import { BackIcon } from '@/assets/svg/MainSvg';
 import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  runOnJS,
+  interpolate,
+  Extrapolation,
+} from 'react-native-reanimated';
 
 interface ChatBubbleProps {
   message: Message;
@@ -42,6 +51,17 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
 
   const isOwnMessage = message.userId === user?.id;
   const showReplyMenu = activeReplyId === message.id;
+
+  // Move flags up so they are available for the gesture
+  const isPoll = message.type === 'poll' || message.messageType === 'poll';
+  const isTrivia =
+    message.type === 'trivia' || message.messageType === 'trivia';
+  const isSticker =
+    message.type === 'sticker' || message.messageType === 'sticker';
+  const isMediaPost =
+    message.type === 'media_post' ||
+    message.messageType === 'media_post' ||
+    !!message.mediaPost;
 
   const [lastTap, setLastTap] = React.useState<number>(0);
 
@@ -74,6 +94,55 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     onReply?.(message);
     onShowReplyMenu?.(null);
   };
+
+  const translateX = useSharedValue(0);
+  const isReplyTriggered = useSharedValue(false);
+
+  const gesture = Gesture.Pan()
+    .onUpdate((event) => {
+      if (event.translationX > 0) {
+        translateX.value = event.translationX;
+        if (event.translationX > 50 && !isReplyTriggered.value) {
+          isReplyTriggered.value = true;
+        }
+      }
+    })
+    .onEnd(() => {
+      if (translateX.value > 50) {
+        runOnJS(handleReplyPress)();
+      }
+      translateX.value = withSpring(0);
+      isReplyTriggered.value = false;
+    })
+    .activeOffsetX([-10, 10])
+    .enabled(!isPoll && !isTrivia);
+
+  const animatedBubbleStyle = useAnimatedStyle(() => {
+    return {
+      transform: [{ translateX: translateX.value }],
+    };
+  });
+
+  const animatedReplyIconStyle = useAnimatedStyle(() => {
+    const opacity = interpolate(
+      translateX.value,
+      [0, 50],
+      [0, 1],
+      Extrapolation.CLAMP
+    );
+    const scale = interpolate(
+      translateX.value,
+      [0, 50],
+      [0.5, 1],
+      Extrapolation.CLAMP
+    );
+    return {
+      opacity,
+      transform: [{ scale }],
+    };
+  });
+
+  // -----------------------------
 
   const renderPoll = () => {
     if (message.poll) {
@@ -201,221 +270,224 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     'User';
 
   // For polls and trivia, always center them
-  const isPoll = message.type === 'poll' || message.messageType === 'poll';
-  const isTrivia =
-    message.type === 'trivia' || message.messageType === 'trivia';
-  const isSticker =
-    message.type === 'sticker' || message.messageType === 'sticker';
-  const isMediaPost =
-    message.type === 'media_post' ||
-    message.messageType === 'media_post' ||
-    !!message.mediaPost;
-
   return (
-    <View
-      style={[
-        styles.container,
-        isPoll || isTrivia
-          ? styles.centerPoll
-          : isOwnTeam
-            ? styles.ownTeam
-            : styles.otherTeam,
-      ]}
-    >
-      {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
-      {!isOwnTeam && !isPoll && !isTrivia && (
-        <View style={styles.avatarContainer}>
-          {userAvatar && (
-            <Image source={{ uri: userAvatar }} style={styles.avatar} />
-          )}
-          <Text
-            style={styles.userNameBelow}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-          >
-            {userName}
-          </Text>
-        </View>
-      )}
-
-      {/* MESSAGE BUBBLE */}
-      {isPoll ? (
-        /* Polls move outside the bubble wrapper to take full device width */
-        <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
-          {renderPoll()}
-        </View>
-      ) : isTrivia ? (
-        /* Trivia move outside the bubble wrapper to take full device width */
-        <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
-          {renderTrivia()}
-        </View>
-      ) : isSticker ? (
-        <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={handlePress}
-            onLongPress={handleLongPress}
-            style={styles.bubbleWrapper}
-          >
-            {message.replyTo && (message as any).type !== 'poll' && (
-              <View
-                style={[
-                  styles.replyBubblePreview,
-                  {
-                    backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
-                    borderRadius: 12,
-                    marginBottom: 4,
-                    maxWidth: 200,
-                    alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
-                  },
-                ]}
-              >
-                <Text style={styles.replyUserName}>
-                  {message.replyTo.userName}
-                </Text>
-                <Text style={styles.replyContentText} numberOfLines={1}>
-                  {message.replyTo.content}
-                </Text>
-              </View>
-            )}
-            {renderSticker()}
-          </TouchableOpacity>
-
-          {showReplyMenu && (
-            <TouchableOpacity
-              style={styles.replyMenuButton}
-              onPress={handleReplyPress}
-            >
-              <BackIcon
-                width={16}
-                height={16}
-                fill="#FFFFFF"
-                style={styles.replyIcon}
-              />
-              <Text style={styles.replyButtonText}>Reply</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      ) : isMediaPost ? (
-        <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={handlePress}
-            onLongPress={handleLongPress}
-            style={styles.bubbleWrapper}
-          >
-            {message.replyTo && (message as any).type !== 'poll' && (
-              <View
-                style={[
-                  styles.replyBubblePreview,
-                  {
-                    backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
-                    borderRadius: 12,
-                    marginBottom: 4,
-                    maxWidth: 200,
-                    alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
-                  },
-                ]}
-              >
-                <Text style={styles.replyUserName}>
-                  {message.replyTo.userName}
-                </Text>
-                <Text style={styles.replyContentText} numberOfLines={1}>
-                  {message.replyTo.content}
-                </Text>
-              </View>
-            )}
-            <View
-              style={[
-                styles.bubble,
-                isOwnTeam ? styles.ownBubble : styles.otherBubble,
-                { padding: 4 }, // Reduced padding for media bubbles
-              ]}
-            >
-              {renderMediaPost()}
+    <GestureDetector gesture={gesture}>
+      <Animated.View
+        style={[
+          styles.container,
+          isPoll || isTrivia
+            ? styles.centerPoll
+            : isOwnTeam
+              ? styles.ownTeam
+              : styles.otherTeam,
+        ]}
+      >
+        {/* Reply Icon Background (reveals during swipe) */}
+        {!isPoll && !isTrivia && (
+          <Animated.View style={[styles.swipeReplyIconContainer, animatedReplyIconStyle]}>
+            <View style={styles.swipeReplyIconCircle}>
+              <BackIcon width={16} height={16} fill={themeColor.text} style={{ transform: [{ scaleX: -1 }] }} />
             </View>
-          </TouchableOpacity>
+          </Animated.View>
+        )}
 
-          {showReplyMenu && (
-            <TouchableOpacity
-              style={styles.replyMenuButton}
-              onPress={handleReplyPress}
-            >
-              <BackIcon
-                width={16}
-                height={16}
-                fill="#FFFFFF"
-                style={styles.replyIcon}
-              />
-              <Text style={styles.replyButtonText}>Reply</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      ) : (
-        <View style={styles.bubbleCol}>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            onPress={handlePress}
-            onLongPress={handleLongPress}
-            style={styles.bubbleWrapper}
-          >
-            <View
-              style={[
-                styles.bubble,
-                isOwnTeam ? styles.ownBubble : styles.otherBubble,
-                {
-                  // paddingVertical: 5,
-                  // paddingHorizontal: 10
-                },
-              ]}
-            >
-              {message.replyTo && (message as any).type !== 'poll' && (
-                <View style={styles.replyBubblePreview}>
-                  <Text style={styles.replyUserName}>
-                    {message.replyTo.userName}
-                  </Text>
-                  <Text style={styles.replyContentText} numberOfLines={1}>
-                    {message.replyTo.content}
-                  </Text>
-                </View>
+        <Animated.View style={[styles.messageRow, animatedBubbleStyle]}>
+          {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
+          {!isOwnTeam && !isPoll && !isTrivia && (
+            <View style={styles.avatarContainer}>
+              {userAvatar && (
+                <Image source={{ uri: userAvatar }} style={styles.avatar} />
               )}
-              <Text style={styles.messageText}>{message.content}</Text>
+              <Text
+                style={styles.userNameBelow}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {userName}
+              </Text>
             </View>
-          </TouchableOpacity>
-
-          {showReplyMenu && (
-            <TouchableOpacity
-              style={styles.replyMenuButton}
-              onPress={handleReplyPress}
-            >
-              <BackIcon
-                width={16}
-                height={16}
-                fill="#FFFFFF"
-                style={styles.replyIcon}
-              />
-              <Text style={styles.replyButtonText}>Reply</Text>
-            </TouchableOpacity>
           )}
-        </View>
-      )}
 
-      {/* OWN TEAM AVATAR - Hide for polls and trivia */}
-      {isOwnTeam && !isPoll && !isTrivia && (
-        <View style={styles.avatarContainer}>
-          {userAvatar && (
-            <Image source={{ uri: userAvatar }} style={styles.avatar} />
+          {/* MESSAGE BUBBLE */}
+          {isPoll ? (
+            /* Polls move outside the bubble wrapper to take full device width */
+            <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
+              {renderPoll()}
+            </View>
+          ) : isTrivia ? (
+            /* Trivia move outside the bubble wrapper to take full device width */
+            <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
+              {renderTrivia()}
+            </View>
+          ) : isSticker ? (
+            <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handlePress}
+                onLongPress={handleLongPress}
+                style={styles.bubbleWrapper}
+              >
+                {message.replyTo && (message as any).type !== 'poll' && (
+                  <View
+                    style={[
+                      styles.replyBubblePreview,
+                      {
+                        backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
+                        borderRadius: 12,
+                        marginBottom: 4,
+                        maxWidth: 200,
+                        alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+                      },
+                    ]}
+                  >
+                    <Text style={styles.replyUserName}>
+                      {message.replyTo.userName}
+                    </Text>
+                    <Text style={styles.replyContentText} numberOfLines={1}>
+                      {message.replyTo.content}
+                    </Text>
+                  </View>
+                )}
+                {renderSticker()}
+              </TouchableOpacity>
+
+              {showReplyMenu && (
+                <TouchableOpacity
+                  style={styles.replyMenuButton}
+                  onPress={handleReplyPress}
+                >
+                  <BackIcon
+                    width={16}
+                    height={16}
+                    fill="#FFFFFF"
+                    style={styles.replyIcon}
+                  />
+                  <Text style={styles.replyButtonText}>Reply</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : isMediaPost ? (
+            <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handlePress}
+                onLongPress={handleLongPress}
+                style={styles.bubbleWrapper}
+              >
+                {message.replyTo && (message as any).type !== 'poll' && (
+                  <View
+                    style={[
+                      styles.replyBubblePreview,
+                      {
+                        backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
+                        borderRadius: 12,
+                        marginBottom: 4,
+                        maxWidth: 200,
+                        alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+                      },
+                    ]}
+                  >
+                    <Text style={styles.replyUserName}>
+                      {message.replyTo.userName}
+                    </Text>
+                    <Text style={styles.replyContentText} numberOfLines={1}>
+                      {message.replyTo.content}
+                    </Text>
+                  </View>
+                )}
+                <View
+                  style={[
+                    styles.bubble,
+                    isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                    { padding: 4, paddingHorizontal: 3, paddingVertical: 3 },
+                  ]}
+                >
+                  {renderMediaPost()}
+                </View>
+              </TouchableOpacity>
+
+              {showReplyMenu && (
+                <TouchableOpacity
+                  style={styles.replyMenuButton}
+                  onPress={handleReplyPress}
+                >
+                  <BackIcon
+                    width={16}
+                    height={16}
+                    fill="#FFFFFF"
+                    style={styles.replyIcon}
+                  />
+                  <Text style={styles.replyButtonText}>Reply</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : (
+            <View style={styles.bubbleCol}>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={handlePress}
+                onLongPress={handleLongPress}
+                style={styles.bubbleWrapper}
+              >
+                <View
+                  style={[
+                    styles.bubble,
+                    isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                    {
+                      // paddingVertical: 5,
+                      // paddingHorizontal: 10
+                    },
+                  ]}
+                >
+                  {message.replyTo && (message as any).type !== 'poll' && (
+                    <View style={styles.replyBubblePreview}>
+                      <Text style={styles.replyUserName}>
+                        {message.replyTo?.user?.username}
+                      </Text>
+                      <Text style={styles.replyContentText} numberOfLines={1}>
+                        {message.replyTo?.content}
+                      </Text>
+                    </View>
+                  )}
+                  <Text style={styles.messageText}>{message.content}</Text>
+                </View>
+              </TouchableOpacity>
+
+              {showReplyMenu && (
+                <TouchableOpacity
+                  style={styles.replyMenuButton}
+                  onPress={handleReplyPress}
+                >
+                  <BackIcon
+                    width={16}
+                    height={16}
+                    fill="#FFFFFF"
+                    style={styles.replyIcon}
+                  />
+                  <Text style={styles.replyButtonText}>Reply</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           )}
-          <Text
-            style={styles.userNameBelow}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-          >
-            {userName}
-          </Text>
-        </View>
-      )}
-    </View>
+
+          {/* OWN TEAM AVATAR - Hide for polls and trivia */}
+          {isOwnTeam && !isPoll && !isTrivia && (
+            <View style={styles.avatarContainer}>
+              {userAvatar && (
+                <Image source={{ uri: userAvatar }} style={styles.avatar} />
+              )}
+              <Text
+                style={styles.userNameBelow}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {userName}
+              </Text>
+            </View>
+          )}
+        </Animated.View>
+      </Animated.View>
+    </GestureDetector>
   );
 };
 
@@ -427,7 +499,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       flexDirection: 'row',
       marginVertical: 6,
       // paddingHorizontal: 8, // ⬅️ reduced
-      alignItems: 'flex-start',
+      // alignItems: 'flex-start',
     },
 
     ownTeam: {
@@ -445,6 +517,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     avatarContainer: {
       alignItems: 'center',
       marginHorizontal: 2, // ⬅️ reduced gap
+      justifyContent: 'flex-end'
     },
 
     avatar: {
@@ -469,9 +542,9 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     },
 
     bubble: {
-      borderRadius: 16,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderRadius: 12,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.1,
@@ -482,11 +555,13 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     ownBubble: {
       backgroundColor: '#1E5AA8',
       borderBottomRightRadius: 4,
+      marginRight: 6,
     },
 
     otherBubble: {
       backgroundColor: '#9E1D1D',
       borderBottomLeftRadius: 4,
+      marginLeft: 6,
     },
 
     pollBubble: {
@@ -554,6 +629,29 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       marginTop: 4,
       opacity: 0.7,
     },
+    messageRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      width: '100%',
+      justifyContent: isOwnTeam ? 'flex-end' : 'flex-start',
+    },
+    swipeReplyIconContainer: {
+      position: 'absolute',
+      left: -40,
+      top: 0,
+      bottom: 0,
+      justifyContent: 'center',
+      alignItems: 'center',
+      width: 40,
+    },
+    swipeReplyIconCircle: {
+      backgroundColor: 'rgba(0,0,0,0.2)',
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
     replyMenuButton: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -588,7 +686,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       backgroundColor: 'rgba(0,0,0,0.1)',
     },
     whatsappMedia: {
-      width: width * 0.7,
+      width: width * 0.5,
       aspectRatio: 1,
     },
     whatsappCaptionContainer: {

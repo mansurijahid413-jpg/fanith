@@ -89,12 +89,42 @@ export const userEndpoints = baseApi.injectEndpoints({
         }),
         updateCoverPhoto: builder.mutation<any, { userId: string; formData: FormData }>({
             query: ({ userId, formData }) => ({
-                url: ENDPOINTS.auth.UPDATE_COVER_PHOTO(userId),
+                url: ENDPOINTS.auth.UPDATE_COVER_PHOTO_OLD(userId),
                 method: 'POST',
                 body: formData,
                 headers: {
                     'Content-Type': 'multipart/form-data',
                 },
+            }),
+            invalidatesTags: (result, error, { userId }) => [{ type: 'User', id: userId }, { type: 'User', id: 'me' }],
+        }),
+        getProfilePhotoPresignedUrl: builder.mutation<any, { userId: string; contentType: string; contentLength: number; originalName?: string }>({
+            query: ({ userId, ...body }) => ({
+                url: ENDPOINTS.auth.GET_PROFILE_PHOTO_PRESIGNED(userId),
+                method: 'POST',
+                body,
+            }),
+        }),
+        confirmProfilePhoto: builder.mutation<any, { userId: string; uploadKey: string; contentType: string }>({
+            query: ({ userId, ...body }) => ({
+                url: ENDPOINTS.auth.CONFIRM_PROFILE_PHOTO(userId),
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: (result, error, { userId }) => [{ type: 'User', id: userId }, { type: 'User', id: 'me' }],
+        }),
+        getCoverPhotoPresignedUrl: builder.mutation<any, { userId: string; contentType: string; contentLength: number; originalName?: string }>({
+            query: ({ userId, ...body }) => ({
+                url: ENDPOINTS.auth.GET_COVER_PHOTO_PRESIGNED(userId),
+                method: 'POST',
+                body,
+            }),
+        }),
+        confirmCoverPhoto: builder.mutation<any, { userId: string; uploadKey: string; contentType: string }>({
+            query: ({ userId, ...body }) => ({
+                url: ENDPOINTS.auth.CONFIRM_COVER_PHOTO(userId),
+                method: 'POST',
+                body,
             }),
             invalidatesTags: (result, error, { userId }) => [{ type: 'User', id: userId }, { type: 'User', id: 'me' }],
         }),
@@ -130,6 +160,10 @@ export const {
     useGetDMMessagesQuery,
     useUpdateUserProfileMutation,
     useUpdateCoverPhotoMutation,
+    useGetProfilePhotoPresignedUrlMutation,
+    useConfirmProfilePhotoMutation,
+    useGetCoverPhotoPresignedUrlMutation,
+    useConfirmCoverPhotoMutation,
     useSendContactOtpMutation,
     useVerifyContactOtpMutation,
 } = userEndpoints;
