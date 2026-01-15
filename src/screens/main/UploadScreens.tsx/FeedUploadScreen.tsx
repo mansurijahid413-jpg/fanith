@@ -32,6 +32,7 @@ import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMutation, useCreatePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 
 
 const { width } = Dimensions.get('window');
@@ -61,18 +62,10 @@ const FeedUploadScreen = () => {
     const tagsSheetRef = useRef<BottomSheet>(null);
     const durationSheetRef = useRef<BottomSheet>(null);
     const [tagSearch, setTagSearch] = useState('');
-    const [allTags] = useState([
-        '#michael_tony',
-        '#sport_lover',
-        '#game_on',
-        '#cricket_life',
-        '#football_fever',
-        '#tennis_ace',
-        '#basketball_pro',
-        '#premier_league',
-        '#champions',
-        '#fitness_goals'
-    ]);
+
+    const { data: tagsData, isLoading: isTagsLoading } = useGetEventTagsQuery({ q: tagSearch, limit: 10 });
+    console.log("tagsData", tagsData);
+
 
     const DURATION_OPTIONS = [
         { label: '2 min', seconds: 120 },
@@ -84,11 +77,9 @@ const FeedUploadScreen = () => {
         { label: '24 hours', seconds: 86400 },
     ];
 
-
     const filteredTags = useMemo(() => {
-        if (!tagSearch) return allTags;
-        return allTags.filter(tag => tag.toLowerCase().includes(tagSearch.toLowerCase()));
-    }, [tagSearch, allTags]);
+        return tagsData || [];
+    }, [tagsData]);
 
     const handleOpenTags = () => {
         tagsSheetRef.current?.expand();
@@ -702,7 +693,7 @@ const FeedUploadScreen = () => {
                     />
                 </View>
 
-                {filteredTags.map((tag, index) => (
+                {filteredTags.map((tagObj: any, index) => (
                     <TouchableOpacity
                         key={index}
                         style={{
@@ -713,13 +704,13 @@ const FeedUploadScreen = () => {
                             alignItems: 'center',
                             justifyContent: 'space-between'
                         }}
-                        onPress={() => handleTagSelect(tag)}
+                        onPress={() => handleTagSelect(tagObj?.name || tagObj)}
                     >
                         <Text style={{
                             fontSize: 16,
                             fontWeight: '600',
                             color: themeColor.text
-                        }}>{tag}</Text>
+                        }}>{tagObj?.name || tagObj}</Text>
                     </TouchableOpacity>
                 ))}
 

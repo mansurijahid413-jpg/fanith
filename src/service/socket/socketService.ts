@@ -40,6 +40,12 @@ export interface Message {
         name: string;
         imageUrl: string;
     };
+    reactions?: any[];
+    likeCount?: number;
+    loveCount?: number;
+    laughCount?: number;
+    wowCount?: number;
+    sadCount?: number;
 }
 
 export interface Poll {
@@ -279,6 +285,18 @@ export const sendSticker = (payload: { stickerId: string; roomId: string; replyT
     socket.emit('sticker:send', payload);
 };
 
+export const reactToMessage = (payload: { messageId: string; emoji: string; roomId: string }) => {
+    if (!socket?.connected) return;
+    console.log('📤 Reacting to message:', payload);
+    socket.emit('message:react', payload);
+};
+
+export const unreactFromMessage = (payload: { messageId: string; roomId: string }) => {
+    if (!socket?.connected) return;
+    console.log('📤 Unreacting from message:', payload);
+    socket.emit('message:unreact', payload);
+};
+
 export const leaveRoom = (roomId: string) => {
     if (!socket?.connected) return;
     socket.emit('room:leave', { roomId });
@@ -288,6 +306,10 @@ export const leaveRoom = (roomId: string) => {
 
 export const onNewMessage = (cb: (data: Message) => void) => {
     socket?.on('message:new', cb);
+};
+
+export const onReactionUpdated = (cb: (data: any) => void) => {
+    socket?.on('message:reaction:updated', cb);
 };
 
 export const onPollUpdated = (cb: (data: PollData) => void) => {

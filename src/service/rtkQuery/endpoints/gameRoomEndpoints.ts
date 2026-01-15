@@ -184,6 +184,18 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getEventTags: builder.query<{ data: any[] }, { q?: string; limit?: number }>({
+            query: ({ q, limit }) => {
+                const params = new URLSearchParams();
+                if (q) params.append('q', q);
+                if (limit) params.append('limit', String(limit));
+                const queryString = params.toString();
+                return {
+                    url: queryString ? `${ENDPOINTS.gameRoom.GET_TAGS}?${queryString}` : ENDPOINTS.gameRoom.GET_TAGS,
+                    method: 'GET',
+                };
+            },
+        }),
     }),
 });
 
@@ -201,4 +213,6 @@ export const {
     useGetAllTriviaQuery,
     useLazyGetOldGameRoomMessagesQuery,
     useGetGameRoomStickersQuery,
+    useGetEventTagsQuery,
+    useLazyGetEventTagsQuery,
 } = gameRoomEndpoints;

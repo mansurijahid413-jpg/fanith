@@ -49,6 +49,7 @@ export const ENDPOINTS = {
     ALL_TRIVIA: (roomId: string) => `rooms/${roomId}/trivias`,
     OLD_GAME_ROOM_MESSAGES: (roomId: string) => `rooms/${roomId}/messages`,
     GAME_ROOM_STICKERS: 'stickers',
+    GET_TAGS: 'rooms/event-tags/search'
   },
   feedUpload: {
     GET_AND_UPDATE_PRESIGNED_URL: 'posts/upload/presigned-url',

@@ -89,7 +89,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onRoomJoined,
     offEvent,
     onErrorEvent,
-    onScoreUpdated
+    onScoreUpdated,
+    reactToMessage,
+    unreactFromMessage,
+    onReactionUpdated,
   } = useSocket();
 
   // Initialize chat room
@@ -301,12 +304,33 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       setMatchScore(data);
     };
 
+    // Listen for reaction updates
+    const handleReactionUpdated = (data: any) => {
+      console.log('❤️ Reaction updated:', data);
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === data.messageId
+            ? {
+              ...msg,
+              reactions: data.reactions,
+              likeCount: data.likeCount,
+              loveCount: data.loveCount,
+              laughCount: data.laughCount,
+              wowCount: data.wowCount,
+              sadCount: data.sadCount,
+            }
+            : msg
+        )
+      );
+    };
+
     // Register listeners
     onNewMessage(handleNewMessage);
     onPollUpdated(handlePollUpdated);
     onTriviaUpdated(handleTriviaUpdated);
     onTeamCounts(handleTeamCounts);
     onScoreUpdated(handleScoreUpdated);
+    onReactionUpdated(handleReactionUpdated);
 
     // Cleanup listeners on unmount
     return () => {
@@ -315,6 +339,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       offEvent('trivia:updated', handleTriviaUpdated);
       offEvent('team:counts', handleTeamCounts);
       offEvent('score:updated', handleScoreUpdated);
+      offEvent('message:reaction:updated', handleReactionUpdated);
     };
   }, [isConnected, roomInfo?.id]);
 
@@ -402,7 +427,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     const replyToId = replyingTo?.id;
     const selectedSticker = roomStickers?.data?.find(s => s.id === stickerId);
 
-
     // Create optimistic message for sticker
     const optimisticMessage: Message = {
       id: `temp-sticker-${Date.now()}-${Math.random()}`,
@@ -438,6 +462,16 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     // Clear reply state
     setReplyingTo(null);
   }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, roomStickers, setMessages]);
+
+  const handleReact = useCallback((messageId: string, emoji: string) => {
+    if (!roomInfo?.id) return;
+    reactToMessage({ messageId, emoji, roomId: roomInfo.id.toString() });
+  }, [roomInfo?.id, reactToMessage]);
+
+  const handleUnreact = useCallback((messageId: string) => {
+    if (!roomInfo?.id) return;
+    unreactFromMessage({ messageId, roomId: roomInfo.id.toString() });
+  }, [roomInfo?.id, unreactFromMessage]);
 
   // Handle bottom sheet actions
   const handleCreatePoll = useCallback(() => {
@@ -634,6 +668,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
               onReply={handleReply}
               activeReplyId={activeReplyId}
               onShowReplyMenu={setActiveReplyId}
+              onReact={handleReact}
+              onUnreact={handleUnreact}
             />
           )}
           contentContainerStyle={styles.messagesList}

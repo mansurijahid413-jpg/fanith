@@ -13,6 +13,7 @@ import { BackIcon } from '@/assets/svg/MainSvg';
 import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
+import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   useAnimatedStyle,
@@ -31,6 +32,8 @@ interface ChatBubbleProps {
   onReply?: (message: Message) => void;
   activeReplyId?: string | null;
   onShowReplyMenu?: (messageId: string | null) => void;
+  onReact?: (messageId: string, emoji: string) => void;
+  onUnreact?: (messageId: string) => void;
 }
 
 const ChatBubble: React.FC<ChatBubbleProps> = ({
@@ -41,6 +44,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
   onReply,
   activeReplyId,
   onShowReplyMenu,
+  onReact,
+  onUnreact,
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -82,6 +87,14 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     } else {
       setLastTap(now);
     }
+  };
+
+  const EMOJI_MAP: { [key: string]: string } = {
+    like: '👍',
+    love: '❤️',
+    laugh: '😂',
+    wow: '😮',
+    sad: '😢',
   };
 
   const handleLongPress = () => {
@@ -198,6 +211,38 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     );
   };
 
+  const renderAggregatedReactions = () => {
+    const reactionCounts = [
+      { emoji: EMOJI_MAP.like, count: message.likeCount || 0 },
+      { emoji: EMOJI_MAP.love, count: message.loveCount || 0 },
+      { emoji: EMOJI_MAP.laugh, count: message.laughCount || 0 },
+      { emoji: EMOJI_MAP.wow, count: message.wowCount || 0 },
+      { emoji: EMOJI_MAP.sad, count: message.sadCount || 0 },
+    ].filter(r => r.count > 0);
+
+    if (reactionCounts.length === 0) return null;
+
+    return (
+      <View style={[
+        styles.reactionContainer,
+        {
+          position: 'absolute',
+          bottom: -18,
+          [isOwnTeam ? 'right' : 'left']: 0,
+        }
+      ]}>
+        {reactionCounts.map((r, index) => (
+          <View key={index} style={[styles.reactionItem, { marginLeft: index === 0 ? 0 : 4 }]}>
+            <Text style={styles.reactionEmoji}>{r.emoji}</Text>
+            <Text style={styles.reactionCountText}>
+              {r.count}{index < reactionCounts.length - 1 ? ' ' : ''}
+            </Text>
+          </View>
+        ))}
+      </View>
+    );
+  };
+
   const renderSticker = () => {
     const stickerUrl = message.stickerUrl || message.sticker?.imageUrl;
 
@@ -291,7 +336,13 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
           </Animated.View>
         )}
 
-        <Animated.View style={[styles.messageRow, animatedBubbleStyle]}>
+        <Animated.View
+          style={[
+            styles.messageRow,
+            animatedBubbleStyle,
+            (isPoll || isTrivia) && { justifyContent: 'center' },
+          ]}
+        >
           {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
           {!isOwnTeam && !isPoll && !isTrivia && (
             <View style={styles.avatarContainer}>
@@ -320,12 +371,26 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
               {renderTrivia()}
             </View>
           ) : isSticker ? (
-            <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
+            <View style={[styles.bubbleCol, { maxWidth: '100%', }]}>
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={handlePress}
                 onLongPress={handleLongPress}
-                style={styles.bubbleWrapper}
+                style={[
+                  styles.bubbleWrapper,
+                  {
+                    backgroundColor: message.replyTo?.content
+                      ? isOwnTeam
+                        ? '#1E5AA8'
+                        : '#9E1D1D'
+                      : 'transparent',
+                    borderRadius: 12,
+                    marginBottom: 4,
+                    padding: 8,
+                    maxWidth: 200,
+                    alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+                  },
+                ]}
               >
                 {message.replyTo && (message as any).type !== 'poll' && (
                   <View
@@ -336,7 +401,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                         borderRadius: 12,
                         marginBottom: 4,
                         maxWidth: 200,
-                        alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+                        alignSelf: 'flex-start',
                       },
                     ]}
                   >
@@ -349,21 +414,41 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   </View>
                 )}
                 {renderSticker()}
+                {renderAggregatedReactions()}
               </TouchableOpacity>
 
               {showReplyMenu && (
-                <TouchableOpacity
-                  style={styles.replyMenuButton}
-                  onPress={handleReplyPress}
-                >
-                  <BackIcon
-                    width={16}
-                    height={16}
-                    fill="#FFFFFF"
-                    style={styles.replyIcon}
+                <View style={styles.inlineActionWrapper}>
+                  <MessageInlineActions
+                    isMyMessage={isOwnMessage}
+                    themeColor={themeColor}
+                    onReact={(emoji) => {
+                      const myReaction = message.reactions?.find((r: any) => r.userId === user?.id);
+                      if (myReaction && myReaction.emoji === emoji) {
+                        onUnreact?.(message.id);
+                      } else {
+                        onReact?.(message.id, emoji);
+                      }
+                      onShowReplyMenu?.(null);
+                    }}
+                    onReply={handleReplyPress}
+                    onDelete={() => {
+                      onShowReplyMenu?.(null);
+                    }}
                   />
-                  <Text style={styles.replyButtonText}>Reply</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.replyMenuButton}
+                    onPress={handleReplyPress}
+                  >
+                    <BackIcon
+                      width={16}
+                      height={16}
+                      fill="#FFFFFF"
+                      style={styles.replyIcon}
+                    />
+                    <Text style={styles.replyButtonText}>Reply</Text>
+                  </TouchableOpacity>
+                </View>
               )}
             </View>
           ) : isMediaPost ? (
@@ -403,22 +488,42 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   ]}
                 >
                   {renderMediaPost()}
+                  {renderAggregatedReactions()}
                 </View>
               </TouchableOpacity>
 
               {showReplyMenu && (
-                <TouchableOpacity
-                  style={styles.replyMenuButton}
-                  onPress={handleReplyPress}
-                >
-                  <BackIcon
-                    width={16}
-                    height={16}
-                    fill="#FFFFFF"
-                    style={styles.replyIcon}
+                <View style={styles.inlineActionWrapper}>
+                  <MessageInlineActions
+                    isMyMessage={isOwnMessage}
+                    themeColor={themeColor}
+                    onReact={(emoji) => {
+                      const myReaction = message.reactions?.find((r: any) => r.userId === user?.id);
+                      if (myReaction && myReaction.emoji === emoji) {
+                        onUnreact?.(message.id);
+                      } else {
+                        onReact?.(message.id, emoji);
+                      }
+                      onShowReplyMenu?.(null);
+                    }}
+                    onReply={handleReplyPress}
+                    onDelete={() => {
+                      onShowReplyMenu?.(null);
+                    }}
                   />
-                  <Text style={styles.replyButtonText}>Reply</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.replyMenuButton}
+                    onPress={handleReplyPress}
+                  >
+                    <BackIcon
+                      width={16}
+                      height={16}
+                      fill="#FFFFFF"
+                      style={styles.replyIcon}
+                    />
+                    <Text style={styles.replyButtonText}>Reply</Text>
+                  </TouchableOpacity>
+                </View>
               )}
             </View>
           ) : (
@@ -442,7 +547,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   {message.replyTo && (message as any).type !== 'poll' && (
                     <View style={styles.replyBubblePreview}>
                       <Text style={styles.replyUserName}>
-                        {message.replyTo?.user?.username}
+                        {message.replyTo?.userName}
                       </Text>
                       <Text style={styles.replyContentText} numberOfLines={1}>
                         {message.replyTo?.content}
@@ -450,22 +555,42 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     </View>
                   )}
                   <Text style={styles.messageText}>{message.content}</Text>
+                  {renderAggregatedReactions()}
                 </View>
               </TouchableOpacity>
 
               {showReplyMenu && (
-                <TouchableOpacity
-                  style={styles.replyMenuButton}
-                  onPress={handleReplyPress}
-                >
-                  <BackIcon
-                    width={16}
-                    height={16}
-                    fill="#FFFFFF"
-                    style={styles.replyIcon}
+                <View style={styles.inlineActionWrapper}>
+                  <MessageInlineActions
+                    isMyMessage={isOwnMessage}
+                    themeColor={themeColor}
+                    onReact={(emoji) => {
+                      const myReaction = message.reactions?.find((r: any) => r.userId === user?.id);
+                      if (myReaction && myReaction.emoji === emoji) {
+                        onUnreact?.(message.id);
+                      } else {
+                        onReact?.(message.id, emoji);
+                      }
+                      onShowReplyMenu?.(null);
+                    }}
+                    onReply={handleReplyPress}
+                    onDelete={() => {
+                      onShowReplyMenu?.(null);
+                    }}
                   />
-                  <Text style={styles.replyButtonText}>Reply</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.replyMenuButton}
+                    onPress={handleReplyPress}
+                  >
+                    <BackIcon
+                      width={16}
+                      height={16}
+                      fill="#FFFFFF"
+                      style={styles.replyIcon}
+                    />
+                    <Text style={styles.replyButtonText}>Reply</Text>
+                  </TouchableOpacity>
+                </View>
               )}
             </View>
           )}
@@ -529,6 +654,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
 
     bubbleWrapper: {
       maxWidth: '100%',
+      marginBottom: 10
     },
 
     bubbleCol: {
@@ -538,7 +664,6 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
 
     pollBubbleWrapper: {
       width: width * 0.9, // 90% of device width
-      alignSelf: 'center',
     },
 
     bubble: {
@@ -679,6 +804,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       width: 120,
       height: 120,
       marginVertical: 4,
+      borderRadius: 12,
     },
     whatsappMediaContainer: {
       borderRadius: 12,
@@ -691,5 +817,33 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     },
     whatsappCaptionContainer: {
       padding: 8,
+    },
+    reactionContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: themeColor.primaryLight || 'rgba(0,0,0,0.6)',
+      borderRadius: 12,
+      paddingHorizontal: 6,
+      paddingVertical: 4,
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.2)',
+      zIndex: 1,
+    },
+    reactionItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    reactionEmoji: {
+      fontSize: 12,
+    },
+    reactionCountText: {
+      color: '#FFFFFF',
+      fontSize: 12,
+      fontFamily: fontFamily.normalfont,
+      marginLeft: 4,
+    },
+    inlineActionWrapper: {
+      alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+      marginTop: 12,
     },
   });

@@ -1,10 +1,11 @@
-import { StyleSheet, Text, View, Image } from 'react-native';
-import React, { useMemo } from 'react';
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontSizes, width } from '@/utils/helper.utils';
 import { BronzeMedal, GoldMedal, SilverMedal } from '@/assets/svg/FanithSvg';
+import { navigate } from '@/utils/navigation.utils';
 
 interface PlayerProps {
   userId: string;
@@ -21,6 +22,8 @@ interface TopThreeProps {
 const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
+
 
   const renderPlayer = (item: PlayerProps, rank: number) => {
     let size = 70;
@@ -33,9 +36,18 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
       MedalIcon = SilverMedal;
     }
 
+    const handleProfilePress = useCallback(() => {
+      if (user?.id === item.userId) {
+        navigate('ProfileDetailScreen');
+      } else {
+        navigate('OtherUserProfileDetail', { userId: item.userId });
+      }
+    }, [user?.id, item.userId]);
+
     return (
-      <View
+      <TouchableOpacity
         style={[styles.playerContainer, rank === 1 && { paddingBottom: 20 }]}
+        onPress={handleProfilePress}
       >
         <View>
           <Image
@@ -59,7 +71,7 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
           {item.username}
         </Text>
         <Text style={styles.pointsText}>{item.points} pts</Text>
-      </View>
+      </TouchableOpacity>
     );
   };
 

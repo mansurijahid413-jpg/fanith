@@ -25,12 +25,13 @@ import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { teamDetailData } from '@/utils/content.utils';
 import { useGetPlayerDetailQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
+import TeamPlayerDetailScreen from '@/components/layout/profileCopmponent/TeamPlayerDetailScreen';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const STICKY_HEADER_THRESHOLD = 260;
 
 /* ---------------- Sticky Header ---------------- */
-const StickyHeader = memo(({ themeColor, navigation, styles }: any) => (
+const StickyHeader = memo(({ themeColor, navigation, styles, playerData }: any) => (
   <Animated.View style={styles.stickyHeader}>
     <ImageBackground style={styles.stickyHeaderContent} source={teamDetailData.teamBackgroundImg}>
       <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: themeColor.primary, opacity: 0.9 }} />
@@ -45,7 +46,7 @@ const StickyHeader = memo(({ themeColor, navigation, styles }: any) => (
 
         <View style={styles.stickyProfileImageWrapper}>
           <Image
-            source={teamDetailData.teamLogo}
+            source={playerData?.imageUrl ? { uri: playerData?.imageUrl } : teamDetailData.teamLogo}
             style={styles.stickyProfileImage}
             resizeMode="cover"
           />
@@ -53,10 +54,10 @@ const StickyHeader = memo(({ themeColor, navigation, styles }: any) => (
 
         <View style={styles.stickyNameWrapper}>
           <Text style={styles.stickyNameText} numberOfLines={1}>
-            {teamDetailData.shortName}
+            {playerData?.fullName || teamDetailData.shortName}
           </Text>
           <Text style={styles.stickyUsernameText} numberOfLines={1}>
-            {teamDetailData.fans}
+            {playerData?.taggedPostCount !== undefined ? `${playerData?.taggedPostCount} Posts` : teamDetailData.fans}
           </Text>
         </View>
       </View>
@@ -87,9 +88,9 @@ const StickyTabs = memo(({ activeTab, setActiveTab, styles }: any) => (
 StickyTabs.displayName = 'StickyTabs';
 
 /* ---------------- Tab Content ---------------- */
-const TabContent = memo(({ activeTab, themeColor }: any) => {
+const TabContent = memo(({ activeTab, themeColor, playerData }: any) => {
   if (activeTab === 0)
-    return <Text style={{ color: themeColor.text }}>PROFILE</Text>;
+    return <TeamPlayerDetailScreen playerData={playerData} />;
   if (activeTab === 1) return <ProfileFeedComponent />;
   if (activeTab === 2)
     return <Text style={{ color: themeColor.text }}>STATS</Text>;
@@ -116,10 +117,20 @@ const TeamPediaDetailScreen = ({
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const { data, isLoading } = useGetPlayerDetailQuery(playerId)
+  const { data, isLoading } = useGetPlayerDetailQuery(playerId as string)
+  const nData = data;
 
-  console.log("data------->", data);
-
+  const playerHeaderData = useMemo(() => {
+    if (!nData) return teamDetailData;
+    return {
+      ...teamDetailData,
+      teamName: nData.fullName,
+      teamLogo: { uri: nData.imageUrl },
+      status: nData.currentTeamName,
+      fans: '0', // Not in API sample
+      posts: nData.taggedPostCount?.toString() || '0',
+    };
+  }, [nData]);
 
   const handleTabChange = useCallback((index: number) => {
     setActiveTab(index);
@@ -158,6 +169,7 @@ const TeamPediaDetailScreen = ({
           themeColor={themeColor}
           navigation={navigation}
           styles={styles}
+          playerData={nData}
         />
       )}
 
@@ -179,7 +191,7 @@ const TeamPediaDetailScreen = ({
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        <TeamDetailHeader item={teamDetailData} />
+        <TeamDetailHeader item={playerHeaderData} />
 
         {!showStickyHeader && (
           <CustomTopTabs
@@ -189,7 +201,7 @@ const TeamPediaDetailScreen = ({
           />
         )}
 
-        <TabContent activeTab={activeTab} themeColor={themeColor} />
+        <TabContent activeTab={activeTab} themeColor={themeColor} playerData={nData} />
       </ScrollView>
     </SafeAreaWrapper>
   );

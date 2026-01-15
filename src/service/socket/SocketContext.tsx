@@ -42,11 +42,14 @@ interface SocketContextType {
         caption?: string;
         replyToId?: string;
     }) => void;
+    reactToMessage: (payload: { messageId: string; emoji: string; roomId: string }) => void;
+    unreactFromMessage: (payload: { messageId: string; roomId: string }) => void;
 
     // Real-time event handlers
     onNewMessage: (callback: (message: Message) => void) => void;
     onPollUpdated: (callback: (pollData: PollData) => void) => void;
     onTriviaUpdated: (callback: (data: any) => void) => void;
+    onReactionUpdated: (callback: (data: any) => void) => void;
     onTeamCounts: (callback: (counts: TeamCounts) => void) => void;
     onMatchScoreUpdate: (callback: (score: MatchScore) => void) => void;
     onScoreUpdated: (callback: (data: any) => void) => void;
@@ -207,6 +210,14 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         socketService.createMediaPost(payload);
     }, []);
 
+    const reactToMessage = useCallback((payload: { messageId: string; emoji: string; roomId: string }) => {
+        socketService.reactToMessage(payload);
+    }, []);
+
+    const unreactFromMessage = useCallback((payload: { messageId: string; roomId: string }) => {
+        socketService.unreactFromMessage(payload);
+    }, []);
+
     /**
      * Register callback for new messages
      */
@@ -226,6 +237,10 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
      */
     const onTriviaUpdated = useCallback((callback: (data: any) => void) => {
         socketService.onTriviaUpdated(callback);
+    }, []);
+
+    const onReactionUpdated = useCallback((callback: (data: any) => void) => {
+        socketService.onReactionUpdated(callback);
     }, []);
 
     /**
@@ -294,9 +309,12 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         voteTrivia,
         sendSticker,
         createMediaPost,
+        reactToMessage,
+        unreactFromMessage,
         onNewMessage,
         onPollUpdated,
         onTriviaUpdated,
+        onReactionUpdated,
         onTeamCounts,
         onMatchScoreUpdate,
         onScoreUpdated,

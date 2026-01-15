@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View, Image } from 'react-native';
-import React, { useMemo } from 'react';
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontSizes, width } from '@/utils/helper.utils';
+import { navigate } from '@/utils/navigation.utils';
 
 interface UserRowItemProps {
   item: {
@@ -18,13 +19,25 @@ interface UserRowItemProps {
 
 const UserRowItem = ({ item, isCurrentUser }: UserRowItemProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
+
+  console.log('item----->', item);
+
   const styles = useMemo(
     () => createStyle(themeColor, isCurrentUser),
     [themeColor, isCurrentUser],
   );
 
+  const handleProfilePress = useCallback(() => {
+    if (user?.id === item.userId) {
+      navigate('ProfileDetailScreen');
+    } else {
+      navigate('OtherUserProfileDetail', { userId: item.userId });
+    }
+  }, [user?.id, item.userId]);
+
   return (
-    <View style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={handleProfilePress}>
       <View style={styles.leftSection}>
         <Text style={styles.rankText}>
           {isCurrentUser ? `#${item.rank}` : item.rank}
@@ -33,7 +46,7 @@ const UserRowItem = ({ item, isCurrentUser }: UserRowItemProps) => {
         <Text style={styles.nameText}>{item.username}</Text>
       </View>
       <Text style={styles.pointsText}>{item.points} pts</Text>
-    </View>
+    </TouchableOpacity>
   );
 };
 
