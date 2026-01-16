@@ -1057,11 +1057,11 @@ export const PersonalizationData: SettingSection[] = [
         title: 'Tribes',
         icon: SING_SCREEN_SVG.TeamsIcon,
       },
-      // {
-      //   id: 'athletes',
-      //   title: 'Athletes',
-      //   icon: SING_SCREEN_SVG.ProfileUpdate,
-      // },
+      {
+        id: 'athletes',
+        title: 'Athletes',
+        icon: SING_SCREEN_SVG.ProfileUpdate,
+      },
       // {
       //   id: 'theme',
       //   title: 'Theme',

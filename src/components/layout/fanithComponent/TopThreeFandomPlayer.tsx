@@ -24,6 +24,13 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { user } = useSelector((state: RootState) => state.AuthManager);
 
+  const handleProfilePress = useCallback((userId: string) => {
+    if (user?.id === userId) {
+      navigate('ProfileDetailScreen');
+    } else {
+      navigate('OtherUserProfileDetail', { userId });
+    }
+  }, [user?.id]);
 
   const renderPlayer = (item: PlayerProps, rank: number) => {
     let size = 70;
@@ -36,18 +43,10 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
       MedalIcon = SilverMedal;
     }
 
-    const handleProfilePress = useCallback(() => {
-      if (user?.id === item.userId) {
-        navigate('ProfileDetailScreen');
-      } else {
-        navigate('OtherUserProfileDetail', { userId: item.userId });
-      }
-    }, [user?.id, item.userId]);
-
     return (
       <TouchableOpacity
         style={[styles.playerContainer, rank === 1 && { paddingBottom: 20 }]}
-        onPress={handleProfilePress}
+        onPress={() => handleProfilePress(item.userId)}
       >
         <View>
           <Image

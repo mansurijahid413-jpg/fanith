@@ -1,0 +1,403 @@
+import {
+    Dimensions,
+    StyleSheet,
+    Text,
+    View,
+    TextInput,
+    FlatList,
+    TouchableOpacity,
+    Image,
+    ActivityIndicator,
+} from 'react-native';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import { themeType } from '@/interface/theme.type';
+import CustomButton from '@/components/buttons/CustomButton';
+import { fontFamily } from '@/utils/fontIcon.utils';
+import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
+import AuthHeader from '@/components/headers/AuthHeader';
+import { useSearchPlayersQuery, useLazySearchPlayersQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
+import { useSelectPlayersMutation, useGetSelectedPlayersQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useNavigation } from '@react-navigation/native';
+import { SearchIcon } from '@/assets/svg/UploadSvg';
+import { CheckIcon, CheckIconCopy } from '@/assets/svg/AuthSvg';
+
+const { width, height } = Dimensions.get('window');
+
+interface Player {
+    id: string;
+    name?: string;
+    fullName?: string;
+    imageUrl?: string;
+    teamName?: string;
+    role?: string;
+}
+
+const PlayerSelectionScreen = () => {
+    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { user } = useSelector((state: RootState) => state.AuthManager);
+    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const navigation = useNavigation();
+
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedPlayerIds, setSelectedPlayerIds] = useState<string[]>([]);
+    const [debouncedQuery, setDebouncedQuery] = useState('');
+
+    // Fetch selected players on mount
+    const { data: selectedPlayersData } = useGetSelectedPlayersQuery(user?.id || '', {
+        skip: !user?.id,
+    });
+
+    console.log("selectedPlayersData", selectedPlayersData);
+
+
+    // Search players
+    const { data: searchData, isLoading: isSearching } = useSearchPlayersQuery(
+        { query: debouncedQuery, limit: 20 },
+        { skip: debouncedQuery.length < 2 }
+    );
+
+    console.log("searchData", searchData);
+
+
+    // console.log("selectedPlayersData--d-", selectedPlayersData);
+    const [selectPlayers, { isLoading: isUpdating }] = useSelectPlayersMutation();
+
+    // Initialize selected players from API
+    useEffect(() => {
+        if (selectedPlayersData?.data?.players) {
+            const playerIds = selectedPlayersData.data.players.map((p: Player) => p.playerId);
+            setSelectedPlayerIds(playerIds);
+        }
+    }, [selectedPlayersData]);
+
+    // Debounce search query
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedQuery(searchQuery);
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
+
+    const handlePlayerToggle = useCallback((playerId: string) => {
+        setSelectedPlayerIds(prev => {
+            if (prev.includes(playerId)) {
+                return prev.filter(id => id !== playerId);
+            } else {
+                return [...prev, playerId];
+            }
+        });
+    }, []);
+    // console.log("selectedPlayerIds-æ÷------>", selectedPlayerIds);
+
+
+    const handleConfirm = useCallback(async () => {
+        if (!user?.id) {
+            console.error('User ID not found');
+            return;
+        }
+
+        // console.log("selectedPlayerIds------->", selectedPlayerIds);
+
+        try {
+            const response = await selectPlayers({
+                id: user.id,
+                playerIds: selectedPlayerIds
+            }).unwrap();
+            console.log('Update Success:--------->>', response);
+            if (response?.success) {
+                navigation.goBack();
+            }
+        } catch (error) {
+            console.error('Update Failed:', error);
+        }
+    }, [user?.id, selectedPlayerIds, selectPlayers, navigation]);
+
+    const renderPlayerItem = useCallback(({ item }: { item: Player }) => {
+        const isSelected = selectedPlayerIds.includes(item.id);
+
+        console.log("isSelecte-----d", isSelected);
+
+
+        return (
+            <TouchableOpacity
+                style={[styles.playerItem, isSelected && styles.playerItemSelected]}
+                onPress={() => handlePlayerToggle(item.id)}
+            >
+                <View style={styles.playerInfo}>
+                    <View style={styles.playerImageContainer}>
+                        {item.imageUrl ? (
+                            <Image
+                                source={{ uri: item.imageUrl }}
+                                style={styles.playerImage}
+                            />
+                        ) : (
+                            <View style={[styles.playerImage, styles.placeholderImage]}>
+                                <Text style={styles.placeholderText}>
+                                    {item.name?.charAt(0).toUpperCase() || item.fullName?.charAt(0).toUpperCase()}
+                                </Text>
+                            </View>
+                        )}
+                    </View>
+                    <View style={styles.playerDetails}>
+                        <Text style={styles.playerName}>{item.name || item.fullName}</Text>
+                        {item.teamName && (
+                            <Text style={styles.playerTeam}>{item.teamName}</Text>
+                        )}
+                        {item.role && (
+                            <Text style={styles.playerRole}>{item.role}</Text>
+                        )}
+                    </View>
+                </View>
+                <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+                    {isSelected && <CheckIconCopy width={16} height={16} fill={themeColor.white} />}
+                </View>
+            </TouchableOpacity>
+        );
+    }, [selectedPlayerIds, handlePlayerToggle, styles, themeColor]);
+
+    // Combine search results and selected players
+    const players = useMemo(() => {
+        if (debouncedQuery.length >= 2) {
+            // Show search results
+            return searchData || [];
+        } else {
+            // Show selected players when not searching
+            if (selectedPlayersData?.data?.players) {
+                // Map selected players to match the Player interface
+                return selectedPlayersData.data.players.map((player: any) => ({
+                    id: player.playerId,
+                    name: player.fullName,
+                    fullName: player.fullName,
+                    imageUrl: player.imageUrl,
+                    teamName: player.currentTeamName,
+                    role: player.role,
+                }));
+            }
+            return [];
+        }
+    }, [debouncedQuery, searchData, selectedPlayersData]);
+
+    return (
+        <SafeAreaWrapper
+            useSafeArea
+            StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+            style={styles.mainContainer}
+            statusBarColor={themeColor.primary}
+        >
+            <AuthHeader
+                title="Choose your Player !"
+                containerStyle={{ backgroundColor: themeColor.primary }}
+                onBack={() => navigation.goBack()}
+            />
+
+            <View style={styles.container}>
+                {/* Search Bar */}
+                <View style={styles.searchContainer}>
+                    <SearchIcon color={themeColor.gray} size={20} />
+                    <TextInput
+                        style={styles.searchInput}
+                        placeholder="Search players..."
+                        placeholderTextColor={themeColor.gray}
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                    />
+                </View>
+
+                {/* Selected Count */}
+                {selectedPlayerIds.length > 0 && (
+                    <View style={styles.selectedCountContainer}>
+                        <Text style={styles.selectedCountText}>
+                            {selectedPlayerIds.length} player{selectedPlayerIds.length !== 1 ? 's' : ''} selected
+                        </Text>
+                    </View>
+                )}
+
+                {/* Players List */}
+                {isSearching ? (
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator size="large" color={themeColor.secondery} />
+                    </View>
+                ) : players.length > 0 ? (
+                    <FlatList
+                        data={players}
+                        renderItem={renderPlayerItem}
+                        keyExtractor={(item) => item.id}
+                        contentContainerStyle={styles.listContent}
+                        showsVerticalScrollIndicator={false}
+                    />
+                ) : searchQuery.length >= 2 ? (
+                    <View style={styles.emptyContainer}>
+                        <Text style={styles.emptyText}>No players found</Text>
+                    </View>
+                ) : (
+                    <View style={styles.emptyContainer}>
+                        <Text style={styles.emptyText}>No selected players yet</Text>
+                        <Text style={[styles.emptyText, { fontSize: 14, marginTop: 8 }]}>Search for players to add</Text>
+                    </View>
+                )}
+
+                {/* Confirm Button */}
+                {selectedPlayerIds.length > 0 && (
+                    <View style={styles.buttonContainer}>
+                        <CustomButton
+                            title="Confirm"
+                            onPress={handleConfirm}
+                            loading={isUpdating}
+                            mainStyle={styles.confirmButton}
+                        />
+                    </View>
+                )}
+            </View>
+        </SafeAreaWrapper>
+    );
+};
+
+export default PlayerSelectionScreen;
+
+const createStyle = (theme: themeType) =>
+    StyleSheet.create({
+        mainContainer: {
+            flex: 1,
+            backgroundColor: theme.primary,
+        },
+        container: {
+            flex: 1,
+            paddingHorizontal: 16,
+        },
+        searchContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: theme.primaryLight,
+            borderRadius: 12,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+            marginTop: 16,
+            marginBottom: 12,
+            borderWidth: 1,
+            borderColor: theme.borderColor,
+        },
+        searchInput: {
+            flex: 1,
+            marginLeft: 12,
+            color: theme.text,
+            fontSize: 16,
+            fontFamily: fontFamily.normalfont,
+        },
+        selectedCountContainer: {
+            paddingVertical: 8,
+            paddingHorizontal: 12,
+            backgroundColor: theme.secondery + '20',
+            borderRadius: 8,
+            alignSelf: 'flex-start',
+            marginBottom: 12,
+        },
+        selectedCountText: {
+            color: theme.secondery,
+            fontSize: 14,
+            fontFamily: fontFamily.semifont,
+        },
+        listContent: {
+            paddingBottom: 100,
+        },
+        playerItem: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            backgroundColor: theme.primaryLight,
+            borderRadius: 12,
+            padding: 12,
+            marginBottom: 12,
+            borderWidth: 2,
+            borderColor: 'transparent',
+        },
+        playerItemSelected: {
+            borderColor: theme.secondery,
+            backgroundColor: theme.secondery + '10',
+        },
+        playerInfo: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            flex: 1,
+        },
+        playerImageContainer: {
+            marginRight: 12,
+        },
+        playerImage: {
+            width: 50,
+            height: 50,
+            borderRadius: 25,
+        },
+        placeholderImage: {
+            backgroundColor: theme.secondery,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        placeholderText: {
+            color: theme.white,
+            fontSize: 20,
+            fontFamily: fontFamily.boldfont,
+        },
+        playerDetails: {
+            flex: 1,
+        },
+        playerName: {
+            color: theme.text,
+            fontSize: 16,
+            fontFamily: fontFamily.semifont,
+            marginBottom: 2,
+        },
+        playerTeam: {
+            color: theme.gray,
+            fontSize: 13,
+            fontFamily: fontFamily.normalfont,
+            marginBottom: 2,
+        },
+        playerRole: {
+            color: theme.gray,
+            fontSize: 12,
+            fontFamily: fontFamily.normalfont,
+        },
+        checkbox: {
+            width: 24,
+            height: 24,
+            borderRadius: 12,
+            borderWidth: 2,
+            borderColor: theme.gray,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        checkboxSelected: {
+            backgroundColor: theme.secondery,
+            borderColor: theme.secondery,
+        },
+        loadingContainer: {
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        emptyContainer: {
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingTop: 60,
+        },
+        emptyText: {
+            color: theme.gray,
+            fontSize: 16,
+            fontFamily: fontFamily.normalfont,
+        },
+        buttonContainer: {
+            position: 'absolute',
+            bottom: 20,
+            left: 16,
+            right: 16,
+        },
+        confirmButton: {
+            backgroundColor: theme.secondery,
+            borderRadius: 20,
+            marginTop: 0,
+        },
+    });

@@ -77,6 +77,7 @@ export type TMainStack = {
   SearchScreen: undefined
   OtherUserProfileDetail: { userId: string };
   FollowList: { userId: string; initialTab: number; username?: string };
+  PlayerSelectionScreen: undefined;
 };
 
 export type TAuthStack = {

@@ -123,6 +123,19 @@ export const authEndpoints = baseApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+    selectPlayers: builder.mutation<any, { id: string; playerIds: string[] }>({
+      query: ({ id, playerIds }) => ({
+        url: ENDPOINTS.auth.SELECT_PLAYERS(id),
+        method: 'PUT',
+        body: { playerIds },
+      }),
+    }),
+    getSelectedPlayers: builder.query<any, string>({
+      query: (id: string) => ({
+        url: ENDPOINTS.auth.GET_SELECTED_PLAYERS(id),
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -144,4 +157,6 @@ export const {
   useSelectTeamMutation,
   useSkipStepMutation,
   useGetSelectedTeamQuery,
+  useSelectPlayersMutation,
+  useGetSelectedPlayersQuery,
 } = authEndpoints;

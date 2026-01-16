@@ -33,6 +33,8 @@ export const ENDPOINTS = {
     UPDATE_COVER_PHOTO_OLD: (id: string) => `users/${id}/cover-photo`,
     SEND_CONTACT_OTP: 'users/send-contact-otp',
     VERIFY_CONTACT_OTP: 'users/verify-contact-otp',
+    SELECT_PLAYERS: (id: string) => `users/${id}/preferred-players`,
+    GET_SELECTED_PLAYERS: (id: string) => `users/${id}/preferred-players`,
   },
   matches: {
     LIVE_MATCHES: 'sports/matches/live',
@@ -86,6 +88,7 @@ export const ENDPOINTS = {
   common: {
     GLOBAL_SEARCH: 'posts/search',
     GET_PLAYER_DETAIL: (playerId: string) => `players/${playerId}`,
+    SEARCH_PLAYERS: 'players/search',
   },
   points: {
     GET_POINT_LEADERBOARD: 'points/leaderboard',

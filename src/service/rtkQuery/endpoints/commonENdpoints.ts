@@ -18,10 +18,24 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        searchPlayers: builder.query<any, { query: string; limit?: number; leagueId?: string }>({
+            query: ({ query, limit = 10, leagueId }) => {
+                const params = new URLSearchParams();
+                params.append('query', query);
+                params.append('limit', String(limit));
+                if (leagueId) params.append('leagueId', leagueId);
+                return {
+                    url: `${ENDPOINTS.common.SEARCH_PLAYERS}?${params.toString()}`,
+                    method: 'GET',
+                };
+            },
+        }),
     }),
 });
 
 export const {
     useGlobalSearchQuery,
     useGetPlayerDetailQuery,
+    useSearchPlayersQuery,
+    useLazySearchPlayersQuery,
 } = commonEndpoints;
