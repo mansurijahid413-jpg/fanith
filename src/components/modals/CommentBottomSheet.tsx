@@ -1,6 +1,7 @@
 import React, { forwardRef, useMemo, useState, useCallback } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, Image } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Image, Platform } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList, BottomSheetTextInput } from '@gorhom/bottom-sheet';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -15,9 +16,10 @@ dayjs.extend(relativeTime);
 
 interface CommentBottomSheetProps {
     postId: string;
+    onClose?: () => void;
 }
 
-const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ postId }, ref) => {
+const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ postId, onClose }, ref) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyles(themeColor), [themeColor]);
     const [commentText, setCommentText] = useState('');
@@ -34,8 +36,9 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
             dispatch(setTabBarVisible(false));
         } else {
             dispatch(setTabBarVisible(true));
+            onClose?.();
         }
-    }, [dispatch]);
+    }, [dispatch, onClose]);
 
     const handleSendComment = async () => {
         if (!commentText.trim() || isSending) return;
@@ -217,6 +220,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 ) : (
                     <BottomSheetFlatList
                         data={commentsData || []}
+                        style={{ flex: 1 }}
                         keyExtractor={(item: any) => item.id}
                         renderItem={renderComment}
                         contentContainerStyle={styles.listContent}
@@ -228,43 +232,64 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 )}
 
                 {/* Fixed Input Container */}
-                <View style={[styles.inputContainer, { paddingBottom: bottom + 20 }]}>
-                    {replyingTo && (
-                        <View style={styles.replyBar}>
-                            <Text style={styles.replyBarText}>
-                                Replying to <Text style={styles.replyBarUser}>@{replyingTo.author?.username || 'User'}</Text>
-                            </Text>
-                            <TouchableOpacity onPress={cancelReply}>
-                                <Text style={styles.cancelReplyText}>Cancel</Text>
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                    keyboardVerticalOffset={0}
+                    style={styles.keyboardAvoidingView}
+                >
+                    <View style={[styles.inputContainer, { paddingBottom: bottom + 20 }]}>
+                        {replyingTo && (
+                            <View style={styles.replyBar}>
+                                <Text style={styles.replyBarText}>
+                                    Replying to <Text style={styles.replyBarUser}>@{replyingTo.author?.username || 'User'}</Text>
+                                </Text>
+                                <TouchableOpacity onPress={cancelReply}>
+                                    <Text style={styles.cancelReplyText}>Cancel</Text>
+                                </TouchableOpacity>
+                            </View>
+                        )}
+                        <View style={styles.inputRow}>
+                            <Image source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser} style={styles.inputAvatar} />
+
+                            <BottomSheetTextInput
+                                style={styles.input}
+                                placeholder={replyingTo ? "Add your reply" : "Add your comment"}
+                                placeholderTextColor={themeColor.gray}
+                                onChangeText={setCommentText}
+                                multiline
+                            >
+                                <Text style={{ color: themeColor.text }}>
+                                    {commentText.split(/(\s+)/).map((part, index) => {
+                                        const trimmedPart = part.trim();
+                                        // Simple highlight for the first hashtag found
+                                        const isFirstTag = trimmedPart.startsWith('#') && trimmedPart.length > 1;
+                                        if (isFirstTag && !commentText.split(/(\s+)/).slice(0, index).some(p => p.trim().startsWith('#') && p.trim().length > 1)) {
+                                            return (
+                                                <Text key={index} style={{ color: themeColor.secondery }}>
+                                                    {part}
+                                                </Text>
+                                            );
+                                        }
+                                        return part;
+                                    })}
+                                </Text>
+                            </BottomSheetTextInput>
+
+                            <TouchableOpacity
+                                style={[
+                                    styles.sendButton,
+                                    !commentText.trim() && styles.sendButtonDisabled,
+                                ]}
+                                onPress={handleSendComment}
+                                disabled={!commentText.trim() || isSending}
+                            >
+                                <Text style={styles.sendButtonText}>
+                                    {isSending ? '...' : 'Post'}
+                                </Text>
                             </TouchableOpacity>
                         </View>
-                    )}
-                    <View style={styles.inputRow}>
-                        <Image source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser} style={styles.inputAvatar} />
-
-                        <BottomSheetTextInput
-                            style={styles.input}
-                            placeholder={replyingTo ? "Add your reply" : "Add your comment"}
-                            placeholderTextColor={themeColor.gray}
-                            value={commentText}
-                            onChangeText={setCommentText}
-                            multiline
-                        />
-
-                        <TouchableOpacity
-                            style={[
-                                styles.sendButton,
-                                !commentText.trim() && styles.sendButtonDisabled,
-                            ]}
-                            onPress={handleSendComment}
-                            disabled={!commentText.trim() || isSending}
-                        >
-                            <Text style={styles.sendButtonText}>
-                                {isSending ? '...' : 'Post'}
-                            </Text>
-                        </TouchableOpacity>
                     </View>
-                </View>
+                </KeyboardAvoidingView>
             </View>
         </BottomSheet>
     );
@@ -387,13 +412,8 @@ const createStyles = (theme: themeType) =>
             fontWeight: '600',
         },
         inputContainer: {
-            position: 'absolute',
-            bottom: 0,
-            left: 0,
-            right: 0,
             paddingHorizontal: 16,
             paddingVertical: 12,
-
             borderTopWidth: 1,
             borderTopColor: theme.borderColor,
             backgroundColor: theme.primary,
@@ -452,6 +472,9 @@ const createStyles = (theme: themeType) =>
             color: 'white',
             fontWeight: '600',
             fontSize: 12,
+        },
+        keyboardAvoidingView: {
+            width: '100%',
         },
     });
 

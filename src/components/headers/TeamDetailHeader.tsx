@@ -17,17 +17,20 @@ import CustomButton from '../buttons/CustomButton';
 
 const { width } = Dimensions.get('window');
 
-const TeamDetailHeader = ({ item }: { item?: any }) => {
+const TeamDetailHeader = ({ item, onFollow, isFollowing }: { item?: any, onFollow?: () => void, isFollowing?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
+  console.log("item", item);
+
+
   return (
     <View style={styles.container}>
-      <ImageBackground
+      {/* <ImageBackground
         source={item.teamBackgroundImg}
         style={styles.bannerImage}
         resizeMode="cover"
-      />
+      /> */}
 
       <View style={styles.logoContainer}>
         <View style={styles.logoWrapper}>
@@ -54,11 +57,11 @@ const TeamDetailHeader = ({ item }: { item?: any }) => {
             <Text style={styles.statLabel}>Posts</Text>
           </View>
           <CustomButton
-            title="Follow"
-            onPress={() => { }}
-            mainStyle={styles.followButton}
-            textStyle={styles.followButtonText}
-            icon={<FollowIcon width={16} height={16} fill={themeColor.white} />}
+            title={isFollowing ? "Following" : "Follow"}
+            onPress={onFollow || (() => { })}
+            mainStyle={[styles.followButton, isFollowing && { backgroundColor: themeColor.primaryLight, borderWidth: 1, borderColor: themeColor.secondery }]}
+            textStyle={[styles.followButtonText, isFollowing && { color: themeColor.secondery }]}
+            icon={!isFollowing && <FollowIcon width={16} height={16} fill={themeColor.white} />}
           />
         </View>
       </View>
@@ -79,7 +82,6 @@ const createStyle = (themeColor: themeType) =>
     },
     logoContainer: {
       alignItems: 'center',
-      marginTop: -50,
     },
     logoWrapper: {
       width: 90,
@@ -92,6 +94,8 @@ const createStyle = (themeColor: themeType) =>
     logo: {
       width: 90,
       height: 90,
+      borderRadius: 50,
+
     },
     contentContainer: {
       alignItems: 'center',

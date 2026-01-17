@@ -21,6 +21,7 @@ const TeamPediaScreen = () => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
   const { data: teamPediaStandingsData, isLoading: isTeamPediaStandingsLoading, isFetching } = useGetTeamPediaStandingsQuery();
+  console.log("teamPediaStandingsData", teamPediaStandingsData);
 
   const isDataLoading = isTeamPediaStandingsLoading || isFetching;
 

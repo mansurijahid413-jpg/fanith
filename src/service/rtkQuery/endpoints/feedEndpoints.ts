@@ -74,14 +74,14 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 url: ENDPOINTS.feedUpload.LIKE_POST(postId),
                 method: 'POST',
             }),
-            invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
+            // Removed invalidatesTags to prevent feed refresh - UI uses optimistic updates
         }),
         unlikePost: builder.mutation<any, string>({
             query: (postId) => ({
                 url: ENDPOINTS.feedUpload.LIKE_POST(postId), // The user said DELETE for unlike
                 method: 'DELETE',
             }),
-            invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
+            // Removed invalidatesTags to prevent feed refresh - UI uses optimistic updates
         }),
         commentPost: builder.mutation<any, { postId: string; content: string; parentCommentId?: string }>({
             query: ({ postId, content, parentCommentId }) => ({

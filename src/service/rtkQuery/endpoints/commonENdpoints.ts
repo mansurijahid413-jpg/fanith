@@ -17,18 +17,88 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 url: `${ENDPOINTS.common.GET_PLAYER_DETAIL(playerId)}`,
                 method: 'GET',
             }),
+            providesTags: (result, error, playerId) => [{ type: 'PlayerDetail', id: playerId }],
         }),
         searchPlayers: builder.query<any, { query: string; limit?: number; leagueId?: string }>({
+            query: ({ query, limit = 10, leagueId }) => ({
+                url: `${ENDPOINTS.common.SEARCH_PLAYERS}`,
+                method: 'GET',
+                params: {
+                    query,
+                    limit,
+                    leagueId: leagueId || undefined,
+                },
+            }),
+        }),
+        getTeamDetail: builder.query<any, string>({
+            query: (teamId) => ({
+                url: `${ENDPOINTS.common.GET_TEAM_DETAIL(teamId)}`,
+                method: 'GET',
+            }),
+            providesTags: (result, error, teamId) => [{ type: 'TeamDetail', id: teamId }],
+        }),
+        searchTeams: builder.query<any, { query: string; limit?: number; leagueId?: string }>({
             query: ({ query, limit = 10, leagueId }) => {
-                const params = new URLSearchParams();
-                params.append('query', query);
-                params.append('limit', String(limit));
-                if (leagueId) params.append('leagueId', leagueId);
+                console.log('Fetching teams with:', { query, limit, leagueId });
                 return {
-                    url: `${ENDPOINTS.common.SEARCH_PLAYERS}?${params.toString()}`,
+                    url: `${ENDPOINTS.common.SEARCH_TEAMS}`,
                     method: 'GET',
+                    params: {
+                        query,
+                        limit,
+                        leagueId: leagueId || undefined,
+                    },
                 };
             },
+        }),
+        followPlayer: builder.mutation<any, string>({
+            query: (playerId) => ({
+                url: ENDPOINTS.common.FOLLOW_ENTITY,
+                method: 'POST',
+                body: { type: 'PLAYER', entityId: playerId },
+            }),
+            invalidatesTags: (result, error, playerId) => [{ type: 'PlayerDetail', id: playerId }],
+        }),
+        unfollowPlayer: builder.mutation<any, string>({
+            query: (playerId) => ({
+                url: ENDPOINTS.common.UNFOLLOW_ENTITY,
+                method: 'DELETE',
+                body: { type: 'PLAYER', entityId: playerId },
+            }),
+            invalidatesTags: (result, error, playerId) => [{ type: 'PlayerDetail', id: playerId }],
+        }),
+        followTeam: builder.mutation<any, string>({
+            query: (teamId) => ({
+                url: ENDPOINTS.common.FOLLOW_ENTITY,
+                method: 'POST',
+                body: { type: 'TEAM', entityId: teamId },
+            }),
+            invalidatesTags: (result, error, teamId) => [{ type: 'TeamDetail', id: teamId }],
+        }),
+        unfollowTeam: builder.mutation<any, string>({
+            query: (teamId) => ({
+                url: ENDPOINTS.common.UNFOLLOW_ENTITY,
+                method: 'DELETE',
+                body: { type: 'TEAM', entityId: teamId },
+            }),
+            invalidatesTags: (result, error, teamId) => [{ type: 'TeamDetail', id: teamId }],
+        }),
+        followEntity: builder.mutation<any, { type: 'USER' | 'PLAYER' | 'TEAM'; entityId: string }>({
+            query: (body) => {
+                console.log('Following entity:', body);
+                return {
+                    url: ENDPOINTS.common.FOLLOW_ENTITY,
+                    method: 'POST',
+                    body,
+                };
+            },
+        }),
+        unfollowEntity: builder.mutation<any, { type: 'USER' | 'PLAYER' | 'TEAM'; entityId: string }>({
+            query: (body) => ({
+                url: ENDPOINTS.common.UNFOLLOW_ENTITY,
+                method: 'DELETE',
+                body,
+            }),
         }),
     }),
 });
@@ -38,4 +108,13 @@ export const {
     useGetPlayerDetailQuery,
     useSearchPlayersQuery,
     useLazySearchPlayersQuery,
+    useGetTeamDetailQuery,
+    useSearchTeamsQuery,
+    useLazySearchTeamsQuery,
+    useFollowPlayerMutation,
+    useUnfollowPlayerMutation,
+    useFollowTeamMutation,
+    useUnfollowTeamMutation,
+    useFollowEntityMutation,
+    useUnfollowEntityMutation,
 } = commonEndpoints;

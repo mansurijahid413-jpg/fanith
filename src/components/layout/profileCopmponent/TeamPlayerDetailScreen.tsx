@@ -15,7 +15,7 @@ const TeamPlayerDetailScreen: React.FC<TeamPlayerDetailScreenProps> = ({ playerD
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-    console.log("playerData------->", playerData);
+    // console.log("playerData------->", playerData);
 
 
     const calculateAge = (dob: string) => {
@@ -53,30 +53,43 @@ const TeamPlayerDetailScreen: React.FC<TeamPlayerDetailScreenProps> = ({ playerD
       Bowling Style -> bowlingStyle
     */
 
-    const infoItems = [
-        { label: 'Role', value: getRoleDisplay(playerData?.role) || 'Batsman' },
-        // { label: 'Based In', value: playerData?.nationality || 'N/A' },
-        { label: 'Age', value: calculateAge(playerData?.dateOfBirth).toString() },
-        // { label: 'National Side', value: playerData?.nationality || '' },
-        { label: 'Born', value: formatDate(playerData?.dateOfBirth) },
-        { label: 'Batting Style', value: playerData?.battingStyle?.replace('_', ' ') || 'N/A', hidden: playerData?.role === 'BOWLER' },
-        { label: 'Bowling Style', value: playerData?.bowlingStyle?.replace('_', ' ') || 'N/A', hidden: playerData?.role === 'BATSMAN' },
-    ];
+    const infoItems = useMemo(() => {
+        if (playerData?.isTeam) {
+            return [
+                { label: 'Code', value: playerData?.code || 'N/A' },
+                { label: 'Country', value: playerData?.country?.name || 'N/A' },
+                { label: 'National Team', value: playerData?.national_team ? 'Yes' : 'No' },
+                // { label: 'Updated At', value: formatDate(playerData?.updated_at) },
+            ];
+        }
+        return [
+            { label: 'Role', value: getRoleDisplay(playerData?.role) || 'Batsman' },
+            { label: 'Age', value: calculateAge(playerData?.dateOfBirth).toString() },
+            { label: 'Born', value: formatDate(playerData?.dateOfBirth) },
+            { label: 'Batting Style', value: playerData?.battingStyle?.replace('_', ' ') || 'N/A', hidden: playerData?.role === 'BOWLER' },
+            { label: 'Bowling Style', value: playerData?.bowlingStyle?.replace('_', ' ') || 'N/A', hidden: playerData?.role === 'BATSMAN' },
+        ];
+    }, [playerData]);
+
+    const description = useMemo(() => {
+        if (playerData?.isTeam) {
+            return `${playerData?.name} (${playerData?.code}) is a ${playerData?.national_team ? 'national' : ''} team from ${playerData?.country?.name || 'International'}.`;
+        }
+        return `${playerData?.fullName} is a professional cricketer who plays for ${playerData?.currentTeamName}. He is known for his ${playerData?.battingStyle?.toLowerCase().replace('_', ' ')} batting and ${playerData?.bowlingStyle?.toLowerCase().replace('_', ' ')} bowling.`;
+    }, [playerData]);
 
     return (
         <View style={styles.container}>
             {/* Description */}
             <View style={styles.descriptionCard}>
                 <Text style={styles.descriptionText}>
-                    {playerData?.fullName} is a professional cricketer who plays for {playerData?.currentTeamName}.
-                    He is known for his {playerData?.battingStyle?.toLowerCase().replace('_', ' ')} batting and
-                    {playerData?.bowlingStyle?.toLowerCase().replace('_', ' ')} bowling.
+                    {description}
                 </Text>
             </View>
 
             {/* Info Grid */}
             <View style={styles.gridContainer}>
-                {infoItems.filter(item => !item.hidden).map((item, index) => (
+                {infoItems.filter((item: any) => !item.hidden).map((item: any, index: number) => (
                     <View key={index} style={styles.infoBox}>
                         <Text style={styles.infoLabel}>{item.label}</Text>
                         <Text style={styles.infoValue}>{item.value}</Text>
@@ -86,19 +99,15 @@ const TeamPlayerDetailScreen: React.FC<TeamPlayerDetailScreenProps> = ({ playerD
 
             {/* Career Highlights */}
             <View style={styles.highlightsHeader}>
-                <Text style={styles.highlightsTitle}>Career Highlights</Text>
-                {/* <FEEDICONS.RightIcon
-                    width={16}
-                    height={16}
-                    fill={themeColor.text}
-                    style={{ transform: [{ rotate: '-90deg' }] }}
-                /> */}
+                <Text style={styles.highlightsTitle}>{playerData?.isTeam ? 'Team Information' : 'Career Highlights'}</Text>
             </View>
 
             <View style={styles.highlightsList}>
-                {/* <Text style={styles.highlightItem}>• ICC Cricket World Cup Participant</Text> */}
-                {/* <Text style={styles.highlightItem}>• Represented {playerData?.currentTeamName} in {playerData?.currentLeagueName}</Text> */}
-                <Text style={styles.highlightItem}>• Key player in {playerData?.battingStyle?.replace('_', ' ')} category</Text>
+                {playerData?.isTeam ? (
+                    <Text style={styles.highlightItem}>• Regional side: {playerData?.country?.name}</Text>
+                ) : (
+                    <Text style={styles.highlightItem}>• Key player in {playerData?.battingStyle?.replace('_', ' ')} category</Text>
+                )}
             </View>
         </View>
     );

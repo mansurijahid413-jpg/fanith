@@ -519,7 +519,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       return;
     }
     navigation.navigate('FeedUploadScreen', {
-      uploadType: 'Meme',
+      uploadType: 'Memes',
       isLiveChat: true,
       roomId: roomInfo.id.toString(),
       replyToId: replyingTo?.id,

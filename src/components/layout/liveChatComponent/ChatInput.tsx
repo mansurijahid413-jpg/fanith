@@ -127,7 +127,6 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
           <TextInput
             style={styles.input}
-            value={message}
             onChangeText={setMessage}
             placeholder={placeholder}
             placeholderTextColor={themeColor.lightBlack}
@@ -135,7 +134,22 @@ const ChatInput: React.FC<ChatInputProps> = ({
             maxLength={500}
             editable={!disabled}
             onFocus={handleFocusInput}
-          />
+          >
+            <Text style={{ color: themeColor.text }}>
+              {message.split(/(\s+)/).map((part, index) => {
+                const trimmedPart = part.trim();
+                const isFirstTag = trimmedPart.startsWith('#') && trimmedPart.length > 1;
+                if (isFirstTag && !message.split(/(\s+)/).slice(0, index).some(p => p.trim().startsWith('#') && p.trim().length > 1)) {
+                  return (
+                    <Text key={index} style={{ color: themeColor.secondery }}>
+                      {part}
+                    </Text>
+                  );
+                }
+                return part;
+              })}
+            </Text>
+          </TextInput>
 
           <TouchableOpacity
             style={styles.plusButton}

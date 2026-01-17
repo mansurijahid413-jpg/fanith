@@ -78,7 +78,10 @@ export const ENDPOINTS = {
     CANCEL_FOLLOW_REQUEST: (userId: string) => `follow/requests/${userId}`,
     GET_FOLLOWERS: (userId: string) => `follow/${userId}/followers`,
     GET_FOLLOWING: (userId: string) => `follow/${userId}/following`,
+    GET_ALL_FOLLOWING: 'follow/following/all',
     GET_FOLLOW_REQUESTS: 'follow/requests/pending',
+    GET_USER_BADGES: (category: string) => `badges/category/${category}`,
+    GET_OTHER_USER_BADGES: (userId: string) => `badges/user/${userId}`,
   },
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',
@@ -89,6 +92,10 @@ export const ENDPOINTS = {
     GLOBAL_SEARCH: 'posts/search',
     GET_PLAYER_DETAIL: (playerId: string) => `players/${playerId}`,
     SEARCH_PLAYERS: 'players/search',
+    GET_TEAM_DETAIL: (teamId: string) => `teams/${teamId}`,
+    SEARCH_TEAMS: 'teams/search',
+    FOLLOW_ENTITY: 'follow/entity',
+    UNFOLLOW_ENTITY: 'follow/entity',
   },
   points: {
     GET_POINT_LEADERBOARD: 'points/leaderboard',
@@ -98,6 +105,12 @@ export const ENDPOINTS = {
 export enum LeaderboardPeriod {
   OVERALL = 'overall',
   TODAY = 'today',
+}
+
+export enum PointCategory {
+  STREAKS = 'STREAKS',
+  GENERAL_FEED = 'GENERAL_FEED',
+  FAN_PEDIA = 'FAN_PEDIA',
 }
 
 export class LeaderboardQueryDto {

@@ -8,13 +8,18 @@ import { ProgressBarData } from '@/utils/content.utils';
 
 interface ProgressBarComponentProps {
   data: ProgressBarData;
+  dynamicData?: any;
 }
 
-const ProgressBarComponent = ({ data }: ProgressBarComponentProps) => {
+const ProgressBarComponent = ({ data, dynamicData }: ProgressBarComponentProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
   const styles = createStyle(themeColor);
 
-  const progressPercentage = (data.currentPoints / data.nextLevelPoints) * 100;
+  const displayPoints = dynamicData ? dynamicData.lifetimePoints : data.currentPoints;
+  const nextLevelPoints = dynamicData ? dynamicData.nextTier?.minPoints : data.nextLevelPoints;
+  const progressPercentage = dynamicData ? dynamicData.progressPercentage : (data.currentPoints / data.nextLevelPoints) * 100;
+  const levelText = dynamicData ? dynamicData.currentBadgeName : data.level;
 
   return (
     <View style={styles.container}>
@@ -23,10 +28,13 @@ const ProgressBarComponent = ({ data }: ProgressBarComponentProps) => {
       <View style={styles.card}>
         {/* User Info */}
         <View style={styles.userInfo}>
-          <Image source={data.userImage} style={styles.userImage} />
+          <Image
+            source={user?.profilePhoto ? { uri: user.profilePhoto } : data.userImage}
+            style={styles.userImage}
+          />
           <View style={styles.userDetails}>
-            <Text style={styles.userName}>{data.userName}</Text>
-            <Text style={styles.userLevel}>{data.level}</Text>
+            <Text style={styles.userName}>{user?.fullName || user?.username || data.userName}</Text>
+            <Text style={styles.userLevel}>{levelText}</Text>
           </View>
         </View>
 
@@ -35,7 +43,7 @@ const ProgressBarComponent = ({ data }: ProgressBarComponentProps) => {
           <View style={styles.pointsHeader}>
             <Text style={styles.pointsLabel}>Fandom Points</Text>
             <Text style={styles.pointsValue}>
-              {data.currentPoints.toLocaleString()} pts
+              {displayPoints.toLocaleString()} pts
             </Text>
           </View>
 
@@ -51,7 +59,7 @@ const ProgressBarComponent = ({ data }: ProgressBarComponentProps) => {
 
           {/* Next Level */}
           <Text style={styles.nextLevelText}>
-            Next Level : {data.nextLevelPoints.toLocaleString()} pts
+            {dynamicData ? `Points to next tier: ${dynamicData.pointsToNextTier.toLocaleString()} pts` : `Next Level : ${data.nextLevelPoints.toLocaleString()} pts`}
           </Text>
         </View>
       </View>
@@ -74,70 +82,72 @@ const createStyle = (themeColor: themeType) =>
       marginBottom: 15,
     },
     card: {
-      backgroundColor: themeColor.primaryLight,
-      borderRadius: 12,
-      padding: 15,
+      backgroundColor: '#2C2E33', // Darker gray as per UI
+      borderRadius: 16,
+      padding: 16,
     },
     userInfo: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: 15,
+      marginBottom: 20,
     },
     userImage: {
-      width: 50,
-      height: 50,
-      borderRadius: 25,
+      width: 60,
+      height: 60,
+      borderRadius: 30,
       marginRight: 12,
+      backgroundColor: themeColor.primary,
     },
     userDetails: {
       flex: 1,
     },
     userName: {
-      fontSize: 16,
-      fontFamily: fontFamily.mediumfont,
-      color: themeColor.text,
+      fontSize: 20,
+      fontFamily: fontFamily.semifont,
+      color: themeColor.white,
       marginBottom: 2,
     },
     userLevel: {
       fontSize: 14,
       fontFamily: fontFamily.normalfont,
-      color: themeColor.lightBlack,
+      color: '#CBD5E1',
     },
     pointsSection: {
-      marginTop: 10,
+      marginTop: 5,
     },
     pointsHeader: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginBottom: 10,
+      marginBottom: 8,
     },
     pointsLabel: {
-      fontSize: 14,
-      fontFamily: fontFamily.normalfont,
-      color: themeColor.text,
-    },
-    pointsValue: {
       fontSize: 16,
       fontFamily: fontFamily.mediumfont,
-      color: themeColor.text,
+      color: '#F8FAFC',
+    },
+    pointsValue: {
+      fontSize: 18,
+      fontFamily: fontFamily.semifont,
+      color: '#F8FAFC',
     },
     progressBarContainer: {
-      height: 8,
-      backgroundColor: themeColor.primary,
-      borderRadius: 4,
+      height: 10,
+      backgroundColor: '#4A4C52',
+      borderRadius: 5,
       overflow: 'hidden',
       marginBottom: 8,
     },
     progressBarFill: {
       height: '100%',
-      backgroundColor: '#E63946',
-      borderRadius: 4,
+      backgroundColor: '#9E1D1D', // Specific red from UI
+      borderRadius: 5,
     },
     nextLevelText: {
-      fontSize: 12,
-      fontFamily: fontFamily.normalfont,
-      color: themeColor.lightBlack,
+      fontSize: 14,
+      fontFamily: fontFamily.mediumfont,
+      color: '#94A3B8',
       textAlign: 'right',
+      marginTop: 2,
     },
   });

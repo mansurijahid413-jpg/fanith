@@ -22,8 +22,8 @@ const ProfileFanithComponent = () => {
     }));
   }, []);
 
-  const handleCategoryPress = (categoryId: string, navigation: string) => {
-    navigate(navigation);
+  const handleCategoryPress = (category: string | undefined, navigation: string) => {
+    navigate(navigation as any, { category });
   };
 
   return (
@@ -53,7 +53,7 @@ const ProfileFanithComponent = () => {
             key={category.id}
             item={category}
             onPress={() =>
-              handleCategoryPress(category.id, category.navigation)
+              handleCategoryPress(category.category, category.navigation)
             }
           />
         ))}

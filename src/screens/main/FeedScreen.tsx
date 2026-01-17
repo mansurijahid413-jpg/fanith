@@ -1,6 +1,6 @@
-import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
-import React, { useMemo, useState } from 'react';
-import { useRoute } from '@react-navigation/native';
+import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View, BackHandler } from 'react-native';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useRoute, useFocusEffect } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
 import { useFeedActions } from '@/hooks/useFeedActions';
@@ -19,6 +19,7 @@ import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import FeedPostSkeleton from '@/components/skelotens/FeedPostSkeleton';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -31,6 +32,7 @@ const FeedScreen = () => {
     const [availableHeight, setAvailableHeight] = useState(0);
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
+    const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const commentSheetRef = React.useRef<BottomSheet>(null);
 
 
@@ -114,8 +116,33 @@ const FeedScreen = () => {
 
     const handleCommentPress = (postId: string) => {
         setActivePostId(postId);
+        setIsCommentSheetOpen(true);
         commentSheetRef.current?.expand();
     };
+
+    const handleCommentSheetClose = useCallback(() => {
+        setIsCommentSheetOpen(false);
+    }, []);
+
+    // Handle hardware back button
+    useFocusEffect(
+        useCallback(() => {
+            const onBackPress = () => {
+                if (isCommentSheetOpen) {
+                    commentSheetRef.current?.close();
+                    setIsCommentSheetOpen(false);
+                    return true;
+                }
+                return false;
+            };
+
+            const subscription = BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+            return () => {
+                subscription.remove();
+            };
+        }, [isCommentSheetOpen])
+    );
 
     return (
         <SafeAreaWrapper
@@ -160,12 +187,16 @@ const FeedScreen = () => {
                             refreshing={isRefreshing}
                             onRefresh={onRefresh}
                             onEndReached={loadMore}
-                            onEndReachedThreshold={3} // Trigger when 3 items are remaining (since 1 item per screen)
+                            onEndReachedThreshold={3}
                         />
                     )
                 )}
             </View>
-            <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
+            <CommentBottomSheet
+                ref={commentSheetRef}
+                postId={activePostId || ''}
+                onClose={handleCommentSheetClose}
+            />
         </SafeAreaWrapper>
     );
 }

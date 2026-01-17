@@ -473,7 +473,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     ]}
                   >
                     <Text style={styles.replyUserName}>
-                      {message.replyTo.userName}
+                      {message.replyTo.userName || message.replyTo.user?.username}
                     </Text>
                     <Text style={styles.replyContentText} numberOfLines={1}>
                       {message.replyTo.content}
@@ -543,17 +543,39 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       // paddingHorizontal: 10
                     },
                   ]}
-                >
-                  {message.replyTo && (message as any).type !== 'poll' && (
-                    <View style={styles.replyBubblePreview}>
+                >{message.replyTo && (message as any).type !== 'poll' && (
+                  <View style={[styles.replyBubblePreview, {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    columnGap: 14
+                  }]}>
+
+                    {/* LEFT: Username + Content (COLUMN) */}
+                    <View style={styles.replyTextColumn}>
                       <Text style={styles.replyUserName}>
-                        {message.replyTo?.userName}
+                        {message.replyTo?.userName || message.replyTo?.user?.username}
                       </Text>
-                      <Text style={styles.replyContentText} numberOfLines={1}>
+
+                      <Text
+                        style={[styles.replyContentText, { maxWidth: '80%' }]}
+                        numberOfLines={1}
+                      >
                         {message.replyTo?.content}
                       </Text>
                     </View>
-                  )}
+
+                    {/* RIGHT: Image */}
+                    {message.replyTo?.mediaPost?.mediaUrl && (
+                      <Image
+                        source={{ uri: message.replyTo.mediaPost.mediaUrl }}
+                        style={styles.replyMedia}
+                      />
+                    )}
+
+                  </View>
+                )}
+
                   <Text style={styles.messageText}>{message.content}</Text>
                   {renderAggregatedReactions()}
                 </View>
@@ -845,5 +867,16 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     inlineActionWrapper: {
       alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
       marginTop: 12,
+    },
+    replyContentWrapper: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      justifyContent: 'space-between'
+    },
+    replyMedia: {
+      width: 30,
+      height: 35,
+      borderRadius: 2,
+      verticalAlign: 'top'
     },
   });

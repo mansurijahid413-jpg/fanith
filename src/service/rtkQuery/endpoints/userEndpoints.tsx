@@ -12,15 +12,17 @@ export const userEndpoints = baseApi.injectEndpoints({
         }),
         followUser: builder.mutation<any, string>({
             query: (userId) => ({
-                url: ENDPOINTS.user.FOLLOW_USER_UNFOLLOW_USER(userId),
+                url: ENDPOINTS.common.FOLLOW_ENTITY,
                 method: 'POST',
+                body: { type: 'USER', entityId: userId },
             }),
             invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
         }),
         unfollowUser: builder.mutation<any, string>({
             query: (userId) => ({
-                url: ENDPOINTS.user.FOLLOW_USER_UNFOLLOW_USER(userId),
+                url: ENDPOINTS.common.UNFOLLOW_ENTITY,
                 method: 'DELETE',
+                body: { type: 'USER', entityId: userId },
             }),
             invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
         }),
@@ -142,6 +144,24 @@ export const userEndpoints = baseApi.injectEndpoints({
                 body,
             }),
         }),
+        getAllFollowing: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.GET_ALL_FOLLOWING,
+                method: 'GET',
+            }),
+        }),
+        getUserBadges: builder.query<any, string>({
+            query: (category) => ({
+                url: ENDPOINTS.user.GET_USER_BADGES(category),
+                method: 'GET',
+            }),
+        }),
+        getOtherUserBadges: builder.query<any, string>({
+            query: (userId) => ({
+                url: ENDPOINTS.user.GET_OTHER_USER_BADGES(userId),
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -166,4 +186,7 @@ export const {
     useConfirmCoverPhotoMutation,
     useSendContactOtpMutation,
     useVerifyContactOtpMutation,
+    useGetAllFollowingQuery,
+    useGetUserBadgesQuery,
+    useGetOtherUserBadgesQuery,
 } = userEndpoints;

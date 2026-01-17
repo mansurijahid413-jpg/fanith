@@ -802,6 +802,7 @@ export interface PointsCategoryItem {
   points: number;
   color: string;
   navigation: string;
+  category?: 'STREAKS' | 'GENERAL_FEED' | 'FAN_PEDIA';
 }
 
 export const fanithPointsData = {
@@ -814,6 +815,7 @@ export const fanithPointsData = {
       points: 750,
       color: '#9E1D1D',
       navigation: 'ProfileEngagement',
+      category: 'GENERAL_FEED',
     },
     {
       id: 'streaks',
@@ -822,6 +824,7 @@ export const fanithPointsData = {
       points: 450,
       color: '#3B82F6',
       navigation: 'ProfileEngagement',
+      category: 'STREAKS',
     },
     {
       id: 'fanpedia',
@@ -830,6 +833,7 @@ export const fanithPointsData = {
       points: 250,
       color: '#FACC15',
       navigation: 'ProfileEngagement',
+      category: 'FAN_PEDIA',
     },
   ] as PointsCategoryItem[],
 };

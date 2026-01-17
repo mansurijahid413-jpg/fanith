@@ -32,5 +32,7 @@ export const baseApi = createApi({
     'Posts',
     'Comments',
     'User',
+    'PlayerDetail',
+    'TeamDetail',
   ],
 });

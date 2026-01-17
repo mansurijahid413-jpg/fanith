@@ -18,9 +18,12 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import {
     useGetFollowersQuery,
     useGetFollowingQuery,
-    useFollowUserMutation,
-    useUnfollowUserMutation
+    useGetAllFollowingQuery,
 } from '@/service/rtkQuery/endpoints/userEndpoints';
+import {
+    useFollowEntityMutation,
+    useUnfollowEntityMutation,
+} from '@/service/rtkQuery/endpoints/commonENdpoints';
 import { IMAGES } from '@/assets';
 import CustomButton from '@/components/buttons/CustomButton';
 
@@ -33,58 +36,72 @@ const FollowListScreen = ({ route, navigation }: TFollowListStackProps) => {
 
     const { data: followersData, isLoading: isFollowersLoading, refetch: refetchFollowers } = useGetFollowersQuery(userId);
     const { data: followingData, isLoading: isFollowingLoading, refetch: refetchFollowing } = useGetFollowingQuery(userId);
+    const { data: allFollowingData, isLoading: isAllFollowingLoading, refetch: refetchAllFollowing } = useGetAllFollowingQuery();
 
     const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
     const currentUserId = currentUser?.id;
 
     console.log('followersData', followersData);
-    console.log('followingData', followingData);
+    console.log('allFollowingData', allFollowingData);
 
-    const [followUser] = useFollowUserMutation();
-    const [unfollowUser] = useUnfollowUserMutation();
+    const [followEntity] = useFollowEntityMutation();
+    const [unfollowEntity] = useUnfollowEntityMutation();
 
-    const currentData = activeTab === 0 ? followersData?.data?.users : followingData?.data?.users;
+    const currentData = activeTab === 0
+        ? (followersData?.data?.items || followersData?.data?.users)
+        : (allFollowingData?.data?.items || followingData?.data?.users);
     const isLoading = activeTab === 0 ? isFollowersLoading : isFollowingLoading;
 
-    const handleFollowToggle = async (user: any) => {
-        try {
-            if (user.isFollowing) {
-                await unfollowUser(user.id).unwrap();
-            } else {
-                await followUser(user.id).unwrap();
-            }
-            // Refetch both lists to keep synced
-            refetchFollowers();
-            refetchFollowing();
-        } catch (error) {
-            console.error('Follow toggle error:', error);
-        }
-    };
 
-    const renderUserItem = ({ item }: { item: any }) => (
-        <TouchableOpacity
-            style={styles.userItem}
-            onPress={() => navigation.navigate('OtherUserProfileDetail', { userId: item.id })}
-            activeOpacity={0.7}
-        >
-            <Image
-                source={item.profilePhoto ? { uri: item.profilePhoto } : IMAGES.normalUser}
-                style={styles.profileImage}
-            />
-            <View style={styles.userInfo}>
-                <Text style={styles.fullName}>{item.fullName || item.username}</Text>
-                <Text style={styles.username}>@{item.username}</Text>
-            </View>
-            {/* {item.id !== currentUserId && (
-                <CustomButton
-                    title={item.isFollowing ? "Following" : item.followStatus === 'pending' ? 'Pending' : "Follow"}
-                    onPress={() => handleFollowToggle(item)}
-                    mainStyle={[styles.followButton, (item.isFollowing || item.followStatus === 'pending') && styles.followingButton]}
-                    textStyle={[styles.followButtonText, (item.isFollowing || item.followStatus === 'pending') && styles.followingButtonText]}
+    const renderUserItem = ({ item }: { item: any }) => {
+        const isPlayer = item.followableType === 'PLAYER';
+        const isTeam = item.followableType === 'TEAM';
+        const isUser = item.followableType === 'USER' || (!isPlayer && !isTeam);
+
+        const handlePress = () => {
+            if (isPlayer) {
+                navigation.navigate('TeamPediaDetailScreen', { playerId: item.entityId });
+            } else if (isTeam) {
+                navigation.navigate('TeamPediaDetailScreen', { teamId: item.entityId });
+            } else {
+                navigation.navigate('OtherUserProfileDetail', { userId: item.entityId || item.id });
+            }
+        };
+
+
+        console.log("currentData--->", currentData);
+
+        return (
+            <TouchableOpacity
+                style={styles.userItem}
+                onPress={handlePress}
+                activeOpacity={0.7}
+            >
+                <Image
+                    source={(item.imageUrl || item.profilePhoto) ? { uri: item.imageUrl || item.profilePhoto } : IMAGES.normalUser}
+                    style={styles.profileImage}
                 />
-            )} */}
-        </TouchableOpacity>
-    );
+                <View style={styles.userInfo}>
+                    <Text style={styles.fullName}>{item.name || item.fullName || item.username}</Text>
+                    {item.username ? (
+                        <Text style={styles.username}>@{item.username}</Text>
+                    ) : item.teamName ? (
+                        <Text style={styles.username}>{item.teamName}</Text>
+                    ) : (
+                        item.followableType && <Text style={styles.username}>{item.followableType}</Text>
+                    )}
+                </View>
+                {/* {item.entityId !== currentUserId && item.id !== currentUserId && (
+                    <CustomButton
+                        title={item.isFollowing ? "Following" : "Follow"}
+                        onPress={() => handleFollowToggle(item)}
+                        mainStyle={[styles.followButton, item.isFollowing && styles.followingButton]}
+                        textStyle={[styles.followButtonText, item.isFollowing && styles.followingButtonText]}
+                    />
+                )} */}
+            </TouchableOpacity>
+        );
+    };
 
     return (
         <SafeAreaWrapper

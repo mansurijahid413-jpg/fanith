@@ -78,7 +78,11 @@ const FeedUploadScreen = () => {
     ];
 
     const filteredTags = useMemo(() => {
-        return tagsData || [];
+        if (Array.isArray(tagsData)) return tagsData;
+        if (tagsData && typeof tagsData === 'object' && 'data' in tagsData && Array.isArray(tagsData.data)) {
+            return tagsData.data;
+        }
+        return [];
     }, [tagsData]);
 
     const handleOpenTags = () => {
@@ -86,9 +90,10 @@ const FeedUploadScreen = () => {
     };
 
     const handleTagSelect = (tag: string) => {
+        const tagWithHash = tag.startsWith('#') ? tag : `#${tag}`;
         setText(prev => {
             const trimmed = prev.trim();
-            return trimmed ? `${trimmed} ${tag} ` : `${tag} `;
+            return trimmed ? `${trimmed} ${tagWithHash} ` : `${tagWithHash} `;
         });
         tagsSheetRef.current?.close();
         setTagSearch('');
@@ -473,6 +478,28 @@ const FeedUploadScreen = () => {
         );
     };
 
+    const renderRichText = (inputText: string) => {
+        if (!inputText) return null;
+        const parts = inputText.split(/(\s+)/);
+        let firstTagFound = false;
+
+        return (
+            <Text style={{ color: themeColor.text }}>
+                {parts.map((part, index: number) => {
+                    if (!firstTagFound && part.trim().startsWith('#') && part.trim().length > 1) {
+                        firstTagFound = true;
+                        return (
+                            <Text key={index} style={{ color: themeColor.secondery }}>
+                                {part}
+                            </Text>
+                        );
+                    }
+                    return part;
+                })}
+            </Text>
+        );
+    };
+
     const renderPostContent = () => (
         <View style={styles.contentContainer}>
             <TextInput
@@ -480,9 +507,10 @@ const FeedUploadScreen = () => {
                 placeholder="Write something..."
                 placeholderTextColor={themeColor.gray}
                 multiline
-                value={text}
                 onChangeText={setText}
-            />
+            >
+                {renderRichText(text)}
+            </TextInput>
             {renderMediaPreview()}
         </View>
     );
@@ -494,9 +522,10 @@ const FeedUploadScreen = () => {
                 placeholder="Ask something to the fans..."
                 placeholderTextColor={themeColor.gray}
                 multiline
-                value={text}
                 onChangeText={setText}
-            />
+            >
+                {renderRichText(text)}
+            </TextInput>
 
             <Text style={styles.sectionLabel}>Options</Text>
 
@@ -551,9 +580,10 @@ const FeedUploadScreen = () => {
                 placeholder="Ask something to the fans..."
                 placeholderTextColor={themeColor.gray}
                 multiline
-                value={text}
                 onChangeText={setText}
-            />
+            >
+                {renderRichText(text)}
+            </TextInput>
 
             <Text style={styles.sectionLabel}>Options</Text>
 
@@ -693,7 +723,7 @@ const FeedUploadScreen = () => {
                     />
                 </View>
 
-                {filteredTags.map((tagObj: any, index) => (
+                {(filteredTags as any[]).map((tagObj: any, index: number) => (
                     <TouchableOpacity
                         key={index}
                         style={{

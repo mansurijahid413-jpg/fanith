@@ -24,14 +24,22 @@ import { BackArrow } from '@/assets/svg/AuthSvg';
 import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { teamDetailData } from '@/utils/content.utils';
-import { useGetPlayerDetailQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
+import {
+  useGetPlayerDetailQuery,
+  useGetTeamDetailQuery,
+  useFollowPlayerMutation,
+  useUnfollowPlayerMutation,
+  useFollowTeamMutation,
+  useUnfollowTeamMutation
+} from '@/service/rtkQuery/endpoints/commonENdpoints';
 import TeamPlayerDetailScreen from '@/components/layout/profileCopmponent/TeamPlayerDetailScreen';
+import { skipToken } from '@reduxjs/toolkit/query';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const STICKY_HEADER_THRESHOLD = 260;
 
 /* ---------------- Sticky Header ---------------- */
-const StickyHeader = memo(({ themeColor, navigation, styles, playerData }: any) => (
+const StickyHeader = memo(({ themeColor, navigation, styles, playerData, onFollow, isFollowing }: any) => (
   <Animated.View style={styles.stickyHeader}>
     <ImageBackground style={styles.stickyHeaderContent} source={teamDetailData.teamBackgroundImg}>
       <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: themeColor.primary, opacity: 0.9 }} />
@@ -63,10 +71,10 @@ const StickyHeader = memo(({ themeColor, navigation, styles, playerData }: any) 
       </View>
 
       <CustomButton
-        title="Follow"
-        mainStyle={styles.stickyFollowButton}
-        textStyle={styles.stickyFollowButtonText}
-        onPress={() => { }}
+        title={isFollowing ? "Following" : "Follow"}
+        mainStyle={[styles.stickyFollowButton, isFollowing && { backgroundColor: themeColor.primaryLight, borderWidth: 1, borderColor: themeColor.secondery }]}
+        textStyle={[styles.stickyFollowButtonText, isFollowing && { color: themeColor.secondery }]}
+        onPress={onFollow}
       />
     </ImageBackground>
   </Animated.View>
@@ -107,7 +115,7 @@ const TeamPediaDetailScreen = ({
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
-  const { playerId } = route.params || {};
+  const { playerId, teamId, item } = route.params || {};
   const insets = useSafeAreaInsets();
   const styles = useMemo(
     () => createStyle(themeColor, insets.top),
@@ -117,20 +125,78 @@ const TeamPediaDetailScreen = ({
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const { data, isLoading } = useGetPlayerDetailQuery(playerId as string)
-  const nData = data;
 
+  const { data: playerData, isLoading: isPlayerLoading } = useGetPlayerDetailQuery(playerId ? (playerId as string) : skipToken);
+  const { data: teamData, isLoading: isTeamLoading } = useGetTeamDetailQuery(teamId ? (teamId as string) : skipToken);
+
+  const [followPlayer] = useFollowPlayerMutation();
+  const [unfollowPlayer] = useUnfollowPlayerMutation();
+  const [followTeam] = useFollowTeamMutation();
+  const [unfollowTeam] = useUnfollowTeamMutation();
+
+
+  const nData = useMemo(() => {
+    if (playerId) return playerData?.data || playerData;
+    if (teamId) return teamData?.data || teamData;
+    return null;
+  }, [playerData, teamData, playerId, teamId]);
+
+  const isLoading = isPlayerLoading || isTeamLoading;
+
+  // console.log("nData", nData);
   const playerHeaderData = useMemo(() => {
     if (!nData) return teamDetailData;
-    return {
-      ...teamDetailData,
-      teamName: nData.fullName,
-      teamLogo: { uri: nData.imageUrl },
-      status: nData.currentTeamName,
-      fans: '0', // Not in API sample
-      posts: nData.taggedPostCount?.toString() || '0',
-    };
-  }, [nData]);
+    if (playerId) {
+      return {
+        ...teamDetailData,
+        teamName: nData.fullName,
+        teamLogo: { uri: nData.imageUrl },
+        status: nData.currentTeamName,
+        fans: nData.followersCount?.toString() || '0',
+        posts: nData.taggedPostCount?.toString() || '0',
+      };
+    } else {
+      // Team data mapping
+      return {
+        ...teamDetailData,
+        teamName: nData.name,
+        teamLogo: { uri: nData.logoUrl },
+        status: nData.country?.name || '',
+        fans: nData.followersCount?.toString() || '0',
+        posts: nData.taggedPostCount?.toString() || '0',
+      };
+    }
+  }, [nData, playerId]);
+
+  const isFollowing = nData?.isFollowing || false;
+
+  // console.log("isFollowing", nData);
+  console.log("playerId", playerId);
+  console.log("teamId000------->", nData);
+
+
+
+  const handleFollowToggle = async () => {
+    try {
+      if (playerId) {
+        if (isFollowing) {
+          await unfollowPlayer(playerId as string).unwrap();
+        } else {
+          const res = await followPlayer(playerId as string).unwrap();
+          console.log("res", res);
+        }
+      } else if (teamId) {
+        if (isFollowing) {
+          await unfollowTeam(nData?.id as string).unwrap();
+        } else {
+          const res = await followTeam(nData?.id as string).unwrap();
+          console.log("res", res);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to toggle follow:', error);
+    }
+  };
 
   const handleTabChange = useCallback((index: number) => {
     setActiveTab(index);
@@ -169,7 +235,13 @@ const TeamPediaDetailScreen = ({
           themeColor={themeColor}
           navigation={navigation}
           styles={styles}
-          playerData={nData}
+          playerData={playerId ? nData : {
+            imageUrl: nData?.logoUrl,
+            fullName: nData?.name,
+            taggedPostCount: 0
+          }}
+          onFollow={handleFollowToggle}
+          isFollowing={isFollowing}
         />
       )}
 
@@ -191,7 +263,11 @@ const TeamPediaDetailScreen = ({
         onScroll={handleScroll}
         scrollEventThrottle={16}
       >
-        <TeamDetailHeader item={playerHeaderData} />
+        <TeamDetailHeader
+          item={playerHeaderData}
+          onFollow={handleFollowToggle}
+          isFollowing={isFollowing}
+        />
 
         {!showStickyHeader && (
           <CustomTopTabs
@@ -201,7 +277,7 @@ const TeamPediaDetailScreen = ({
           />
         )}
 
-        <TabContent activeTab={activeTab} themeColor={themeColor} playerData={nData} />
+        <TabContent activeTab={activeTab} themeColor={themeColor} playerData={playerId ? nData : { ...nData, isTeam: true }} />
       </ScrollView>
     </SafeAreaWrapper>
   );
