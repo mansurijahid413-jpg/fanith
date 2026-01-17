@@ -555,7 +555,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     return (
       <View style={styles.chatHeader}>
-        <View style={styles.teamCountContainer}>
+        {/* <View style={styles.teamCountContainer}>
           <View style={styles.teamCountBadge}>
             <Text style={styles.teamCountText}>
               {teamAData?.shortName || 'Team A'}: {teamCounts.home}
@@ -566,7 +566,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
               {teamBData?.shortName || 'Team B'}: {teamCounts.away}
             </Text>
           </View>
-        </View>
+        </View> */}
 
         <TugOfWarChatSpeed
           leftTeam={leftTeamStats}

@@ -13,6 +13,7 @@ interface YourRankingProps {
 const YourRanking = ({ rankings }: YourRankingProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
 
   const renderHeader = () => (
     <View style={styles.tableHeader}>
@@ -22,22 +23,30 @@ const YourRanking = ({ rankings }: YourRankingProps) => {
     </View>
   );
 
-  const renderRankingItem = ({ item }: { item: RankingUser }) => (
-    <View
-      style={[styles.tableRow, item.isCurrentUser && styles.currentUserRow]}
-    >
-      <Text style={[styles.cellText, styles.rankColumn]}>{item.rank}</Text>
+  const renderRankingItem = ({ item }: { item: RankingUser }) => {
+    const isCurrentUser = item?.userId === user?.id;
 
-      <View style={[styles.nameCell, styles.nameColumn]}>
-        <Image source={item.image} style={styles.userImage} />
-        <Text style={styles.cellText}>{item.name}</Text>
+    return (
+      <View
+        style={[
+          styles.tableRow,
+          isCurrentUser && styles.currentUserRow,
+        ]}
+      >
+        <Text style={[styles.cellText, styles.rankColumn]}>{item.rank}</Text>
+
+        <View style={[styles.nameCell, styles.nameColumn]}>
+          <Image source={{ uri: item.profileImage }} style={styles.userImage} />
+          <Text style={styles.cellText}>{item.username}</Text>
+        </View>
+
+        <Text style={[styles.cellText, styles.pointsColumn]}>
+          {item.lifetimePoints.toLocaleString()}
+        </Text>
       </View>
+    );
+  };
 
-      <Text style={[styles.cellText, styles.pointsColumn]}>
-        {item.points.toLocaleString()}
-      </Text>
-    </View>
-  );
 
   return (
     <View style={styles.container}>

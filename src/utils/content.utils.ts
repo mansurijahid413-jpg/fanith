@@ -835,6 +835,16 @@ export const fanithPointsData = {
       navigation: 'ProfileEngagement',
       category: 'FAN_PEDIA',
     },
+    {
+      id: 'gameRoom',
+      title: 'Game Room',
+      description: 'Edits and contributions.',
+      points: 250,
+      color: 'green',
+      navigation: 'ProfileEngagement',
+      category: 'GAME_ROOM',
+    },
+
   ] as PointsCategoryItem[],
 };
 
@@ -861,10 +871,11 @@ export interface PointBreakdownItem {
 export interface RankingUser {
   id: string;
   rank: number;
-  name: string;
-  points: number;
-  image: any;
-  isCurrentUser?: boolean;
+  username: string;
+  lifetimePoints: number;
+  profileImage: string;
+  userId?: string;
+
 }
 
 export const engagementBadgesData: BadgeItem[] = [
@@ -918,35 +929,35 @@ export const engagementPointsBreakdownData: PointBreakdownItem[] = [
 ];
 
 export const engagementRankingData: RankingUser[] = [
-  {
-    id: '1',
-    rank: 1234,
-    name: 'Marsha Fisher',
-    points: 12000,
-    image: IMAGES.normalUser,
-  },
-  {
-    id: '2',
-    rank: 1235,
-    name: 'Tamara Schmidt',
-    points: 11500,
-    image: IMAGES.normalUser,
-  },
-  {
-    id: '3',
-    rank: 1236,
-    name: 'You',
-    points: 11000,
-    image: IMAGES.normalUser,
-    isCurrentUser: true,
-  },
-  {
-    id: '4',
-    rank: 1237,
-    name: 'Becky Bartell',
-    points: 10000,
-    image: IMAGES.normalUser,
-  },
+  // {
+  //   id: '1',
+  //   rank: 1234,
+  //   name: 'Marsha Fisher',
+  //   points: 12000,
+  //   image: IMAGES.normalUser,
+  // },
+  // {
+  //   id: '2',
+  //   rank: 1235,
+  //   name: 'Tamara Schmidt',
+  //   points: 11500,
+  //   image: IMAGES.normalUser,
+  // },
+  // {
+  //   id: '3',
+  //   rank: 1236,
+  //   name: 'You',
+  //   points: 11000,
+  //   image: IMAGES.normalUser,
+  //   isCurrentUser: true,
+  // },
+  // {
+  //   id: '4',
+  //   rank: 1237,
+  //   name: 'Becky Bartell',
+  //   points: 10000,
+  //   image: IMAGES.normalUser,
+  // },
 ];
 
 // Settings Screen Data

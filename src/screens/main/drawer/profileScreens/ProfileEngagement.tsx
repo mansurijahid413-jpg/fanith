@@ -16,7 +16,7 @@ import {
 } from '@/utils/content.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
-import { useGetUserBadgesQuery, useGetOtherUserBadgesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetUserBadgesQuery, useGetOtherUserBadgesQuery, useGetLeaderboardByCategoryQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) => {
   const { category } = route.params || {};
@@ -25,7 +25,11 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  const { data: badgesData, isLoading: isBadgesLoading } = useGetUserBadgesQuery(category || 'GENERAL_FEED');
+  const { data: badgesData, isLoading: isBadgesLoading } = useGetUserBadgesQuery(category || '');
+  const { data: leaderboardData, isLoading: isLeaderboardLoading } = useGetLeaderboardByCategoryQuery(category || '');
+
+  console.log("leaderboardData", leaderboardData?.data?.users);
+
 
   const mappedBadges = useMemo(() => {
     if (badgesData?.data) {
@@ -67,7 +71,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
           dynamicData={badgesData?.data}
         />
         <PointsBreakdown points={engagementPointsBreakdownData} />
-        <YourRanking rankings={engagementRankingData} />
+        <YourRanking rankings={leaderboardData?.data?.users} />
       </ScrollView>
     </SafeAreaWrapper>
   );

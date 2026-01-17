@@ -156,6 +156,12 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getLeaderboardByCategory: builder.query<any, string>({
+            query: (category) => ({
+                url: ENDPOINTS.user.GET_LEADERBOARD_BY_CATEGORY(category),
+                method: 'GET',
+            }),
+        }),
         getOtherUserBadges: builder.query<any, string>({
             query: (userId) => ({
                 url: ENDPOINTS.user.GET_OTHER_USER_BADGES(userId),
@@ -189,4 +195,5 @@ export const {
     useGetAllFollowingQuery,
     useGetUserBadgesQuery,
     useGetOtherUserBadgesQuery,
+    useGetLeaderboardByCategoryQuery,
 } = userEndpoints;

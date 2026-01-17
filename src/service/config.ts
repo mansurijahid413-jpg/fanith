@@ -82,6 +82,7 @@ export const ENDPOINTS = {
     GET_FOLLOW_REQUESTS: 'follow/requests/pending',
     GET_USER_BADGES: (category: string) => `badges/category/${category}`,
     GET_OTHER_USER_BADGES: (userId: string) => `badges/user/${userId}`,
+    GET_LEADERBOARD_BY_CATEGORY: (category: string) => `badges/leaderboard/${category}`,
   },
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',
