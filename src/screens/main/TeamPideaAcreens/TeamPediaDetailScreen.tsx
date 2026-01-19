@@ -30,10 +30,14 @@ import {
   useFollowPlayerMutation,
   useUnfollowPlayerMutation,
   useFollowTeamMutation,
-  useUnfollowTeamMutation
+  useUnfollowTeamMutation,
+  useGetPlayerPostsQuery,
+  useGetTeamPostsQuery,
 } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import TeamPlayerDetailScreen from '@/components/layout/profileCopmponent/TeamPlayerDetailScreen';
 import { skipToken } from '@reduxjs/toolkit/query';
+import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const STICKY_HEADER_THRESHOLD = 260;
@@ -96,10 +100,10 @@ const StickyTabs = memo(({ activeTab, setActiveTab, styles }: any) => (
 StickyTabs.displayName = 'StickyTabs';
 
 /* ---------------- Tab Content ---------------- */
-const TabContent = memo(({ activeTab, themeColor, playerData }: any) => {
+const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, isPostsLoading }: any) => {
   if (activeTab === 0)
     return <TeamPlayerDetailScreen playerData={playerData} />;
-  if (activeTab === 1) return <ProfileFeedComponent />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} isLoading={isPostsLoading} />;
   if (activeTab === 2)
     return <Text style={{ color: themeColor.text }}>STATS</Text>;
   return null;
@@ -128,6 +132,28 @@ const TeamPediaDetailScreen = ({
 
   const { data: playerData, isLoading: isPlayerLoading } = useGetPlayerDetailQuery(playerId ? (playerId as string) : skipToken);
   const { data: teamData, isLoading: isTeamLoading } = useGetTeamDetailQuery(teamId ? (teamId as string) : skipToken);
+
+  const { data: playerPostsResponse, isLoading: isPlayerPostsLoading } = useGetPlayerPostsQuery(playerId ? { playerId: playerId as string } : skipToken);
+  const { data: teamPostsResponse, isLoading: isTeamPostsLoading } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string } : skipToken);
+
+  console.log("teamPostsResponse", teamPostsResponse);
+
+
+  const postsData = useMemo(() => {
+    if (playerId) return playerPostsResponse?.data;
+    if (teamId) return teamPostsResponse?.data;
+    return undefined;
+  }, [playerPostsResponse, teamPostsResponse, playerId, teamId]);
+
+  const isPostsLoading = playerId ? isPlayerPostsLoading : (teamId ? isTeamPostsLoading : false);
+
+  const [activePostId, setActivePostId] = useState<string | null>(null);
+  const commentSheetRef = useRef<BottomSheet>(null);
+
+  const handleCommentPress = (postId: string) => {
+    setActivePostId(postId);
+    commentSheetRef.current?.expand();
+  };
 
   const [followPlayer] = useFollowPlayerMutation();
   const [unfollowPlayer] = useUnfollowPlayerMutation();
@@ -277,8 +303,16 @@ const TeamPediaDetailScreen = ({
           />
         )}
 
-        <TabContent activeTab={activeTab} themeColor={themeColor} playerData={playerId ? nData : { ...nData, isTeam: true }} />
+        <TabContent
+          activeTab={activeTab}
+          themeColor={themeColor}
+          playerData={playerId ? nData : { ...nData, isTeam: true }}
+          postsData={postsData}
+          onCommentPress={handleCommentPress}
+          isPostsLoading={isPostsLoading}
+        />
       </ScrollView>
+      <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
     </SafeAreaWrapper>
   );
 };

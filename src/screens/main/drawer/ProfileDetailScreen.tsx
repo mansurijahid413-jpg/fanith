@@ -91,8 +91,8 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, onCommentPress }: any) => {
-  if (activeTab === 0) return <ProfileFanithComponent />;
+const TabContent = memo(({ activeTab, themeColor, postsData, onCommentPress, userId }: any) => {
+  if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
   if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} />;
   if (activeTab === 2)
     return <Text style={{ color: themeColor.text }}>STATS</Text>;
@@ -242,6 +242,7 @@ const ProfileDetailScreen = ({
           themeColor={themeColor}
           postsData={userPostsData}
           onCommentPress={handleCommentPress}
+          userId={user?.id}
         />
       </ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

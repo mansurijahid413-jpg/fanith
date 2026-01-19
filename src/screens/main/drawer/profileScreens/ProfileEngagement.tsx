@@ -16,17 +16,26 @@ import {
 } from '@/utils/content.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
-import { useGetUserBadgesQuery, useGetOtherUserBadgesQuery, useGetLeaderboardByCategoryQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetUserBadgesQuery, useGetLeaderboardByCategoryQuery, useGetStreakInfoQuery, useRecoverLostStreaksMutation, useGetOtherUserBadgesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import StreakComponent from '@/components/layout/profileCopmponent/StreakComponent';
+import { useToast } from 'react-native-toast-notifications';
 
 const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) => {
-  const { category } = route.params || {};
+  const { category, userId } = route.params || {};
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const toast = useToast();
 
   const { data: badgesData, isLoading: isBadgesLoading } = useGetUserBadgesQuery(category || '');
   const { data: leaderboardData, isLoading: isLeaderboardLoading } = useGetLeaderboardByCategoryQuery(category || '');
+  const { data: streakInfoData, isLoading: isStreakInfoLoading } = useGetStreakInfoQuery();
+  const [recoverStreaks, { isLoading: isRecovering }] = useRecoverLostStreaksMutation();
+  const { data: otherUserBadgesData, isLoading: isOtherUserBadgesLoading } = useGetOtherUserBadgesQuery({ userId: userId || '', category: category || '' });
+
+  console.log("category------>", category);
+
 
   console.log("leaderboardData", leaderboardData?.data?.users);
 
@@ -70,8 +79,28 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
           data={engagementProgressData}
           dynamicData={badgesData?.data}
         />
+        {category?.toUpperCase() === 'STREAKS' && (
+          <StreakComponent
+            streakData={streakInfoData}
+            isLoading={isRecovering}
+            onAction={async () => {
+              try {
+                const res = await recoverStreaks().unwrap();
+                if (res?.success) {
+                  toast.show(res?.message || 'Streak recovered successfully!', { type: 'success' });
+                } else {
+                  toast.show(res?.message || 'Failed to recover streak', { type: 'danger' });
+                }
+              } catch (error: any) {
+                toast.show(error?.data?.message || 'Something went wrong', { type: 'danger' });
+              }
+            }}
+          />
+        )}
         <PointsBreakdown points={engagementPointsBreakdownData} />
-        <YourRanking rankings={leaderboardData?.data?.users} />
+        {!userId &&
+          <YourRanking rankings={leaderboardData?.data?.users} />
+        }
       </ScrollView>
     </SafeAreaWrapper>
   );

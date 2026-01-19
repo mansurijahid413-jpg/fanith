@@ -1,51 +1,84 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
 
-interface Props {
-  data: any[];
+interface Team {
+  id: string;
+  name: string;
+  logoUrl: string;
+  lifetimePoints: number;
+  teamColor?: string; // secondary color
 }
 
+interface Props {
+  data: Team[];
+}
+
+/**
+ * Adds opacity to a hex color
+ */
+const withOpacity = (hex: string, opacity: number) => {
+  const cleanHex = hex.replace('#', '');
+  const r = parseInt(cleanHex.substring(0, 2), 16);
+  const g = parseInt(cleanHex.substring(2, 4), 16);
+  const b = parseInt(cleanHex.substring(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+};
+
 const TopThreeLeaderboard = ({ data }: Props) => {
-  if (data.length < 3) return null;
+  if (!data || data.length < 3) return null;
+  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
 
   const [first, second, third] = data;
 
+  const baseColor = first.teamColor || themeColor.secondery;
+
   return (
     <View style={styles.wrapper}>
+      {/* 🥈 SECOND */}
       <View style={styles.column}>
-        <Image source={second.logo} style={styles.logoSmall} />
+        <Image source={{ uri: second.logoUrl }} style={styles.logoSmall} />
         <View
           style={[
             styles.cardSmall,
-            { backgroundColor: second.teamColor || '#3A3A3A' },
+            { backgroundColor: withOpacity(baseColor, 0.75) },
           ]}
         >
-          <Text style={styles.points}>{second.pts} Pts</Text>
+          <Text style={styles.points}>
+            {second.lifetimePoints} Pts
+          </Text>
         </View>
       </View>
 
+      {/* 🥇 FIRST */}
       <View style={styles.column}>
-        <Image source={first.logo} style={styles.logoLarge} />
+        <Image source={{ uri: first.logoUrl }} style={styles.logoLarge} />
         <View
           style={[
             styles.cardLarge,
-            { backgroundColor: first.teamColor || '#3A3A3A' },
+            { backgroundColor: baseColor },
           ]}
         >
-          <Text style={styles.points}>{first.pts} Pts</Text>
+          <Text style={styles.points}>
+            {first.lifetimePoints} Pts
+          </Text>
         </View>
       </View>
 
+      {/* 🥉 THIRD */}
       <View style={styles.column}>
-        <Image source={third.logo} style={styles.logoSmall} />
+        <Image source={{ uri: third.logoUrl }} style={styles.logoSmall} />
         <View
           style={[
             styles.cardMedium,
-            { backgroundColor: third.teamColor || '#3A3A3A' },
+            { backgroundColor: withOpacity(baseColor, 0.55) },
           ]}
         >
-          <Text style={styles.points}>{third.pts} Pts</Text>
+          <Text style={styles.points}>
+            {third.lifetimePoints} Pts
+          </Text>
         </View>
       </View>
     </View>
@@ -59,12 +92,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-end',
+    marginBottom: 12,
   },
   column: {
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
-  /* CENTER (Rank 1) */
+
+  /* 🥇 FIRST */
   cardLarge: {
     width: 100,
     height: 120,
@@ -81,7 +116,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
 
-  /* LEFT (Rank 2) */
+  /* 🥈 SECOND */
   cardSmall: {
     width: 90,
     height: 90,
@@ -91,7 +126,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 10,
   },
-  /* RIGHT (Rank 3) */
+
+  /* 🥉 THIRD */
   cardMedium: {
     width: 90,
     height: 70,
@@ -109,7 +145,7 @@ const styles = StyleSheet.create({
   },
 
   points: {
-    color: 'white',
+    color: '#fff',
     fontSize: 14,
     fontFamily: fontFamily.boldfont,
     marginTop: 4,

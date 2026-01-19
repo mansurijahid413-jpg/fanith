@@ -162,9 +162,33 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getOtherUserBadges: builder.query<any, string>({
+        getOtherUserBadges: builder.query<any, { userId: string; category: string }>({
+            query: ({ userId, category }) => ({
+                url: ENDPOINTS.user.GET_OTHER_USER_BADGES(userId, category),
+                method: 'GET',
+            }),
+        }),
+        getStreakInfo: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.GET_STREAK_INFO,
+                method: 'GET',
+            }),
+        }),
+        recoverLostStreaks: builder.mutation<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.RECOVER_LOST_STREAKS,
+                method: 'POST',
+            }),
+        }),
+        getPointsBreakdown: builder.query<any, string>({
             query: (userId) => ({
-                url: ENDPOINTS.user.GET_OTHER_USER_BADGES(userId),
+                url: ENDPOINTS.user.GET_POINTS_BREAKDOWN(userId),
+                method: 'GET',
+            }),
+        }),
+        getTeamLeaderboard: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.GET_TEAM_LEADERBOARD,
                 method: 'GET',
             }),
         }),
@@ -196,4 +220,8 @@ export const {
     useGetUserBadgesQuery,
     useGetOtherUserBadgesQuery,
     useGetLeaderboardByCategoryQuery,
+    useGetStreakInfoQuery,
+    useRecoverLostStreaksMutation,
+    useGetPointsBreakdownQuery,
+    useGetTeamLeaderboardQuery,
 } = userEndpoints;

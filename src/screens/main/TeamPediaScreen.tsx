@@ -11,6 +11,7 @@ import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
 import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 
 import TeamPediaSkeleton from '@/components/skelotens/TeamPediaSkeleton';
+import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 const tabsArray = ['IPL', 'Tribe Leaderboard'];
 
@@ -21,7 +22,7 @@ const TeamPediaScreen = () => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
   const { data: teamPediaStandingsData, isLoading: isTeamPediaStandingsLoading, isFetching } = useGetTeamPediaStandingsQuery();
-  console.log("teamPediaStandingsData", teamPediaStandingsData);
+  const { data: teamLeaderboardData, isLoading: isTeamLeaderboardLoading, isFetching: isTeamLeaderboardFetching } = useGetTeamLeaderboardQuery();
 
   const isDataLoading = isTeamPediaStandingsLoading || isFetching;
 
@@ -46,7 +47,7 @@ const TeamPediaScreen = () => {
         ) : (
           <>
             {activeTab === 0 && <TeamPediaPointTableScreen data={teamPediaStandingsData?.standings || []} />}
-            {activeTab === 1 && <TeamPediaLeaderBoard />}
+            {activeTab === 1 && <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />}
           </>
         )}
 

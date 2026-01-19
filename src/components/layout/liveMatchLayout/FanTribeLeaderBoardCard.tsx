@@ -1,18 +1,20 @@
 import { StyleSheet, Text, View, Image } from 'react-native';
 import React, { useMemo } from 'react';
-import { themeType } from '../../../interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
+import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
+interface Team {
+  id: string;
+  name: string;
+  logoUrl: string;
+  lifetimePoints: number;
+  followersCount?: number;
+}
+
 interface FanTribeLeaderBoardCardProps {
-  item: {
-    id: string;
-    teamName: string;
-    teamLogo: any;
-    fanTribePoints: number;
-    iplPoints: number;
-  };
+  item: Team;
 }
 
 const FanTribeLeaderBoardCard = ({ item }: FanTribeLeaderBoardCardProps) => {
@@ -23,24 +25,23 @@ const FanTribeLeaderBoardCard = ({ item }: FanTribeLeaderBoardCardProps) => {
     <View style={styles.cardContainer}>
       <View style={styles.headerContainer}>
         <Image
-          source={item.teamLogo}
+          source={{ uri: item.logoUrl }}
           style={styles.teamLogo}
           resizeMode="contain"
         />
+
         <Text style={styles.teamName} numberOfLines={2} ellipsizeMode="tail">
-          {item.teamName}
+          {item.name}
         </Text>
       </View>
 
       <View style={styles.pointsContainer}>
         <View style={styles.pointRow}>
           <Text style={styles.pointLabel}>Fan Tribe points</Text>
-          <Text style={styles.pointValue}>{item.fanTribePoints}</Text>
+          <Text style={styles.pointValue}>
+            {item.lifetimePoints}
+          </Text>
         </View>
-        {/* <View style={styles.pointRow}>
-          <Text style={styles.pointLabel}>IPL points</Text>
-          <Text style={styles.pointValue}>{item.iplPoints}</Text>
-        </View> */}
       </View>
     </View>
   );
@@ -57,6 +58,7 @@ const createStyle = (themeColor: themeType) =>
       marginRight: 12,
       borderWidth: 1,
       borderColor: themeColor.primaryLight,
+      backgroundColor: themeColor.primary,
     },
     headerContainer: {
       flexDirection: 'row',
@@ -66,7 +68,7 @@ const createStyle = (themeColor: themeType) =>
     teamLogo: {
       width: 25,
       height: 25,
-      marginRight: 4,
+      marginRight: 6,
     },
     teamName: {
       color: themeColor.text,

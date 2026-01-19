@@ -4,24 +4,50 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import TopThreeLeaderboard from '@/components/layout/teamPediaComponent/TopThreeLeaderboard';
-import { fanTribeTabBoardData } from '@/utils/content.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
-const TeamPediaLeaderBoard = () => {
+interface Team {
+  id: string;
+  externalTeamId: string;
+  name: string;
+  shortName: string;
+  code: string;
+  logoUrl: string;
+  country: string | null;
+  lifetimePoints: number;
+  rank: number;
+  followersCount: number;
+}
+
+interface Props {
+  data: {
+    teams: Team[];
+  };
+}
+
+const TeamPediaLeaderBoard = ({ data }: Props) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  const topThree = fanTribeTabBoardData.slice(0, 3);
-  const bottomList = fanTribeTabBoardData.slice(3);
+  const topThree = data?.teams?.slice(0, 3) ?? [];
+  const bottomList = data?.teams?.slice(3) ?? [];
 
-  const renderItem = ({ item }: { item: any }) => (
+  const renderItem = ({ item }: { item: Team }) => (
     <View style={styles.rowContainer}>
-      <Text style={styles.rank}>{item.sr}</Text>
-      <Image source={item.logo} style={styles.logo} />
+      <Text style={styles.rank}>{item.rank}</Text>
+
+      <Image
+        source={{ uri: item.logoUrl }}
+        style={styles.logo}
+      />
+
       <Text style={styles.teamName} numberOfLines={1}>
-        {item.teamFull}
+        {item.name}
       </Text>
-      <Text style={styles.points}>{item.pts} pts</Text>
+
+      <Text style={styles.points}>
+        {item.lifetimePoints} pts
+      </Text>
     </View>
   );
 
@@ -34,10 +60,9 @@ const TeamPediaLeaderBoard = () => {
       <View style={styles.listContainer}>
         <FlatList
           data={bottomList}
-          keyExtractor={item => item.id}
+          keyExtractor={(item) => item.id}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{}}
         />
       </View>
     </View>
@@ -53,7 +78,6 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
     },
     podiumContainer: {
-      bottom: 0,
       justifyContent: 'flex-end',
       alignItems: 'center',
     },
@@ -63,12 +87,10 @@ const createStyle = (themeColor: themeType) =>
       borderTopLeftRadius: 32,
       borderTopRightRadius: 32,
       paddingHorizontal: 16,
-      overflow: 'hidden',
       paddingTop: 20,
       borderWidth: 0.5,
       borderColor: themeColor.primaryLight,
     },
-    // Row Styles
     rowContainer: {
       flexDirection: 'row',
       alignItems: 'center',

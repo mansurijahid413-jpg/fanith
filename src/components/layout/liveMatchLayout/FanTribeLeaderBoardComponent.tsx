@@ -7,9 +7,11 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
-const FanTribeLeaderBoardComponent = () => {
+const FanTribeLeaderBoardComponent = ({ data }: { data: any }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  console.log("data---->", data);
+
 
   return (
     <View style={styles.container}>
@@ -18,7 +20,7 @@ const FanTribeLeaderBoardComponent = () => {
       </View>
 
       <FlatList
-        data={fanTribeLeaderBoardData}
+        data={data?.slice(0, 10) || []}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.listContent}

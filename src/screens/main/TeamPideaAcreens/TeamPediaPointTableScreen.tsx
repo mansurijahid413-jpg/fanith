@@ -52,7 +52,7 @@ const TeamPediaPointTableScreen = ({ data }: TTeamPediaPointTableScreenStackProp
                 <TouchableOpacity
                   style={styles.searchResultItem}
                   onPress={() => {
-                    navigate('TeamPediaDetailScreen', { teamId: item.id });
+                    navigate('TeamPediaDetailScreen', { teamId: item.externalTeamId });
                     setIsSearchVisible(false);
                     setSearchQuery('');
                   }}

@@ -19,6 +19,13 @@ export const commonEndpoints = baseApi.injectEndpoints({
             }),
             providesTags: (result, error, playerId) => [{ type: 'PlayerDetail', id: playerId }],
         }),
+        getPlayerPosts: builder.query<any, { playerId: string; page?: number; limit?: number; beforeId?: string }>({
+            query: ({ playerId, page, limit, beforeId }) => ({
+                url: ENDPOINTS.common.GET_PLAYER_POSTS(playerId),
+                method: 'GET',
+                params: { page, limit, beforeId },
+            }),
+        }),
         searchPlayers: builder.query<any, { query: string; limit?: number; leagueId?: string }>({
             query: ({ query, limit = 10, leagueId }) => ({
                 url: `${ENDPOINTS.common.SEARCH_PLAYERS}`,
@@ -36,6 +43,13 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
             providesTags: (result, error, teamId) => [{ type: 'TeamDetail', id: teamId }],
+        }),
+        getTeamPosts: builder.query<any, { teamId: string; page?: number; limit?: number; beforeId?: string }>({
+            query: ({ teamId, page, limit, beforeId }) => ({
+                url: ENDPOINTS.common.GET_TEAM_POSTS(teamId),
+                method: 'GET',
+                params: { page, limit, beforeId },
+            }),
         }),
         searchTeams: builder.query<any, { query: string; limit?: number; leagueId?: string }>({
             query: ({ query, limit = 10, leagueId }) => {
@@ -118,9 +132,11 @@ export const {
     useGetPlayerDetailQuery,
     useSearchPlayersQuery,
     useLazySearchPlayersQuery,
+    useGetPlayerPostsQuery,
     useGetTeamDetailQuery,
     useSearchTeamsQuery,
     useLazySearchTeamsQuery,
+    useGetTeamPostsQuery,
     useFollowPlayerMutation,
     useUnfollowPlayerMutation,
     useFollowTeamMutation,

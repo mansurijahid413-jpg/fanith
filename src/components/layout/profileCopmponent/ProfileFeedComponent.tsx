@@ -1,4 +1,4 @@
-import { StyleSheet, View, FlatList, Text } from 'react-native';
+import { StyleSheet, View, FlatList, Text, ActivityIndicator } from 'react-native';
 import React, { useMemo, useState, useRef } from 'react';
 import { useFeedActions } from '@/hooks/useFeedActions';
 import { themeType } from '@/interface/theme.type';
@@ -14,12 +14,12 @@ import PostCard from './PostCard';
 import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
-const ProfileFeedComponent = ({ postsData, onCommentPress }: { postsData?: any[], onCommentPress?: (postId: string) => void }) => {
+const ProfileFeedComponent = ({ postsData, onCommentPress, isLoading }: { postsData?: any[], onCommentPress?: (postId: string) => void, isLoading?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
 
-  const posts = useMemo(() => postsData || profileFeedPosts, [postsData]);
+  const posts = useMemo(() => postsData || (isLoading ? [] : profileFeedPosts), [postsData, isLoading]);
 
   // Filter posts based on active tab
   const filteredPosts = useMemo(() => {
@@ -63,7 +63,11 @@ const ProfileFeedComponent = ({ postsData, onCommentPress }: { postsData?: any[]
         activeIndex={activeTab}
         onTabChange={setActiveTab}
       />
-      {filteredPosts.length > 0 ? (
+      {isLoading ? (
+        <View style={styles.emptyContainer}>
+          <ActivityIndicator color={themeColor.secondery} size="large" />
+        </View>
+      ) : filteredPosts.length > 0 ? (
         <FlatList
           data={filteredPosts}
           renderItem={renderPost}

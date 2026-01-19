@@ -8,22 +8,41 @@ import { fontSizes } from '@/utils/helper.utils';
 import { fanithPointsData } from '@/utils/content.utils';
 import PointsCategoryRow from './PointsCategoryRow';
 import { navigate } from '@/utils/navigation.utils';
+import { useGetPointsBreakdownQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
-const ProfileFanithComponent = () => {
+interface ProfileFanithComponentProps {
+  userId?: string;
+}
+
+const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { data: pointsBreakdown } = useGetPointsBreakdownQuery(userId || '');
+  const apiData = pointsBreakdown?.data;
+
+
 
   const pieData = useMemo(() => {
-    return fanithPointsData.categories.map((category, index) => ({
-      value: category.points,
-      color: category.color,
-      gradientCenterColor: category.color,
+    if (!apiData?.categoryPoints) return [];
+
+    return apiData.categoryPoints.map((item: any, index: number) => ({
+      value: item.lifetimePoints,
+      color:
+        item.category === 'GAME_ROOM'
+          ? '#4CAF50'
+          : item.category === 'STREAKS'
+            ? '#FF9800'
+            : item.category === 'GENERAL_FEED'
+              ? '#2196F3'
+              : '#9C27B0',
+      gradientCenterColor: '#fff',
       focused: index === 0,
     }));
-  }, []);
+  }, [apiData]);
+
 
   const handleCategoryPress = (category: string | undefined, navigation: string) => {
-    navigate(navigation as any, { category });
+    navigate(navigation as any, { category, userId });
   };
 
   return (
@@ -39,7 +58,7 @@ const ProfileFanithComponent = () => {
             <View style={styles.centerLabel}>
               <Text style={styles.centerLabelTitle}>Total</Text>
               <Text style={styles.centerLabelValue}>
-                {fanithPointsData.totalPoints}
+                {apiData?.totalLifetimePoints ?? 0}
               </Text>
               <Text style={styles.centerLabelSubtitle}>Points</Text>
             </View>
@@ -48,12 +67,12 @@ const ProfileFanithComponent = () => {
       </View>
 
       <View style={styles.categoriesContainer}>
-        {fanithPointsData.categories.map(category => (
+        {apiData?.categoryPoints?.map((item: any) => (
           <PointsCategoryRow
-            key={category.id}
-            item={category}
+            key={item.category}
+            item={item}
             onPress={() =>
-              handleCategoryPress(category.category, category.navigation)
+              handleCategoryPress(item.category, 'ProfileEngagement')
             }
           />
         ))}

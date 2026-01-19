@@ -33,9 +33,11 @@ import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMut
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { useSearchTaggingQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 
 
 const { width } = Dimensions.get('window');
+
 type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
 
 const FeedUploadScreen = () => {
@@ -61,10 +63,16 @@ const FeedUploadScreen = () => {
     const [correctAnswer, setCorrectAnswer] = useState<number>(1);
     const tagsSheetRef = useRef<BottomSheet>(null);
     const durationSheetRef = useRef<BottomSheet>(null);
+    const mentionSheetRef = useRef<BottomSheet>(null);
     const [tagSearch, setTagSearch] = useState('');
+    const [mentionSearch, setMentionSearch] = useState('');
 
     const { data: tagsData, isLoading: isTagsLoading } = useGetEventTagsQuery({ q: tagSearch, limit: 10 });
+    const { data: mentionsData, isLoading: isMentionsLoading } = useSearchTaggingQuery({ query: mentionSearch });
     console.log("tagsData", tagsData);
+    console.log("mentionsData", mentionsData);
+    console.log("mentionSearch", mentionSearch);
+
 
 
     const DURATION_OPTIONS = [
@@ -98,6 +106,47 @@ const FeedUploadScreen = () => {
         tagsSheetRef.current?.close();
         setTagSearch('');
     };
+
+    const handleTextChange = (val: string) => {
+        setText(val);
+        // Trigger mention sheet if @ is typed when not in live chat
+        if (!isLiveChat && val.endsWith('@')) {
+            mentionSheetRef.current?.expand();
+        }
+    };
+
+    const handleMentionSelect = (mention: string) => {
+        setText(prev => {
+            // Find the last '@' to replace it with the mention
+            const lastAtIndex = prev.lastIndexOf('@');
+            if (lastAtIndex !== -1) {
+                return prev.substring(0, lastAtIndex) + '@' + mention.replace(/\s+/g, '') + ' ';
+            }
+            return prev + '@' + mention.replace(/\s+/g, '') + ' ';
+        });
+        mentionSheetRef.current?.close();
+        setMentionSearch('');
+    };
+
+    const filteredMentions = useMemo(() => {
+        if (!mentionsData) return [];
+
+        const players = Array.isArray(mentionsData?.players) ? mentionsData.players.map((p: any) => ({
+            ...p,
+            displayName: p.fullName,
+            displayType: 'Player',
+            mentionHandle: p.handle || p.fullName.replace(/\s+/g, '').toLowerCase()
+        })) : [];
+
+        const teams = Array.isArray(mentionsData?.teams) ? mentionsData.teams.map((t: any) => ({
+            ...t,
+            displayName: t.name,
+            displayType: 'Team',
+            mentionHandle: t.handle || t.name.replace(/\s+/g, '').toLowerCase()
+        })) : [];
+
+        return [...players, ...teams];
+    }, [mentionsData]);
 
     const getTitle = () => {
         switch (uploadType) {
@@ -486,8 +535,18 @@ const FeedUploadScreen = () => {
         return (
             <Text style={{ color: themeColor.text }}>
                 {parts.map((part, index: number) => {
-                    if (!firstTagFound && part.trim().startsWith('#') && part.trim().length > 1) {
+                    const trimmedPart = part.trim();
+                    // Style first tag
+                    if (!firstTagFound && trimmedPart.startsWith('#') && trimmedPart.length > 1) {
                         firstTagFound = true;
+                        return (
+                            <Text key={index} style={{ color: themeColor.secondery }}>
+                                {part}
+                            </Text>
+                        );
+                    }
+                    // Style mentions
+                    if (trimmedPart.startsWith('@') && trimmedPart.length > 1) {
                         return (
                             <Text key={index} style={{ color: themeColor.secondery }}>
                                 {part}
@@ -507,7 +566,7 @@ const FeedUploadScreen = () => {
                 placeholder="Write something..."
                 placeholderTextColor={themeColor.gray}
                 multiline
-                onChangeText={setText}
+                onChangeText={handleTextChange}
             >
                 {renderRichText(text)}
             </TextInput>
@@ -522,7 +581,7 @@ const FeedUploadScreen = () => {
                 placeholder="Ask something to the fans..."
                 placeholderTextColor={themeColor.gray}
                 multiline
-                onChangeText={setText}
+                onChangeText={handleTextChange}
             >
                 {renderRichText(text)}
             </TextInput>
@@ -580,7 +639,7 @@ const FeedUploadScreen = () => {
                 placeholder="Ask something to the fans..."
                 placeholderTextColor={themeColor.gray}
                 multiline
-                onChangeText={setText}
+                onChangeText={handleTextChange}
             >
                 {renderRichText(text)}
             </TextInput>
@@ -795,6 +854,88 @@ const FeedUploadScreen = () => {
         </CustomBottomSheet>
     );
 
+    const renderMentionSheet = () => (
+        <CustomBottomSheet
+            ref={mentionSheetRef}
+            snapPoints={snapPoints}
+            title="Mentions"
+        >
+            <BottomSheetScrollView
+                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+                keyboardShouldPersistTaps="handled"
+            >
+                <View style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: themeColor.primary,
+                    borderRadius: 12,
+                    paddingHorizontal: 12,
+                    marginBottom: 20,
+                    height: 50,
+                    borderWidth: 1,
+                    borderColor: themeColor.borderColor
+                }}>
+                    <SearchIcon color={themeColor.text} size={20} />
+                    <TextInput
+                        style={{
+                            flex: 1,
+                            marginLeft: 10,
+                            color: themeColor.text,
+                            fontSize: 16,
+                            height: '100%'
+                        }}
+                        placeholder="Search Player or Team"
+                        placeholderTextColor={themeColor.gray}
+                        value={mentionSearch}
+                        onChangeText={setMentionSearch}
+                    />
+                </View>
+
+                {(filteredMentions as any[]).map((item: any, index: number) => (
+                    <TouchableOpacity
+                        key={item.id}
+                        style={{
+                            paddingVertical: 12,
+                            borderBottomWidth: index === filteredMentions.length - 1 ? 0 : 1,
+                            borderBottomColor: themeColor.borderColor,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 12
+                        }}
+                        onPress={() => handleMentionSelect(item.mentionHandle)}
+                    >
+                        <Image
+                            source={{ uri: item.imageUrl || item.logoUrl }}
+                            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: themeColor.primaryLight }}
+                        />
+                        <View style={{ flex: 1 }}>
+                            <Text style={{
+                                fontSize: 16,
+                                fontWeight: '600',
+                                color: themeColor.text
+                            }}>{item.displayName}</Text>
+                            <Text style={{
+                                fontSize: 12,
+                                color: themeColor.gray,
+                                marginTop: 2
+                            }}>{item.displayType} • {item.currentTeamName || item.code || ''}</Text>
+                        </View>
+                        <Text style={{ color: themeColor.gray, fontSize: 12 }}>@{item.mentionHandle}</Text>
+                    </TouchableOpacity>
+                ))}
+
+                {filteredMentions.length === 0 && (
+                    <Text style={{
+                        textAlign: 'center',
+                        marginTop: 20,
+                        color: themeColor.gray,
+                        fontSize: 16
+                    }}>No results found</Text>
+                )}
+            </BottomSheetScrollView>
+        </CustomBottomSheet>
+    );
+
     return (
         <SafeAreaWrapper
             useSafeArea
@@ -811,6 +952,7 @@ const FeedUploadScreen = () => {
             {!isPoll && !isTrivia && renderBottomToolbar()}
 
             {renderTagSheet()}
+            {renderMentionSheet()}
             {renderDurationSheet()}
         </SafeAreaWrapper>
     );

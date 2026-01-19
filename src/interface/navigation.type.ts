@@ -31,7 +31,7 @@ export type TMainStack = {
   TeamPediaPointTableScreen: { data: any[] };
   TeamPediaDetailScreen: { teamId?: string, playerId?: string | undefined, item?: any };
   ProfileDetailScreen: undefined;
-  ProfileEngagement: { category?: 'STREAKS' | 'GENERAL_FEED' | 'FAN_PEDIA' };
+  ProfileEngagement: { category?: 'STREAKS' | 'GENERAL_FEED' | 'FAN_PEDIA', userId?: string };
   SettingScreen: undefined;
   Personalization: undefined;
   NotificationsSettingScreen: undefined;

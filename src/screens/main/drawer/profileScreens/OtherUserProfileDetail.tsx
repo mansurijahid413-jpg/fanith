@@ -22,14 +22,16 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { useGetOtherUserProfileQuery, useFollowUserMutation, useUnfollowUserMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import OtherUserProfileHeader from '@/components/headers/OtherUserProfileHeader';
+import CustomTopTabs from '@/components/headers/CustomTopTabs';
+import ProfileFanithComponent from '@/components/layout/profileCopmponent/ProfileFanithComponent';
 import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
 import { IMAGES } from '@/assets';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 
-const tabsArray = ['FEED'];
-const STICKY_HEADER_THRESHOLD = 260;
+const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
+const STICKY_HEADER_THRESHOLD = 290;
 
 /* ---------------- Sticky Header ---------------- */
 const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowPress, followLoading }: any) => (
@@ -79,6 +81,32 @@ const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowP
 
 StickyHeader.displayName = 'StickyHeader';
 
+// Memoized Sticky Tabs Component
+const StickyTabs = memo(
+    ({ activeTab, setActiveTab, tabsArray, styles }: any) => (
+        <Animated.View style={styles.stickyTabs}>
+            <CustomTopTabs
+                tabs={tabsArray}
+                activeIndex={activeTab}
+                onTabChange={setActiveTab}
+            />
+        </Animated.View>
+    ),
+);
+
+StickyTabs.displayName = 'StickyTabs';
+
+// Memoized Tab Content Component
+const TabContent = memo(({ activeTab, themeColor, postsData, onCommentPress, userId }: any) => {
+    if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
+    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} />;
+    if (activeTab === 2)
+        return <Text style={{ color: themeColor.text, textAlign: 'center', marginTop: 20 }}>STATS</Text>;
+    return null;
+});
+
+TabContent.displayName = 'TabContent';
+
 /* ---------------- Main Screen ---------------- */
 const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailStackProps) => {
     const { userId } = route.params;
@@ -103,6 +131,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
 
     const scrollY = useRef(new Animated.Value(0)).current;
     const [showStickyHeader, setShowStickyHeader] = useState(false);
+    const [activeTab, setActiveTab] = useState(1);
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const commentSheetRef = useRef<BottomSheet>(null);
 
@@ -132,6 +161,10 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
             });
         }
     };
+
+    const handleTabChange = useCallback((index: number) => {
+        setActiveTab(index);
+    }, []);
 
     const handleScroll = Animated.event(
         [{ nativeEvent: { contentOffset: { y: scrollY } } }],
@@ -178,6 +211,16 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                 />
             )}
 
+            {/* Sticky Tabs */}
+            {showStickyHeader && (
+                <StickyTabs
+                    activeTab={activeTab}
+                    setActiveTab={handleTabChange}
+                    tabsArray={tabsArray}
+                    styles={styles}
+                />
+            )}
+
             <ScrollView
                 style={styles.container}
                 contentContainerStyle={[
@@ -196,7 +239,20 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     onStatsPress={handleStatsPress}
                 />
 
-                <ProfileFeedComponent postsData={userPostsData} onCommentPress={handleCommentPress} />
+                {!showStickyHeader && (
+                    <CustomTopTabs
+                        tabs={tabsArray}
+                        activeIndex={activeTab}
+                        onTabChange={handleTabChange}
+                    />
+                )}
+                <TabContent
+                    activeTab={activeTab}
+                    themeColor={themeColor}
+                    postsData={userPostsData}
+                    onCommentPress={handleCommentPress}
+                    userId={userId}
+                />
             </ScrollView>
             <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
         </SafeAreaWrapper>
@@ -281,5 +337,18 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
             fontSize: 14,
             fontFamily: fontFamily.mediumfont,
             color: themeColor.white,
+        },
+        stickyTabs: {
+            position: 'absolute',
+            top: safeAreaTop + 64, // Adjusted for OtherUserProfileDetail sticky header height
+            left: 0,
+            right: 0,
+            zIndex: 999,
+            backgroundColor: themeColor.primary,
+            elevation: 3,
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 1 },
+            shadowOpacity: 0.08,
+            shadowRadius: 2,
         },
     });

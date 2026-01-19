@@ -4,14 +4,31 @@ import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontSizes } from '@/utils/helper.utils';
-import { PointsCategoryItem } from '@/utils/content.utils';
 import Svg, { Path } from 'react-native-svg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
+interface ApiCategoryItem {
+  category: string;
+  lifetimePoints: number;
+  currentTier: number;
+  currentBadgeName: string;
+}
+
 interface PointsCategoryRowProps {
-  item: PointsCategoryItem;
+  item: ApiCategoryItem;
   onPress?: () => void;
 }
+
+/* 🔹 Category UI config */
+const CATEGORY_UI: Record<
+  string,
+  { title: string; color: string }
+> = {
+  GAME_ROOM: { title: 'Game Room', color: '#4CAF50' },
+  STREAKS: { title: 'Streaks', color: '#FF9800' },
+  GENERAL_FEED: { title: 'General Feed', color: '#2196F3' },
+  FAN_PEDIA: { title: 'Fan Pedia', color: '#9C27B0' },
+};
 
 const RightArrowIcon = ({ color }: { color: string }) => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
@@ -29,7 +46,13 @@ const PointsCategoryRow = ({ item, onPress }: PointsCategoryRowProps) => {
   const { themeColor } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
+
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  const ui = CATEGORY_UI[item.category] ?? {
+    title: item.category,
+    color: '#999',
+  };
 
   return (
     <TouchableOpacity
@@ -38,14 +61,20 @@ const PointsCategoryRow = ({ item, onPress }: PointsCategoryRowProps) => {
       activeOpacity={0.7}
     >
       <View style={styles.leftSection}>
-        <View style={[styles.colorDot, { backgroundColor: item.color }]} />
+        <View
+          style={[styles.colorDot, { backgroundColor: ui.color }]}
+        />
+
         <View style={styles.textSection}>
-          <Text style={styles.title}>{item.title}</Text>
-          <Text style={styles.description}>{item.description}</Text>
+          <Text style={styles.title}>{ui.title}</Text>
+          <Text style={styles.description}>
+            Tier {item.currentTier} • {item.currentBadgeName}
+          </Text>
         </View>
       </View>
+
       <View style={styles.rightSection}>
-        <Text style={styles.pointsText}>{item.points}</Text>
+        <Text style={styles.pointsText}>{item.lifetimePoints}</Text>
         <RightArrowIcon color={themeColor.text} />
       </View>
     </TouchableOpacity>
@@ -102,4 +131,3 @@ const createStyle = (themeColor: themeType) =>
       fontWeight: '600',
     },
   });
-
