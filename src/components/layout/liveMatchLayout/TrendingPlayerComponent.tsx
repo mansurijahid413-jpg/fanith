@@ -6,24 +6,28 @@ import { RootState } from '@/store';
 import { trendingPlayerData } from '@/utils/content.utils';
 import TrendingPlayerCard from './TrendingPlayerCard';
 
-const TrendingPlayerComponent = ({ playerLeaderboardData }: { playerLeaderboardData: any }) => {
+import TrendingPlayerSkeleton from '@/components/skelotens/TrendingPlayerSkeleton';
+
+const TrendingPlayerComponent = ({ playerLeaderboardData, isLoading }: { playerLeaderboardData: any, isLoading?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-
-  console.log("playerLeaderboardData", playerLeaderboardData);
 
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Trending Players</Text>
-      <FlatList
-        data={playerLeaderboardData?.slice(0, 10)}
-        renderItem={({ item }) => <TrendingPlayerCard item={item} />}
-        keyExtractor={item => item.id}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
-      />
+      {isLoading ? (
+        <TrendingPlayerSkeleton />
+      ) : (
+        <FlatList
+          data={playerLeaderboardData?.slice(0, 10)}
+          renderItem={({ item }) => <TrendingPlayerCard item={item} />}
+          keyExtractor={item => item.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+        />
+      )}
     </View>
   );
 };

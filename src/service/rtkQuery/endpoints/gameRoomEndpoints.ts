@@ -196,6 +196,14 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 };
             },
         }),
+        getGameRoomLeaderboard: builder.query<{ data: any[] }, { roomId: string }>(
+            {
+                query: ({ roomId }) => ({
+                    url: ENDPOINTS.user.GET_GAMEROOM_LEADERBOARD(roomId),
+                    method: 'GET',
+                }),
+            }
+        ),
     }),
 });
 
@@ -215,4 +223,5 @@ export const {
     useGetGameRoomStickersQuery,
     useGetEventTagsQuery,
     useLazyGetEventTagsQuery,
+    useGetGameRoomLeaderboardQuery,
 } = gameRoomEndpoints;

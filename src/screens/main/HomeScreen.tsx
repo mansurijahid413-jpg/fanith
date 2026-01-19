@@ -121,8 +121,14 @@ const HomeScreen = () => {
           isLoading={isLeaderboardLoading}
           onSeeAll={() => navigate('FanithScreen')}
         />
-        <FanTribeLeaderBoardComponent data={teamLeaderboardData?.data?.teams || []} />
-        <TrendingPlayerComponent playerLeaderboardData={playerLeaderboardData} />
+        <FanTribeLeaderBoardComponent
+          data={teamLeaderboardData?.data?.teams || []}
+          isLoading={isTeamLeaderboardLoading}
+        />
+        <TrendingPlayerComponent
+          playerLeaderboardData={playerLeaderboardData}
+          isLoading={isPlayerLeaderboardLoading}
+        />
       </ScrollView>
     </SafeAreaWrapper>
   )

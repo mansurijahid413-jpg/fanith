@@ -24,7 +24,6 @@ const FanithScreen = () => {
     period: activeTab === 0 ? LeaderboardPeriod.TODAY : LeaderboardPeriod.OVERALL,
   });
 
-  console.log('leaderboardData:-----', leaderboardData);
 
   return (
     <SafeAreaWrapper

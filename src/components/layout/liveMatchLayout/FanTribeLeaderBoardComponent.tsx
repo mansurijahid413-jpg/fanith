@@ -6,10 +6,11 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
-const FanTribeLeaderBoardComponent = ({ data }: { data: any }) => {
+import FanTribeLeaderBoardSkeleton from '@/components/skelotens/FanTribeLeaderBoardSkeleton';
+
+const FanTribeLeaderBoardComponent = ({ data, isLoading }: { data: any, isLoading?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  console.log("data---->", data);
 
 
   return (
@@ -18,14 +19,18 @@ const FanTribeLeaderBoardComponent = ({ data }: { data: any }) => {
         <Text style={styles.title}>Fan Tribe Leaderboard</Text>
       </View>
 
-      <FlatList
-        data={data?.slice(0, 10) || []}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
-        renderItem={({ item }) => <FanTribeLeaderBoardCard item={item} />}
-        keyExtractor={item => item.id}
-      />
+      {isLoading ? (
+        <FanTribeLeaderBoardSkeleton />
+      ) : (
+        <FlatList
+          data={data?.slice(0, 10) || []}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => <FanTribeLeaderBoardCard item={item} />}
+          keyExtractor={item => item.id}
+        />
+      )}
     </View>
   );
 };

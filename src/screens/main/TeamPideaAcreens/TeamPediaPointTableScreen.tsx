@@ -21,7 +21,6 @@ const TeamPediaPointTableScreen = ({ data }: TTeamPediaPointTableScreenStackProp
   const [searchQuery, setSearchQuery] = useState('');
   const [triggerSearch, { data: searchResults, isLoading: isSearching, error: searchError }] = useLazySearchTeamsQuery();
 
-  console.log("searchResults---->", searchResults);
 
 
   useEffect(() => {

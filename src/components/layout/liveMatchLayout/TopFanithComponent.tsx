@@ -11,7 +11,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import FanithUserCard from './FanithUserCard';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { ActivityIndicator } from 'react-native';
+import TopFanithSkeleton from '@/components/skelotens/TopFanithSkeleton';
 
 interface TopFanithComponentProps {
   data?: any[];
@@ -32,7 +32,7 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
         </TouchableOpacity>
       </View>
       {isLoading ? (
-        <ActivityIndicator size="small" color={themeColor.secondery} />
+        <TopFanithSkeleton />
       ) : (
         <FlatList
           data={data?.slice(0, 5)}

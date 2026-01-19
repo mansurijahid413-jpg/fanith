@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image } from 'react-native'
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native'
 import React, { useMemo } from 'react'
 import { themeType } from '@/interface/theme.type'
 import { useSelector } from 'react-redux'
@@ -6,6 +6,7 @@ import { RootState } from '@/store'
 import { OrangeCapIcon, PurpleCapIcon } from '@/assets/svg/ConstantImagesSvg'
 import { width } from '@/utils/helper.utils'
 import { fontFamily } from '@/utils/fontIcon.utils'
+import { navigate } from '@/utils/navigation.utils'
 
 interface TrendingPlayerCardProps {
     item: {
@@ -31,7 +32,7 @@ const TrendingPlayerCard = ({ item }: TrendingPlayerCardProps) => {
     const styles = useMemo(() => createStyle(themeColor), [themeColor])
 
     return (
-        <View style={styles.cardContainer}>
+        <TouchableOpacity style={styles.cardContainer} onPress={() => navigate('TeamPediaDetailScreen', { playerId: item.id })}>
             {/* Header */}
             <View style={styles.headerRow}>
                 <View style={styles.playerInfo}>
@@ -79,7 +80,7 @@ const TrendingPlayerCard = ({ item }: TrendingPlayerCardProps) => {
                     <Text style={styles.statLabel}>Pts</Text>
                 </View>
             </View>
-        </View>
+        </TouchableOpacity>
     )
 }
 

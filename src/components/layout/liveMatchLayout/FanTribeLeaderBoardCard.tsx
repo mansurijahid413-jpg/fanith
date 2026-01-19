@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View, Image } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { navigate } from '@/utils/navigation.utils';
 
 interface Team {
   id: string;
@@ -22,7 +23,7 @@ const FanTribeLeaderBoardCard = ({ item }: FanTribeLeaderBoardCardProps) => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
   return (
-    <View style={styles.cardContainer}>
+    <TouchableOpacity style={styles.cardContainer} onPress={() => navigate('TeamPediaDetailScreen', { teamId: item.externalTeamId })}>
       <View style={styles.headerContainer}>
         <Image
           source={{ uri: item.logoUrl }}
@@ -43,7 +44,7 @@ const FanTribeLeaderBoardCard = ({ item }: FanTribeLeaderBoardCardProps) => {
           </Text>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

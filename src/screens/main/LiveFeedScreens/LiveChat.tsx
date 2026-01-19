@@ -24,6 +24,7 @@ import {
   RoomInfo,
   useLazyGetOldGameRoomMessagesQuery,
   useGetGameRoomStickersQuery,
+  useGetGameRoomLeaderboardQuery,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { Message } from '@/service/socket/socketService';
 import { KeyboardAvoidingView, Platform } from 'react-native';
@@ -68,9 +69,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [getRoomInfo, { isLoading: isRoomInfoLoading }] = useLazyGetRoomInfoQuery();
   const [joinRoom] = useJoinRoomMutation();
   const [getMessages, { isLoading: isMessagesLoading }] = useLazyGetMessagesQuery();
-  const [getStickers] = useLazyGetStickersQuery();
+  // const [getStickers] = useLazyGetStickersQuery();
   const [isEndReached, setIsEndReached] = useState(false);
   const [getOldGameRoomMessages, { isLoading: isOldMessagesLoading }] = useLazyGetOldGameRoomMessagesQuery();
+  const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' });
+
+  console.log("leaderBoardApi ----------> ", leaderboardData);
+
 
   // Socket context
   const {
@@ -170,13 +175,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         }, 300);
 
         // Step 5: Get stickers from API (optional)
-        try {
-          const stickersResult = await getStickers(roomId).unwrap();
-          console.log('🎨 Stickers:', stickersResult);
-          // Store stickers in state if needed
-        } catch (err) {
-          console.log('No stickers available');
-        }
+        // try {
+        //   const stickersResult = await getStickers(roomId).unwrap();
+        //   console.log('🎨 Stickers:', stickersResult);
+        //   // Store stickers in state if needed
+        // } catch (err) {
+        //   console.log('No stickers available');
+        // }
 
         onErrorEvent(error => {
           console.log('🔴 Error:', error);
@@ -730,7 +735,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       <View style={{ flex: 1 }}>
         {activeTab === 0 && renderLiveFeed()}
         {activeTab === 1 && (
-          <FandomLeaderBoard data={[]} style={{ backgroundColor: themeColor.primary }} />
+          <FandomLeaderBoard data={leaderboardData?.data?.topUsers || []} style={{ backgroundColor: themeColor.primary }} />
         )}
       </View>
 
