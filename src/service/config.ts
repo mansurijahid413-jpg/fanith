@@ -87,6 +87,7 @@ export const ENDPOINTS = {
     RECOVER_LOST_STREAKS: '/streaks/recover',
     GET_POINTS_BREAKDOWN: (userId?: string) => `stats/fanith-points?userId=${userId}`,
     GET_TEAM_LEADERBOARD: 'stats/teams/leaderboard',
+    GET_PLAYER_LEADERBOARD: 'players/leaderboard',
   },
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',

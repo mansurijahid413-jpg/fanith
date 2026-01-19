@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, FlatList, StyleSheet } from 'react-native';
 import FanTribeLeaderBoardCard from './FanTribeLeaderBoardCard';
-import { fanTribeLeaderBoardData } from '@/utils/content.utils';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';

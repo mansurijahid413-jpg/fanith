@@ -9,27 +9,29 @@ import { SearchIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import UserRowItem from '../fanithComponent/UserRowItem';
+import { useGetPlayerLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 const PlayerPediaList = () => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { data: playerLeaderboardData } = useGetPlayerLeaderboardQuery();
 
   return (
     <View style={styles.main}>
       <View style={styles.headerContainer}>
-        {/* <Text style={styles.title}>Choose your Player</Text> */}
-        {/* <SearchIcon width={24} height={24} fill={themeColor.text} /> */}
+
       </View>
       <FlatList
-        data={playerPediaBoardData}
+        data={playerLeaderboardData || []}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
         renderItem={({ item }) => (
           <UserRowItem
+            isPlayer={true}
             item={item}
             onPress={() => {
-              navigate('TeamPediaDetailScreen', { teamId: item.id });
+              navigate('TeamPediaDetailScreen', { playerId: item.id });
             }}
           />
         )}

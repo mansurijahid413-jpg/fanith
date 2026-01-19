@@ -6,15 +6,18 @@ import { RootState } from '@/store';
 import { trendingPlayerData } from '@/utils/content.utils';
 import TrendingPlayerCard from './TrendingPlayerCard';
 
-const TrendingPlayerComponent = () => {
+const TrendingPlayerComponent = ({ playerLeaderboardData }: { playerLeaderboardData: any }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  console.log("playerLeaderboardData", playerLeaderboardData);
+
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Trending Players</Text>
       <FlatList
-        data={trendingPlayerData}
+        data={playerLeaderboardData?.slice(0, 10)}
         renderItem={({ item }) => <TrendingPlayerCard item={item} />}
         keyExtractor={item => item.id}
         horizontal

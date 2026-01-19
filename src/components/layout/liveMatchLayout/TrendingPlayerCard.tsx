@@ -1,45 +1,56 @@
 import { StyleSheet, Text, View, Image } from 'react-native'
 import React, { useMemo } from 'react'
 import { themeType } from '@/interface/theme.type'
-import { useSelector } from 'react-redux';
-import { RootState } from '@/store';
-import Svg, { Path } from 'react-native-svg';
-import { OrangeCapIcon, PurpleCapIcon } from '@/assets/svg/ConstantImagesSvg';
-import { width } from '@/utils/helper.utils';
-import { fontFamily } from '@/utils/fontIcon.utils';
-
-
+import { useSelector } from 'react-redux'
+import { RootState } from '@/store'
+import { OrangeCapIcon, PurpleCapIcon } from '@/assets/svg/ConstantImagesSvg'
+import { width } from '@/utils/helper.utils'
+import { fontFamily } from '@/utils/fontIcon.utils'
 
 interface TrendingPlayerCardProps {
     item: {
-        id: string;
-        image: any;
-        name: string;
-        teamName: string;
-        isCapHolder: boolean;
-        capColor?: string;
-        runs?: number;
-        wickets?: number;
-        strikeRate?: number;
-        average?: number;
-        fantasyPoints: number;
+        rank: number
+        id: string
+        fullName: string
+        handle: string
+        imageUrl: string
+        currentTeamName: string
+        currentLeagueName: string
+        role: string
+        totalPoints: number
+        lifetimePoints: number
+        followersCount: number
+        isFollowing: boolean
+        isCapHolder?: boolean
+        capColor?: string
     }
 }
 
 const TrendingPlayerCard = ({ item }: TrendingPlayerCardProps) => {
-    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const { themeColor } = useSelector((state: RootState) => state.ThemeManager)
+    const styles = useMemo(() => createStyle(themeColor), [themeColor])
 
     return (
         <View style={styles.cardContainer}>
+            {/* Header */}
             <View style={styles.headerRow}>
                 <View style={styles.playerInfo}>
-                    <Image source={item.image} style={styles.playerImage} />
-                    <View style={styles.nameContainer}>
-                        <Text style={styles.playerName}>{item.name}</Text>
-                        <Text style={styles.teamName} numberOfLines={1} ellipsizeMode='tail'>{item.teamName}</Text>
+                    <Image
+                        source={{ uri: item.imageUrl }}
+                        style={styles.playerImage}
+                    />
+                    <View>
+                        <Text style={styles.playerName}>{item.fullName}</Text>
+                        <Text
+                            style={styles.teamName}
+                            numberOfLines={1}
+                            ellipsizeMode="tail"
+                        >
+                            {item.currentTeamName}
+                        </Text>
                     </View>
                 </View>
+
                 {item.isCapHolder && item.capColor && (
                     <View style={styles.capContainer}>
                         {item.capColor.toLowerCase() === 'orange' ? (
@@ -51,28 +62,21 @@ const TrendingPlayerCard = ({ item }: TrendingPlayerCardProps) => {
                 )}
             </View>
 
+            {/* Stats */}
             <View style={styles.statsContainer}>
                 <View style={styles.statItem}>
-                    <Text style={styles.statValue}>
-                        {item.runs !== undefined ? item.runs : item.wickets}
-                    </Text>
-                    <Text style={styles.statLabel}>
-                        {item.runs !== undefined ? 'Runs' : 'Wickets'}
-                    </Text>
+                    <Text style={styles.statValue}>{item.rank}</Text>
+                    <Text style={styles.statLabel}>Rank</Text>
                 </View>
 
                 <View style={styles.statItem}>
-                    <Text style={styles.statValue}>
-                        {item.strikeRate !== undefined ? item.strikeRate : item.average}
-                    </Text>
-                    <Text style={styles.statLabel}>
-                        {item.strikeRate !== undefined ? 'Strike Rate' : 'Average'}
-                    </Text>
+                    <Text style={styles.statValue}>{item.followersCount}</Text>
+                    <Text style={styles.statLabel}>Followers</Text>
                 </View>
 
                 <View style={styles.statItem}>
-                    <Text style={styles.statValue}>{item.fantasyPoints}</Text>
-                    <Text style={styles.statLabel}>Fantasy Points</Text>
+                    <Text style={styles.statValue}>{item.lifetimePoints}</Text>
+                    <Text style={styles.statLabel}>Pts</Text>
                 </View>
             </View>
         </View>
@@ -87,16 +91,14 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primaryLight,
             borderRadius: 14,
             paddingHorizontal: 16,
-            paddingVertical: 4,
+            paddingVertical: 6,
             marginRight: 5,
-            overflow: 'hidden',
             width: width - 60,
         },
         headerRow: {
             flexDirection: 'row',
             justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            marginBottom: 6,
+            marginBottom: 8,
         },
         playerInfo: {
             flexDirection: 'row',
@@ -110,19 +112,16 @@ const createStyle = (themeColor: themeType) =>
             marginRight: 12,
             backgroundColor: themeColor.gray,
         },
-        nameContainer: {
-
-        },
         playerName: {
             fontSize: 16,
             color: themeColor.text,
             fontFamily: fontFamily.semifont,
-            marginBottom: 4,
         },
         teamName: {
             fontSize: 14,
             color: themeColor.lightBlack,
             fontFamily: fontFamily.mediumfont,
+            marginTop: 2,
         },
         capContainer: {
             marginLeft: 8,
@@ -130,10 +129,11 @@ const createStyle = (themeColor: themeType) =>
         statsContainer: {
             flexDirection: 'row',
             justifyContent: 'space-between',
-            alignItems: 'center',
+            marginTop: 6,
         },
         statItem: {
             alignItems: 'center',
+            flex: 1,
         },
         statValue: {
             fontSize: 17,
@@ -141,9 +141,9 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.semifont,
         },
         statLabel: {
-            fontSize: 14,
+            fontSize: 13,
             color: themeColor.lightBlack,
             fontFamily: fontFamily.mediumfont,
-
+            marginTop: 2,
         },
     })

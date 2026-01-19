@@ -192,6 +192,12 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getPlayerLeaderboard: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.GET_PLAYER_LEADERBOARD,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -224,4 +230,5 @@ export const {
     useRecoverLostStreaksMutation,
     useGetPointsBreakdownQuery,
     useGetTeamLeaderboardQuery,
+    useGetPlayerLeaderboardQuery,
 } = userEndpoints;

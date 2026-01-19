@@ -16,7 +16,7 @@ import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
 import { LeaderboardPeriod } from '@/service/config';
-import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetPlayerLeaderboardQuery, useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -47,8 +47,17 @@ const HomeScreen = () => {
   const {
     data: teamLeaderboardData,
     isLoading: isTeamLeaderboardLoading,
-    isFetching: isTeamLeaderboardFetching
+    isFetching: isTeamLeaderboardFetching,
+    refetch: refetchTeamLeaderboard
   } = useGetTeamLeaderboardQuery();
+
+  const {
+    data: playerLeaderboardData,
+    isLoading: isPlayerLeaderboardLoading,
+    isFetching: isPlayerLeaderboardFetching,
+    refetch: refetchPlayerLeaderboard
+  } = useGetPlayerLeaderboardQuery();
+
 
 
   const {
@@ -67,7 +76,9 @@ const HomeScreen = () => {
     refetchUserPosts();
     refetchUser();
     refetchLeaderboard();
-  }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser, refetchLeaderboard]);
+    refetchTeamLeaderboard();
+    refetchPlayerLeaderboard();
+  }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser, refetchLeaderboard, refetchTeamLeaderboard, refetchPlayerLeaderboard]);
 
   const isRefreshing = isLiveFetching || upcomingFetching;
 
@@ -111,7 +122,7 @@ const HomeScreen = () => {
           onSeeAll={() => navigate('FanithScreen')}
         />
         <FanTribeLeaderBoardComponent data={teamLeaderboardData?.data?.teams || []} />
-        <TrendingPlayerComponent />
+        <TrendingPlayerComponent playerLeaderboardData={playerLeaderboardData} />
       </ScrollView>
     </SafeAreaWrapper>
   )

@@ -15,13 +15,13 @@ interface UserRowItemProps {
     profileImage?: string;
   };
   isCurrentUser?: boolean;
+  isPlayer?: boolean;
 }
 
-const UserRowItem = ({ item, isCurrentUser }: UserRowItemProps) => {
+const UserRowItem = ({ item, isCurrentUser, isPlayer }: UserRowItemProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
 
-  console.log('item----->', item);
 
   const styles = useMemo(
     () => createStyle(themeColor, isCurrentUser),
@@ -31,7 +31,11 @@ const UserRowItem = ({ item, isCurrentUser }: UserRowItemProps) => {
   const handleProfilePress = useCallback(() => {
     if (user?.id === item.userId) {
       navigate('ProfileDetailScreen');
-    } else {
+    }
+    else if (isPlayer) {
+      navigate('TeamPediaDetailScreen', { playerId: item.id });
+    }
+    else {
       navigate('OtherUserProfileDetail', { userId: item.userId });
     }
   }, [user?.id, item.userId]);
@@ -42,10 +46,15 @@ const UserRowItem = ({ item, isCurrentUser }: UserRowItemProps) => {
         <Text style={styles.rankText}>
           {isCurrentUser ? `#${item.rank}` : item.rank}
         </Text>
-        <Image source={{ uri: item.profileImage }} style={styles.avatar} />
-        <Text style={styles.nameText}>{item.username}</Text>
+        <Image source={{ uri: item.profileImage || item?.imageUrl }} style={styles.avatar} />
+        <View>
+          <Text style={styles.nameText}>{item.username || item?.fullName}</Text>
+          {item?.currentTeamName && (
+            <Text style={styles.teamNameText}>{item.currentTeamName}</Text>
+          )}
+        </View>
       </View>
-      <Text style={styles.pointsText}>{item.points} pts</Text>
+      <Text style={styles.pointsText}>{item.points || item?.lifetimePoints} pts</Text>
     </TouchableOpacity>
   );
 };
@@ -76,9 +85,9 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       textAlign: 'left',
     },
     avatar: {
-      width: 32,
-      height: 32,
-      borderRadius: 16,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       marginRight: 12,
     },
     nameText: {
@@ -90,5 +99,10 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       color: themeColor.text,
       fontSize: fontSizes.FONT14,
       fontWeight: '600',
+    },
+    teamNameText: {
+      color: themeColor.text,
+      fontSize: fontSizes.FONT12,
+      fontWeight: '400',
     },
   });
