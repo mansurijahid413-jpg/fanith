@@ -1318,7 +1318,7 @@ export const FEED_CATEGORIES = [
   // { id: '2', label: 'Stats' },
   { id: '3', label: 'Memes' },
   { id: '4', label: 'Polls' },
-  { id: '5', label: 'Match Moments' },
+  // { id: '5', label: 'Match Moments' },
 ];
 
 export interface UploadOption {

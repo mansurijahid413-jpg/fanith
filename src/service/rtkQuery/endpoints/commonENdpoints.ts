@@ -100,6 +100,16 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 body,
             }),
         }),
+        searchTagging: builder.query<any, { query: string }>({
+            query: ({ query }) => ({
+                url: ENDPOINTS.common.SEARCH_TAGGING,
+                method: 'GET',
+                params: {
+                    query,
+                    limit: 10,
+                },
+            }),
+        }),
     }),
 });
 
@@ -117,4 +127,6 @@ export const {
     useUnfollowTeamMutation,
     useFollowEntityMutation,
     useUnfollowEntityMutation,
+    useSearchTaggingQuery,
+    useLazySearchTaggingQuery,
 } = commonEndpoints;

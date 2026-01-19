@@ -97,6 +97,7 @@ export const ENDPOINTS = {
     SEARCH_TEAMS: 'teams/search',
     FOLLOW_ENTITY: 'follow/entity',
     UNFOLLOW_ENTITY: 'follow/entity',
+    SEARCH_TAGGING: 'posts/tagging/search',
   },
   points: {
     GET_POINT_LEADERBOARD: 'points/leaderboard',
