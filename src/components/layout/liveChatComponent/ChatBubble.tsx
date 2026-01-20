@@ -293,7 +293,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         ) : (
           <FastImage
             source={{ uri: mediaUrl }}
-            style={styles.whatsappMedia}
+            style={[styles.whatsappMedia, { alignSelf: 'center' }]}
             resizeMode="cover"
           />
         )}
@@ -371,7 +371,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
               {renderTrivia()}
             </View>
           ) : isSticker ? (
-            <View style={[styles.bubbleCol, { maxWidth: '100%', }]}>
+            <View style={styles.bubbleCol}>
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={handlePress}
@@ -452,7 +452,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
               )}
             </View>
           ) : isMediaPost ? (
-            <View style={[styles.bubbleCol, { maxWidth: '100%' }]}>
+            <View style={styles.bubbleCol}>
               <TouchableOpacity
                 activeOpacity={0.8}
                 onPress={handlePress}
@@ -831,7 +831,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     whatsappMediaContainer: {
       borderRadius: 12,
       overflow: 'hidden',
-      backgroundColor: 'rgba(0,0,0,0.1)',
+      // backgroundColor: 'rgba(0,0,0,0.1)',
     },
     whatsappMedia: {
       width: width * 0.5,

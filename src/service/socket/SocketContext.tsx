@@ -11,7 +11,7 @@ interface SocketContextType {
     disconnectSocket: () => void;
     joinRoom: (roomId: string, supportedTeamId?: string) => void;
     leaveRoom: (roomId: string) => void;
-    sendMessage: (roomId: string, content: string, replyToId?: string) => void;
+    sendMessage: (roomId: string, content: string, tempId: string, replyToId?: string, callback?: (response: any) => void) => void;
     votePoll: (messageId: string, optionNumber: 1 | 2 | 3 | 4) => void;
     createPoll: (payload: {
         roomId: string;
@@ -33,7 +33,7 @@ interface SocketContextType {
         replyToId?: string;
     }) => void;
     voteTrivia: (messageId: string, optionNumber: 1 | 2 | 3 | 4) => void;
-    sendSticker: (payload: { stickerId: string; roomId: string; replyToId?: string }) => void;
+    sendSticker: (payload: { stickerId: string; roomId: string; replyToId?: string }, callback?: (response: any) => void) => void;
     createMediaPost: (payload: {
         roomId: string;
         postType: 'REGULAR' | 'MEME';
@@ -144,9 +144,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     /**
      * Send message
      */
-    const sendMessage = useCallback((roomId: string, content: string, replyToId?: string) => {
+    const sendMessage = useCallback((roomId: string, content: string, tempId: string, replyToId?: string, callback?: (response: any) => void) => {
         if (!content.trim()) return;
-        socketService.sendMessage(roomId, content, replyToId);
+        socketService.sendMessage(roomId, content, tempId, replyToId, callback);
     }, []);
 
     /**
@@ -194,9 +194,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         socketService.voteTrivia(messageId, optionNumber);
     }, []);
 
-    const sendSticker = useCallback((payload: { stickerId: string; roomId: string; replyToId?: string }) => {
+    const sendSticker = useCallback((payload: { stickerId: string; roomId: string; replyToId?: string }, callback?: (response: any) => void) => {
         console.log("🔹 Payload:--------->", payload);
-        socketService.sendSticker(payload);
+        socketService.sendSticker(payload, callback);
     }, []);
 
     const createMediaPost = useCallback((payload: {

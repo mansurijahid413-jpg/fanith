@@ -203,11 +203,11 @@ const setupCoreListeners = () => {
 
 /* ===================== EMITTERS ===================== */
 
-export const sendMessage = (roomId: string, content: string, replyToId?: string) => {
+export const sendMessage = (roomId: string, content: string, tempId: string, replyToId?: string, callback?: (response: any) => void) => {
     if (!socket?.connected) return;
-    console.log("sendMessage", roomId, content, replyToId);
+    console.log("sendMessage", roomId, content, tempId, replyToId);
 
-    socket.emit('message:send', { roomId, content, replyToId });
+    socket.emit('message:send', { roomId, content, tempId, replyToId }, callback);
 };
 
 export const joinRoom = (roomId: string, supportedTeamId?: string) => {
@@ -279,10 +279,10 @@ export const createMediaPost = (payload: {
     socket.emit('media_post:create', payload);
 };
 
-export const sendSticker = (payload: { stickerId: string; roomId: string; replyToId?: string }) => {
+export const sendSticker = (payload: { stickerId: string; roomId: string; replyToId?: string }, callback?: (response: any) => void) => {
     if (!socket?.connected) return;
     console.log("sendSticker", payload);
-    socket.emit('sticker:send', payload);
+    socket.emit('sticker:send', payload, callback);
 };
 
 export const reactToMessage = (payload: { messageId: string; emoji: string; roomId: string }) => {

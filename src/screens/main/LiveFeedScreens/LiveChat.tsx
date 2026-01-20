@@ -357,10 +357,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }
 
     const replyToId = replyingTo?.id;
+    const tempId = `temp-${Date.now()}-${Math.random()}`;
 
     // Create optimistic message
     const optimisticMessage: Message = {
-      id: `temp-${Date.now()}-${Math.random()}`,
+      id: tempId,
       userId: user?.id || '',
       userName: user?.username || user?.name || 'You',
       userAvatar: user?.profilePhoto,
@@ -382,7 +383,38 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }, 100);
 
     // Send message via socket
-    socketSendMessage(roomInfo.id.toString(), content, replyToId);
+    socketSendMessage(roomInfo.id.toString(), content, tempId, replyToId, (response) => {
+      console.log('✉️ Message sent callback:', response);
+      if (response) {
+        setMessages((prev) => {
+          const idx = prev.findIndex((m) => m.id === tempId);
+          if (idx !== -1) {
+            const newMessages = [...prev];
+            // Transform response to match our message structure
+            const transformedResponse: Message = {
+              ...response,
+              userName: response.userName || response.user?.username || response.user?.name || 'User',
+              userAvatar: response.userAvatar || response.user?.profilePhoto,
+              timestamp: response.timestamp || response.createdAt || new Date().toISOString(),
+              type: response.messageType || response.type || 'text',
+              stickerUrl: response.sticker?.imageUrl || response.stickerUrl,
+            };
+
+            // Enrich with reply context if missing
+            if (transformedResponse.replyToId && !transformedResponse.replyTo) {
+              const repliedMsg = prev.find((m) => m.id === transformedResponse.replyToId);
+              if (repliedMsg) {
+                transformedResponse.replyTo = repliedMsg;
+              }
+            }
+
+            newMessages[idx] = transformedResponse;
+            return newMessages;
+          }
+          return prev;
+        });
+      }
+    });
 
     // Clear reply state
     setReplyingTo(null);
@@ -431,10 +463,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     const replyToId = replyingTo?.id;
     const selectedSticker = roomStickers?.data?.find(s => s.id === stickerId);
+    const tempId = `temp-sticker-${Date.now()}-${Math.random()}`;
 
     // Create optimistic message for sticker
     const optimisticMessage: Message = {
-      id: `temp-sticker-${Date.now()}-${Math.random()}`,
+      id: tempId,
       userId: user?.id || '',
       userName: user?.username || user?.name || 'You',
       userAvatar: user?.profilePhoto,
@@ -462,6 +495,37 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       stickerId: stickerId,
       roomId: roomInfo.id.toString(),
       replyToId: replyToId
+    }, (response) => {
+      console.log('✉️ Sticker sent callback:', response);
+      if (response) {
+        setMessages((prev) => {
+          const idx = prev.findIndex((m) => m.id === tempId);
+          if (idx !== -1) {
+            const newMessages = [...prev];
+            // Transform response to match our message structure
+            const transformedResponse: Message = {
+              ...response,
+              userName: response.userName || response.user?.username || response.user?.name || 'User',
+              userAvatar: response.userAvatar || response.user?.profilePhoto,
+              timestamp: response.timestamp || response.createdAt || new Date().toISOString(),
+              type: response.messageType || response.type || 'text',
+              stickerUrl: response.sticker?.imageUrl || response.stickerUrl,
+            };
+
+            // Enrich with reply context if missing
+            if (transformedResponse.replyToId && !transformedResponse.replyTo) {
+              const repliedMsg = prev.find((m) => m.id === transformedResponse.replyToId);
+              if (repliedMsg) {
+                transformedResponse.replyTo = repliedMsg;
+              }
+            }
+
+            newMessages[idx] = transformedResponse;
+            return newMessages;
+          }
+          return prev;
+        });
+      }
     });
 
     // Clear reply state
