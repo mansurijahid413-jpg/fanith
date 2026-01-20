@@ -51,7 +51,7 @@ const StatsIcon = (props: SvgProps) => (
     </Svg>
 );
 
-const PollIcon = (props: SvgProps) => (
+export const PollIcon = (props: SvgProps) => (
     <Svg
         width={16}
         height={16}
@@ -68,7 +68,7 @@ const PollIcon = (props: SvgProps) => (
     </Svg>
 );
 
-const MemeIcon = (props: SvgProps) => (
+export const MemeIcon = (props: SvgProps) => (
     <Svg
         width={18}
         height={17}

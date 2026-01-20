@@ -38,6 +38,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
         }),
         getFeed: builder.query<any, {
             postType?: 'REGULAR' | 'MEME' | 'POLL' | string;
+            feedType?: 'TRENDING' | string;
             beforeId?: string;
         }>({
             query: (params) => ({

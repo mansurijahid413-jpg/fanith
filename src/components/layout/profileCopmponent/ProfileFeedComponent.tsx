@@ -5,11 +5,11 @@ import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { useSelector } from 'react-redux';
 import {
-  profileFeedIcons,
+  PROFILE_FEED_CATEGORIES,
   profileFeedPosts,
   ProfilePost,
 } from '@/utils/content.utils';
-import CustomTopTabs from '@/components/headers/CustomTopTabs';
+import { ScrollView, TouchableOpacity } from 'react-native';
 import PostCard from './PostCard';
 import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
@@ -23,15 +23,18 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, isLoading }: { postsD
 
   // Filter posts based on active tab
   const filteredPosts = useMemo(() => {
+    if (!posts) return [];
     switch (activeTab) {
       case 0: // All Feed
         return posts;
       case 1: // Photo Feed
-        return posts.filter(post => (post.type === 'photo' || post.mediaType === 'IMAGE'));
+        return posts.filter(post => (post.mediaType === 'IMAGE' || post.type === 'photo' || ((post.postType === 'REGULAR' || post.postType === 'MEME') && post.mediaType === 'IMAGE')));
       case 2: // Text Feed
-        return posts.filter(post => (post.type === 'text' || (!post.mediaUrl && !post.mediaType)));
+        return posts.filter(post => (post.postType === 'REGULAR' && !post.mediaType && !post.mediaUrl) || post.type === 'text');
       case 3: // Video Feed
-        return posts.filter(post => (post.type === 'video' || post.mediaType === 'VIDEO'));
+        return posts.filter(post => (post.mediaType === 'VIDEO' || post.type === 'video' || ((post.postType === 'REGULAR' || post.postType === 'MEME') && post.mediaType === 'VIDEO')));
+      case 4: // Poll Feed
+        return posts.filter(post => post.postType === 'POLL' || post.type === 'poll');
       default:
         return posts;
     }
@@ -58,11 +61,33 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, isLoading }: { postsD
 
   return (
     <View style={styles.container}>
-      <CustomTopTabs
-        tabs={profileFeedIcons}
-        activeIndex={activeTab}
-        onTabChange={setActiveTab}
-      />
+      <View style={styles.headerRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoriesContainer}
+        >
+          {PROFILE_FEED_CATEGORIES.map(category => (
+            <TouchableOpacity
+              key={category.id}
+              style={[
+                styles.categoryTab,
+                activeTab === parseInt(category.id) && styles.categoryTabActive,
+              ]}
+              onPress={() => setActiveTab(parseInt(category.id))}
+            >
+              <Text
+                style={[
+                  styles.categoryText,
+                  activeTab === parseInt(category.id) && styles.categoryTextActive,
+                ]}
+              >
+                {category.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
       {isLoading ? (
         <View style={styles.emptyContainer}>
           <ActivityIndicator color={themeColor.secondery} size="large" />
@@ -106,5 +131,36 @@ const createStyle = (themeType: themeType) =>
       fontSize: fontSizes.FONT16,
       fontFamily: fontFamily.normalfont,
       color: themeType.text,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      backgroundColor: themeType.primary,
+    },
+    categoriesContainer: {
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      flexDirection: 'row',
+      width: '100%'
+    },
+    categoryTab: {
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      borderRadius: 20,
+      backgroundColor: themeType.primaryLight,
+    },
+    categoryTabActive: {
+      backgroundColor: themeType.secondery,
+    },
+    categoryText: {
+      color: themeType.lightBlack,
+      fontSize: 14,
+      fontWeight: '500',
+    },
+    categoryTextActive: {
+      color: themeType.white,
+      fontWeight: '600',
     },
   });

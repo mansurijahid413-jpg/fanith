@@ -7,8 +7,11 @@ import { ProfilePost } from '@/utils/content.utils';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import Video from 'react-native-video';
 import moment from 'moment';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useFeedActions } from '@/hooks/useFeedActions';
+import { useVotePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useToastMessage } from '@/hooks/useToastMessage';
+import PollOption from '../liveChatComponent/PollOption';
 
 interface PostCardProps {
   post: ProfilePost;
@@ -28,7 +31,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
     return num.toString();
   };
 
-  const author = post.author || {};
+  const author: any = post.author || {};
   const caption = post.caption || '';
   const createdAt = post.createdAt || '';
   const mediaUrl = post.mediaUrl || '';
@@ -46,6 +49,19 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
     setLocalLikeCount(Number(likes));
     setLocalIsLiked(!!post.isLikedByUser);
   }, [likes, post.isLikedByUser]);
+
+  const [votePoll] = useVotePollMutation();
+  const { showError, showSuccess } = useToastMessage();
+
+  const handleVotePoll = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
+    try {
+      await votePoll({ postId: post.id, optionNumber }).unwrap();
+      showSuccess('Vote recorded successfully');
+    } catch (error: any) {
+      console.error('Error voting in poll:', error);
+      showError(error?.data?.message || 'Failed to record vote');
+    }
+  }, [post.id, votePoll, showSuccess, showError]);
 
   const handleLike = () => {
     const newIsLiked = !localIsLiked;
@@ -99,6 +115,48 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
           controls={true}
           paused={true}
         />
+      )}
+
+      {/* Poll Content */}
+      {post.postType === 'POLL' && post.poll && (
+        <View style={styles.pollContainer}>
+          <View style={styles.pollOptionsContainer}>
+            {[
+              { label: post.poll.option1, votes: post.poll.option1Votes, number: 1 },
+              { label: post.poll.option2, votes: post.poll.option2Votes, number: 2 },
+              { label: post.poll.option3, votes: post.poll.option3Votes, number: 3 },
+              { label: post.poll.option4, votes: post.poll.option4Votes, number: 4 },
+            ]
+              .filter(opt => opt.label !== null && opt.label !== '')
+              .map((opt) => {
+                const totalVotes = post.poll?.totalVotes || 0;
+                const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
+                const isExpired = (post.poll?.expiresAt && new Date(post.poll.expiresAt).getTime() <= new Date().getTime()) || post.poll?.isClosed;
+                const revealed: boolean = !!(post.poll?.hasVoted || isExpired);
+
+                return (
+                  <PollOption
+                    key={opt.number}
+                    label={opt.label!}
+                    percent={percentage}
+                    votes={opt.votes}
+                    revealed={revealed}
+                    onPress={() => {
+                      if (!post.poll?.hasVoted && !isExpired) {
+                        handleVotePoll(opt.number as 1 | 2 | 3 | 4);
+                      }
+                    }}
+                  />
+                );
+              })}
+          </View>
+          <View style={styles.pollFooter}>
+            <Text style={styles.pollMeta}>
+              {post.poll.totalVotes || 0} {post.poll.totalVotes === 1 ? 'vote' : 'votes'}
+              {post.poll.isClosed || (post.poll.expiresAt && new Date(post.poll.expiresAt).getTime() <= new Date().getTime()) ? ' • Poll Closed' : ''}
+            </Text>
+          </View>
+        </View>
       )}
 
       {/* Stats/Engagement Row */}
@@ -274,5 +332,18 @@ const createStyle = (themeColor: themeType) =>
       height: 170,
       borderRadius: 12,
       marginBottom: 12,
+    },
+    pollContainer: {
+      marginBottom: 12,
+    },
+    pollOptionsContainer: {
+      width: '100%',
+    },
+    pollFooter: {
+      marginTop: 8,
+    },
+    pollMeta: {
+      color: themeColor.lightBlack,
+      fontSize: 11,
     },
   });

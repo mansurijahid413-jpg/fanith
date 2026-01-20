@@ -31,6 +31,7 @@ const FeedScreen = () => {
     );
     const [availableHeight, setAvailableHeight] = useState(0);
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
+    const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const commentSheetRef = React.useRef<BottomSheet>(null);
@@ -42,6 +43,7 @@ const FeedScreen = () => {
     const [beforeId, setBeforeId] = useState<string | undefined>(undefined);
     const { data: feedDataApi, isLoading, isFetching, refetch } = useGetFeedQuery({
         postType: selectedPostType,
+        feedType: selectedFeedType,
         beforeId
     });
 
@@ -70,10 +72,14 @@ const FeedScreen = () => {
         setBeforeId(undefined);
         if (category.label === 'All') {
             setSelectedPostType(undefined);
+            setSelectedFeedType(undefined);
+
         } else if (category.label === 'Memes') {
             setSelectedPostType('MEME');
         } else if (category.label === 'Polls') {
             setSelectedPostType('POLL');
+        } else if (category.label === 'Trending') {
+            setSelectedFeedType('TRENDING');
         } else {
             // Handle other categories if necessary
             setSelectedPostType(undefined);
@@ -143,6 +149,8 @@ const FeedScreen = () => {
             };
         }, [isCommentSheetOpen])
     );
+
+    console.log("mergedFeedData----->", mergedFeedData);
 
     return (
         <SafeAreaWrapper

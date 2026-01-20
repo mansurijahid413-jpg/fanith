@@ -1114,6 +1114,7 @@ export const profileFeedIcons = [
   { Icon: PROFILE_FEED.PhotoFeed },
   { Icon: PROFILE_FEED.TextFeed },
   { Icon: PROFILE_FEED.VideoFeed },
+  { Icon: PROFILE_FEED.PollFeed },
 ];
 
 // Profile Feed Posts Data
@@ -1147,6 +1148,22 @@ export interface ProfilePost {
   caption?: string;
   mediaUrl?: string | null;
   mediaType?: 'VIDEO' | 'IMAGE' | null;
+  poll?: {
+    question: string;
+    option1: string;
+    option2: string;
+    option3: string | null;
+    option4: string | null;
+    option1Votes: number;
+    option2Votes: number;
+    option3Votes: number;
+    option4Votes: number;
+    totalVotes: number;
+    expiresAt: string;
+    isClosed: boolean;
+    hasVoted: boolean;
+    userVote: number | null;
+  };
   likeCount?: number;
   commentCount?: number;
   shareCount?: number;
@@ -1319,6 +1336,14 @@ export const FEED_CATEGORIES = [
   { id: '3', label: 'Memes' },
   { id: '4', label: 'Polls' },
   // { id: '5', label: 'Match Moments' },
+];
+
+export const PROFILE_FEED_CATEGORIES = [
+  { id: '0', label: 'All' },
+  { id: '1', label: 'Photos' },
+  { id: '2', label: 'Text' },
+  { id: '3', label: 'Videos' },
+  { id: '4', label: 'Polls' },
 ];
 
 export interface UploadOption {

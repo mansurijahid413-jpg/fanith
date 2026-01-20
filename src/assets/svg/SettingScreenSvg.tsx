@@ -1,5 +1,6 @@
 import * as React from 'react';
 import Svg, { SvgProps, Path } from 'react-native-svg';
+import { MemeIcon, PollIcon } from './FeedSvg';
 export const RafferarlIcon = (props: SvgProps) => (
   <Svg width={27} height={27} viewBox="0 0 27 27" fill="none" {...props}>
     <Path
@@ -269,6 +270,8 @@ export const PROFILE_FEED = {
   PhotoFeed: ProfileGalleryFeed,
   TextFeed: PostFeed,
   VideoFeed: VideoFeed,
+  MemeFeed: MemeIcon,
+  PollFeed: PollIcon,
 };
 
 export const POST_ICONS = {
