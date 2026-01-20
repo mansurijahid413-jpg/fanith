@@ -21,6 +21,9 @@ const ProgressBarComponent = ({ data, dynamicData }: ProgressBarComponentProps) 
   const progressPercentage = dynamicData ? dynamicData.progressPercentage : (data.currentPoints / data.nextLevelPoints) * 100;
   const levelText = dynamicData ? dynamicData.currentBadgeName : data.level;
 
+
+
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Progression bar</Text>
@@ -29,11 +32,11 @@ const ProgressBarComponent = ({ data, dynamicData }: ProgressBarComponentProps) 
         {/* User Info */}
         <View style={styles.userInfo}>
           <Image
-            source={user?.profilePhoto ? { uri: user.profilePhoto } : data.userImage}
+            source={dynamicData?.profileImage ? { uri: dynamicData.profileImage } : user?.profileImage}
             style={styles.userImage}
           />
           <View style={styles.userDetails}>
-            <Text style={styles.userName}>{user?.fullName || user?.username || data.userName}</Text>
+            <Text style={styles.userName}>{dynamicData?.username || user?.username}</Text>
             <Text style={styles.userLevel}>{levelText}</Text>
           </View>
         </View>

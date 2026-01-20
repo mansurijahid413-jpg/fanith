@@ -1,4 +1,3 @@
-import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
 // export const BASE_URL = 'https://api.fanith.com/api/v1/';
 export const BASE_URL = 'http://192.168.0.135:3000/api/v1/';
@@ -90,6 +89,9 @@ export const ENDPOINTS = {
     GET_TEAM_LEADERBOARD: 'stats/teams/leaderboard',
     GET_PLAYER_LEADERBOARD: 'players/leaderboard',
     GET_GAMEROOM_LEADERBOARD: (roomId: string) => `rooms/${roomId}/leaderboard`,
+    OTHER_USER_STREAK_INFO: (userId: string) => `streaks/user/${userId}`,
+    CATOGERY_POINT_BREAKDOWN: (category: string, userId: string) =>
+      `stats/points-breakdown/${category}?userId=${userId}`,
   },
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',

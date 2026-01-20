@@ -30,7 +30,7 @@ import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 
-const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
+const tabsArray = ['FANITH', 'FEED', 'MENTIONS'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 /* ---------------- Sticky Header ---------------- */
@@ -97,11 +97,11 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, onCommentPress, userId }: any) => {
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
     if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} />;
+    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} isLoading={isPostsLoading} />;
     if (activeTab === 2)
-        return <Text style={{ color: themeColor.text, textAlign: 'center', marginTop: 20 }}>STATS</Text>;
+        return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} isLoading={isMentionedPostsLoading} />;
     return null;
 });
 
@@ -111,13 +111,15 @@ TabContent.displayName = 'TabContent';
 const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailStackProps) => {
     const { userId } = route.params;
     const { data: userResponse } = useGetOtherUserProfileQuery(userId);
-    const { data: postsResponse } = useGetUserPostsQuery({ authorId: userId });
+    const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: userId });
+    const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: userId, hasMentions: true });
 
     const [followUser, { isLoading: isFollowingLoading }] = useFollowUserMutation();
     const [unfollowUser, { isLoading: isUnfollowingLoading }] = useUnfollowUserMutation();
 
     const userData = userResponse?.data;
     const userPostsData = postsResponse?.data;
+    const userMentionedPostsData = mentionedPostsResponse?.data;
 
     console.log("userPostsData", userPostsData);
 
@@ -250,8 +252,11 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     activeTab={activeTab}
                     themeColor={themeColor}
                     postsData={userPostsData}
+                    mentionedPostsData={userMentionedPostsData}
                     onCommentPress={handleCommentPress}
                     userId={userId}
+                    isPostsLoading={isPostsLoading}
+                    isMentionedPostsLoading={isMentionedPostsLoading}
                 />
             </ScrollView>
             <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

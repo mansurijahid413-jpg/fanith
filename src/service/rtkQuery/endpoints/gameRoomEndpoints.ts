@@ -204,6 +204,22 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 }),
             }
         ),
+        getOtherUserStreakInfo: builder.query<{ data: any[] }, { userId: string }>(
+            {
+                query: ({ userId }) => ({
+                    url: ENDPOINTS.user.OTHER_USER_STREAK_INFO(userId),
+                    method: 'GET',
+                }),
+            }
+        ),
+        getCategoryPointBreakdown: builder.query<{ data: any[] }, { userId: string, category: string }>(
+            {
+                query: ({ userId, category }) => ({
+                    url: ENDPOINTS.user.CATOGERY_POINT_BREAKDOWN(category, userId),
+                    method: 'GET',
+                }),
+            }
+        ),
     }),
 });
 
@@ -224,4 +240,6 @@ export const {
     useGetEventTagsQuery,
     useLazyGetEventTagsQuery,
     useGetGameRoomLeaderboardQuery,
+    useGetOtherUserStreakInfoQuery,
+    useGetCategoryPointBreakdownQuery,
 } = gameRoomEndpoints;

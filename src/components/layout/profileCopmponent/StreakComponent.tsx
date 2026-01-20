@@ -12,9 +12,10 @@ interface StreakComponentProps {
     streakData: any;
     onAction?: () => void;
     isLoading?: boolean;
+    hideAction?: boolean;
 }
 
-const StreakComponent = ({ streakData, onAction, isLoading }: StreakComponentProps) => {
+const StreakComponent = ({ streakData, onAction, isLoading, hideAction }: StreakComponentProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -25,10 +26,6 @@ const StreakComponent = ({ streakData, onAction, isLoading }: StreakComponentPro
     const currentStreak = streakInfo.currentStreakCount || 0;
     const hasCheckedInToday = streakInfo.hasCheckedInToday;
     const canRecover = streakInfo.recoveryStatus?.canRecover;
-
-    console.log(
-        "streakData", streakData
-    );
 
 
     const weeklyProgress = useMemo(() => {
@@ -62,10 +59,10 @@ const StreakComponent = ({ streakData, onAction, isLoading }: StreakComponentPro
                         <FEEDICONS.FireIcon fill="#EAB308" stroke="#EAB308" width={32} height={32} />
                     </View>
                     <View style={styles.headerText}>
-                        <Text style={styles.title}>Daily Post Streak</Text>
-                        <Text style={styles.subtitle}>
+                        <Text style={styles.title}>Daily Check In Streak</Text>
+                        {/* <Text style={styles.subtitle}>
                             You've posted for {currentStreak} days in a row!
-                        </Text>
+                        </Text> */}
                     </View>
                 </View>
 
@@ -84,19 +81,21 @@ const StreakComponent = ({ streakData, onAction, isLoading }: StreakComponentPro
                     ))}
                 </View>
 
-                <TouchableOpacity
-                    style={[styles.button, canRecover && styles.recoverButton]}
-                    onPress={onAction}
-                    disabled={isLoading || (!canRecover && hasCheckedInToday)}
-                >
-                    {isLoading ? (
-                        <ActivityIndicator color={themeColor.white} />
-                    ) : (
-                        <Text style={styles.buttonText}>
-                            {canRecover ? 'Recover Your Streak' : 'Continue Your Streak'}
-                        </Text>
-                    )}
-                </TouchableOpacity>
+                {(!hideAction && canRecover) && (
+                    <TouchableOpacity
+                        style={[styles.button, canRecover && styles.recoverButton]}
+                        onPress={onAction}
+                        disabled={isLoading || (!canRecover && hasCheckedInToday)}
+                    >
+                        {isLoading ? (
+                            <ActivityIndicator color={themeColor.white} />
+                        ) : (
+                            <Text style={styles.buttonText}>
+                                {canRecover ? 'Recover Your Streak' : 'Continue Your Streak'}
+                            </Text>
+                        )}
+                    </TouchableOpacity>
+                )}
             </View>
         </View>
     );

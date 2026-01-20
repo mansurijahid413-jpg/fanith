@@ -125,11 +125,11 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: [{ type: 'Posts', id: 'LIST' }],
         }),
-        getUserPosts: builder.query<any, { authorId?: string; postType?: string; beforeId?: string }>({
-            query: ({ authorId, postType, beforeId }) => ({
+        getUserPosts: builder.query<any, { authorId?: string; postType?: string; beforeId?: string; hasMentions?: boolean }>({
+            query: ({ authorId, postType, beforeId, hasMentions }) => ({
                 url: ENDPOINTS.feedUpload.GET_USER_POSTS,
                 method: 'GET',
-                params: { authorId, postType, beforeId },
+                params: { authorId, postType, beforeId, hasMentions },
             }),
             // providesTags: (result, error, { authorId }) => [
             //     { type: 'Posts', id: authorId },

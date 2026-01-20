@@ -31,7 +31,7 @@ import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 
-const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
+const tabsArray = ['FANITH', 'FEED', 'MENTIONS'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 const StickyHeader = memo(
@@ -91,11 +91,11 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, onCommentPress, userId }: any) => {
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} isLoading={isPostsLoading} />;
   if (activeTab === 2)
-    return <Text style={{ color: themeColor.text }}>STATS</Text>;
+    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} isLoading={isMentionedPostsLoading} />;
   return null;
 });
 
@@ -116,8 +116,11 @@ const ProfileDetailScreen = ({
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
   const { user } = useSelector((state: RootState) => state.AuthManager);
-  const { data: postsResponse } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
+  const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
   const userPostsData = postsResponse?.data;
+
+  const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: user?.id, hasMentions: true }, { skip: !user?.id });
+  const userMentionedPostsData = mentionedPostsResponse?.data;
 
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const commentSheetRef = useRef<BottomSheet>(null);
@@ -241,8 +244,11 @@ const ProfileDetailScreen = ({
           activeTab={activeTab}
           themeColor={themeColor}
           postsData={userPostsData}
+          mentionedPostsData={userMentionedPostsData}
           onCommentPress={handleCommentPress}
           userId={user?.id}
+          isPostsLoading={isPostsLoading}
+          isMentionedPostsLoading={isMentionedPostsLoading}
         />
       </ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

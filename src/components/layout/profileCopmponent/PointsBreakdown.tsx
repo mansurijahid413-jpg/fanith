@@ -4,7 +4,12 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { PointBreakdownItem } from '@/utils/content.utils';
+
+export interface PointBreakdownItem {
+  id: string;
+  title: string;
+  points: number;
+}
 
 interface PointsBreakdownProps {
   points: PointBreakdownItem[];
@@ -24,6 +29,7 @@ const PointsBreakdown = ({ points }: PointsBreakdownProps) => {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Points Breakdown</Text>
+
       <FlatList
         data={points}
         renderItem={renderPointItem}
