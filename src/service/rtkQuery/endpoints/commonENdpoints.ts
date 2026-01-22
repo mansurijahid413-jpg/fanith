@@ -87,7 +87,9 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body: { type: 'TEAM', entityId: teamId },
             }),
-            invalidatesTags: (result, error, teamId) => [{ type: 'TeamDetail', id: teamId }],
+            invalidatesTags: (result, error, teamId) => [
+                { type: 'TeamDetail', id: teamId },
+            ],
         }),
         unfollowTeam: builder.mutation<any, string>({
             query: (teamId) => ({
@@ -95,7 +97,9 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 method: 'DELETE',
                 body: { type: 'TEAM', entityId: teamId },
             }),
-            invalidatesTags: (result, error, teamId) => [{ type: 'TeamDetail', id: teamId }],
+            invalidatesTags: (result, error, teamId) => [
+                { type: 'TeamDetail', id: teamId },
+            ],
         }),
         followEntity: builder.mutation<any, { type: 'USER' | 'PLAYER' | 'TEAM'; entityId: string }>({
             query: (body) => {

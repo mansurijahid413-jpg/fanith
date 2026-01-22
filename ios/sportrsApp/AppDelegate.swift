@@ -4,6 +4,7 @@ import React_RCTAppDelegate
 import ReactAppDependencyProvider
 import Firebase
 import GoogleMobileAds
+import GoogleSignIn
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -20,7 +21,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // ✅ Firebase init
     FirebaseApp.configure()
 
-    // ✅ Google AdMob init (NEW SDK – correct)
+    // ✅ Google AdMob init
     MobileAds.initialize()
 
     let delegate = ReactNativeDelegate()
@@ -39,6 +40,43 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     )
 
     return true
+  }
+
+  // MARK: - URL Handling (Google Sign-In + Deep Linking)
+  func application(
+    _ application: UIApplication,
+    open url: URL,
+    options: [UIApplication.OpenURLOptionsKey : Any] = [:]
+  ) -> Bool {
+
+    // Google Sign-In
+    if GIDSignIn.sharedInstance.handle(url) {
+      return true
+    }
+
+    // React Native deep links
+    if RCTLinkingManager.application(
+      application,
+      open: url,
+      options: options
+    ) {
+      return true
+    }
+
+    return false
+  }
+
+  // MARK: - Universal Links
+  func application(
+    _ application: UIApplication,
+    continue userActivity: NSUserActivity,
+    restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void
+  ) -> Bool {
+    return RCTLinkingManager.application(
+      application,
+      continue: userActivity,
+      restorationHandler: restorationHandler
+    )
   }
 }
 

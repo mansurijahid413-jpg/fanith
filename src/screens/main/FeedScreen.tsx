@@ -20,21 +20,27 @@ import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import FeedPostSkeleton from '@/components/skelotens/FeedPostSkeleton';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { MatchStatusFilter, useGetAllMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import moment from 'moment';
+import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const insets = useSafeAreaInsets();
 
-    const [score, setScore] = useState(
-        'IND 165/5 (18.2) | AUS 160/7 (20) | Target 180 • WICKET! Warner Out (Bumrah) '
-    );
+
+
+    // const [score, setScore] = useState(
+    //     'IND 165/5 (18.2) | AUS 160/7 (20) | Target 180 • WICKET! Warner Out (Bumrah) '
+    // );
     const [availableHeight, setAvailableHeight] = useState(0);
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
     const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const commentSheetRef = React.useRef<BottomSheet>(null);
+    const [showTeamModal, setShowTeamModal] = useState(false);
 
 
     const route = useRoute<any>();
@@ -46,6 +52,68 @@ const FeedScreen = () => {
         feedType: selectedFeedType,
         beforeId
     });
+
+    const { data: ongoingMatches } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
+    const { data: upcomingMatches } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.SCHEDULED });
+
+
+    const activeMatchData = useMemo(() => {
+        if (ongoingMatches && ongoingMatches.length > 0) {
+            return { type: 'LIVE', data: ongoingMatches[0] };
+        }
+        if (upcomingMatches && upcomingMatches.length > 0) {
+            // Find the immediate next match
+            const sortedUpcoming = [...upcomingMatches].sort((a: any, b: any) => moment(a.startTime).diff(moment(b.startTime)));
+            return { type: 'UPCOMING', data: sortedUpcoming[0] };
+        }
+        return null;
+    }, [ongoingMatches, upcomingMatches]);
+
+
+    const scoreText = useMemo(() => {
+        if (!activeMatchData) return "No live or upcoming matches";
+
+        const { type, data: item } = activeMatchData;
+
+        if (type === 'LIVE') {
+            const homeScore = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
+            const awayScore = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
+            const liveScore = item.liveScore;
+
+            const homeTeamScore = liveScore ? `${liveScore.homeTeam.score}/${liveScore.homeTeam.wickets}` : (homeScore ? `${homeScore.score}/${homeScore.wickets}` : '0/0');
+            const homeTeamOvers = liveScore ? `(${liveScore.homeTeam.overs})` : (homeScore ? `(${homeScore.overs})` : '(0)');
+
+            const awayTeamScore = liveScore ? `${liveScore.awayTeam.score}/${liveScore.awayTeam.wickets}` : (awayScore ? `${awayScore.score}/${awayScore.wickets}` : '0/0');
+            const awayTeamOvers = liveScore ? `(${liveScore.awayTeam.overs})` : (awayScore ? `(${awayScore.overs})` : '(0)');
+
+            return `${item.homeTeam.shortName} ${homeTeamScore} ${homeTeamOvers} vs ${item.awayTeam.shortName} ${awayTeamScore} ${awayTeamOvers}`;
+        } else {
+            return `Upcoming: ${item.homeTeam.name} vs ${item.awayTeam.name} on ${moment(item.startTime).format('ddd, DD MMM - hh:mm A')}`;
+        }
+    }, [activeMatchData]);
+
+
+    const handleGameRoomPress = () => {
+        if (activeMatchData?.type === 'LIVE') {
+            setShowTeamModal(true);
+        }
+    };
+
+    const handleTeamSelect = (team: 'teamA' | 'teamB') => {
+        if (activeMatchData?.type === 'LIVE') {
+            const item = activeMatchData.data;
+            setShowTeamModal(false);
+
+            navigate('LiveChat', {
+                matchId: item.id,
+                team: team,
+                teamA: item.homeTeam,
+                teamB: item.awayTeam,
+                matchTitle: item.leagueName,
+                supportedTeamId: team === 'teamA' ? item.homeTeam.id : item.awayTeam.id,
+            });
+        }
+    };
 
     const mergedFeedData = useMemo(() => {
         let baseData = feedDataApi?.data || [];
@@ -165,7 +233,12 @@ const FeedScreen = () => {
                 title="My Fanboard"
                 showLeft={false}
             />
-            <ScoreMarquee scoreText={score} onPressGameRoom={() => navigate('LiveChat')} />
+
+            <ScoreMarquee
+                scoreText={scoreText}
+                onPressGameRoom={handleGameRoomPress}
+                isLocked={activeMatchData?.type !== 'LIVE'}
+            />
 
             <FeedHeaderComponent onCategoryChange={handleCategoryChange} />
 
@@ -205,6 +278,25 @@ const FeedScreen = () => {
                 postId={activePostId || ''}
                 onClose={handleCommentSheetClose}
             />
+
+            {activeMatchData?.type === 'LIVE' && (
+                <TeamSelectionModal
+                    visible={showTeamModal}
+                    onClose={() => setShowTeamModal(false)}
+                    teamA={{
+                        name: activeMatchData.data.homeTeam.name,
+                        shortName: activeMatchData.data.homeTeam.shortName,
+                        logo: { uri: activeMatchData.data.homeTeam.logoUrl }
+                    }}
+                    teamB={{
+                        name: activeMatchData.data.awayTeam.name,
+                        shortName: activeMatchData.data.awayTeam.shortName,
+                        logo: { uri: activeMatchData.data.awayTeam.logoUrl }
+                    }}
+                    onSelectTeam={handleTeamSelect}
+                />
+            )}
+
         </SafeAreaWrapper>
     );
 }

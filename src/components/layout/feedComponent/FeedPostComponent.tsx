@@ -305,7 +305,6 @@ const PostStats = memo(({
             <Text style={styles.statText}>{views}</Text>
         </View>
         <TouchableOpacity style={styles.statItem} onPress={() => {
-            // setShareVisible(true)
             useSharePost();
         }}>
             <FEEDICONS.ShareIcon width={20} height={20} />

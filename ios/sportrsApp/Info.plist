@@ -29,13 +29,15 @@
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
-			<key>CFBundleTypeRole</key>
-			<string>Editor</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>com.googleusercontent.apps.66077901050-bpne4if7jtl53s38abk5ovdf65rpp3fb</string>
-			</array>
-		</dict>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLName</key>
+            <string>com.fanithapp.deeplink</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>fanithapp</string>
+            </array>
+        </dict>
 	</array>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>

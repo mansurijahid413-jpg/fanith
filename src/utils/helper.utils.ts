@@ -170,7 +170,19 @@ export const handleNotificationNavigation = (
 
 
 export const useSharePost = () => {
+  console.log("hereeee");
+
+  const result = ShareModal.open({
+    title: 'Share post',
+    message: "hello",
+    failOnCancel: false,
+    url: '1234567890'
+
+  });
+
   const sharePost = async (postId: string, postCaption: string) => {
+
+    console.log("hereeee2");
     // try {
     //   if (!postId) {
     //     console.log('sharePost: postId missing');
@@ -185,11 +197,11 @@ export const useSharePost = () => {
     //       }\n\nView it here: ${postUrl}`
     //     : Check out this amazing post!\n\nView it here: ${postUrl};
 
-    const result = await ShareModal.open({
-      title: 'Share post',
-      // message,
-      failOnCancel: false,
-    });
+    // const result = await ShareModal.open({
+    //   title: 'Share post',
+    //   // message,
+    //   failOnCancel: false,
+    // });
 
     //   console.log('Share result----->', result);
     //   if (result?.success) {

@@ -484,10 +484,12 @@ const FeedUploadScreen = () => {
                 <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
                 <Text style={styles.userName}>{user?.username || user?.fullName}</Text>
             </View>
-            <TouchableOpacity style={styles.tagButton} onPress={handleOpenTags}>
-                <TagIcon fill={themeColor.text} />
-                <Text style={styles.tagButtonText}>Add Tags</Text>
-            </TouchableOpacity>
+            {isLiveChat &&
+                <TouchableOpacity style={styles.tagButton} onPress={handleOpenTags}>
+                    <TagIcon fill={themeColor.text} />
+                    <Text style={styles.tagButtonText}>Add Tags</Text>
+                </TouchableOpacity>
+            }
         </View>
     );
 

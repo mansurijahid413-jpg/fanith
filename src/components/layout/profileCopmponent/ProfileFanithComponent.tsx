@@ -20,6 +20,9 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
   const { data: pointsBreakdown } = useGetPointsBreakdownQuery(userId || '');
   const apiData = pointsBreakdown?.data;
 
+  console.log("pointsBreakdown", pointsBreakdown);
+
+
 
 
   const pieData = useMemo(() => {

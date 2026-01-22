@@ -11,7 +11,7 @@ import HotFeedComponent from '@/components/layout/liveMatchLayout/HotFeedCompone
 import FanTribeLeaderBoardComponent from '@/components/layout/liveMatchLayout/FanTribeLeaderBoardComponent';
 import TopFanithComponent from '@/components/layout/liveMatchLayout/TopFanithComponent';
 import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/TrendingPlayerComponent';
-import { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import { MatchStatusFilter, useGetAllMatchesQuery, useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
@@ -26,16 +26,20 @@ const HomeScreen = () => {
     data: liveData,
     isLoading: isLiveLoading,
     isFetching: isLiveFetching,
-    refetch: refetchLive
-  } = useGetLiveMatchesQuery();
-
+    refetch: refetchLive,
+  } = useGetAllMatchesQuery({
+    matchStatus: MatchStatusFilter.ONGOING,
+  });
 
   const {
     data: upcomingMatchesData,
     isLoading: upcomingMatchesLoading,
     isFetching: upcomingFetching,
-    refetch: refetchUpcoming
-  } = useGetUpcomingMatchesQuery('5');
+    refetch: refetchUpcoming,
+  } = useGetAllMatchesQuery({
+    matchStatus: MatchStatusFilter.SCHEDULED,
+  });
+
 
   const {
     data: userPostsData,

@@ -1,6 +1,9 @@
 
-// export const BASE_URL = 'https://api.fanith.com/api/v1/';
-export const BASE_URL = 'http://192.168.0.135:3000/api/v1/';
+export const BASE_URL = 'https://api.fanith.com/api/v1/';
+// export const BASE_URL = 'https://47xd5c27-3000.inc1.devtunnels.ms/api/v1/';
+// export const BASE_URL = 'http://192.168.0.135:3000/api/v1/';
+// export const BASE_URL = 'https://d1293v22-3000.inc1.devtunnels.ms/api/v1/';
+
 
 export const ENDPOINTS = {
   auth: {
@@ -14,11 +17,9 @@ export const ENDPOINTS = {
     UPDATE_PROFILE_PHOTO: (id: string | any) => `users/${id}/profile-photo`,
     GET_PROFILE_PHOTO_PRESIGNED: (id: string) => `users/${id}/profile-photo/presigned-url`,
     CONFIRM_PROFILE_PHOTO: (id: string) => `users/${id}/profile-photo/confirm`,
-
     UPDATE_COVER_PHOTO: (id: string) => `users/${id}/cover-photo`,
     GET_COVER_PHOTO_PRESIGNED: (id: string) => `users/${id}/cover-photo/presigned-url`,
     CONFIRM_COVER_PHOTO: (id: string) => `users/${id}/cover-photo/confirm`,
-
     FORGOT_PASSWORD: 'auth/forgot-password',
     FORGOT_USERNAME: 'auth/forgot-username',
     RESET_PASSWORD: 'auth/reset-password',

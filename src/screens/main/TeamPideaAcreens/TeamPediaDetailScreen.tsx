@@ -134,7 +134,7 @@ const TeamPediaDetailScreen = ({
   const { data: teamData, isLoading: isTeamLoading } = useGetTeamDetailQuery(teamId ? (teamId as string) : skipToken);
 
   const { data: playerPostsResponse, isLoading: isPlayerPostsLoading } = useGetPlayerPostsQuery(playerId ? { playerId: playerId as string } : skipToken);
-  const { data: teamPostsResponse, isLoading: isTeamPostsLoading } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string } : skipToken);
+  const { data: teamPostsResponse, isLoading: isTeamPostsLoading, refetch } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string } : skipToken);
 
   console.log("teamPostsResponse", teamPostsResponse);
 
@@ -216,7 +216,6 @@ const TeamPediaDetailScreen = ({
           await unfollowTeam(nData?.id as string).unwrap();
         } else {
           const res = await followTeam(nData?.id as string).unwrap();
-          console.log("res", res);
         }
       }
     } catch (error) {

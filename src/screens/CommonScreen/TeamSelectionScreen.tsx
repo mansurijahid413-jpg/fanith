@@ -141,6 +141,8 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
             showSkip
             onSkip={async () => {
                 const res = await skipStep(1)
+
+                console.log("res---->", res);
                 dispatch(updateUser(res.data?.data));
                 navigateAndSimpleReset('MainStack')
             }}

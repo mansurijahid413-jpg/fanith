@@ -72,12 +72,14 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         runs: homeRuns?.score || 0,
         wickets: homeRuns?.wickets || 0,
         oversPlayed: homeRuns?.overs || '0',
+        shortName: item?.homeTeam?.shortName
       },
       teamB: {
         logo: item.awayTeam.logoUrl ? { uri: item.awayTeam.logoUrl } : null,
         runs: awayRuns?.score || 0,
         wickets: awayRuns?.wickets || 0,
         oversPlayed: awayRuns?.overs || '0',
+        shortName: item?.awayTeam?.shortName
       },
       leagueName: item.leagueName,
       weekday: new Date(item.startTime).toLocaleDateString('en-US', { weekday: 'short' }),

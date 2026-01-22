@@ -15,11 +15,13 @@ import { useSelector } from 'react-redux';
 interface LiveScoreTickerProps {
     scoreText: string;
     onPressGameRoom?: () => void;
+    isLocked?: boolean;
 }
 
 const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
     scoreText,
     onPressGameRoom,
+    isLocked,
 }) => {
     const translateX = useRef(new Animated.Value(0)).current;
     const [textWidth, setTextWidth] = useState(0);
@@ -86,8 +88,9 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
             {/* RIGHT BUTTON */}
             <TouchableOpacity
                 activeOpacity={0.8}
-                style={styles.gameRoomBtn}
+                style={[styles.gameRoomBtn, isLocked && styles.gameRoomBtnLocked]}
                 onPress={onPressGameRoom}
+                disabled={isLocked}
             >
                 <Text style={styles.gameRoomText}>Fan Room {'>>'}</Text>
             </TouchableOpacity>
@@ -144,5 +147,9 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.white,
             fontSize: 15,
             fontWeight: '700',
+        },
+        gameRoomBtnLocked: {
+            backgroundColor: themeColor.gray,
+            opacity: 0.7
         },
     });

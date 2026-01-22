@@ -78,8 +78,8 @@ const UpdateProfilePhotoScreen = ({
 
   const handleSkip = async () => {
     const skipStepRes = await skipStep(0);
+    console.log('skipStepRes------>', skipStepRes);
     dispatch(updateUser(skipStepRes.data?.data));
-    console.log('skipStepRes', skipStepRes);
     navigation.navigate('TeamSelectionScreen', { userId: user?.id });
   };
 

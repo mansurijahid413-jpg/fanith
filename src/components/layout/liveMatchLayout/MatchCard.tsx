@@ -40,6 +40,9 @@ const MatchCard = ({
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  console.log("teamA", teamA.logo);
+
   return (
     <TouchableOpacity
       style={styles.card}
@@ -65,7 +68,12 @@ const MatchCard = ({
       {/* MAIN CONTENT */}
       <View style={styles.row}>
         <View style={styles.teamContainer}>
-          <FastImage source={teamA.logo} style={styles.logo} />
+          {teamA.logo ? (
+            <FastImage source={teamA.logo} style={styles.logo} />
+          ) : (
+            // <Text>{teamA?.shortName}</Text>
+            <></>
+          )}
           {isLive && (
             <>
               <Text style={styles.score}>
