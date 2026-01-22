@@ -78,6 +78,7 @@ export type TMainStack = {
   OtherUserProfileDetail: { userId: string };
   FollowList: { userId: string; initialTab: number; username?: string };
   PlayerSelectionScreen: undefined;
+  NotificationScreen: undefined;
 };
 
 export type TAuthStack = {
@@ -170,4 +171,5 @@ export type TSelectedTeamStackProps = StackScreenProps<TMainStack, 'SelectedTeam
 export type TSearchStackProps = StackScreenProps<TMainStack, 'SearchScreen'>
 export type TOtherUserProfileDetailStackProps = StackScreenProps<TMainStack, 'OtherUserProfileDetail'>
 export type TFollowListStackProps = StackScreenProps<TMainStack, 'FollowList'>
+export type TNotificationScreenStackProps = StackScreenProps<TMainStack, 'NotificationScreen'>
 

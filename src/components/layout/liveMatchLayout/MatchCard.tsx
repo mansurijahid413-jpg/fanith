@@ -2,7 +2,7 @@ import { IplBgImage } from '@/assets/svg/ConstantImagesSvg';
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { width } from '@/utils/helper.utils';
+import { fontSizes, width } from '@/utils/helper.utils';
 import React, { useMemo } from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSelector } from 'react-redux';
@@ -15,6 +15,7 @@ interface TeamInfo {
   runs: number;
   wickets: number;
   oversPlayed: string;
+  shortName?: string;
 }
 
 interface MatchCardProps {
@@ -68,11 +69,10 @@ const MatchCard = ({
       {/* MAIN CONTENT */}
       <View style={styles.row}>
         <View style={styles.teamContainer}>
-          {teamA.logo ? (
+          {teamA.logo && teamA.logo.uri && teamA.logo.uri.startsWith('https://cdn.sportmonks.com/') ? (
             <FastImage source={teamA.logo} style={styles.logo} />
           ) : (
-            // <Text>{teamA?.shortName}</Text>
-            <></>
+            <Text style={styles.teamName}>{teamA?.shortName}</Text>
           )}
           {isLive && (
             <>
@@ -89,7 +89,11 @@ const MatchCard = ({
         </View>
 
         <View style={styles.teamContainer}>
-          <FastImage source={teamB.logo} style={styles.logo} />
+          {teamB.logo && teamB.logo.uri && teamB.logo.uri.startsWith('https://cdn.sportmonks.com/') ? (
+            <FastImage source={teamB.logo} style={styles.logo} />
+          ) : (
+            <Text style={styles.teamName}>{teamB?.shortName}</Text>
+          )}
           {isLive && (
             <>
               <Text style={styles.score}>{teamB.runs}</Text>
@@ -200,4 +204,9 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.semifont,
       fontSize: 12,
     },
+    teamName:{
+      fontSize: fontSizes.FONT18,
+      fontFamily: fontFamily.mediumfont,
+      color:themeColor.text
+    }
   });

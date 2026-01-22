@@ -104,7 +104,7 @@ const HomeScreen = () => {
     >
       <MainHeader
         onSearchPress={() => navigate('SearchScreen')}
-        onNotificationPress={() => console.log('Notification pressed')}
+        onNotificationPress={() => navigate('NotificationScreen')}
       />
       <ScrollView
         style={styles.scrollView}

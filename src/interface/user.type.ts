@@ -18,4 +18,5 @@ export interface User {
   followingCount?: number;
   isPublic?: boolean;
   referralCode?: string;
+  totalPoints?: number;
 }

@@ -34,5 +34,7 @@ export const baseApi = createApi({
     'User',
     'PlayerDetail',
     'TeamDetail',
+    'Notifications',
+    'NotificationCount',
   ],
 });

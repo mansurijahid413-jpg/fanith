@@ -23,6 +23,7 @@ import SearchScreen from '@/screens/main/SearchScreen';
 import OtherUserProfileDetail from '@/screens/main/drawer/profileScreens/OtherUserProfileDetail';
 import FollowListScreen from '@/screens/main/drawer/profileScreens/FollowListScreen';
 import PlayerSelectionScreen from '@/screens/main/drawer/profileScreens/PlayerSelectionScreen';
+import NotificationScreen from '@/screens/main/drawer/NotificationScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -88,6 +89,7 @@ export default function MainStack() {
       <MainNavigator.Screen component={OtherUserProfileDetail} name="OtherUserProfileDetail" />
       <MainNavigator.Screen component={FollowListScreen} name="FollowList" />
       <MainNavigator.Screen component={PlayerSelectionScreen} name="PlayerSelectionScreen" />
+      <MainNavigator.Screen component={NotificationScreen} name="NotificationScreen" />
     </MainNavigator.Navigator>
   );
 }

@@ -18,6 +18,7 @@ import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import { fontSizes } from '@/utils/helper.utils';
+import { useGetUnreadCountQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 interface MainHeaderProps {
   userName?: string | null;
@@ -42,6 +43,12 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const displayName = userName?.trim() || user?.username || 'Guest User';
   const showTitleOnly = Boolean(title) && !showLeft;
+
+  const { data: unreadData } = useGetUnreadCountQuery();
+  const unreadCount = unreadData?.data?.count || 0;
+
+  console.log("unreadData---->", unreadData);
+
 
   return (
     <View style={styles.container}>
@@ -99,6 +106,13 @@ const MainHeader: React.FC<MainHeaderProps> = ({
           activeOpacity={0.7}
         >
           <BellIcon width={24} height={24} fill={themeColor.text} />
+          {unreadCount > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </Text>
+            </View>
+          )}
         </TouchableOpacity>
       </View>
     </View>
@@ -176,6 +190,24 @@ const createStyle = (themeColor: themeType) =>
       height: 40,
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    badge: {
+      position: 'absolute',
+      top: 0,
+      right: 0,
+      backgroundColor: '#FF3B30',
+      borderRadius: 10,
+      minWidth: 18,
+      height: 18,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 4,
+    },
+    badgeText: {
+      color: '#FFFFFF',
+      fontSize: 10,
+      fontFamily: fontFamily.boldfont,
+      textAlign: 'center',
     },
   });
 

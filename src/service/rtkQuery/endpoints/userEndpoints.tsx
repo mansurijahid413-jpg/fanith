@@ -198,6 +198,35 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getNotifications: builder.query<any, { page?: number; limit?: number; category?: 'MATCH_ALERT' | 'ENGAGEMENT' }>({
+            query: ({ page = 1, limit = 20, category }) => {
+                const params = new URLSearchParams();
+                params.append('page', page.toString());
+                params.append('limit', limit.toString());
+                if (category) {
+                    params.append('category', category);
+                }
+                return {
+                    url: `${ENDPOINTS.user.GET_NOTIFICATION}?${params.toString()}`,
+                    method: 'GET',
+                };
+            },
+            providesTags: ['Notifications'],
+        }),
+        getUnreadCount: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.UNREAD_COUNT,
+                method: 'GET',
+            }),
+            providesTags: ['NotificationCount'],
+        }),
+        markAllAsRead: builder.mutation<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.MARK_ALL_READ,
+                method: 'POST',
+            }),
+            invalidatesTags: ['Notifications', 'NotificationCount'],
+        }),
     }),
 });
 
@@ -231,4 +260,8 @@ export const {
     useGetPointsBreakdownQuery,
     useGetTeamLeaderboardQuery,
     useGetPlayerLeaderboardQuery,
+    useGetNotificationsQuery,
+    useGetUnreadCountQuery,
+    useMarkAllAsReadMutation,
 } = userEndpoints;
+

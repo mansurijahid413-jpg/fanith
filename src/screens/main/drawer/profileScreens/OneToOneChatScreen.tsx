@@ -1,5 +1,5 @@
-import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { FlatList, Image, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { themeType } from '@/interface/theme.type'
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -10,36 +10,37 @@ import { BackArrow } from '@/assets/svg/AuthSvg';
 import ChatBubble from '@/components/layout/chatComponent/ChatBubble';
 import { IMAGES } from '@/assets';
 import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
-import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import { useGetConversationByIdQuery, useGetDMMessagesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, startTyping, stopTyping, readAllMessages, onDMTyping, offDMEvent, onDMJoined, onReadConfirmed, onReadReceipt, reactToDM, unreactToDM, onDMReactionUpdated } from '@/service/socket/dmSocketService';
 import moment from 'moment';
 
 const OneToOneChatScreen = () => {
-    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const route = useRoute<any>();
-    const navigation = useNavigation();
     const { user } = route.params || {};
+    
     const [message, setMessage] = useState('');
     const [messages, setMessages] = useState<any[]>([]);
-    const [activeMessageId, setActiveMessageId] = useState<string | null>(null)
+    const [activeMessageId, setActiveMessageId] = useState<string | null>(null);
     const [isTyping, setIsTyping] = useState(false);
     const flatListRef = useRef<FlatList>(null);
+    const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // Get conversation details to get roomId
     const { data: chatDetails } = useGetConversationByIdQuery(user?.id || '', {
         skip: !user?.id
     });
-    console.log("user---->", user);
-
 
     // Priority: roomId from navigation params, then from conversation API
-    const roomId = user?.roomId || chatDetails?.data?.roomId || '';
+    const roomId = useMemo(() => 
+        user?.roomId || chatDetails?.data?.roomId || '', 
+        [user?.roomId, chatDetails?.data?.roomId]
+    );
 
     // Get old messages
-    const { data: oldMessagesData, isLoading: isMessagesLoading } = useGetDMMessagesQuery(roomId, {
+    const { data: oldMessagesData } = useGetDMMessagesQuery(roomId, {
         skip: !roomId
     });
 
@@ -54,19 +55,15 @@ const OneToOneChatScreen = () => {
     useEffect(() => {
         if (!roomId) return;
 
+        let cleanupFunctions: (() => void)[] = [];
+
         const setupSocket = async () => {
             try {
                 await connectDMSocket();
                 joinDMRoom(roomId);
                 readAllMessages(roomId);
 
-                onDMJoined((data) => {
-                    console.log('Joined DM Room:', data);
-                });
-
                 const handleMessage = (newMessage: any) => {
-                    console.log('New DM Message received:', newMessage);
-
                     if (newMessage.roomId === roomId) {
                         setMessages((prev) => {
                             const existsIndex = prev.findIndex(m =>
@@ -96,7 +93,6 @@ const OneToOneChatScreen = () => {
                 };
 
                 const handleReadConfirmed = (data: any) => {
-                    console.log('Read confirmed (all):', data);
                     if (data.roomId === roomId) {
                         setMessages((prev) =>
                             prev.map((msg) => ({ ...msg, isRead: true }))
@@ -105,7 +101,6 @@ const OneToOneChatScreen = () => {
                 };
 
                 const handleReadReceipt = (data: any) => {
-                    console.log('Read receipt (individual):', data);
                     if (data.roomId === roomId) {
                         setMessages((prev) =>
                             prev.map((msg) =>
@@ -118,7 +113,6 @@ const OneToOneChatScreen = () => {
                 };
 
                 const handleReactionUpdated = (data: any) => {
-                    console.log('Reaction updated:', data);
                     setMessages((prev) =>
                         prev.map((msg) =>
                             (msg.id === data.messageId || msg._id === data.messageId)
@@ -128,33 +122,37 @@ const OneToOneChatScreen = () => {
                     );
                 };
 
+                onDMJoined((data) => console.log('Joined DM Room:', data));
                 onDMMessage(handleMessage);
                 onDMTyping(handleTyping);
                 onReadConfirmed(handleReadConfirmed);
                 onReadReceipt(handleReadReceipt);
                 onDMReactionUpdated(handleReactionUpdated);
 
-                return () => {
-                    offDMEvent('dm:message', handleMessage);
-                    offDMEvent('dm:typing', handleTyping);
-                    offDMEvent('dm:read:all:confirmed', handleReadConfirmed);
-                    offDMEvent('dm:read:receipt', handleReadReceipt);
-                    offDMEvent('dm:reaction:updated', handleReactionUpdated);
-                };
+                cleanupFunctions = [
+                    () => offDMEvent('dm:message', handleMessage),
+                    () => offDMEvent('dm:typing', handleTyping),
+                    () => offDMEvent('dm:read:all:confirmed', handleReadConfirmed),
+                    () => offDMEvent('dm:read:receipt', handleReadReceipt),
+                    () => offDMEvent('dm:reaction:updated', handleReactionUpdated),
+                ];
             } catch (error) {
                 console.error('Socket connection error:', error);
             }
         };
 
-        const cleanup = setupSocket();
+        setupSocket();
 
         return () => {
             leaveDMRoom(roomId);
-            cleanup.then(cleanFn => cleanFn && cleanFn());
+            cleanupFunctions.forEach(fn => fn());
+            if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current);
+            }
         };
     }, [roomId, currentUser?.id]);
 
-    const handleSendMessage = () => {
+    const handleSendMessage = useCallback(() => {
         if (!message.trim()) return;
 
         const receiverId = user?.id || user?.otherUser?.id;
@@ -185,26 +183,64 @@ const OneToOneChatScreen = () => {
 
         setMessage('');
         stopTyping(roomId);
-    };
+        
+        if (typingTimeoutRef.current) {
+            clearTimeout(typingTimeoutRef.current);
+        }
+    }, [message, user, roomId, currentUser]);
 
-    const handleTextChange = (text: string) => {
+    const handleTextChange = useCallback((text: string) => {
         setMessage(text);
+        
         if (text.length > 0) {
             startTyping(roomId);
+            
+            // Clear existing timeout
+            if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current);
+            }
+            
+            // Stop typing after 3 seconds of no typing
+            typingTimeoutRef.current = setTimeout(() => {
+                stopTyping(roomId);
+            }, 3000);
         } else {
             stopTyping(roomId);
+            if (typingTimeoutRef.current) {
+                clearTimeout(typingTimeoutRef.current);
+            }
         }
-    };
+    }, [roomId]);
 
-    const renderItem = ({ item, index }: { item: any, index: number }) => {
+    const handleReaction = useCallback((item: any, emoji: string) => {
+        const myReaction = item.reactions?.find((r: any) => 
+            (r.userId || r.senderId) === currentUser?.id
+        );
+
+        if (myReaction && myReaction.emoji === emoji) {
+            unreactToDM({ messageId: item.id || item._id });
+        } else {
+            reactToDM({ messageId: item.id || item._id, emoji });
+        }
+        setActiveMessageId(null);
+    }, [currentUser?.id]);
+
+    const getMessageId = useCallback((item: any) => item.id || item._id, []);
+
+    const renderItem = useCallback(({ item, index }: { item: any, index: number }) => {
         const isMyMessage = (item.sender?.id || item.senderId || item.userId) === currentUser?.id;
         const prevMessage = index > 0 ? messages[index - 1] : null;
-        const showDate = !prevMessage || moment(item.createdAt).format('YYYY-MM-DD') !== moment(prevMessage.createdAt).format('YYYY-MM-DD');
+        const showDate = !prevMessage || 
+            moment(item.createdAt).format('YYYY-MM-DD') !== moment(prevMessage.createdAt).format('YYYY-MM-DD');
+
+        const messageId = getMessageId(item);
 
         return (
             <View>
                 {showDate && (
-                    <Text style={styles.dateSeparator}>{moment(item.createdAt).format('MMMM DD, YYYY')}</Text>
+                    <Text style={styles.dateSeparator}>
+                        {moment(item.createdAt).format('MMMM DD, YYYY')}
+                    </Text>
                 )}
                 <ChatBubble
                     message={item.content || item.message}
@@ -215,44 +251,45 @@ const OneToOneChatScreen = () => {
                     onReactionPress={(r) => {
                         const reactionUserId = r.userId || r.senderId || r.sender?.id;
                         if (reactionUserId === currentUser?.id) {
-                            unreactToDM({ messageId: item.id || item._id });
+                            unreactToDM({ messageId });
                         }
                     }}
-                    onLongPress={() => {
-                        setActiveMessageId(item.id || item._id)
-                    }}
+                    onLongPress={() => setActiveMessageId(messageId)}
                 />
-                {activeMessageId === (item.id || item._id) && (
+                {activeMessageId === messageId && (
                     <MessageInlineActions
                         isMyMessage={isMyMessage}
                         themeColor={themeColor}
-                        onReact={(emoji) => {
-                            console.log('React:', emoji, item)
-                            const myReaction = item.reactions?.find((r: any) => (r.userId || r.senderId) === currentUser?.id);
-
-                            if (myReaction && myReaction.emoji === emoji) {
-                                unreactToDM({ messageId: item.id || item._id });
-                            } else {
-                                reactToDM({ messageId: item.id || item._id, emoji });
-                            }
-                            setActiveMessageId(null)
-                        }}
+                        onReact={(emoji) => handleReaction(item, emoji)}
                         onReply={() => {
-                            console.log('Reply:', item)
-                            setActiveMessageId(null)
+                            console.log('Reply:', item);
+                            setActiveMessageId(null);
                         }}
                         onDelete={() => {
-                            console.log('Delete:', item)
-                            setActiveMessageId(null)
+                            console.log('Delete:', item);
+                            setActiveMessageId(null);
                         }}
                     />
                 )}
             </View>
         );
-    };
+    }, [messages, currentUser?.id, activeMessageId, themeColor, handleReaction, getMessageId, styles.dateSeparator]);
 
-    console.log("messages", messages);
+    const keyExtractor = useCallback((item: any, index: number) => 
+        getMessageId(item) || index.toString(), 
+        [getMessageId]
+    );
 
+    const scrollToEnd = useCallback(() => {
+        setTimeout(() => {
+            flatListRef.current?.scrollToEnd({ animated: true });
+        }, 100);
+    }, []);
+
+    const displayName = useMemo(() => 
+        user?.fullName || user?.name || user?.username || 'User',
+        [user]
+    );
 
     return (
         <SafeAreaWrapper
@@ -263,46 +300,45 @@ const OneToOneChatScreen = () => {
             {/* Header */}
             <View style={styles.header}>
                 <View style={styles.headerLeft}>
-                    <TouchableOpacity onPress={() => navigateBack()} style={styles.backButton}>
+                    <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
                         <BackArrow fill="#FFF" />
                     </TouchableOpacity>
-                    <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
+                    <Image 
+                        source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser} 
+                        style={styles.avatar} 
+                    />
                     <View>
-                        <Text style={styles.headerTitle}>{user?.fullName || user?.name || user?.username || 'User'}</Text>
+                        <Text style={styles.headerTitle}>{displayName}</Text>
                         {isTyping && <Text style={styles.typingText}>typing...</Text>}
                     </View>
                 </View>
-                {/* <TouchableOpacity style={styles.menuButton}>
-                    <FEEDICONS.ThreeDotIcon />
-                </TouchableOpacity> */}
             </View>
 
             {/* Chat Area */}
             <KeyboardAvoidingView
                 behavior={Platform.OS === "ios" ? "padding" : "height"}
-                // keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 30}
-
-                style={styles.keyboardAvoidingView}
+                style={[
+                    styles.keyboardAvoidingView,
+                    Platform.OS === 'android' && { marginBottom: 15 }
+                ]}
             >
-                <Pressable
-                    style={{ flex: 1 }}
-                    onPress={() => setActiveMessageId(null)}
-                >
-                    <FlatList
-                        ref={flatListRef}
-                        data={messages}
-                        keyExtractor={(item, index) => item.id || item._id || index.toString()}
-                        renderItem={renderItem}
-                        contentContainerStyle={styles.chatContent}
-                        onContentSizeChange={() => flatListRef.current?.scrollToEnd({ animated: true })}
-                        onLayout={() => flatListRef.current?.scrollToEnd({ animated: true })}
-                    />
-                </Pressable>
+                <FlatList
+                    ref={flatListRef}
+                    data={messages}
+                    keyExtractor={keyExtractor}
+                    renderItem={renderItem}
+                    contentContainerStyle={styles.chatContent}
+                    onContentSizeChange={scrollToEnd}
+                    onLayout={scrollToEnd}
+                    scrollEventThrottle={16}
+                    showsVerticalScrollIndicator={false}
+                    keyboardShouldPersistTaps="handled"
+                    onScrollBeginDrag={() => setActiveMessageId(null)}
+                />
 
                 {/* Input Area */}
                 <View style={styles.inputContainer}>
-                    <TouchableOpacity style={styles.iconButton}>
-                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.iconButton} />
                     <TextInput
                         style={styles.input}
                         placeholder="Type your message"
@@ -311,6 +347,7 @@ const OneToOneChatScreen = () => {
                         onChangeText={handleTextChange}
                         multiline
                         onSubmitEditing={handleSendMessage}
+                        blurOnSubmit={false}
                     />
                     <TouchableOpacity onPress={handleSendMessage} style={styles.iconButton}>
                         <Text style={styles.sendButtonText}>Send</Text>
@@ -363,9 +400,6 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 10,
             opacity: 0.8,
         },
-        menuButton: {
-            padding: 5,
-        },
         keyboardAvoidingView: {
             flex: 1,
         },
@@ -384,11 +418,14 @@ const createStyle = (themeColor: themeType) =>
         inputContainer: {
             flexDirection: 'row',
             alignItems: 'center',
-            backgroundColor: '#1E1E1E',
+            backgroundColor: themeColor.primary,
             paddingHorizontal: 10,
             paddingVertical: 10,
             margin: 16,
             borderRadius: 25,
+            marginBottom: 20,
+            borderWidth:1,
+            borderColor:themeColor.text
         },
         iconButton: {
             padding: 8,
@@ -398,7 +435,7 @@ const createStyle = (themeColor: themeType) =>
             color: '#FFF',
             fontSize: 16,
             paddingHorizontal: 10,
-            height: 40,
+            maxHeight: 100,
         },
         sendButtonText: {
             color: themeColor.secondery,
