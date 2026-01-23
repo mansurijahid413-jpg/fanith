@@ -42,7 +42,7 @@ const MatchCard = ({
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  console.log("teamA", teamA.logo);
+  console.log("teamA---->", teamA);
 
   return (
     <TouchableOpacity
@@ -204,9 +204,9 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.semifont,
       fontSize: 12,
     },
-    teamName:{
+    teamName: {
       fontSize: fontSizes.FONT18,
       fontFamily: fontFamily.mediumfont,
-      color:themeColor.text
+      color: themeColor.text
     }
   });

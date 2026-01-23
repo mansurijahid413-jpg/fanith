@@ -1,3 +1,4 @@
+import { IMAGES } from '@/assets';
 import { PollIcon } from '@/assets/svg/LiveChatSVg';
 import { HomeIcon } from '@/assets/svg/MainSvg';
 import { themeType } from '@/interface/theme.type';
@@ -43,8 +44,7 @@ const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
 
-      {/* 🔹 MEDIA (IMAGE / VIDEO THUMBNAIL) */}
-      {/* 🔹 MEDIA (IMAGE / VIDEO / POLL) */}
+
       {hasMedia && (
         <View style={styles.leftImageContainer}>
 
@@ -90,7 +90,7 @@ const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
         {/* USER INFO */}
         <View style={styles.userInfo}>
           <FastImage
-            source={{ uri: item.author.profilePhoto }}
+            source={item.author.profilePhoto ? { uri: item.author.profilePhoto } : IMAGES.normalUser}
             style={styles.avatar}
           />
           <View>

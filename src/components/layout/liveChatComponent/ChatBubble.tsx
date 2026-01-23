@@ -859,7 +859,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       fontSize: 12,
     },
     reactionCountText: {
-      color: '#FFFFFF',
+      color: themeColor.text,
       fontSize: 12,
       fontFamily: fontFamily.normalfont,
       marginLeft: 4,

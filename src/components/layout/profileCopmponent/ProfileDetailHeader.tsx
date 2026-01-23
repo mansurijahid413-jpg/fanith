@@ -20,7 +20,7 @@ import { SettingIcon } from '@/assets/svg/DrawerIcon';
 
 const { width } = Dimensions.get('window');
 
-const ProfileDetailHeader = ({ item, onStatsPress }: { item?: any, onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void }) => {
+const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item?: any, onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void, unreadMessagesCount?: number }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -89,10 +89,12 @@ const ProfileDetailHeader = ({ item, onStatsPress }: { item?: any, onStatsPress?
           </View>
 
           <CustomButton
-            title="Chat"
+            title={`Chat ${unreadMessagesCount ? `(${unreadMessagesCount})` : ''}`}
             mainStyle={styles.messageButton}
             textStyle={styles.messageButtonText}
-            onPress={() => { navigate('AllMessageScreen') }}
+            onPress={() => {
+              navigate('AllMessageScreen');
+            }}
           />
         </View>
       </View>

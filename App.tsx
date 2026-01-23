@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Application from './src/navigations/Applicaton';
@@ -6,16 +6,18 @@ import { Provider, useDispatch } from 'react-redux';
 import { PersistGate } from 'redux-persist/lib/integration/react';
 import { persistor, store } from './src/store';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { useColorScheme, Appearance } from 'react-native';
+import { useColorScheme, Appearance, Linking } from 'react-native';
 import { setSystemTheme } from './src/store/ThemeSlice';
 import { ToastProvider } from 'react-native-toast-notifications';
 import { initAds } from '@/utils/ads';
 import { SocketProvider } from '@/service/socket';
 import { initializeNotificationService } from '@/utils/notificationSrevice';
+import { navigationRef } from '@/utils/navigation.utils';
 
 function ThemeInitializer() {
   const systemTheme = useColorScheme();
   const dispatch = useDispatch();
+  const hasNavigated = useRef(false);
 
   useEffect(() => {
     dispatch(setSystemTheme(systemTheme));
@@ -36,6 +38,91 @@ function ThemeInitializer() {
     });
 
     return () => sub.remove();
+  }, []);
+
+
+  const handleDeepLink = async (url: string | null) => {
+    if (!url) return;
+    console.log('Deep link received:', url);
+
+    let postId: string | undefined;
+
+    const customSchemePostMatch = url.match(/fanithapp:\/\/post\/([^/]+)/);
+    if (customSchemePostMatch) {
+      postId = customSchemePostMatch[1];
+    }
+
+    // Handle HTTP/HTTPS URLs: /post/{postId}
+    if (!postId) {
+      const linkPostMatch = url.match(/\/post\/([^/]+)/);
+      if (linkPostMatch && linkPostMatch[1]) {
+        postId = linkPostMatch[1];
+      }
+    }
+
+    if (postId) {
+      if (typeof global !== 'undefined') {
+        (global as any).__isDeepLinkHandling = true;
+      }
+      const navigateToDestination = () => {
+        if (!navigationRef.isReady()) {
+          setTimeout(navigateToDestination, 100);
+          return;
+        }
+
+        const state = store.getState();
+        const token = state.AuthManager.token;
+
+        if (!token) {
+          navigationRef.navigate('AuthStack' as any);
+          return;
+        }
+
+        // Navigate to FeedScreen with params
+        // Navigation path: MainStack -> DrawerStack -> TabStack -> FeedScreen
+        navigationRef.navigate('MainStack' as any, {
+          screen: 'DrawerStack',
+          params: {
+            screen: 'TabStack',
+            params: {
+              screen: 'FeedScreen',
+              params: {
+                postId: postId,
+                isDeeplink: true
+              }
+            }
+          }
+        });
+      };
+
+      navigateToDestination();
+    }
+  };
+
+
+  useEffect(() => {
+    // Handle deep link when app is opened via deep link (cold start)
+    const initDeepLink = async () => {
+      const initialUrl = await Linking.getInitialURL();
+      console.log('initialUrl : ', initialUrl);
+      if (initialUrl) {
+        await handleDeepLink(initialUrl);
+      }
+    };
+    // LogBox.ignoreAllLogs();
+    initDeepLink();
+
+    // Handle deep link when app is already running (warm start)
+    const linkingSubscription = Linking.addEventListener('url', ({ url }) => {
+      if (!hasNavigated.current) {
+        handleDeepLink(url);
+      }
+    });
+
+    // Cleanup on unmount
+    return () => {
+      linkingSubscription.remove();
+    };
   }, []);
 
   return (

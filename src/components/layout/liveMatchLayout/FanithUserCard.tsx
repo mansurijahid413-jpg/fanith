@@ -5,6 +5,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
+import { IMAGES } from '@/assets';
 
 interface FanithUserCardProps {
   item: {
@@ -31,7 +32,7 @@ const FanithUserCard: React.FC<FanithUserCardProps> = ({ item }) => {
       }
     }}>
       <View style={styles.imageContainer}>
-        <Image source={{ uri: item.profileImage }} style={styles.image} />
+        <Image source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser} style={styles.image} />
       </View>
       <Text style={styles.name}>{item.username}</Text>
       <Text style={styles.points}>{item.points} pts</Text>

@@ -14,16 +14,17 @@ import { navigate } from '@/utils/navigation.utils';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { FlagReason } from '@Interface/feed.type';
-import { useFlagPostMutation, useVotePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useFlagPostMutation, useVotePollMutation, useVoteTriviaMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { CheckIcon } from '@/assets/svg/AuthSvg';
 import { TeamIcon } from '@/assets/svg/MainSvg';
 import PollOption from '../liveChatComponent/PollOption';
+import TriviaOption from '../liveChatComponent/TriviaOption';
 
 interface PostProps {
     item: {
         id: string;
-        postType: 'REGULAR' | 'MEME' | 'POLL';
+        postType: 'REGULAR' | 'MEME' | 'POLL' | 'TRIVIA';
         mediaType?: 'IMAGE' | 'VIDEO';
         author?: {
             id: string;
@@ -53,6 +54,24 @@ interface PostProps {
             isClosed: boolean;
             hasVoted: boolean;
             userVote: number | null;
+        };
+        trivia?: {
+            question: string;
+            option1: string;
+            option2: string;
+            option3: string | null;
+            option4: string | null;
+            option1Votes: number;
+            option2Votes: number;
+            option3Votes: number;
+            option4Votes: number;
+            totalVotes: number;
+            correctOption: number;
+            expiresAt: string;
+            isClosed: boolean;
+            hasVoted: boolean;
+            userVote: number | null;
+            isCorrect?: boolean;
         };
         likeCount: number;
         commentCount: number;
@@ -245,8 +264,100 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
 
 PollView.displayName = 'PollView';
 
+const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
+    if (!trivia) return null;
+
+    const [timeLeft, setTimeLeft] = useState<number>(0);
+
+    useEffect(() => {
+        const calculateTimeLeft = () => {
+            if (!trivia.expiresAt) return 0;
+            const now = new Date().getTime();
+            const expires = new Date(trivia.expiresAt).getTime();
+            const diff = Math.max(0, Math.floor((expires - now) / 1000));
+            setTimeLeft(diff);
+            return diff;
+        };
+
+        const initialDiff = calculateTimeLeft();
+        if (initialDiff <= 0) return;
+
+        const timer = setInterval(() => {
+            const currentDiff = calculateTimeLeft();
+            if (currentDiff <= 0) {
+                clearInterval(timer);
+            }
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [trivia.expiresAt]);
+
+    const isExpired = timeLeft <= 0 || trivia.isClosed;
+
+    const options = useMemo(() => {
+        return [
+            { label: trivia.option1, votes: trivia.option1Votes, number: 1 },
+            { label: trivia.option2, votes: trivia.option2Votes, number: 2 },
+            { label: trivia.option3, votes: trivia.option3Votes, number: 3 },
+            { label: trivia.option4, votes: trivia.option4Votes, number: 4 },
+        ].filter(opt => opt.label !== null && opt.label !== '');
+    }, [trivia]);
+
+    const totalVotes = trivia.totalVotes || 0;
+    const hasVoted = trivia.hasVoted || isExpired;
+
+    return (
+        <View style={styles.triviaContainer}>
+            <View style={styles.triviaHeader}>
+                <Text style={styles.triviaTitle}>🔥 Trivia Time! <Text style={styles.triviaSubtitle}>Answer to earn coins</Text></Text>
+            </View>
+            <Text style={styles.triviaQuestion}>{trivia.question}</Text>
+
+            <View style={styles.triviaOptionsContainer}>
+                {options.map((opt) => {
+                    const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
+                    const isCorrect = opt.number === trivia.correctOption;
+                    const isUserAnswer = opt.number === trivia.userVote;
+
+                    return (
+                        <TriviaOption
+                            key={opt.number}
+                            label={opt.label!}
+                            percent={percentage}
+                            votes={opt.votes}
+                            revealed={hasVoted}
+                            onPress={() => {
+                                if (!trivia.hasVoted && !isExpired) {
+                                    onVote(opt.number);
+                                }
+                            }}
+                            isCorrect={isCorrect}
+                            isUserAnswer={isUserAnswer}
+                        />
+                    );
+                })}
+            </View>
+
+            <View style={styles.triviaFooter}>
+                <Text style={styles.triviaMeta}>
+                    {totalVotes} {totalVotes === 1 ? 'answer' : 'answers'}
+                    {timeLeft > 0 && !trivia.isClosed ? ` • Ends in: ${timeLeft}s` : ''}
+                    {isExpired ? ' • Trivia Closed' : ''}
+                </Text>
+                {hasVoted && trivia.isCorrect !== undefined && (
+                    <Text style={[styles.triviaResult, trivia.isCorrect ? styles.triviaCorrect : styles.triviaIncorrect]}>
+                        {trivia.isCorrect ? 'Correct!' : 'Wrong answer'}
+                    </Text>
+                )}
+            </View>
+        </View>
+    );
+});
+
+TriviaView.displayName = 'TriviaView';
+
 const MediaView = memo(({ item, styles }: any) => {
-    if (item.postType === 'POLL' || (!item.mediaUrl && !(item as any).image)) return null;
+    if (item.postType === 'POLL' || item.postType === 'TRIVIA' || (!item.mediaUrl && !(item as any).image)) return null;
 
     return (
         <View style={styles.imageContainer}>
@@ -282,7 +393,8 @@ const PostStats = memo(({
     styles,
     themeColor,
     onLike,
-    onCommentPress
+    onCommentPress,
+    onShare
 }: any) => (
     <View style={styles.statsContainer}>
         <TouchableOpacity style={styles.statItem} onPress={onLike}>
@@ -304,9 +416,7 @@ const PostStats = memo(({
             <FEEDICONS.ViewIcon width={20} height={20} />
             <Text style={styles.statText}>{views}</Text>
         </View>
-        <TouchableOpacity style={styles.statItem} onPress={() => {
-            useSharePost();
-        }}>
+        <TouchableOpacity style={styles.statItem} onPress={onShare}>
             <FEEDICONS.ShareIcon width={20} height={20} />
             <Text style={styles.statText}>{shares}</Text>
         </TouchableOpacity>
@@ -321,11 +431,13 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const { toggleLike } = useFeedActions();
     const { showError, showSuccess } = useToastMessage();
+    const { sharePost } = useSharePost();
 
     const Icon = useMemo(() => {
         return item.postType === 'MEME' ? FEEDICONS.MemeIcon :
             item.postType === 'POLL' ? FEEDICONS.PollIcon :
-                FEEDICONS.GenralIcon;
+                item.postType === 'TRIVIA' ? FEEDICONS.TriviaIcon :
+                    FEEDICONS.GenralIcon;
     }, [item.postType]);
 
     const [localLikeCount, setLocalLikeCount] = useState(
@@ -341,9 +453,10 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
     const bottomSheetRef = useRef<BottomSheet>(null);
     const [flagPost] = useFlagPostMutation();
     const [votePoll] = useVotePollMutation();
+    const [voteTrivia] = useVoteTriviaMutation();
 
-    const hasMedia = item.postType !== 'POLL' && (item.mediaUrl || (item as any).image);
-    const contentText = (item.postType === 'POLL' ? item.poll?.question : item.caption) || (item as any).content || '';
+    const hasMedia = (item.postType !== 'POLL' && item.postType !== 'TRIVIA') && (item.mediaUrl || (item as any).image);
+    const contentText = (item.postType === 'POLL' ? item.poll?.question : item.postType === 'TRIVIA' ? item.trivia?.question : item.caption) || (item as any).content || '';
 
     // Computed values
     const stats = useMemo(() => ({
@@ -374,6 +487,10 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
         onCommentPress?.(item.id);
     }, [item.id, onCommentPress]);
 
+    const handleShare = useCallback(() => {
+        sharePost(item.id, item.caption || item.poll?.question || item.trivia?.question || '');
+    }, [item.id, item.caption, item.poll?.question, item.trivia?.question, sharePost]);
+
     const handleVotePoll = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
         try {
             await votePoll({ postId: item.id, optionNumber }).unwrap();
@@ -383,6 +500,16 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             showError(error?.data?.message || 'Failed to record vote');
         }
     }, [item.id, votePoll, showSuccess, showError]);
+
+    const handleVoteTrivia = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
+        try {
+            await voteTrivia({ postId: item.id, optionNumber }).unwrap();
+            showSuccess('Answer submitted successfully');
+        } catch (error: any) {
+            console.error('Error voting in trivia:', error);
+            showError(error?.data?.message || 'Failed to submit answer');
+        }
+    }, [item.id, voteTrivia, showSuccess, showError]);
 
     const handleFlagPost = useCallback(async (reason: FlagReason) => {
         try {
@@ -425,9 +552,15 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                 onVote={handleVotePoll}
                 themeColor={themeColor}
             />
+            <TriviaView
+                trivia={item.trivia}
+                styles={styles}
+                onVote={handleVoteTrivia}
+                themeColor={themeColor}
+            />
             <MediaView item={item} styles={styles} />
 
-            {((item.postType !== 'POLL' && !item.mediaUrl && !(item as any).image) || item.postType === 'POLL') && (
+            {((item.postType !== 'POLL' && item.postType !== 'TRIVIA' && !item.mediaUrl && !(item as any).image) || item.postType === 'POLL' || item.postType === 'TRIVIA') && (
                 <BannerAdView style={{ flex: 1, height: 'auto' }} />
             )}
 
@@ -442,6 +575,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     themeColor={themeColor}
                     onLike={handleLike}
                     onCommentPress={handleCommentPress}
+                    onShare={handleShare}
                 />
             </View>
 
@@ -592,6 +726,66 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         color: themeColor.lightBlack,
         fontSize: 11,
         fontFamily: fontFamily.normalfont,
+    },
+    triviaContainer: {
+        marginBottom: 12,
+        borderWidth: 1,
+        borderColor: 'rgba(218, 218, 218, 0.5)',
+        backgroundColor: themeColor.primary,
+        borderRadius: 16,
+    },
+    triviaHeader: {
+        borderBottomWidth: 1,
+        borderColor: themeColor.secondery,
+        backgroundColor: 'rgba(158, 29, 29, 0.2)',
+        paddingHorizontal: 15,
+        paddingVertical: 8,
+        borderTopLeftRadius: 16,
+        borderTopRightRadius: 16,
+    },
+    triviaTitle: {
+        color: themeColor.text,
+        fontSize: 15,
+        fontFamily: fontFamily.semifont,
+    },
+    triviaSubtitle: {
+        color: themeColor.secondery,
+        fontSize: 12,
+        fontFamily: fontFamily.normalfont,
+    },
+    triviaQuestion: {
+        color: themeColor.text,
+        fontSize: 14,
+        fontFamily: fontFamily.normalfont,
+        marginVertical: 12,
+        paddingHorizontal: 15,
+    },
+    triviaOptionsContainer: {
+        width: '100%',
+        paddingHorizontal: 15,
+    },
+    triviaFooter: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: 8,
+        marginBottom: 12,
+        paddingHorizontal: 15,
+    },
+    triviaMeta: {
+        color: themeColor.lightBlack,
+        fontSize: 11,
+        fontFamily: fontFamily.normalfont,
+    },
+    triviaResult: {
+        fontSize: 11,
+        fontFamily: fontFamily.semifont,
+    },
+    triviaCorrect: {
+        color: '#4CAF50',
+    },
+    triviaIncorrect: {
+        color: '#F44336',
     },
     statsContainer: {
         flexDirection: 'row',

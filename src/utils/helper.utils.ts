@@ -3,6 +3,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Dimensions } from 'react-native';
 import { useSelector } from 'react-redux';
 import ShareModal from 'react-native-share'
+import { BASE_URL, DEEP_LINK_URL } from '@/service/config';
+import { useSharePostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 
 export const formatDateToDDMMYYYY = (date: Date | string): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
@@ -170,48 +172,39 @@ export const handleNotificationNavigation = (
 
 
 export const useSharePost = () => {
-  console.log("hereeee");
-
-  const result = ShareModal.open({
-    title: 'Share post',
-    message: "hello",
-    failOnCancel: false,
-    url: '1234567890'
-
-  });
-
+  const [sharePostMutation] = useSharePostMutation();
   const sharePost = async (postId: string, postCaption: string) => {
+    console.log("postId", postId);
+    console.log("postCaption", postCaption);
 
     console.log("hereeee2");
-    // try {
-    //   if (!postId) {
-    //     console.log('sharePost: postId missing');
-    //     return;
-    //   }
+    try {
+      if (!postId) {
+        console.log('sharePost: postId missing');
+        return;
+      }
 
-    //   const postUrl = ${BASE_URL}link/post/${postId};
+      const postUrl = `${DEEP_LINK_URL}post/${postId}`;
 
-    //   const message = postCaption
-    //     ? `Check out this post: ${postCaption.substring(0, 100)}${
-    //         postCaption.length > 100 ? '...' : ''
-    //       }\n\nView it here: ${postUrl}`
-    //     : Check out this amazing post!\n\nView it here: ${postUrl};
+      const message = postCaption
+        ? `Check out this post: ${postCaption.substring(0, 100)}${postCaption.length > 100 ? '...' : ''
+        }\n\nView it here: ${postUrl}`
+        : `Check out this amazing post!\n\nView it here: ${postUrl}`;
 
-    // const result = await ShareModal.open({
-    //   title: 'Share post',
-    //   // message,
-    //   failOnCancel: false,
-    // });
+      const result = await ShareModal.open({
+        title: 'Share post',
+        message,
+        failOnCancel: false,
+      });
 
-    //   console.log('Share result----->', result);
-    //   if (result?.success) {
-    //     await API_POST(${ENDPOINTS.sharePostCount}/${postId});
-    //   }
-    // } catch (err: any) {
-    //   if (err?.message !== 'User did not share') {
-    //     console.log('Error sharing post ----->', err);
-    //   }
-    // }
+      if (result?.success) {
+        await sharePostMutation(postId).unwrap()
+      }
+    } catch (err: any) {
+      if (err?.message !== 'User did not share') {
+        console.log('Error sharing post ----->', err);
+      }
+    }
   };
 
   return { sharePost };

@@ -186,6 +186,20 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }],
         }),
+        getPostById: builder.query<any, string>({
+            query: (postId) => ({
+                url: `posts/${postId}`,
+                method: 'GET',
+            }),
+            providesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
+        }),
+        sharePost: builder.mutation<any, string>({
+            query: (postId) => ({
+                url: ENDPOINTS.feedUpload.SHARE_POST(postId),
+                method: 'POST',
+            }),
+            invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
+        }),
     }),
 });
 
@@ -208,4 +222,7 @@ export const {
     useCreatePollMutation,
     useCreateTriviaMutation,
     useVoteTriviaMutation,
+    useGetPostByIdQuery,
+    useLazyGetPostByIdQuery,
+    useSharePostMutation,
 } = feedEndpoints;

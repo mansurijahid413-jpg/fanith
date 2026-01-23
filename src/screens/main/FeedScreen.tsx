@@ -14,8 +14,9 @@ import FeedHeaderComponent from '@/components/layout/feedComponent/FeedHeaderCom
 import ScoreMarquee from '@/components/layout/feedComponent/ScoreMarquee';
 import { navigate } from '@/utils/navigation.utils';
 import FeedPostComponent, { getFeedListProps } from '@/components/layout/feedComponent/FeedPostComponent';
-import { useGetFeedQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useGetFeedQuery, useGetPostByIdQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { skipToken } from '@reduxjs/toolkit/query/react';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import FeedPostSkeleton from '@/components/skelotens/FeedPostSkeleton';
@@ -44,8 +45,9 @@ const FeedScreen = () => {
 
 
     const route = useRoute<any>();
-    const { initialPost } = route.params || {};
-
+    const { initialPost, postId, isDeeplink } = route.params || {};
+    const { data: deepPostData } = useGetPostByIdQuery(isDeeplink && postId ? postId : skipToken);
+    const fetchedPost = deepPostData;
     const [beforeId, setBeforeId] = useState<string | undefined>(undefined);
     const { data: feedDataApi, isLoading, isFetching, refetch } = useGetFeedQuery({
         postType: selectedPostType,
@@ -117,13 +119,15 @@ const FeedScreen = () => {
 
     const mergedFeedData = useMemo(() => {
         let baseData = feedDataApi?.data || [];
-        if (initialPost) {
-            // Filter out the initial post from the base data to avoid duplicates
-            const filteredData = baseData.filter((item: any) => item.id !== initialPost.id);
-            return [initialPost, ...filteredData];
+        const displayPost = isDeeplink ? fetchedPost : initialPost;
+
+        if (displayPost) {
+            // Filter out the display post from the base data to avoid duplicates
+            const filteredData = baseData.filter((item: any) => item.id !== displayPost.id);
+            return [displayPost, ...filteredData];
         }
         return baseData;
-    }, [feedDataApi, initialPost]);
+    }, [feedDataApi, initialPost, fetchedPost, isDeeplink]);
 
     const [isRefreshing, setIsRefreshing] = useState(false);
 

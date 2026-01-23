@@ -20,7 +20,7 @@ const OneToOneChatScreen = () => {
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const route = useRoute<any>();
     const { user } = route.params || {};
-    
+
     const [message, setMessage] = useState('');
     const [messages, setMessages] = useState<any[]>([]);
     const [activeMessageId, setActiveMessageId] = useState<string | null>(null);
@@ -34,8 +34,8 @@ const OneToOneChatScreen = () => {
     });
 
     // Priority: roomId from navigation params, then from conversation API
-    const roomId = useMemo(() => 
-        user?.roomId || chatDetails?.data?.roomId || '', 
+    const roomId = useMemo(() =>
+        user?.roomId || chatDetails?.data?.roomId || '',
         [user?.roomId, chatDetails?.data?.roomId]
     );
 
@@ -183,7 +183,7 @@ const OneToOneChatScreen = () => {
 
         setMessage('');
         stopTyping(roomId);
-        
+
         if (typingTimeoutRef.current) {
             clearTimeout(typingTimeoutRef.current);
         }
@@ -191,15 +191,15 @@ const OneToOneChatScreen = () => {
 
     const handleTextChange = useCallback((text: string) => {
         setMessage(text);
-        
+
         if (text.length > 0) {
             startTyping(roomId);
-            
+
             // Clear existing timeout
             if (typingTimeoutRef.current) {
                 clearTimeout(typingTimeoutRef.current);
             }
-            
+
             // Stop typing after 3 seconds of no typing
             typingTimeoutRef.current = setTimeout(() => {
                 stopTyping(roomId);
@@ -213,7 +213,7 @@ const OneToOneChatScreen = () => {
     }, [roomId]);
 
     const handleReaction = useCallback((item: any, emoji: string) => {
-        const myReaction = item.reactions?.find((r: any) => 
+        const myReaction = item.reactions?.find((r: any) =>
             (r.userId || r.senderId) === currentUser?.id
         );
 
@@ -230,7 +230,7 @@ const OneToOneChatScreen = () => {
     const renderItem = useCallback(({ item, index }: { item: any, index: number }) => {
         const isMyMessage = (item.sender?.id || item.senderId || item.userId) === currentUser?.id;
         const prevMessage = index > 0 ? messages[index - 1] : null;
-        const showDate = !prevMessage || 
+        const showDate = !prevMessage ||
             moment(item.createdAt).format('YYYY-MM-DD') !== moment(prevMessage.createdAt).format('YYYY-MM-DD');
 
         const messageId = getMessageId(item);
@@ -275,8 +275,8 @@ const OneToOneChatScreen = () => {
         );
     }, [messages, currentUser?.id, activeMessageId, themeColor, handleReaction, getMessageId, styles.dateSeparator]);
 
-    const keyExtractor = useCallback((item: any, index: number) => 
-        getMessageId(item) || index.toString(), 
+    const keyExtractor = useCallback((item: any, index: number) =>
+        getMessageId(item) || index.toString(),
         [getMessageId]
     );
 
@@ -286,7 +286,7 @@ const OneToOneChatScreen = () => {
         }, 100);
     }, []);
 
-    const displayName = useMemo(() => 
+    const displayName = useMemo(() =>
         user?.fullName || user?.name || user?.username || 'User',
         [user]
     );
@@ -303,9 +303,9 @@ const OneToOneChatScreen = () => {
                     <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
                         <BackArrow fill="#FFF" />
                     </TouchableOpacity>
-                    <Image 
-                        source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser} 
-                        style={styles.avatar} 
+                    <Image
+                        source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser}
+                        style={styles.avatar}
                     />
                     <View>
                         <Text style={styles.headerTitle}>{displayName}</Text>
@@ -424,15 +424,15 @@ const createStyle = (themeColor: themeType) =>
             margin: 16,
             borderRadius: 25,
             marginBottom: 20,
-            borderWidth:1,
-            borderColor:themeColor.text
+            borderWidth: 1,
+            borderColor: themeColor.text
         },
         iconButton: {
             padding: 8,
         },
         input: {
             flex: 1,
-            color: '#FFF',
+            color: themeColor.text,
             fontSize: 16,
             paddingHorizontal: 10,
             maxHeight: 100,

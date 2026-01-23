@@ -19,6 +19,8 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import { fontSizes } from '@/utils/helper.utils';
 import { useGetUnreadCountQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import FastImage from '@d11/react-native-fast-image';
+import { IMAGES } from '@/assets';
 
 interface MainHeaderProps {
   userName?: string | null;
@@ -60,14 +62,18 @@ const MainHeader: React.FC<MainHeaderProps> = ({
             onPress={() => navigate('ProfileDetailScreen')}
           >
             {user?.profilePhoto ? (
-              <Image
+              <FastImage
                 source={{ uri: user.profilePhoto }}
                 style={styles.avatar}
                 resizeMode="cover"
               />
             ) : (
               <View style={styles.defaultAvatarWrapper}>
-                <DefaultUserIcon width={30} height={30} fill={themeColor.text} />
+                <FastImage
+                  source={IMAGES.normalUser}
+                  style={styles.avatar}
+                  resizeMode="cover"
+                />
               </View>
             )}
           </Pressable>

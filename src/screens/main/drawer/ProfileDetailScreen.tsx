@@ -30,12 +30,13 @@ import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
+import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 
 const tabsArray = ['FANITH', 'FEED', 'MENTIONS'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 const StickyHeader = memo(
-  ({ themeColor, navigation, staticUserdata, styles, user }: any) => (
+  ({ themeColor, navigation, staticUserdata, styles, user, unreadMessagesCount }: any) => (
     <Animated.View style={styles.stickyHeader}>
       <View style={styles.stickyHeaderContent}>
         <View style={styles.stickyLeftSection}>
@@ -63,7 +64,7 @@ const StickyHeader = memo(
           </View>
         </View>
         <CustomButton
-          title="Message"
+          title={`Message ${unreadMessagesCount !== 0 ? `(${unreadMessagesCount})` : ''}`}
           mainStyle={styles.stickyMessageButton}
           textStyle={styles.stickyMessageButtonText}
           onPress={() => { navigate('AllMessageScreen') }}
@@ -118,6 +119,9 @@ const ProfileDetailScreen = ({
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
   const userPostsData = postsResponse?.data;
+  const { data: userProfileData } = useGetUserQuery({ id: user?.id }, { skip: !user?.id })
+  const unreadMessagesCount = userProfileData?.data?.unreadDmCountByPeople;
+  console.log("unreadMessagesCount----->", unreadMessagesCount);
 
   const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: user?.id, hasMentions: true }, { skip: !user?.id });
   const userMentionedPostsData = mentionedPostsResponse?.data;
@@ -195,7 +199,7 @@ const ProfileDetailScreen = ({
             stroke={themeColor.text}
           />
         }
-        onRightIconPress={() => {
+      onRightIconPress={() => {
           navigation.navigate('SettingScreen');
         }}
       /> */}
@@ -207,6 +211,7 @@ const ProfileDetailScreen = ({
           navigation={navigation}
           staticUserdata={staticUserdata}
           styles={styles}
+          unreadMessagesCount={unreadMessagesCount}
           user={user}
         />
       )}
@@ -232,7 +237,7 @@ const ProfileDetailScreen = ({
         scrollEventThrottle={16}
         removeClippedSubviews={true}
       >
-        <ProfileDetailHeader item={staticUserdata} onStatsPress={handleStatsPress} />
+        <ProfileDetailHeader item={staticUserdata} onStatsPress={handleStatsPress} unreadMessagesCount={unreadMessagesCount} />
         {!showStickyHeader && (
           <CustomTopTabs
             tabs={tabsArray}
