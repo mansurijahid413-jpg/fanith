@@ -165,6 +165,27 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: ['Posts'],
         }),
+        createTrivia: builder.mutation<any, {
+            question: string;
+            options: string[];
+            correctOption: number;
+            durationSeconds: number;
+        }>({
+            query: (body) => ({
+                url: ENDPOINTS.feedUpload.CREATE_TRIVIA,
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: ['Posts'],
+        }),
+        voteTrivia: builder.mutation<any, { postId: string; optionNumber: 1 | 2 | 3 | 4 }>({
+            query: ({ postId, optionNumber }) => ({
+                url: ENDPOINTS.feedUpload.VOTE_TRIVIA(postId),
+                method: 'POST',
+                body: { optionNumber },
+            }),
+            invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }],
+        }),
     }),
 });
 
@@ -185,4 +206,6 @@ export const {
     useFlagPostMutation,
     useVotePollMutation,
     useCreatePollMutation,
+    useCreateTriviaMutation,
+    useVoteTriviaMutation,
 } = feedEndpoints;

@@ -146,6 +146,8 @@ const FeedScreen = () => {
             setSelectedPostType('MEME');
         } else if (category.label === 'Polls') {
             setSelectedPostType('POLL');
+        } else if (category.label === 'Trivia') {
+            setSelectedPostType('TRIVIA');
         } else if (category.label === 'Trending') {
             setSelectedFeedType('TRENDING');
         } else {

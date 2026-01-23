@@ -1335,7 +1335,8 @@ export const FEED_CATEGORIES = [
   // { id: '2', label: 'Stats' },
   { id: '3', label: 'Memes' },
   { id: '4', label: 'Polls' },
-  // { id: '5', label: 'Match Moments' },
+  { id: '5', label: 'Trivia' },
+  // { id: '6', label: 'Match Moments' },
 ];
 
 export const PROFILE_FEED_CATEGORIES = [
@@ -1356,7 +1357,8 @@ export const UPLOAD_OPTIONS: UploadOption[] = [
   { id: '1', label: 'General Post', icon: 'GenralIcon' },
   // { id: '2', label: 'Stats', icon: 'StatsIcon' },
   { id: '3', label: 'Polls', icon: 'PollIcon' },
-  { id: '4', label: 'Memes', icon: 'MemeIcon' },
+  { id: '4', label: 'Trivia', icon: 'TriviaIcon' },
+  { id: '5', label: 'Memes', icon: 'MemeIcon' },
 ];
 export const feedData = [
   {

@@ -29,7 +29,7 @@ import { useSocket } from '@/service/socket/SocketContext';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import { SearchIcon } from '@/assets/svg/UploadSvg';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
-import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMutation, useCreatePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useGetPresignedUrlMutation, useCreatePostMutation, useCreateTextPostMutation, useCreatePollMutation, useCreateTriviaMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
@@ -51,10 +51,11 @@ const FeedUploadScreen = () => {
     const [createPost, { isLoading: isPostLoading }] = useCreatePostMutation();
     const [createTextPost, { isLoading: isTextPostLoading }] = useCreateTextPostMutation();
     const [createPollPost, { isLoading: isPollLoading }] = useCreatePollMutation();
+    const [createTriviaPost, { isLoading: isTriviaLoading }] = useCreateTriviaMutation();
     const { showError, showSuccess, showInfo } = useToastMessage();
 
     console.log("ustokener------>", token);
-    const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading || isPollLoading;
+    const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading || isPollLoading || isTriviaLoading;
     const { uploadType = 'General Post', isLiveChat = false, roomId, replyToId } = route.params || {};
     const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
     const [text, setText] = useState('');
@@ -302,6 +303,41 @@ const FeedUploadScreen = () => {
         }
     };
 
+    const handleTriviaPost = async () => {
+        const validOptions = pollOptions.filter(opt => opt.trim().length > 0);
+        if (validOptions.length < 2) {
+            Alert.alert('Error', 'Please provide at least 2 trivia options');
+            return;
+        }
+
+        if (!text.trim()) {
+            Alert.alert('Error', 'Please enter a trivia question');
+            return;
+        }
+
+        if (!correctAnswer || correctAnswer < 1 || correctAnswer > validOptions.length) {
+            Alert.alert('Error', 'Please select a correct answer');
+            return;
+        }
+
+        const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
+
+        try {
+            await createTriviaPost({
+                question: text.trim(),
+                options: validOptions,
+                correctOption: correctAnswer,
+                durationSeconds: durationSeconds,
+            }).unwrap();
+
+            showSuccess('Trivia created successfully');
+            navigation.goBack();
+        } catch (error: any) {
+            console.error('Trivia creation failed:', error);
+            showError(error?.data?.message || 'Failed to create trivia. Please try again.');
+        }
+    };
+
     const handlePost = async () => {
         // If it's a live chat poll, use handleLivePoll
         if (isLiveChat && isPoll) {
@@ -362,6 +398,11 @@ const FeedUploadScreen = () => {
         if (!isLiveChat) {
             if (uploadType === 'Polls') {
                 handlePollPost();
+                return;
+            }
+
+            if (uploadType === 'Trivia') {
+                handleTriviaPost();
                 return;
             }
 
