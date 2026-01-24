@@ -122,7 +122,6 @@ const ProfileDetailScreen = ({
   const userPostsData = postsResponse?.data;
   const { data: userProfileData } = useGetUserQuery({ id: user?.id }, { skip: !user?.id })
   const unreadMessagesCount = userProfileData?.data?.unreadDmCountByPeople;
-  console.log("unreadMessagesCount----->", unreadMessagesCount);
 
   const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: user?.id, hasMentions: true }, { skip: !user?.id });
   const userMentionedPostsData = mentionedPostsResponse?.data;

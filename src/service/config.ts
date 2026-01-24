@@ -1,6 +1,6 @@
 
-export const BASE_URL = 'https://api.fanith.com/api/v1/';
-// export const BASE_URL = 'https://47xd5c27-3000.inc1.devtunnels.ms/api/v1/';
+// export const BASE_URL = 'https://api.fanith.com/api/v1/';
+export const BASE_URL = 'https://47xd5c27-3000.inc1.devtunnels.ms/api/v1/';
 // export const BASE_URL = 'http://192.168.0.135:3000/api/v1/';
 // export const BASE_URL = 'https://d1293v22-3000.inc1.devtunnels.ms/api/v1/';
 export const DEEP_LINK_URL = 'https://api.fanith.com/';
@@ -41,7 +41,7 @@ export const ENDPOINTS = {
   matches: {
     LIVE_MATCHES: 'sports/matches/live',
     UPCOMING_MATCHES: (id: string) => `sports/leagues/${id}/matches/upcoming`,
-    TEAM_PEDIA_STANDINGS: 'sports/seasons/1624/standings',
+    TEAM_PEDIA_STANDINGS: 'sports/seasons/1730/standings',
     ALL_MATCHES: 'rooms'
   },
   gameRoom: {

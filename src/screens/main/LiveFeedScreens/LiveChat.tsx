@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -49,6 +49,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const initialScrollDone = useRef(false);
   const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
   const guestAuthSheetRef = useRef<BottomSheet>(null);
+  const mountedRef = useRef(true);
 
   // Get match data from route params
   const matchId = route?.params?.matchId;
@@ -56,7 +57,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const teamAData = route?.params?.teamA;
   const teamBData = route?.params?.teamB;
   const supportedTeamId = route?.params?.supportedTeamId;
-
 
   // Local state
   const [messages, setMessages] = useState<Message[]>([]);
@@ -66,19 +66,20 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [matchScore, setMatchScore] = useState<any>(null);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const scrollOffset = useRef(0);
+  const contentHeight = useRef(0);
+  const layoutHeight = useRef(0);
+  const pendingScrollRef = useRef(false);
 
   const { data: roomStickers } = useGetGameRoomStickersQuery();
   // API hooks
   const [getRoomInfo, { isLoading: isRoomInfoLoading }] = useLazyGetRoomInfoQuery();
   const [joinRoom] = useJoinRoomMutation();
   const [getMessages, { isLoading: isMessagesLoading }] = useLazyGetMessagesQuery();
-  // const [getStickers] = useLazyGetStickersQuery();
   const [isEndReached, setIsEndReached] = useState(false);
   const [getOldGameRoomMessages, { isLoading: isOldMessagesLoading }] = useLazyGetOldGameRoomMessagesQuery();
-  const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' });
-
-  console.log("leaderBoardApi ----------> ", leaderboardData);
-
+  const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' }, { skip: !roomInfo?.id });
 
   // Socket context
   const {
@@ -103,9 +104,43 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onReactionUpdated,
   } = useSocket();
 
+  // Memoized message transformation function
+  const transformMessage = useCallback((msg: any, allMessages?: Message[]): Message => {
+    const transformed = {
+      ...msg,
+      userName: msg.userName || msg.user?.username || msg.user?.name || 'User',
+      userAvatar: msg.userAvatar || msg.user?.profilePhoto,
+      timestamp: msg.timestamp || msg.createdAt,
+      type: msg.messageType || msg.type || 'text',
+      stickerUrl: msg.sticker?.imageUrl || msg.stickerUrl,
+    };
+
+    // Enrich with reply context if available
+    if (transformed.replyToId && !transformed.replyTo && allMessages) {
+      const repliedMsg = allMessages.find((m) => m.id === transformed.replyToId);
+      if (repliedMsg) {
+        transformed.replyTo = repliedMsg;
+      }
+    }
+
+    return transformed;
+  }, []);
+
+  // Optimized scroll to end function
+  const scrollToEnd = useCallback((animated: boolean = false) => {
+    if (!mountedRef.current) return;
+
+    requestAnimationFrame(() => {
+      flatListRef.current?.scrollToEnd({ animated });
+    });
+  }, []);
+
   // Initialize chat room
   useEffect(() => {
+    mountedRef.current = true;
     initialScrollDone.current = false;
+    pendingScrollRef.current = true;
+
     const initializeChat = async () => {
       if (!matchId || !selectedTeam || !supportedTeamId) {
         Alert.alert('Error', 'Missing match or team information');
@@ -120,7 +155,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
         // Step 2: Get room info from API
         const roomInfoResult = await getRoomInfo(matchId).unwrap();
-        console.log('📋 Full Room Info Result:--------->', roomInfo);
+
+        if (!mountedRef.current) return;
 
         setRoomInfo(roomInfoResult);
         setTeamCounts({
@@ -131,73 +167,71 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         });
 
         const roomId = roomInfoResult.id;
-        console.log("🔹 Using Room ID for API calls:", roomId);
-
 
         if (!roomId) {
           throw new Error('Room ID not found in room info response');
         }
 
-
+        // Step 3: Join socket room
         socketJoinRoom(roomId, supportedTeamId);
+
         onRoomJoined(data => {
           console.log('📩 Room Joined:', data);
         });
+
         onTeamCounts(counts => {
           console.log('📩 Team Counts:', counts);
         });
 
-
         // Step 4: Get message history from API
         const messagesResult = await getMessages(roomId).unwrap();
-        console.log('📜 Message history:', messagesResult);
-        // Transform messages to handle nested user object and enrich with reply context
-        const transformedMessages = messagesResult.map((msg: any) => ({
-          ...msg,
-          userName: msg.userName || msg.user?.username || msg.user?.name || 'User',
-          userAvatar: msg.userAvatar || msg.user?.profilePhoto,
-          timestamp: msg.timestamp || msg.createdAt,
-          type: msg.messageType || msg.type || 'text',
-          stickerUrl: msg.sticker?.imageUrl || msg.stickerUrl,
-        }));
 
-        // Second pass to link replyTo objects
+        if (!mountedRef.current) return;
+
+        // Transform all messages in one pass
+        const transformedMessages = messagesResult.map((msg: any) =>
+          transformMessage(msg)
+        );
+
+        // Enrich messages with reply context in second pass
         const enrichedMessages = transformedMessages.map((msg: any) => {
           if (msg.replyToId && !msg.replyTo) {
             const repliedMsg = transformedMessages.find((m: any) => m.id === msg.replyToId);
-            return { ...msg, replyTo: repliedMsg };
+            return repliedMsg ? { ...msg, replyTo: repliedMsg } : msg;
           }
           return msg;
         });
 
         setMessages(enrichedMessages);
 
-        // Scroll to bottom after loading history
-        setTimeout(() => {
-          flatListRef.current?.scrollToEnd({ animated: false });
-        }, 300);
+        // Use requestAnimationFrame for smooth initial scroll
+        requestAnimationFrame(() => {
+          if (mountedRef.current && pendingScrollRef.current) {
+            scrollToEnd(false);
+            pendingScrollRef.current = false;
 
-        // Step 5: Get stickers from API (optional)
-        // try {
-        //   const stickersResult = await getStickers(roomId).unwrap();
-        //   console.log('🎨 Stickers:', stickersResult);
-        //   // Store stickers in state if needed
-        // } catch (err) {
-        //   console.log('No stickers available');
-        // }
+            // Mark scroll as done after a brief delay
+            setTimeout(() => {
+              if (mountedRef.current) {
+                initialScrollDone.current = true;
+              }
+            }, 300);
+          }
+        });
 
         onErrorEvent(error => {
           console.log('🔴 Error:', error);
         });
 
-        // Step 6: Join socket room for real-time updates
-
-
       } catch (error: any) {
         console.error('❌ Failed to initialize chat:', error);
-        Alert.alert('Error', error?.data?.message || 'Failed to load chat. Please try again.');
+        if (mountedRef.current) {
+          Alert.alert('Error', error?.data?.message || 'Failed to load chat. Please try again.');
+        }
       } finally {
-        setIsInitializing(false);
+        if (mountedRef.current) {
+          setIsInitializing(false);
+        }
       }
     };
 
@@ -205,6 +239,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     // Cleanup on unmount
     return () => {
+      mountedRef.current = false;
       if (roomInfo?.id) {
         socketLeaveRoom(roomInfo.id.toString());
       }
@@ -213,23 +248,36 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   // Setup real-time socket listeners
   useEffect(() => {
-    if (!isConnected || !roomInfo?.id) return;
+    if (!isConnected || !roomInfo?.id || !mountedRef.current) return;
 
     // Listen for new messages
     const handleNewMessage = (message: Message | any) => {
-      console.log('💬 New message received:', message);
-      // Transform message to handle nested user object
-      const transformedMessage: Message = {
-        ...message,
-        userName: message.userName || message.user?.username || message.user?.name || 'User',
-        userAvatar: message.userAvatar || message.user?.profilePhoto,
-        timestamp: message.timestamp || message.createdAt || new Date().toISOString(),
-        type: message.messageType || message.type || 'text',
-        stickerUrl: message.sticker?.imageUrl || message.stickerUrl,
-      };
+      if (!mountedRef.current) return;
+
+      const transformedMessage = transformMessage(message);
 
       setMessages((prev) => {
-        // Enrich with reply context if missing
+        // Check for duplicates
+        const messageExists = prev.some((msg) =>
+          msg.id === transformedMessage.id ||
+          (msg.id.startsWith('temp-') &&
+            msg.userId === transformedMessage.userId &&
+            msg.content === transformedMessage.content)
+        );
+
+        if (messageExists) {
+          // Replace optimistic message with real message
+          return prev.map((msg) =>
+            msg.id === transformedMessage.id ||
+              (msg.id.startsWith('temp-') &&
+                msg.userId === transformedMessage.userId &&
+                msg.content === transformedMessage.content)
+              ? { ...transformedMessage, replyTo: transformedMessage.replyTo || msg.replyTo }
+              : msg
+          );
+        }
+
+        // Enrich with reply context
         let enrichedMessage = transformedMessage;
         if (enrichedMessage.replyToId && !enrichedMessage.replyTo) {
           const repliedMsg = prev.find((m) => m.id === enrichedMessage.replyToId);
@@ -238,30 +286,19 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           }
         }
 
-        // Check if message already exists (to prevent duplicates from optimistic updates)
-        const messageExists = prev.some((msg) => msg.id === enrichedMessage.id);
-        if (messageExists) {
-          // Replace optimistic message with real message
-          return prev.map((msg) =>
-            msg.id === enrichedMessage.id ||
-              (msg.id.startsWith('temp-') && msg.userId === enrichedMessage.userId && msg.content === enrichedMessage.content)
-              ? enrichedMessage
-              : msg
-          );
-        }
-        // Add new message
         return [...prev, enrichedMessage];
       });
 
-      // Scroll to bottom when new message arrives
-      setTimeout(() => {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }, 100);
+      // Auto-scroll only if already at bottom
+      if (!showScrollToBottom && initialScrollDone.current) {
+        requestAnimationFrame(() => scrollToEnd(true));
+      }
     };
 
     // Listen for poll updates
     const handlePollUpdated = (pollUpdate: any) => {
-      console.log('🗳️ Poll updated:', pollUpdate);
+      if (!mountedRef.current) return;
+
       setMessages((prev) =>
         prev.map((msg) => {
           const isMatch =
@@ -282,13 +319,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     // Listen for team counts
     const handleTeamCounts = (counts: TeamCounts) => {
-      console.log('👥 Team counts updated:', counts);
+      if (!mountedRef.current) return;
       setTeamCounts(counts);
     };
 
     // Listen for trivia updates
     const handleTriviaUpdated = (triviaUpdate: any) => {
-      console.log('🧠 Trivia updated:', triviaUpdate);
+      if (!mountedRef.current) return;
+
       setMessages((prev) =>
         prev.map((msg) => {
           const isMatch =
@@ -308,13 +346,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     // Listen for score updates
     const handleScoreUpdated = (data: any) => {
-      console.log('🏏 Score Update', data);
+      if (!mountedRef.current) return;
       setMatchScore(data);
     };
 
     // Listen for reaction updates
     const handleReactionUpdated = (data: any) => {
-      console.log('❤️ Reaction updated:', data);
+      if (!mountedRef.current) return;
+
       setMessages((prev) =>
         prev.map((msg) =>
           msg.id === data.messageId
@@ -349,8 +388,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       offEvent('score:updated', handleScoreUpdated);
       offEvent('message:reaction:updated', handleReactionUpdated);
     };
-  }, [isConnected, roomInfo?.id]);
-
+  }, [isConnected, roomInfo?.id, showScrollToBottom, transformMessage, scrollToEnd]);
 
   // Send message handler with optimistic update
   const handleSendMessage = useCallback((content: string) => {
@@ -380,37 +418,18 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     // Add optimistic message immediately
     setMessages((prev) => [...prev, optimisticMessage]);
 
-    // Scroll to bottom to show the new message
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
+    // Scroll to bottom
+    requestAnimationFrame(() => scrollToEnd(true));
+    setShowScrollToBottom(false);
 
     // Send message via socket
     socketSendMessage(roomInfo.id.toString(), content, tempId, replyToId, (response) => {
-      console.log('✉️ Message sent callback:', response);
-      if (response) {
+      if (response && mountedRef.current) {
         setMessages((prev) => {
           const idx = prev.findIndex((m) => m.id === tempId);
           if (idx !== -1) {
             const newMessages = [...prev];
-            // Transform response to match our message structure
-            const transformedResponse: Message = {
-              ...response,
-              userName: response.userName || response.user?.username || response.user?.name || 'User',
-              userAvatar: response.userAvatar || response.user?.profilePhoto,
-              timestamp: response.timestamp || response.createdAt || new Date().toISOString(),
-              type: response.messageType || response.type || 'text',
-              stickerUrl: response.sticker?.imageUrl || response.stickerUrl,
-            };
-
-            // Enrich with reply context if missing
-            if (transformedResponse.replyToId && !transformedResponse.replyTo) {
-              const repliedMsg = prev.find((m) => m.id === transformedResponse.replyToId);
-              if (repliedMsg) {
-                transformedResponse.replyTo = repliedMsg;
-              }
-            }
-
+            const transformedResponse = transformMessage(response, prev);
             newMessages[idx] = transformedResponse;
             return newMessages;
           }
@@ -421,7 +440,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     // Clear reply state
     setReplyingTo(null);
-  }, [roomInfo?.id, socketSendMessage, user, selectedTeam, supportedTeamId, replyingTo]);
+  }, [roomInfo?.id, socketSendMessage, user, selectedTeam, supportedTeamId, replyingTo, transformMessage, scrollToEnd]);
 
   // Handle reply action
   const handleReply = useCallback((message: Message) => {
@@ -435,11 +454,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   // Vote poll handler
   const handleVotePoll = useCallback((messageId: string, optionNumber: number) => {
     if (isGuest) {
-      handleGuestAction();
+      guestAuthSheetRef.current?.expand();
       return;
     }
     socketVotePoll(messageId, optionNumber as 1 | 2 | 3 | 4);
-    // Optimistic update to show results immediately for the user
+
+    // Optimistic update
     setMessages((prev) =>
       prev.map((msg) =>
         msg.id === messageId && msg.poll
@@ -447,17 +467,17 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           : msg
       )
     );
-  }, [socketVotePoll]);
+  }, [socketVotePoll, isGuest]);
 
   // Vote trivia handler
   const handleVoteTrivia = useCallback((messageId: string, optionNumber: number) => {
     if (isGuest) {
-      handleGuestAction();
+      guestAuthSheetRef.current?.expand();
       return;
     }
     socketVoteTrivia(messageId, optionNumber as 1 | 2 | 3 | 4);
 
-    // Optimistic update to show results immediately for the user
+    // Optimistic update
     setMessages((prev) =>
       prev.map((msg) =>
         msg.id === messageId && msg.trivia
@@ -465,7 +485,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           : msg
       )
     );
-  }, [socketVoteTrivia]);
+  }, [socketVoteTrivia, isGuest]);
 
   // Send sticker handler
   const handleSendSticker = useCallback((stickerId: string) => {
@@ -475,7 +495,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     const selectedSticker = roomStickers?.data?.find(s => s.id === stickerId);
     const tempId = `temp-sticker-${Date.now()}-${Math.random()}`;
 
-    // Create optimistic message for sticker
     const optimisticMessage: Message = {
       id: tempId,
       userId: user?.id || '',
@@ -487,49 +506,26 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       timestamp: new Date().toISOString(),
       type: 'sticker',
       stickerId: stickerId,
-      stickerUrl: selectedSticker?.imageUrl, // Add sticker URL
+      stickerUrl: selectedSticker?.imageUrl,
       replyToId: replyToId,
       replyTo: replyingTo || undefined,
     };
 
-    // Add to messages
     setMessages((prev) => [...prev, optimisticMessage]);
+    requestAnimationFrame(() => scrollToEnd(true));
+    setShowScrollToBottom(false);
 
-    // Scroll to bottom
-    setTimeout(() => {
-      flatListRef.current?.scrollToEnd({ animated: true });
-    }, 100);
-
-    // Send via socket
     socketSendSticker({
       stickerId: stickerId,
       roomId: roomInfo.id.toString(),
       replyToId: replyToId
     }, (response) => {
-      console.log('✉️ Sticker sent callback:', response);
-      if (response) {
+      if (response && mountedRef.current) {
         setMessages((prev) => {
           const idx = prev.findIndex((m) => m.id === tempId);
           if (idx !== -1) {
             const newMessages = [...prev];
-            // Transform response to match our message structure
-            const transformedResponse: Message = {
-              ...response,
-              userName: response.userName || response.user?.username || response.user?.name || 'User',
-              userAvatar: response.userAvatar || response.user?.profilePhoto,
-              timestamp: response.timestamp || response.createdAt || new Date().toISOString(),
-              type: response.messageType || response.type || 'text',
-              stickerUrl: response.sticker?.imageUrl || response.stickerUrl,
-            };
-
-            // Enrich with reply context if missing
-            if (transformedResponse.replyToId && !transformedResponse.replyTo) {
-              const repliedMsg = prev.find((m) => m.id === transformedResponse.replyToId);
-              if (repliedMsg) {
-                transformedResponse.replyTo = repliedMsg;
-              }
-            }
-
+            const transformedResponse = transformMessage(response, prev);
             newMessages[idx] = transformedResponse;
             return newMessages;
           }
@@ -538,9 +534,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       }
     });
 
-    // Clear reply state
     setReplyingTo(null);
-  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, roomStickers, setMessages]);
+  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, roomStickers, transformMessage, scrollToEnd]);
 
   const handleReact = useCallback((messageId: string, emoji: string) => {
     if (!roomInfo?.id) return;
@@ -552,7 +547,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     unreactFromMessage({ messageId, roomId: roomInfo.id.toString() });
   }, [roomInfo?.id, unreactFromMessage]);
 
-  // Handle bottom sheet actions
+  // Bottom sheet handlers
   const handleCreatePoll = useCallback(() => {
     if (!roomInfo?.id) {
       Alert.alert('Error', 'Room not initialized');
@@ -617,83 +612,30 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     guestAuthSheetRef.current?.expand();
   }, []);
 
-  const renderChatHeader = () => {
-    if (!teamCounts) return null;
-
-    const leftTeamStats = {
-      id: '1',
-      name: teamAData?.shortName || 'Team A',
-      color: '#1E5AA8',
-      totalSupporters: teamCounts.home,
-      activeSupporters: teamCounts.home,
-    };
-
-    const rightTeamStats = {
-      id: '2',
-      name: teamBData?.shortName || 'Team B',
-      color: '#9E1D1D',
-      totalSupporters: teamCounts.away,
-      activeSupporters: teamCounts.away,
-    };
-
-    return (
-      <View style={styles.chatHeader}>
-        {/* <View style={styles.teamCountContainer}>
-          <View style={styles.teamCountBadge}>
-            <Text style={styles.teamCountText}>
-              {teamAData?.shortName || 'Team A'}: {teamCounts.home}
-            </Text>
-          </View>
-          <View style={styles.teamCountBadge}>
-            <Text style={styles.teamCountText}>
-              {teamBData?.shortName || 'Team B'}: {teamCounts.away}
-            </Text>
-          </View>
-        </View> */}
-
-        <TugOfWarChatSpeed
-          leftTeam={leftTeamStats}
-          rightTeam={rightTeamStats}
-        />
-      </View>
-    );
-  };
-
-
-  const handleEndReached = () => {
-    if (!isInitializing && !isRoomInfoLoading && !isMessagesLoading && !isEndReached) {
+  // Optimized end reached handler
+  const handleEndReached = useCallback(() => {
+    if (!isInitializing && !isRoomInfoLoading && !isMessagesLoading && !isEndReached && !isOldMessagesLoading) {
       setIsEndReached(true);
       loadOldMessages();
     }
-  };
+  }, [isInitializing, isRoomInfoLoading, isMessagesLoading, isEndReached, isOldMessagesLoading]);
 
   const loadOldMessages = async () => {
-    if (messages.length === 0 || !roomInfo?.id) return;
+    if (messages.length === 0 || !roomInfo?.id || !mountedRef.current) return;
 
     try {
-      // Find oldest message for pagination
-      // Assuming messages are ordered oldest to newest, messages[0] is oldest
       const oldestId = messages[0].id;
-
       const oldMessagesResult = await getOldGameRoomMessages({
         roomId: roomInfo.id,
         limit: 10,
         beforeId: oldestId,
       }).unwrap();
 
-      if (!oldMessagesResult || oldMessagesResult.length === 0) {
+      if (!oldMessagesResult || oldMessagesResult.length === 0 || !mountedRef.current) {
         return;
       }
 
-      // Transform and enrich old messages
-      const transformedOld = oldMessagesResult.map((msg: any) => ({
-        ...msg,
-        userName: msg.userName || msg.user?.username || msg.user?.name || 'User',
-        userAvatar: msg.userAvatar || msg.user?.profilePhoto,
-        timestamp: msg.timestamp || msg.createdAt,
-        type: msg.messageType || msg.type || 'text',
-        stickerUrl: msg.sticker?.imageUrl || msg.stickerUrl,
-      }));
+      const transformedOld = oldMessagesResult.map((msg: any) => transformMessage(msg));
 
       setMessages((prev) => {
         const existingIds = new Set(prev.map((m) => m.id));
@@ -701,13 +643,51 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         return [...uniqueNew, ...prev];
       });
 
-      // Allow fetching more old messages later if needed
       setIsEndReached(false);
     } catch (error) {
       console.error('Failed to load old messages:', error);
       setIsEndReached(false);
     }
   };
+
+  // Optimized scroll handler with throttling
+  const handleScroll = useCallback((event: any) => {
+    const { contentOffset: offset, contentSize, layoutMeasurement } = event.nativeEvent;
+    scrollOffset.current = offset.y;
+    contentHeight.current = contentSize.height;
+    layoutHeight.current = layoutMeasurement.height;
+
+    const distanceFromBottom = contentSize.height - layoutMeasurement.height - offset.y;
+    const shouldShow = distanceFromBottom > 800;
+
+    if (shouldShow !== showScrollToBottom) {
+      setShowScrollToBottom(shouldShow);
+    }
+  }, [showScrollToBottom]);
+
+  const scrollToLatest = useCallback(() => {
+    scrollToEnd(true);
+    setShowScrollToBottom(false);
+  }, [scrollToEnd]);
+
+  // Memoized render item
+  const renderChatBubble = useCallback(({ item }: { item: Message }) => (
+    <ChatBubble
+      message={item}
+      isOwnTeam={item.supportedTeamId === supportedTeamId}
+      onVotePoll={handleVotePoll}
+      onVoteTrivia={handleVoteTrivia}
+      onReply={handleReply}
+      activeReplyId={activeReplyId}
+      onShowReplyMenu={setActiveReplyId}
+      onReact={handleReact}
+      onUnreact={handleUnreact}
+    />
+  ), [supportedTeamId, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact]);
+
+  const keyExtractor = useCallback((item: Message, index: number) =>
+    item.id || index.toString(),
+    []);
 
   const renderLiveFeed = () => {
     if (isInitializing || isRoomInfoLoading || isMessagesLoading) {
@@ -731,39 +711,30 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     return (
       <KeyboardAvoidingView
         style={styles.chatContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 190 : 160}
       >
-        {/* {renderChatHeader()} */}
-
         <FlatList
           ref={flatListRef}
           data={messages}
           onEndReached={handleEndReached}
           onEndReachedThreshold={0.5}
-          keyExtractor={(item, index) => item.id || index.toString()}
-          renderItem={({ item }) => (
-            <ChatBubble
-              message={item}
-              isOwnTeam={item.supportedTeamId === supportedTeamId}
-              onVotePoll={handleVotePoll}
-              onVoteTrivia={handleVoteTrivia}
-              onReply={handleReply}
-              activeReplyId={activeReplyId}
-              onShowReplyMenu={setActiveReplyId}
-              onReact={handleReact}
-              onUnreact={handleUnreact}
-            />
-          )}
+          keyExtractor={keyExtractor}
+          renderItem={renderChatBubble}
           contentContainerStyle={styles.messagesList}
           showsVerticalScrollIndicator={false}
           inverted={false}
-          onContentSizeChange={() => {
-            if (!initialScrollDone.current && messages.length > 0) {
-              flatListRef.current?.scrollToEnd({ animated: false });
-              initialScrollDone.current = true;
-            }
-          }}
+          initialNumToRender={20}
+          maxToRenderPerBatch={10}
+          windowSize={5}
+          removeClippedSubviews={true}
+          onScroll={handleScroll}
+          scrollEventThrottle={16}
+          maintainVisibleContentPosition={
+            initialScrollDone.current ? {
+              minIndexForVisible: 0,
+            } : undefined
+          }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Text style={styles.emptyText}>No messages yet</Text>
@@ -771,6 +742,22 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             </View>
           }
         />
+
+        {showScrollToBottom && (
+          <TouchableOpacity
+            style={styles.scrollToBottomButton}
+            onPress={scrollToLatest}
+            activeOpacity={0.8}
+          >
+            <BackArrow
+              fill={themeColor.white}
+              style={{ transform: [{ rotate: '270deg' }] }}
+              width={20}
+              height={20}
+            />
+          </TouchableOpacity>
+        )}
+
         <ChatInput
           onSend={(text) => isGuest ? handleGuestAction() : handleSendMessage(text)}
           onSendSticker={(id) => isGuest ? handleGuestAction() : handleSendSticker(id)}
@@ -780,7 +767,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           onCancelReply={handleCancelReply}
           isChatEnabled={roomInfo?.chatEnabled || false}
         />
-
       </KeyboardAvoidingView>
     );
   };
@@ -798,11 +784,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         BackIcon={BackArrow}
         PollIcon={PollIcon}
         onBackPress={() => navigation.goBack()}
-        onPollPress={() => { navigation.navigate('AllPollAndTrivia', { roomId: roomInfo?.id || '' }) }}
+        onPollPress={() => {
+          navigation.navigate('AllPollAndTrivia', { roomId: roomInfo?.id || '' })
+        }}
       />
       <CustomTopTabs
         tabs={tabsArray}
-        onTabChange={i => setActiveTab(i)}
+        onTabChange={setActiveTab}
         style={{
           width: width * 0.7,
           alignSelf: 'center',
@@ -916,5 +904,22 @@ const createStyle = (themeColor: themeType) =>
     scrollContainer: {
       // paddingBottom: 30,
       flexGrow: 1,
+    },
+    scrollToBottomButton: {
+      position: 'absolute',
+      bottom: 80,
+      right: 20,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: themeColor.secondery,
+      justifyContent: 'center',
+      alignItems: 'center',
+      elevation: 5,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
+      zIndex: 10,
     },
   });

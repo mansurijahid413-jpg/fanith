@@ -26,7 +26,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 
 const CustomDrawerContent = ({ navigation }: any) => {
-    const [selectedId, setSelectedId] = useState('fandom');
+    const [selectedId, setSelectedId] = useState('');
     const dispatch = useDispatch();
     const { themeColor, isDarkTheme } = useSelector(
         (state: RootState) => state.ThemeManager,
@@ -39,7 +39,9 @@ const CustomDrawerContent = ({ navigation }: any) => {
             <TouchableOpacity
                 key={item.id}
                 style={[styles.menuItem, isSelected && styles.selectedMenuItem]}
-                onPress={() => setSelectedId(item.id)}
+                onPress={() => {
+                    navigation.navigate(item.route);
+                }}
                 activeOpacity={0.7}
             >
                 <View style={styles.iconContainer}>

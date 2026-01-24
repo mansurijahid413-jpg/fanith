@@ -5,6 +5,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { BadgeItem } from '@/utils/content.utils';
+import FastImage from '@d11/react-native-fast-image';
 
 interface MyBadgesProps {
   badges: BadgeItem[];
@@ -13,13 +14,20 @@ interface MyBadgesProps {
 const MyBadges = ({ badges }: MyBadgesProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
-  console.log("badges",badges);
-  
+  console.log("badges", badges);
+
 
   const renderBadgeItem = ({ item }: { item: BadgeItem }) => (
     <View style={styles.badgeContainer}>
       <View style={styles.badgeCircle}>
-        <Text style={styles.badgeText}>{item.badgeText}</Text>
+        {item.currentBadgeImageUrl ? (
+          <FastImage
+            source={{ uri: item.currentBadgeImageUrl }}
+            style={styles.badgeImage}
+          />
+        ) : (
+          <Text style={styles.badgeText}>{item.badgeText}</Text>
+        )}
       </View>
     </View>
   );
@@ -64,7 +72,6 @@ const createStyle = (themeColor: themeType) =>
       width: 80,
       height: 80,
       borderRadius: 40,
-      backgroundColor: '#334155', // Slate background for the badge base
       justifyContent: 'center',
       alignItems: 'center',
       borderWidth: 3,
@@ -82,5 +89,10 @@ const createStyle = (themeColor: themeType) =>
       textAlign: 'center',
       paddingHorizontal: 5,
       textTransform: 'uppercase',
+    },
+    badgeImage: {
+      width: 60,
+      height: 60,
+      borderRadius: 30,
     },
   });

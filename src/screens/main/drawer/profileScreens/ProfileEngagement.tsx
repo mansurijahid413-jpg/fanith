@@ -51,6 +51,9 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
     skip: isOtherUser,
   });
 
+  console.log("badgesData--->", badgesData);
+
+
   const {
     data: otherUserBadgesData,
     isLoading: isOtherUserBadgesLoading,
@@ -88,10 +91,10 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
   const mappedBadges = useMemo(() => {
     if (finalBadgesData?.data) {
       const data = finalBadgesData.data;
-      const list: { id: string; badgeText: string }[] = [];
+      const list: { id: string; badgeText: string, currentBadgeImageUrl?: string }[] = [];
 
       if (data.currentBadgeName) {
-        list.push({ id: 'current', badgeText: data.currentBadgeName });
+        list.push({ id: 'current', badgeText: data.currentBadgeName, currentBadgeImageUrl: data.currentBadgeImageUrl });
       }
 
       return list;
@@ -99,6 +102,9 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
 
     return engagementBadgesData;
   }, [finalBadgesData]);
+
+
+  console.log("finalBadgesData", finalBadgesData);
 
 
   // ------------------ POINT BREAKDOWN ------------------

@@ -33,6 +33,7 @@ export const PRIVATE_PROFILE_ITEMS: DrawerMenuItem[] = [
     id: 'fandom',
     label: 'Fandom',
     icon: FanDomIcon,
+    route: 'ProfileDetailScreen',
   },
   {
     id: 'engagement',
@@ -86,6 +87,7 @@ export const PUBLIC_PROFILE_ITEMS: DrawerMenuItem[] = [
     id: 'direct-messaging',
     label: 'Direct Messaging',
     icon: MessageIcon,
+    route: 'AllMessageScreen',
   },
 ];
 
@@ -852,6 +854,7 @@ export const fanithPointsData = {
 export interface BadgeItem {
   id: string;
   badgeText: string;
+  currentBadgeImageUrl?: string;
 }
 
 export interface ProgressBarData {
