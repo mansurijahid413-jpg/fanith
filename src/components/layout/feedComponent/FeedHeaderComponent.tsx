@@ -15,18 +15,24 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { FEED_CATEGORIES, UPLOAD_OPTIONS } from '@/utils/content.utils';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 interface FeedHeaderProps {
     onCategoryChange?: (category: { id: string; label: string }) => void;
+    handleGuestAction?: () => void;
 }
 
-const FeedHeaderComponent = ({ onCategoryChange }: FeedHeaderProps) => {
+const FeedHeaderComponent = ({ onCategoryChange, handleGuestAction }: FeedHeaderProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+    const { isGuest } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const navigation = useNavigation<StackNavigationProp<TMainStack>>();
 
     const [selectedCategory, setSelectedCategory] = useState('0');
     const [showUploadOptions, setShowUploadOptions] = useState(false);
+    const guestAuthSheetRef = useRef<BottomSheet>(null);
+
 
     /** Animations */
     const categoriesOpacity = useRef(new Animated.Value(1)).current;
@@ -142,6 +148,10 @@ const FeedHeaderComponent = ({ onCategoryChange }: FeedHeaderProps) => {
                                 key={option.id}
                                 style={styles.uploadOption}
                                 onPress={() => {
+                                    if (isGuest) {
+                                        handleGuestAction?.();
+                                        return;
+                                    }
                                     navigation.navigate('FeedUploadScreen', {
                                         uploadType: option.label,
                                     });

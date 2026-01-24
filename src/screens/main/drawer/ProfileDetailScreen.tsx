@@ -31,6 +31,7 @@ import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 
 const tabsArray = ['FANITH', 'FEED', 'MENTIONS'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -92,11 +93,11 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} isLoading={isPostsLoading} />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
   if (activeTab === 2)
-    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} isLoading={isMentionedPostsLoading} />;
+    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} />;
   return null;
 });
 
@@ -116,7 +117,7 @@ const ProfileDetailScreen = ({
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const { user } = useSelector((state: RootState) => state.AuthManager);
+  const { user, isGuest } = useSelector((state: RootState) => state.AuthManager);
   const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
   const userPostsData = postsResponse?.data;
   const { data: userProfileData } = useGetUserQuery({ id: user?.id }, { skip: !user?.id })
@@ -128,11 +129,16 @@ const ProfileDetailScreen = ({
 
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const commentSheetRef = useRef<BottomSheet>(null);
+  const guestAuthSheetRef = useRef<BottomSheet>(null);
 
   const handleCommentPress = (postId: string) => {
     setActivePostId(postId);
     commentSheetRef.current?.expand();
   };
+
+  const handleGuestAction = useCallback(() => {
+    guestAuthSheetRef.current?.expand();
+  }, []);
 
   const handleStatsPress = (type: 'Fans' | 'Following' | 'Posts') => {
     if (type === 'Fans' || type === 'Following') {
@@ -251,12 +257,15 @@ const ProfileDetailScreen = ({
           postsData={userPostsData}
           mentionedPostsData={userMentionedPostsData}
           onCommentPress={handleCommentPress}
+          onGuestAction={handleGuestAction}
+          isGuest={isGuest}
           userId={user?.id}
           isPostsLoading={isPostsLoading}
           isMentionedPostsLoading={isMentionedPostsLoading}
         />
       </ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
+      <GuestAuthBottomSheet ref={guestAuthSheetRef} />
     </SafeAreaWrapper>
   );
 };

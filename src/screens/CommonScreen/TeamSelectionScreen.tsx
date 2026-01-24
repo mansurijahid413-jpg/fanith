@@ -200,7 +200,7 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
                             onPress={() => setIsPaused(!isPaused)}
                         >
                             <Video
-                                source={VIDEOS.authVideo}
+                                source={VIDEOS.authVideo2}
                                 style={styles.modalVideo}
                                 resizeMode="cover"
                                 repeat

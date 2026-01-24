@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, RefreshControl } from 'react-native'
-import React, { useMemo, useCallback } from 'react'
+import React, { useMemo, useCallback, useRef } from 'react'
 import { navigate } from '@/utils/navigation.utils';
 import { themeType } from '../../interface/theme.type'
 import { useSelector } from 'react-redux';
@@ -17,10 +17,14 @@ import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
 import { LeaderboardPeriod } from '@/service/config';
 import { useGetPlayerLeaderboardQuery, useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { isGuest } = useSelector((state: RootState) => state.AuthManager);
+  const guestAuthSheetRef = useRef<BottomSheet>(null);
 
   const {
     data: liveData,
@@ -93,7 +97,9 @@ const HomeScreen = () => {
   }, [liveData, upcomingMatchesData]);
 
 
-
+  const handleGuestAction = useCallback(() => {
+    guestAuthSheetRef.current?.expand();
+  }, []);
 
   return (
     <SafeAreaWrapper
@@ -105,6 +111,7 @@ const HomeScreen = () => {
       <MainHeader
         onSearchPress={() => navigate('SearchScreen')}
         onNotificationPress={() => navigate('NotificationScreen')}
+        handleGuestAction={handleGuestAction}
       />
       <ScrollView
         style={styles.scrollView}
@@ -134,6 +141,9 @@ const HomeScreen = () => {
           isLoading={isPlayerLeaderboardLoading}
         />
       </ScrollView>
+      <GuestAuthBottomSheet
+        ref={guestAuthSheetRef}
+      />
     </SafeAreaWrapper>
   )
 }

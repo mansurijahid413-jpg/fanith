@@ -21,18 +21,16 @@ import { updateUser } from '@/store/AuthSlice';
 import { processPendingNotification } from '@/utils/notificationSrevice';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
+const globalAny: any = global;
 
 export default function Application() {
   const dispatch = useDispatch();
+  const [navReady, setNavReady] = React.useState(false);
   const { isLoading } = useSelector((state: RootState) => state.ConfigSlice);
   const { user, isGuest, token: reduxToken } = useSelector((state: RootState) => state.AuthManager);
 
-  console.log('isGuest------>', reduxToken);
-  console.log('user------>', user);
-
-
-  // const shouldFetchUser = reduxToken && (!user || !user.id) && !isGuest;
-  const shouldFetchUser = reduxToken && !isGuest;
+  // Ensure we fetch user data if we have a token but no user object, or always to refresh session
+  const shouldFetchUser = !!reduxToken && !isGuest;
   const { data, isLoading: isLoadingUser } = useGetUserQuery(
     shouldFetchUser ? {} : skipToken
   );
@@ -53,76 +51,50 @@ export default function Application() {
   }, [data, dispatch]);
 
   useEffect(() => {
-    if (isLoadingUser || !user || !user.id) {
-      // If we don't have a user but we HAVE a token, we might be waiting for useGetUserQuery
-      // to populate the user data.
-      if (reduxToken && !isGuest) {
-        return;
-      }
-
-      // If we don't have a user and NO token/isGuest, we need to show AuthStack
-      if (!reduxToken && !isGuest) {
-        const handleAuthNav = async () => {
-          const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
-          if (!token && !navigationHandledRef.current) {
-            navigationHandledRef.current = true;
-            navigateAndSimpleReset('AuthStack');
-          }
-        };
-        handleAuthNav();
-      }
-      return;
-    }
-
-    // If token changed from null to something, or something to null, reset navigation handled flag
-    if ((!lastTokenRef.current && reduxToken) || (lastTokenRef.current && !reduxToken)) {
-      navigationHandledRef.current = false;
-      lastTokenRef.current = reduxToken;
-    }
-
-    // If user is a guest, always navigate to MainStack (skip onboarding)
-    if (isGuest) {
-      if (!navigationHandledRef.current) {
-        navigationHandledRef.current = true;
-        navigateAndSimpleReset('MainStack');
-      }
-      return;
-    }
-
-    // Don't navigate if onboardingStep hasn't changed and we've already handled navigation
-    const currentOnboardingStep = user?.onboardingStep;
-    if (
-      navigationHandledRef.current &&
-      lastOnboardingStepRef.current === currentOnboardingStep &&
-      lastTokenRef.current === reduxToken
-    ) {
-      return;
-    }
-
     const handleNavigation = async () => {
       // If a deep link is being handled by App.tsx, skip the default navigation
       // to avoid resetting the stack to the home screen.
-      if ((global as any).__isDeepLinkHandling) {
+      if (globalAny.__isDeepLinkHandling) {
         console.log('📍 Deep link handling detected, skipping default navigation');
         navigationHandledRef.current = true;
         return;
       }
 
+      // Check if navigation is ready
+      if (!navReady || !navigationRef.isReady()) {
+        console.log('⏳ Navigation not ready yet...');
+        return;
+      }
+
       const token = reduxToken || await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
-      if (!token) {
-        navigationHandledRef.current = true;
-        navigateAndSimpleReset('AuthStack');
+
+      // If we are waiting for user data but have a token, don't navigate yet
+      if (token && (isLoadingUser || !user || !user.id) && !isGuest) {
+        return;
+      }
+
+      if (!token && !isGuest) {
+        if (!navigationHandledRef.current) {
+          navigationHandledRef.current = true;
+          navigateAndSimpleReset('AuthStack');
+        }
         return;
       }
 
       // Mark navigation as handled before navigating
       navigationHandledRef.current = true;
-      lastOnboardingStepRef.current = currentOnboardingStep;
+      lastOnboardingStepRef.current = user?.onboardingStep; // Update with current user's onboarding step
       lastTokenRef.current = reduxToken;
+
+      if (isGuest) {
+        navigateAndSimpleReset('MainStack');
+        return;
+      }
+
+      const currentOnboardingStep = user?.onboardingStep;
 
       if (currentOnboardingStep === 0) {
         navigateAndSimpleReset('AuthStack');
-        // Use InteractionManager for smoother navigation after interactions complete
         InteractionManager.runAfterInteractions(() => {
           navigationRef.current?.navigate('AuthStack', {
             screen: 'UpdateProfilePhotoScreen',
@@ -140,8 +112,13 @@ export default function Application() {
       }
     };
 
-    handleNavigation();
-  }, [user, isLoadingUser, isGuest, reduxToken]);
+    // Only attempt navigation if not already handled and conditions are met
+    // This useEffect will re-run when user, isLoadingUser, isGuest, or reduxToken changes.
+    // The internal handleNavigation function will decide if actual navigation is needed.
+    if (!navigationHandledRef.current || lastOnboardingStepRef.current !== user?.onboardingStep || lastTokenRef.current !== reduxToken) {
+      handleNavigation();
+    }
+  }, [user, isLoadingUser, isGuest, reduxToken, navReady]);
 
   // Process pending notifications after navigation is ready
   useEffect(() => {
@@ -156,9 +133,15 @@ export default function Application() {
   return (
     <>
       {isLoading && <Loading />}
-      <NavigationContainer ref={navigationRef}>
+      <NavigationContainer
+        ref={navigationRef}
+        onReady={() => {
+          console.log('✅ Navigation Container is ready');
+          setNavReady(true);
+        }}
+      >
         <RootNavigator.Navigator screenOptions={{ headerShown: false }}>
-          {/* <RootNavigator.Screen component={SplashScreen} name="SplashScreen" /> */}
+          <RootNavigator.Screen component={SplashScreen} name="SplashScreen" />
           <RootNavigator.Screen component={AuthStack} name="AuthStack" />
           <RootNavigator.Screen component={MainStack} name="MainStack" />
         </RootNavigator.Navigator>

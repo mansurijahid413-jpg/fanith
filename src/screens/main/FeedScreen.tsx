@@ -1,5 +1,5 @@
 import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View, BackHandler } from 'react-native';
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useRoute, useFocusEffect } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
@@ -24,9 +24,11 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { MatchStatusFilter, useGetAllMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import moment from 'moment';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { isGuest } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const insets = useSafeAreaInsets();
 
@@ -42,6 +44,7 @@ const FeedScreen = () => {
     const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const commentSheetRef = React.useRef<BottomSheet>(null);
     const [showTeamModal, setShowTeamModal] = useState(false);
+    const guestAuthSheetRef = useRef<BottomSheet>(null);
 
 
     const route = useRoute<any>();
@@ -90,7 +93,7 @@ const FeedScreen = () => {
 
             return `${item.homeTeam.shortName} ${homeTeamScore} ${homeTeamOvers} vs ${item.awayTeam.shortName} ${awayTeamScore} ${awayTeamOvers}`;
         } else {
-            return `Upcoming: ${item.homeTeam.name} vs ${item.awayTeam.name} on ${moment(item.startTime).format('ddd, DD MMM - hh:mm A')}`;
+            return `Next: ${item.homeTeam.shortName} vs ${item.awayTeam.shortName} ${moment(item.startTime).format('ddd hh:mm A')}`;
         }
     }, [activeMatchData]);
 
@@ -102,6 +105,10 @@ const FeedScreen = () => {
     };
 
     const handleTeamSelect = (team: 'teamA' | 'teamB') => {
+        if (isGuest) {
+            handleGuestAction();
+            return;
+        }
         if (activeMatchData?.type === 'LIVE') {
             const item = activeMatchData.data;
             setShowTeamModal(false);
@@ -204,6 +211,10 @@ const FeedScreen = () => {
         setIsCommentSheetOpen(false);
     }, []);
 
+    const handleGuestAction = useCallback(() => {
+        guestAuthSheetRef.current?.expand();
+    }, []);
+
     // Handle hardware back button
     useFocusEffect(
         useCallback(() => {
@@ -246,7 +257,7 @@ const FeedScreen = () => {
                 isLocked={activeMatchData?.type !== 'LIVE'}
             />
 
-            <FeedHeaderComponent onCategoryChange={handleCategoryChange} />
+            <FeedHeaderComponent onCategoryChange={handleCategoryChange} handleGuestAction={handleGuestAction} />
 
             <View style={{ flex: 1 }} onLayout={onLayout}>
                 {isLoading ? (
@@ -265,6 +276,8 @@ const FeedScreen = () => {
                                     item={item as any}
                                     cardHeight={cardHeight - 60}
                                     onCommentPress={handleCommentPress}
+                                    onGuestAction={handleGuestAction}
+                                    isGuest={isGuest}
                                 />
                             )}
                             contentContainerStyle={styles.feedListContent}
@@ -283,6 +296,9 @@ const FeedScreen = () => {
                 ref={commentSheetRef}
                 postId={activePostId || ''}
                 onClose={handleCommentSheetClose}
+            />
+            <GuestAuthBottomSheet
+                ref={guestAuthSheetRef}
             />
 
             {activeMatchData?.type === 'LIVE' && (

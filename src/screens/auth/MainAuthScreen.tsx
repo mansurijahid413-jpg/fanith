@@ -112,13 +112,13 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
     try {
       const res = await guestSignIn(payload).unwrap();
 
-      console.log("ressss-", res);
+      console.log("ressss------>", res);
 
       if (res?.success && res?.data) {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(true));
-        showSuccess(res?.message);
+        // showSuccess(res?.message);
         navigateAndSimpleReset('MainStack');
       }
     } catch (error: any) {

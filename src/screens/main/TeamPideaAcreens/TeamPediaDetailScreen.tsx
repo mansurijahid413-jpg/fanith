@@ -38,6 +38,7 @@ import TeamPlayerDetailScreen from '@/components/layout/profileCopmponent/TeamPl
 import { skipToken } from '@reduxjs/toolkit/query';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const STICKY_HEADER_THRESHOLD = 260;
@@ -100,10 +101,10 @@ const StickyTabs = memo(({ activeTab, setActiveTab, styles }: any) => (
 StickyTabs.displayName = 'StickyTabs';
 
 /* ---------------- Tab Content ---------------- */
-const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, isPostsLoading }: any) => {
+const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading }: any) => {
   if (activeTab === 0)
     return <TeamPlayerDetailScreen playerData={playerData} />;
-  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} isLoading={isPostsLoading} />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
   if (activeTab === 2)
     return <Text style={{ color: themeColor.text }}>STATS</Text>;
   return null;
@@ -119,6 +120,7 @@ const TeamPediaDetailScreen = ({
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
+  const { isGuest } = useSelector((state: RootState) => state.AuthManager);
   const { playerId, teamId, item } = route.params || {};
   const insets = useSafeAreaInsets();
   const styles = useMemo(
@@ -149,10 +151,15 @@ const TeamPediaDetailScreen = ({
 
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const commentSheetRef = useRef<BottomSheet>(null);
+  const guestAuthSheetRef = useRef<BottomSheet>(null);
 
   const handleCommentPress = (postId: string) => {
     setActivePostId(postId);
     commentSheetRef.current?.expand();
+  };
+
+  const handleGuestAction = () => {
+    guestAuthSheetRef.current?.expand();
   };
 
   const [followPlayer] = useFollowPlayerMutation();
@@ -203,6 +210,10 @@ const TeamPediaDetailScreen = ({
 
 
   const handleFollowToggle = async () => {
+    if (isGuest) {
+      handleGuestAction();
+      return;
+    }
     try {
       if (playerId) {
         if (isFollowing) {
@@ -308,10 +319,13 @@ const TeamPediaDetailScreen = ({
           playerData={playerId ? nData : { ...nData, isTeam: true }}
           postsData={postsData}
           onCommentPress={handleCommentPress}
+          onGuestAction={handleGuestAction}
+          isGuest={isGuest}
           isPostsLoading={isPostsLoading}
         />
       </ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
+      <GuestAuthBottomSheet ref={guestAuthSheetRef} />
     </SafeAreaWrapper>
   );
 };

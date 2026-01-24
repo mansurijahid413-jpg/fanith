@@ -14,7 +14,7 @@ import PostCard from './PostCard';
 import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
-const ProfileFeedComponent = ({ postsData, onCommentPress, isLoading }: { postsData?: any[], onCommentPress?: (postId: string) => void, isLoading?: boolean }) => {
+const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGuest, isLoading }: { postsData?: any[], onCommentPress?: (postId: string) => void, onGuestAction?: () => void, isGuest?: boolean, isLoading?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
@@ -56,7 +56,7 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, isLoading }: { postsD
   }).current;
 
   const renderPost = ({ item }: { item: any }) => {
-    return <PostCard post={item} onCommentPress={onCommentPress} />;
+    return <PostCard post={item} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} />;
   };
 
   return (

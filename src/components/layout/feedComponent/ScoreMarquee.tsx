@@ -26,6 +26,9 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
     const translateX = useRef(new Animated.Value(0)).current;
     const [textWidth, setTextWidth] = useState(0);
 
+    console.log("scoreText---->", scoreText);
+
+
     const { themeColor } = useSelector(
         (state: RootState) => state.ThemeManager
     );
@@ -108,8 +111,8 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primaryLight,
             borderRadius: 10,
             height: 52,
-            paddingLeft: 14,
             overflow: 'hidden',
+            marginHorizontal: 4,
         },
 
         leftIcon: {

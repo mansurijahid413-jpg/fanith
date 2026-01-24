@@ -30,7 +30,7 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
     >
       <View style={styles.container}>
         <Video
-          source={VIDEOS.authVideo}
+          source={VIDEOS.authVideo2}
           style={styles.video}
           resizeMode="cover"
           muted

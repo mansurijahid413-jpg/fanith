@@ -88,6 +88,8 @@ interface PostProps {
     },
     cardHeight?: number;
     onCommentPress?: (postId: string) => void;
+    onGuestAction?: () => void;
+    isGuest?: boolean;
 }
 
 // Memoized sub-components for better performance
@@ -425,7 +427,7 @@ const PostStats = memo(({
 
 PostStats.displayName = 'PostStats';
 
-const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onCommentPress }) => {
+const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -472,11 +474,15 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
     }, [item.likeCount, item.stats?.likes, item.stats?.comments, item.commentCount, item.isLikedByUser, item.id]);
 
     const handleLike = useCallback(() => {
+        if (isGuest) {
+            onGuestAction?.();
+            return;
+        }
         const newIsLiked = !localIsLiked;
         setLocalIsLiked(newIsLiked);
         setLocalLikeCount(prev => newIsLiked ? Number(prev) + 1 : Math.max(0, Number(prev) - 1));
         toggleLike(item.id, localIsLiked);
-    }, [localIsLiked, item.id, toggleLike]);
+    }, [localIsLiked, item.id, toggleLike, isGuest, onGuestAction]);
 
     const handleReportPress = useCallback(() => {
         setShowReportButton(false);
@@ -484,14 +490,26 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
     }, []);
 
     const handleCommentPress = useCallback(() => {
+        if (isGuest) {
+            onGuestAction?.();
+            return;
+        }
         onCommentPress?.(item.id);
-    }, [item.id, onCommentPress]);
+    }, [item.id, onCommentPress, isGuest, onGuestAction]);
 
     const handleShare = useCallback(() => {
+        if (isGuest) {
+            onGuestAction?.();
+            return;
+        }
         sharePost(item.id, item.caption || item.poll?.question || item.trivia?.question || '');
-    }, [item.id, item.caption, item.poll?.question, item.trivia?.question, sharePost]);
+    }, [item.id, item.caption, item.poll?.question, item.trivia?.question, sharePost, isGuest, onGuestAction]);
 
     const handleVotePoll = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
+        if (isGuest) {
+            onGuestAction?.();
+            return;
+        }
         try {
             await votePoll({ postId: item.id, optionNumber }).unwrap();
             showSuccess('Vote recorded successfully');
@@ -499,9 +517,13 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             console.error('Error voting in poll:', error);
             showError(error?.data?.message || 'Failed to record vote');
         }
-    }, [item.id, votePoll, showSuccess, showError]);
+    }, [item.id, votePoll, showSuccess, showError, isGuest, onGuestAction]);
 
     const handleVoteTrivia = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
+        if (isGuest) {
+            onGuestAction?.();
+            return;
+        }
         try {
             await voteTrivia({ postId: item.id, optionNumber }).unwrap();
             showSuccess('Answer submitted successfully');
@@ -509,7 +531,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             console.error('Error voting in trivia:', error);
             showError(error?.data?.message || 'Failed to submit answer');
         }
-    }, [item.id, voteTrivia, showSuccess, showError]);
+    }, [item.id, voteTrivia, showSuccess, showError, isGuest, onGuestAction]);
 
     const handleFlagPost = useCallback(async (reason: FlagReason) => {
         try {

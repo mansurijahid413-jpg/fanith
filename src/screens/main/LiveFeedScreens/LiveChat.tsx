@@ -33,6 +33,8 @@ import LiveScoreHeader from '@/components/headers/LiveScoreHeader';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { PollIcon } from '@/assets/svg/LiveChatSVg';
 import { KeyboardBackgroundView } from 'react-native-keyboard-controller';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -40,12 +42,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
-  const { user } = useSelector((state: RootState) => state.AuthManager);
+  const { user, isGuest } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
   const flatListRef = useRef<FlatList>(null);
   const initialScrollDone = useRef(false);
   const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
+  const guestAuthSheetRef = useRef<BottomSheet>(null);
 
   // Get match data from route params
   const matchId = route?.params?.matchId;
@@ -431,8 +434,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   // Vote poll handler
   const handleVotePoll = useCallback((messageId: string, optionNumber: number) => {
+    if (isGuest) {
+      handleGuestAction();
+      return;
+    }
     socketVotePoll(messageId, optionNumber as 1 | 2 | 3 | 4);
-
     // Optimistic update to show results immediately for the user
     setMessages((prev) =>
       prev.map((msg) =>
@@ -445,6 +451,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   // Vote trivia handler
   const handleVoteTrivia = useCallback((messageId: string, optionNumber: number) => {
+    if (isGuest) {
+      handleGuestAction();
+      return;
+    }
     socketVoteTrivia(messageId, optionNumber as 1 | 2 | 3 | 4);
 
     // Optimistic update to show results immediately for the user
@@ -603,6 +613,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     setIsBottomSheetVisible(false);
   }, []);
 
+  const handleGuestAction = useCallback(() => {
+    guestAuthSheetRef.current?.expand();
+  }, []);
+
   const renderChatHeader = () => {
     if (!teamCounts) return null;
 
@@ -758,14 +772,15 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           }
         />
         <ChatInput
-          onSend={handleSendMessage}
-          onSendSticker={handleSendSticker}
+          onSend={(text) => isGuest ? handleGuestAction() : handleSendMessage(text)}
+          onSendSticker={(id) => isGuest ? handleGuestAction() : handleSendSticker(id)}
           disabled={!isConnected}
-          onOpenBottomSheet={handleOpenBottomSheet}
+          onOpenBottomSheet={isGuest ? handleGuestAction : handleOpenBottomSheet}
           replyingTo={replyingTo}
           onCancelReply={handleCancelReply}
           isChatEnabled={roomInfo?.chatEnabled || false}
         />
+
       </KeyboardAvoidingView>
     );
   };
@@ -799,7 +814,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       <View style={{ flex: 1 }}>
         {activeTab === 0 && renderLiveFeed()}
         {activeTab === 1 && (
-          <FandomLeaderBoard data={leaderboardData?.data?.topUsers || []} style={{ backgroundColor: themeColor.primary }} />
+          <FandomLeaderBoard data={(leaderboardData?.data as any)?.topUsers || leaderboardData?.data || []} style={{ backgroundColor: themeColor.primary }} />
         )}
       </View>
 
@@ -810,6 +825,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         onCreateTrivia={handleCreateTrivia}
         onCreatePost={handleCreatePost}
         onCreateMeme={handleCreateMeme}
+      />
+      <GuestAuthBottomSheet
+        ref={guestAuthSheetRef}
       />
     </SafeAreaWrapper>
   );

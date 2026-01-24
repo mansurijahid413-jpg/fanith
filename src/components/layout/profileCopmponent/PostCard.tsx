@@ -16,9 +16,11 @@ import PollOption from '../liveChatComponent/PollOption';
 interface PostCardProps {
   post: ProfilePost;
   onCommentPress?: (postId: string) => void;
+  onGuestAction?: () => void;
+  isGuest?: boolean;
 }
 
-const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
+const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction, isGuest }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { toggleLike } = useFeedActions();
@@ -54,6 +56,10 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
   const { showError, showSuccess } = useToastMessage();
 
   const handleVotePoll = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
+    if (isGuest) {
+      onGuestAction?.();
+      return;
+    }
     try {
       await votePoll({ postId: post.id, optionNumber }).unwrap();
       showSuccess('Vote recorded successfully');
@@ -61,9 +67,13 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
       console.error('Error voting in poll:', error);
       showError(error?.data?.message || 'Failed to record vote');
     }
-  }, [post.id, votePoll, showSuccess, showError]);
+  }, [post.id, votePoll, showSuccess, showError, isGuest, onGuestAction]);
 
   const handleLike = () => {
+    if (isGuest) {
+      onGuestAction?.();
+      return;
+    }
     const newIsLiked = !localIsLiked;
     setLocalIsLiked(newIsLiked);
     setLocalLikeCount(prev => newIsLiked ? prev + 1 : Math.max(0, prev - 1));
@@ -173,7 +183,16 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
           </Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.statItem} onPress={() => onCommentPress?.(post.id)}>
+        <TouchableOpacity
+          style={styles.statItem}
+          onPress={() => {
+            if (isGuest) {
+              onGuestAction?.();
+            } else {
+              onCommentPress?.(post.id);
+            }
+          }}
+        >
           <FEEDICONS.CommentIcon width={20} height={20} />
           <Text style={styles.statText}>{formatNumber(comments)}</Text>
         </TouchableOpacity>
@@ -183,7 +202,18 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress }) => {
           <Text style={styles.statText}>{formatNumber(views)}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.statItem}>
+        <TouchableOpacity
+          style={styles.statItem}
+          onPress={() => {
+            if (isGuest) {
+              onGuestAction?.();
+            } else {
+              // handle share logic if any
+              // For now just show guest modal if they click share
+              onGuestAction?.();
+            }
+          }}
+        >
           <FEEDICONS.ShareIcon width={20} height={20} />
           <Text style={styles.statText}>{formatNumber(shares)}</Text>
         </TouchableOpacity>

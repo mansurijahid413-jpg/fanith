@@ -29,6 +29,7 @@ import { IMAGES } from '@/assets';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 
 const tabsArray = ['FANITH', 'FEED', 'MENTIONS'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -97,11 +98,11 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
     if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} isLoading={isPostsLoading} />;
+    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
     if (activeTab === 2)
-        return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} isLoading={isMentionedPostsLoading} />;
+        return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} />;
     return null;
 });
 
@@ -125,7 +126,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
 
 
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
-    const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
+    const { user: currentUser, isGuest } = useSelector((state: RootState) => state.AuthManager);
     const currentUserId = currentUser?.id;
 
     const insets = useSafeAreaInsets();
@@ -136,6 +137,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const [activeTab, setActiveTab] = useState(1);
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const commentSheetRef = useRef<BottomSheet>(null);
+    const guestAuthSheetRef = useRef<BottomSheet>(null);
 
     const handleCommentPress = (postId: string) => {
         setActivePostId(postId);
@@ -143,6 +145,10 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     };
 
     const handleFollowPress = async () => {
+        if (isGuest) {
+            handleGuestAction();
+            return;
+        }
         try {
             if (userData?.isFollowing) {
                 await unfollowUser(userId).unwrap();
@@ -153,6 +159,10 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
             console.error('Follow/Unfollow error:', error);
         }
     };
+
+    const handleGuestAction = useCallback(() => {
+        guestAuthSheetRef.current?.expand();
+    }, []);
 
     const handleStatsPress = (type: 'Fans' | 'Following' | 'Posts') => {
         if (type === 'Fans' || type === 'Following') {
@@ -254,12 +264,15 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     postsData={userPostsData}
                     mentionedPostsData={userMentionedPostsData}
                     onCommentPress={handleCommentPress}
+                    onGuestAction={handleGuestAction}
+                    isGuest={isGuest}
                     userId={userId}
                     isPostsLoading={isPostsLoading}
                     isMentionedPostsLoading={isMentionedPostsLoading}
                 />
             </ScrollView>
             <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
+            <GuestAuthBottomSheet ref={guestAuthSheetRef} />
         </SafeAreaWrapper>
     );
 }

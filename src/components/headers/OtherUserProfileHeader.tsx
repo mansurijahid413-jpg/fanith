@@ -168,7 +168,7 @@ const createStyle = (themeColor: themeType) =>
         },
         statLabel: {
             fontSize: 14,
-            color: themeColor.lightText || themeColor.text,
+            color: themeColor.text,
             fontFamily: fontFamily.normalfont,
         },
         buttonRow: {

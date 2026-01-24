@@ -29,6 +29,7 @@ interface MainHeaderProps {
   fandomPoints?: number | string;
   showLeft?: boolean;   // NEW
   title?: string;       // NEW
+  handleGuestAction?: () => void;
 }
 
 const MainHeader: React.FC<MainHeaderProps> = ({
@@ -37,11 +38,12 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   onNotificationPress,
   showLeft = true,
   title,
-  fandomPoints
+  fandomPoints,
+  handleGuestAction
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-
+  const { isGuest } = useSelector((state: RootState) => state.AuthManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const displayName = userName?.trim() || user?.username || 'Guest User';
   const showTitleOnly = Boolean(title) && !showLeft;
@@ -49,7 +51,7 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   const { data: unreadData } = useGetUnreadCountQuery();
   const unreadCount = unreadData?.data?.count || 0;
 
-  console.log("unreadData---->", unreadData);
+  console.log("user---->", isGuest);
 
 
   return (
@@ -59,7 +61,13 @@ const MainHeader: React.FC<MainHeaderProps> = ({
         <View style={styles.leftSection}>
           <Pressable
             style={styles.avatarContainer}
-            onPress={() => navigate('ProfileDetailScreen')}
+            onPress={() => {
+              if (isGuest) {
+                handleGuestAction?.();
+                return;
+              }
+              navigate('ProfileDetailScreen')
+            }}
           >
             {user?.profilePhoto ? (
               <FastImage
@@ -79,12 +87,24 @@ const MainHeader: React.FC<MainHeaderProps> = ({
           </Pressable>
 
           <View style={styles.textContainer}>
-            <Text style={styles.greetingText} numberOfLines={1}>
-              {user?.totalPoints} Pts
-            </Text>
-            <Text style={styles.subText} numberOfLines={1}>
-              {user?.followersCount} Followers
-            </Text>
+            {isGuest ? (
+              <Text style={styles.greetingText} numberOfLines={1}>
+                Guest User
+              </Text>
+            ) : (
+              <Text style={styles.greetingText} numberOfLines={1}>
+                {user?.totalPoints} Pts
+              </Text>
+            )}
+            {isGuest ? (
+              <Text style={styles.subText} numberOfLines={1}>
+                Login to earn points
+              </Text>
+            ) : (
+              <Text style={styles.subText} numberOfLines={1}>
+                {user?.followersCount ?? 0} {user?.followersCount === 1 ? 'Fan' : 'Fans'}
+              </Text>
+            )}
           </View>
         </View>
       ) : null}

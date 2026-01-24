@@ -24,9 +24,9 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 export type TabItem =
   | string
   | {
-      label?: string;
-      Icon?: React.ComponentType<any>;
-    };
+    label?: string;
+    Icon?: React.ComponentType<any>;
+  };
 
 interface Props {
   tabs: TabItem[];

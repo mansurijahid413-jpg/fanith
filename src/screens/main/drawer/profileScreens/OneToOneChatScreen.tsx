@@ -13,10 +13,12 @@ import MessageInlineActions from '@/components/layout/chatComponent/MessageInlin
 import { useGetConversationByIdQuery, useGetDMMessagesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, startTyping, stopTyping, readAllMessages, onDMTyping, offDMEvent, onDMJoined, onReadConfirmed, onReadReceipt, reactToDM, unreactToDM, onDMReactionUpdated } from '@/service/socket/dmSocketService';
 import moment from 'moment';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 
 const OneToOneChatScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-    const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
+    const { user: currentUser, isGuest } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const route = useRoute<any>();
     const { user } = route.params || {};
@@ -26,7 +28,12 @@ const OneToOneChatScreen = () => {
     const [activeMessageId, setActiveMessageId] = useState<string | null>(null);
     const [isTyping, setIsTyping] = useState(false);
     const flatListRef = useRef<FlatList>(null);
-    const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const typingTimeoutRef = useRef<any>(null);
+    const guestAuthSheetRef = useRef<BottomSheet>(null);
+
+    const handleGuestAction = useCallback(() => {
+        guestAuthSheetRef.current?.expand();
+    }, []);
 
     // Get conversation details to get roomId
     const { data: chatDetails } = useGetConversationByIdQuery(user?.id || '', {
@@ -153,6 +160,10 @@ const OneToOneChatScreen = () => {
     }, [roomId, currentUser?.id]);
 
     const handleSendMessage = useCallback(() => {
+        if (isGuest) {
+            handleGuestAction();
+            return;
+        }
         if (!message.trim()) return;
 
         const receiverId = user?.id || user?.otherUser?.id;
@@ -187,7 +198,7 @@ const OneToOneChatScreen = () => {
         if (typingTimeoutRef.current) {
             clearTimeout(typingTimeoutRef.current);
         }
-    }, [message, user, roomId, currentUser]);
+    }, [message, user, roomId, currentUser, isGuest, handleGuestAction]);
 
     const handleTextChange = useCallback((text: string) => {
         setMessage(text);
@@ -213,6 +224,10 @@ const OneToOneChatScreen = () => {
     }, [roomId]);
 
     const handleReaction = useCallback((item: any, emoji: string) => {
+        if (isGuest) {
+            handleGuestAction();
+            return;
+        }
         const myReaction = item.reactions?.find((r: any) =>
             (r.userId || r.senderId) === currentUser?.id
         );
@@ -223,7 +238,7 @@ const OneToOneChatScreen = () => {
             reactToDM({ messageId: item.id || item._id, emoji });
         }
         setActiveMessageId(null);
-    }, [currentUser?.id]);
+    }, [currentUser?.id, isGuest, handleGuestAction]);
 
     const getMessageId = useCallback((item: any) => item.id || item._id, []);
 
@@ -297,6 +312,9 @@ const OneToOneChatScreen = () => {
             style={styles.mainContainer}
             statusBarColor={themeColor.secondery}
         >
+            <GuestAuthBottomSheet
+                ref={guestAuthSheetRef}
+            />
             {/* Header */}
             <View style={styles.header}>
                 <View style={styles.headerLeft}>
@@ -348,6 +366,10 @@ const OneToOneChatScreen = () => {
                         multiline
                         onSubmitEditing={handleSendMessage}
                         blurOnSubmit={false}
+                        editable={!isGuest}
+                        onPressIn={() => {
+                            if (isGuest) handleGuestAction();
+                        }}
                     />
                     <TouchableOpacity onPress={handleSendMessage} style={styles.iconButton}>
                         <Text style={styles.sendButtonText}>Send</Text>

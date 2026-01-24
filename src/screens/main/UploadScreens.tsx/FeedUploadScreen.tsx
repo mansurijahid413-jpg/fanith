@@ -136,14 +136,14 @@ const FeedUploadScreen = () => {
             ...p,
             displayName: p.fullName,
             displayType: 'Player',
-            mentionHandle: p.handle || p.fullName.replace(/\s+/g, '').toLowerCase()
+            mentionHandle: p.handle || ''
         })) : [];
 
         const teams = Array.isArray(mentionsData?.teams) ? mentionsData.teams.map((t: any) => ({
             ...t,
             displayName: t.name,
             displayType: 'Team',
-            mentionHandle: t.handle || t.name.replace(/\s+/g, '').toLowerCase()
+            mentionHandle: t.handle || ''
         })) : [];
 
         return [...players, ...teams];
