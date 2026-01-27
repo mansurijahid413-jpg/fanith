@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, Alert } from 'react-native';
 import React, { useMemo } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
@@ -7,11 +7,14 @@ import { ProfilePost } from '@/utils/content.utils';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import Video from 'react-native-video';
 import moment from 'moment';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useFeedActions } from '@/hooks/useFeedActions';
-import { useVotePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useDeletePostMutation, useFlagPostMutation, useVotePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import PollOption from '../liveChatComponent/PollOption';
+import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
+import { FlagReason } from '@Interface/feed.type';
 
 interface PostCardProps {
   post: ProfilePost;
@@ -22,6 +25,7 @@ interface PostCardProps {
 
 const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction, isGuest }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { toggleLike } = useFeedActions();
 
@@ -53,7 +57,13 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
   }, [likes, post.isLikedByUser]);
 
   const [votePoll] = useVotePollMutation();
+  const [deletePost] = useDeletePostMutation();
+  const [flagPost] = useFlagPostMutation();
   const { showError, showSuccess } = useToastMessage();
+  const [showMenu, setShowMenu] = useState(false);
+  const bottomSheetRef = useRef<BottomSheet>(null);
+
+  const isOwner = user?.id === author?.id;
 
   const handleVotePoll = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
     if (isGuest) {
@@ -80,6 +90,48 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
     toggleLike(post.id, localIsLiked);
   };
 
+  const handleReportPress = useCallback(() => {
+    setShowMenu(false);
+    bottomSheetRef.current?.expand();
+  }, []);
+
+  const handleDeletePress = useCallback(() => {
+    setShowMenu(false);
+    Alert.alert(
+      'Delete Post',
+      'Are you sure you want to delete this post?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deletePost(post.id).unwrap();
+              showSuccess('Post deleted successfully');
+            } catch (error: any) {
+              console.error('Error deleting post:', error);
+              showError(error?.data?.message || 'Failed to delete post');
+            }
+          }
+        }
+      ]
+    );
+  }, [post.id, deletePost, showSuccess, showError]);
+
+  const handleFlagPost = useCallback(async (reason: FlagReason) => {
+    try {
+      const res = await flagPost({ postId: post.id, reason, details: '' }).unwrap();
+      bottomSheetRef.current?.close();
+      showSuccess(res?.message || 'Post reported successfully');
+    } catch (error: any) {
+      console.error('Error flagging post:', error);
+      showError(error?.data?.message || 'Failed to report post');
+    }
+  }, [post.id, flagPost, showSuccess, showError]);
+
+  const reportReasons = useMemo(() => Object.values(FlagReason), []);
+
   const profilePhoto = author?.profilePhoto
     ? typeof author.profilePhoto === 'string'
       ? { uri: author.profilePhoto }
@@ -99,6 +151,32 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
               <Text style={styles.timestamp}>· {moment(createdAt).fromNow()}</Text>
             </View>
           </View>
+        </View>
+        <View style={{ position: 'relative' }}>
+          {isOwner && (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => setShowMenu(!showMenu)}
+            >
+              <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
+            </TouchableOpacity>
+          )}
+          {/* <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => setShowMenu(!showMenu)}
+          >
+            <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
+          </TouchableOpacity> */}
+          {showMenu && (
+            <TouchableOpacity
+              style={styles.menuButton}
+              onPress={isOwner ? handleDeletePress : handleReportPress}
+            >
+              <Text style={isOwner ? styles.deleteText : styles.reportText}>
+                {isOwner ? 'Delete' : 'Report'}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
 
@@ -218,6 +296,37 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
           <Text style={styles.statText}>{formatNumber(shares)}</Text>
         </TouchableOpacity>
       </View>
+
+      <CustomBottomSheet
+        ref={bottomSheetRef}
+        title="Report Post"
+        snapPoints={['100%']}
+      >
+        <View style={styles.reportContainer}>
+          <Text style={styles.reportTitle}>Why are you reporting this post?</Text>
+          <Text style={styles.reportSubtitle}>
+            Your report is anonymous. If someone is in immediate danger, call local emergency services.
+          </Text>
+          <View style={styles.reasonsContainer}>
+            {reportReasons.map((reason) => (
+              <TouchableOpacity
+                key={reason}
+                style={styles.reasonItem}
+                onPress={() => handleFlagPost(reason)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.reasonContent}>
+                  <FEEDICONS.DotIcon width={20} height={20} fill={themeColor.text} />
+                  <Text style={styles.reasonText}>
+                    {reason.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}
+                  </Text>
+                </View>
+                <FEEDICONS.RightIcon width={20} height={20} fill={themeColor.lightBlack} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+      </CustomBottomSheet>
     </View>
   );
 };
@@ -375,5 +484,63 @@ const createStyle = (themeColor: themeType) =>
     pollMeta: {
       color: themeColor.lightBlack,
       fontSize: 11,
+    },
+    menuButton: {
+      position: 'absolute',
+      top: 30,
+      right: 1,
+      width: 100,
+      backgroundColor: themeColor.primary,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: themeColor.text,
+      zIndex: 1000,
+    },
+    reportText: {
+      color: themeColor.text,
+      fontSize: 14,
+    },
+    deleteText: {
+      color: '#F44336',
+      fontSize: 14,
+    },
+    reportContainer: {
+      padding: 20,
+    },
+    reportTitle: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: themeColor.text,
+      marginBottom: 8,
+    },
+    reportSubtitle: {
+      fontSize: 13,
+      color: themeColor.lightBlack,
+      marginBottom: 24,
+      lineHeight: 18,
+    },
+    reasonsContainer: {
+      gap: 2,
+    },
+    reasonItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      backgroundColor: themeColor.cardBg,
+      borderRadius: 12,
+      marginBottom: 8,
+    },
+    reasonContent: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+    reasonText: {
+      fontSize: 15,
+      color: themeColor.text,
     },
   });

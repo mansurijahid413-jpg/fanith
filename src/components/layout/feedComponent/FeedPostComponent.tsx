@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity, Pressable, ScrollView } from 'react-native'
+import { StyleSheet, Text, View, Image, TouchableOpacity, Pressable, ScrollView, Alert } from 'react-native'
 import React, { useMemo, useCallback, useEffect, useState, useRef, memo } from 'react'
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -14,12 +14,14 @@ import { navigate } from '@/utils/navigation.utils';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { FlagReason } from '@Interface/feed.type';
-import { useFlagPostMutation, useVotePollMutation, useVoteTriviaMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useDeletePostMutation, useFlagPostMutation, useVotePollMutation, useVoteTriviaMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { CheckIcon } from '@/assets/svg/AuthSvg';
 import { TeamIcon } from '@/assets/svg/MainSvg';
 import PollOption from '../liveChatComponent/PollOption';
 import TriviaOption from '../liveChatComponent/TriviaOption';
+import moment from 'moment';
+import { IMAGES } from '@/assets';
 
 interface PostProps {
     item: {
@@ -101,11 +103,14 @@ const PostHeader = memo(({
     themeColor,
     showReportButton,
     setShowReportButton,
-    onReportPress
+    onReportPress,
+    onDeletePress,
 }: any) => {
-    const avatarSource = item.author?.profilePhoto ? { uri: item.author.profilePhoto } : (item.user?.avatar || null);
+    const isOwner = user?.id === item.author?.id;
+    const avatarSource = item.author?.profilePhoto ? { uri: item.author.profilePhoto } : (item.user?.avatar || IMAGES.normalUser);
     const name = item.author?.fullName || item.user?.name || 'Unknown User';
     const handle = item.author?.username ? `@${item.author.username}` : (item.user?.handle || '');
+    const createdAt = item.createdAt;
 
     const handleProfilePress = useCallback(() => {
         if (user?.id === item.author?.id) {
@@ -125,30 +130,31 @@ const PostHeader = memo(({
             <Pressable style={styles.userInfo} onPress={handleProfilePress}>
                 <Text style={styles.userName}>{name}</Text>
                 <Text style={styles.handle}>{handle}</Text>
+                <Text style={styles.handle}>{moment(createdAt).fromNow()}</Text>
             </Pressable>
             <View style={styles.headerRight}>
                 <View style={styles.typeBadge}>
                     <Icon width={14} height={14} fill={themeColor.text} />
                     <Text style={styles.typeText}>{item.postType || 'POST'}</Text>
                 </View>
-                {user?.id !== item.author?.id && (
-                    <View style={{ position: 'relative' }}>
+                <View style={{ position: 'relative' }}>
+                    <TouchableOpacity
+                        activeOpacity={0.7}
+                        onPress={() => setShowReportButton(!showReportButton)}
+                    >
+                        <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
+                    </TouchableOpacity>
+                    {showReportButton && (
                         <TouchableOpacity
-                            activeOpacity={0.7}
-                            onPress={() => setShowReportButton(!showReportButton)}
+                            style={styles.reportButton}
+                            onPress={isOwner ? onDeletePress : onReportPress}
                         >
-                            <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
+                            <Text style={isOwner ? styles.deleteText : styles.reportText}>
+                                {isOwner ? 'Delete' : 'Report'}
+                            </Text>
                         </TouchableOpacity>
-                        {showReportButton && (
-                            <TouchableOpacity
-                                style={styles.reportButton}
-                                onPress={onReportPress}
-                            >
-                                <Text style={styles.reportText}>Report</Text>
-                            </TouchableOpacity>
-                        )}
-                    </View>
-                )}
+                    )}
+                </View>
             </View>
         </View>
     );
@@ -456,6 +462,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
     const [flagPost] = useFlagPostMutation();
     const [votePoll] = useVotePollMutation();
     const [voteTrivia] = useVoteTriviaMutation();
+    const [deletePost] = useDeletePostMutation();
 
     const hasMedia = (item.postType !== 'POLL' && item.postType !== 'TRIVIA') && (item.mediaUrl || (item as any).image);
     const contentText = (item.postType === 'POLL' ? item.poll?.question : item.postType === 'TRIVIA' ? item.trivia?.question : item.caption) || (item as any).content || '';
@@ -488,6 +495,29 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
         setShowReportButton(false);
         bottomSheetRef.current?.expand();
     }, []);
+    const handleDeletePress = useCallback(() => {
+        setShowReportButton(false);
+        Alert.alert(
+            'Delete Post',
+            'Are you sure you want to delete this post?',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await deletePost(item.id).unwrap();
+                            showSuccess('Post deleted successfully');
+                        } catch (error: any) {
+                            console.error('Error deleting post:', error);
+                            showError(error?.data?.message || 'Failed to delete post');
+                        }
+                    }
+                }
+            ]
+        );
+    }, [item.id, deletePost, showSuccess, showError]);
 
     const handleCommentPress = useCallback(() => {
         if (isGuest) {
@@ -558,6 +588,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     showReportButton={showReportButton}
                     setShowReportButton={setShowReportButton}
                     onReportPress={handleReportPress}
+                    onDeletePress={handleDeletePress}
                 />
                 <PostContent
                     contentText={contentText}
@@ -839,6 +870,11 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     },
     reportText: {
         color: themeColor.text,
+        fontSize: 14,
+        fontFamily: fontFamily.normalfont,
+    },
+    deleteText: {
+        color: '#F44336',
         fontSize: 14,
         fontFamily: fontFamily.normalfont,
     },

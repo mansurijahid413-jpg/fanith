@@ -25,6 +25,7 @@ import { MatchStatusFilter, useGetAllMatchesQuery } from '@/service/rtkQuery/end
 import moment from 'moment';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import { fontSizes, width } from '@/utils/helper.utils';
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -45,6 +46,7 @@ const FeedScreen = () => {
     const commentSheetRef = React.useRef<BottomSheet>(null);
     const [showTeamModal, setShowTeamModal] = useState(false);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
+    const flatListRef = useRef<FlatList>(null);
 
 
     const route = useRoute<any>();
@@ -145,10 +147,12 @@ const FeedScreen = () => {
         setBeforeId(undefined);
         await Promise.all([refetch(), refetchUser()]);
         setIsRefreshing(false);
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
     }, [refetch, refetchUser]);
 
     const handleCategoryChange = (category: { id: string; label: string }) => {
         setBeforeId(undefined);
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
         if (category.label === 'All') {
             setSelectedPostType(undefined);
             setSelectedFeedType(undefined);
@@ -246,7 +250,7 @@ const FeedScreen = () => {
         >
             <MainHeader
                 onSearchPress={() => navigate('SearchScreen')}
-                onNotificationPress={() => console.log('Notification pressed')}
+                onNotificationPress={() => navigate('NotificationScreen')}
                 title="My Fanboard"
                 showLeft={false}
             />
@@ -268,6 +272,7 @@ const FeedScreen = () => {
                 ) : (
                     availableHeight > 0 && (
                         <FlatList
+                            ref={flatListRef}
                             data={mergedFeedData}
                             keyExtractor={(item) => item.id}
                             horizontal
@@ -283,6 +288,11 @@ const FeedScreen = () => {
                             contentContainerStyle={styles.feedListContent}
                             {...getFeedListProps()}
                             onViewableItemsChanged={onViewableItemsChanged}
+                            ListEmptyComponent={
+                                <View style={styles.emptyContainer}>
+                                    <Text style={styles.emptyText}>No posts available</Text>
+                                </View>
+                            }
                             viewabilityConfig={viewabilityConfig}
                             refreshing={isRefreshing}
                             onRefresh={onRefresh}
@@ -344,5 +354,17 @@ const createStyle = (themeColor: themeType) =>
         feedListContent: {
             paddingBottom: 20,
             alignItems: 'flex-start',
-        }
+        },
+        emptyText: {
+            color: themeColor.text,
+            fontSize: fontSizes.FONT20,
+            fontWeight: '400',
+            textAlign: 'center',
+        },
+        emptyContainer: {
+            justifyContent: 'center',
+            width: width,
+            alignItems: 'center',
+            height: 400,
+        },
     });

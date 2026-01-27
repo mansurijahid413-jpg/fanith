@@ -10,7 +10,7 @@ import {
     Alert,
     Dimensions,
 } from 'react-native';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import Svg, { Path } from 'react-native-svg';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
@@ -34,6 +34,7 @@ import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { useSearchTaggingQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
+import { hideLoading, showLoading } from '@/store/ConfigSlice';
 
 
 const { width } = Dimensions.get('window');
@@ -67,7 +68,7 @@ const FeedUploadScreen = () => {
     const mentionSheetRef = useRef<BottomSheet>(null);
     const [tagSearch, setTagSearch] = useState('');
     const [mentionSearch, setMentionSearch] = useState('');
-
+    const dispatch = useDispatch()
     const { data: tagsData, isLoading: isTagsLoading } = useGetEventTagsQuery({ q: tagSearch, limit: 10 });
     const { data: mentionsData, isLoading: isMentionsLoading } = useSearchTaggingQuery({ query: mentionSearch });
     console.log("tagsData", tagsData);
@@ -289,6 +290,7 @@ const FeedUploadScreen = () => {
         const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
 
         try {
+            dispatch(showLoading());
             await createPollPost({
                 question: text.trim(),
                 options: validOptions,
@@ -296,10 +298,12 @@ const FeedUploadScreen = () => {
             }).unwrap();
 
             showSuccess('Poll created successfully');
+            dispatch(hideLoading());
             navigation.goBack();
         } catch (error: any) {
             console.error('Poll creation failed:', error);
             showError(error?.data?.message || 'Failed to create poll. Please try again.');
+            dispatch(hideLoading());
         }
     };
 
@@ -323,6 +327,7 @@ const FeedUploadScreen = () => {
         const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
 
         try {
+            dispatch(showLoading());
             await createTriviaPost({
                 question: text.trim(),
                 options: validOptions,
@@ -331,10 +336,12 @@ const FeedUploadScreen = () => {
             }).unwrap();
 
             showSuccess('Trivia created successfully');
+            dispatch(hideLoading());
             navigation.goBack();
         } catch (error: any) {
             console.error('Trivia creation failed:', error);
             showError(error?.data?.message || 'Failed to create trivia. Please try again.');
+            dispatch(hideLoading());
         }
     };
 
@@ -359,6 +366,7 @@ const FeedUploadScreen = () => {
             }
 
             try {
+                dispatch(showLoading());
                 // 1. Upload to S3
                 const s3Result = await uploadFileToS3({
                     file: {
@@ -373,6 +381,7 @@ const FeedUploadScreen = () => {
                 const uploadKey = s3Result?.uploadKey;
                 if (!uploadKey) {
                     throw new Error('Failed to get upload key from S3');
+                    dispatch(hideLoading());
                 }
 
                 // 2. Emit via socket
@@ -386,10 +395,12 @@ const FeedUploadScreen = () => {
                 });
 
                 showSuccess('Post uploaded to chat');
+                dispatch(hideLoading());
                 navigation.goBack();
             } catch (error: any) {
                 console.error('Live chat media upload failed:', error);
                 showError(error?.message || 'Failed to upload. Please try again.');
+                dispatch(hideLoading());
             }
             return;
         }
@@ -416,7 +427,7 @@ const FeedUploadScreen = () => {
                             Alert.alert('Error', 'Please enter some text or select media');
                             return;
                         }
-
+                        dispatch(showLoading());
                         const result = await createTextPost({
                             postType,
                             caption: text,
@@ -424,12 +435,14 @@ const FeedUploadScreen = () => {
 
                         console.log('Text Post Creation Result:', result);
                         showSuccess('Post created successfully');
+                        dispatch(hideLoading());
                         navigation.goBack();
                         return;
                     }
 
                     // If media IS selected, proceed with S3 upload
                     // 1. Upload to S3
+                    dispatch(showLoading());
                     const s3Result = await uploadFileToS3({
                         file: {
                             uri: selectedMedia.uri,
@@ -457,7 +470,7 @@ const FeedUploadScreen = () => {
                         caption: text,
                         contentType: selectedMedia.type || 'image/jpeg', // Fallback or ensure type exists
                     }).unwrap();
-
+                    dispatch(hideLoading());
                     console.log('Post Creation Result:', result);
                     showSuccess('Post created successfully');
                     navigation.goBack();
@@ -465,6 +478,7 @@ const FeedUploadScreen = () => {
                 } catch (error: any) {
                     console.error('Post creation failed:', error);
                     showError(error?.message || 'Failed to create post. Please try again.');
+                    dispatch(hideLoading());
                 }
                 return;
             }
@@ -514,7 +528,9 @@ const FeedUploadScreen = () => {
                 <Text style={styles.headerTitle}>{getTitle()}</Text>
             </View>
             <TouchableOpacity style={styles.postButton} onPress={handlePost} disabled={isLoading}>
-                <Text style={styles.postButtonText}>{isLoading ? 'Posting...' : 'Post'}</Text>
+                {/* <Text style={styles.postButtonText}>{isLoading ? 'Posting...' : 'Post'}</Text> */}
+                <Text style={styles.postButtonText}>{'Post'}</Text>
+
             </TouchableOpacity>
         </View>
     );

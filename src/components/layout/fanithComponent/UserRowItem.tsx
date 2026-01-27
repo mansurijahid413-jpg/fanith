@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontSizes, width } from '@/utils/helper.utils';
 import { navigate } from '@/utils/navigation.utils';
+import { IMAGES } from '@/assets';
 
 interface UserRowItemProps {
   item: {
@@ -46,7 +47,7 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer }: UserRowItemProps) => {
         <Text style={styles.rankText}>
           {isCurrentUser ? `#${item.rank}` : item.rank}
         </Text>
-        <Image source={{ uri: item.profileImage || item?.imageUrl }} style={styles.avatar} />
+        <Image source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser} style={styles.avatar} />
         <View>
           <Text style={styles.nameText}>{item.username || item?.fullName}</Text>
           {item?.currentTeamName && (

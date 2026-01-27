@@ -75,10 +75,11 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getDMMessages: builder.query<any, string>({
-            query: (roomId) => ({
+        getDMMessages: builder.query<any, { roomId: string; beforeId?: any; limit?: number }>({
+            query: ({ roomId, beforeId, limit = 20 }) => ({
                 url: ENDPOINTS.chat.GET_DM_MESSAGES(roomId),
                 method: 'GET',
+                params: { beforeId, limit }
             }),
         }),
         updateUserProfile: builder.mutation<any, { userId: string; body: any }>({
@@ -243,6 +244,7 @@ export const {
     useGetAllConversationsQuery,
     useGetConversationByIdQuery,
     useGetDMMessagesQuery,
+    useLazyGetDMMessagesQuery,
     useUpdateUserProfileMutation,
     useUpdateCoverPhotoMutation,
     useGetProfilePhotoPresignedUrlMutation,

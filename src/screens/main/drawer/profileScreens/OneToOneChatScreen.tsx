@@ -10,7 +10,7 @@ import { BackArrow } from '@/assets/svg/AuthSvg';
 import ChatBubble from '@/components/layout/chatComponent/ChatBubble';
 import { IMAGES } from '@/assets';
 import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
-import { useGetConversationByIdQuery, useGetDMMessagesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetConversationByIdQuery, useGetDMMessagesQuery, useLazyGetDMMessagesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, startTyping, stopTyping, readAllMessages, onDMTyping, offDMEvent, onDMJoined, onReadConfirmed, onReadReceipt, reactToDM, unreactToDM, onDMReactionUpdated } from '@/service/socket/dmSocketService';
 import moment from 'moment';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
@@ -35,6 +35,10 @@ const OneToOneChatScreen = () => {
         guestAuthSheetRef.current?.expand();
     }, []);
 
+    const [beforeId, setBeforeId] = useState<string | undefined>(undefined);
+    const [hasNext, setHasNext] = useState(false);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
+
     // Get conversation details to get roomId
     const { data: chatDetails } = useGetConversationByIdQuery(user?.id || '', {
         skip: !user?.id
@@ -47,16 +51,54 @@ const OneToOneChatScreen = () => {
     );
 
     // Get old messages
-    const { data: oldMessagesData } = useGetDMMessagesQuery(roomId, {
+    const { data: oldMessagesData, isFetching: isInitialLoading } = useGetDMMessagesQuery({ roomId, limit: 20 }, {
         skip: !roomId
     });
+    const [triggerFetchMore] = useLazyGetDMMessagesQuery();
 
     // Initialize messages from API
     useEffect(() => {
         if (oldMessagesData?.data?.messages) {
-            setMessages(oldMessagesData.data.messages);
+            const msgs = [...oldMessagesData.data.messages].reverse();
+            setMessages(msgs);
+            setHasNext(oldMessagesData.data.hasMore);
+            if (oldMessagesData.data.oldestMessageId) {
+                setBeforeId(oldMessagesData.data.oldestMessageId);
+            } else if (msgs.length > 0) {
+                setBeforeId(msgs[msgs.length - 1].id || msgs[msgs.length - 1]._id);
+            }
         }
     }, [oldMessagesData]);
+
+    const handleLoadMore = async () => {
+
+        console.log("dwtghjklsfdegdhjklfqdsfghjkd");
+
+        if (!hasNext || isLoadingMore || isInitialLoading || !roomId) return;
+        console.log("----->", beforeId);
+
+
+        setIsLoadingMore(true);
+        try {
+            const res = await triggerFetchMore({ roomId, beforeId, limit: 20 }).unwrap();
+            console.log("oldMessagesData----->", res);
+
+            if (res?.data?.messages) {
+                const newMsgs = [...res.data.messages].reverse();
+                setMessages(prev => [...prev, ...newMsgs]);
+                setHasNext(res.data.hasMore);
+                if (res.data.oldestMessageId) {
+                    setBeforeId(res.data.oldestMessageId);
+                } else if (newMsgs.length > 0) {
+                    setBeforeId(newMsgs[newMsgs.length - 1].id || newMsgs[newMsgs.length - 1]._id);
+                }
+            }
+        } catch (error) {
+            console.error('Error loading more messages:', error);
+        } finally {
+            setIsLoadingMore(false);
+        }
+    };
 
     // Socket Setup
     useEffect(() => {
@@ -83,10 +125,11 @@ const OneToOneChatScreen = () => {
                                 newMsgs[existsIndex] = newMessage;
                                 return newMsgs;
                             }
-                            return [...prev, newMessage];
+                            return [newMessage, ...prev];
                         });
 
                         // If message is from other user, mark as read
+                        // console.log("newMessage.senderId !== currentUser?.id && newMessage.sender?.id !== currentUser?.id------>", newMessage.senderId !== currentUser?.id && newMessage.sender?.id !== currentUser?.id);
                         if (newMessage.senderId !== currentUser?.id && newMessage.sender?.id !== currentUser?.id) {
                             readAllMessages(roomId);
                         }
@@ -100,6 +143,7 @@ const OneToOneChatScreen = () => {
                 };
 
                 const handleReadConfirmed = (data: any) => {
+                    console.log("readConfirmed--------->", data);
                     if (data.roomId === roomId) {
                         setMessages((prev) =>
                             prev.map((msg) => ({ ...msg, isRead: true }))
@@ -108,6 +152,7 @@ const OneToOneChatScreen = () => {
                 };
 
                 const handleReadReceipt = (data: any) => {
+                    console.log("readReceipt------>", data);
                     if (data.roomId === roomId) {
                         setMessages((prev) =>
                             prev.map((msg) =>
@@ -184,7 +229,7 @@ const OneToOneChatScreen = () => {
         };
 
         // Push locally for instant feedback
-        setMessages((prev) => [...prev, optimisticMessage]);
+        setMessages((prev) => [optimisticMessage, ...prev]);
 
         sendDMMessage({
             receiverId: receiverId,
@@ -244,9 +289,9 @@ const OneToOneChatScreen = () => {
 
     const renderItem = useCallback(({ item, index }: { item: any, index: number }) => {
         const isMyMessage = (item.sender?.id || item.senderId || item.userId) === currentUser?.id;
-        const prevMessage = index > 0 ? messages[index - 1] : null;
-        const showDate = !prevMessage ||
-            moment(item.createdAt).format('YYYY-MM-DD') !== moment(prevMessage.createdAt).format('YYYY-MM-DD');
+        const nextMessage = index < messages.length - 1 ? messages[index + 1] : null;
+        const showDate = !nextMessage ||
+            moment(item.createdAt).format('YYYY-MM-DD') !== moment(nextMessage.createdAt).format('YYYY-MM-DD');
 
         const messageId = getMessageId(item);
 
@@ -254,7 +299,7 @@ const OneToOneChatScreen = () => {
             <View>
                 {showDate && (
                     <Text style={styles.dateSeparator}>
-                        {moment(item.createdAt).format('MMMM DD, YYYY')}
+                        {moment(item.createdAt).fromNow()}
                     </Text>
                 )}
                 <ChatBubble
@@ -294,12 +339,6 @@ const OneToOneChatScreen = () => {
         getMessageId(item) || index.toString(),
         [getMessageId]
     );
-
-    const scrollToEnd = useCallback(() => {
-        setTimeout(() => {
-            flatListRef.current?.scrollToEnd({ animated: true });
-        }, 100);
-    }, []);
 
     const displayName = useMemo(() =>
         user?.fullName || user?.name || user?.username || 'User',
@@ -342,12 +381,13 @@ const OneToOneChatScreen = () => {
             >
                 <FlatList
                     ref={flatListRef}
+                    inverted
                     data={messages}
                     keyExtractor={keyExtractor}
                     renderItem={renderItem}
                     contentContainerStyle={styles.chatContent}
-                    onContentSizeChange={scrollToEnd}
-                    onLayout={scrollToEnd}
+                    onEndReached={handleLoadMore}
+                    onEndReachedThreshold={0.2}
                     scrollEventThrottle={16}
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
@@ -427,12 +467,11 @@ const createStyle = (themeColor: themeType) =>
         },
         chatContent: {
             flexGrow: 1,
-            justifyContent: 'flex-end',
             paddingBottom: 20,
         },
         dateSeparator: {
             textAlign: 'center',
-            color: '#FFF',
+            color: themeColor.text,
             fontSize: 12,
             marginVertical: 15,
             opacity: 0.7,

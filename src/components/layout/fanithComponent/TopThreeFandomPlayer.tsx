@@ -6,6 +6,7 @@ import { RootState } from '@/store';
 import { fontSizes, width } from '@/utils/helper.utils';
 import { BronzeMedal, GoldMedal, SilverMedal } from '@/assets/svg/FanithSvg';
 import { navigate } from '@/utils/navigation.utils';
+import { IMAGES } from '@/assets';
 
 interface PlayerProps {
   userId: string;
@@ -50,7 +51,7 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
       >
         <View>
           <Image
-            source={{ uri: item.profileImage }}
+            source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser}
             style={[
               styles.avatar,
               {

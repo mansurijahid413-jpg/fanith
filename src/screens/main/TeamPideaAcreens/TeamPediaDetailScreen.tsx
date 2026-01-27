@@ -224,9 +224,9 @@ const TeamPediaDetailScreen = ({
         }
       } else if (teamId) {
         if (isFollowing) {
-          await unfollowTeam(teamId as string).unwrap();
+          await unfollowTeam(nData?.id as string).unwrap();
         } else {
-          await followTeam(teamId as string).unwrap();
+          const res = await followTeam(nData?.id as string).unwrap();
         }
       }
     } catch (error) {
