@@ -19,6 +19,7 @@ import { useForgotPasswordMutation, useForgotUsernameMutation, useVerifyPassword
 import { OtpInput } from 'react-native-otp-entry'
 import { useToastMessage } from '@/hooks/useToastMessage'
 import { CheckIcon, CheckIconCopy, CopyIcon } from '@/assets/svg/AuthSvg'
+import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
 
 const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserNameScreenStackProps) => {
     const { type } = route.params || {}; // username / password
@@ -37,6 +38,12 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
 
     const [forgotPassword, { isLoading: isForgotPasswordLoading }] = useForgotPasswordMutation();
     const [verifyPasswordOtp, { isLoading: isVerifyPasswordLoading }] = useVerifyPasswordOtpMutation();
+
+    const hapticOptions = {
+        enableVibrateFallback: true,
+        ignoreAndroidSystemSettings: false,
+    };
+
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const phoneRegex = /^[0-9]{10,15}$/;
@@ -215,12 +222,11 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
                                 style={styles.usernameBox}
                                 onPress={() => {
                                     Clipboard.setString(recoveredUsername);
-                                    // Vibration.vibrate(70);
+                                    ReactNativeHapticFeedback.trigger('impactLight', hapticOptions);
                                     setCopied(true);
                                     showSuccess('Copied!');
                                     setTimeout(() => setCopied(false), 1500);
                                 }}
-
                             >
                                 <Text style={styles.usernameText}>
                                     {copied ? `@${recoveredUsername}` : `@${recoveredUsername}`}

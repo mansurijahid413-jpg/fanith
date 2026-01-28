@@ -63,10 +63,15 @@ export const userEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
         }),
-        getAllConversations: builder.query<any, void>({
-            query: () => ({
+        getAllConversations: builder.query<any, { page?: number; limit?: number; search?: string }>({
+            query: ({ page = 1, limit = 20, search = '' }) => ({
                 url: ENDPOINTS.chat.GET_ALL_CONVERSATIONS,
                 method: 'GET',
+                params: {
+                    page,
+                    limit,
+                    search,
+                },
             }),
         }),
         getConversationById: builder.query<any, string>({

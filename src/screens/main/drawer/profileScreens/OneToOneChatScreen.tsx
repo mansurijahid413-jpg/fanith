@@ -15,6 +15,7 @@ import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, s
 import moment from 'moment';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
+import { CloseIcon } from '@/assets/svg/UploadSvg';
 
 const OneToOneChatScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -27,6 +28,7 @@ const OneToOneChatScreen = () => {
     const [messages, setMessages] = useState<any[]>([]);
     const [activeMessageId, setActiveMessageId] = useState<string | null>(null);
     const [isTyping, setIsTyping] = useState(false);
+    const [replyingTo, setReplyingTo] = useState<any>(null);
     const flatListRef = useRef<FlatList>(null);
     const typingTimeoutRef = useRef<any>(null);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
@@ -120,12 +122,21 @@ const OneToOneChatScreen = () => {
                                 (m.id?.startsWith('temp-') && m.content === newMessage.content)
                             );
 
+                            // Enrich with reply context if available
+                            let enrichedMessage = newMessage;
+                            if (enrichedMessage.replyToId && !enrichedMessage.replyTo) {
+                                const repliedMsg = prev.find((m) => (m.id === enrichedMessage.replyToId || m._id === enrichedMessage.replyToId));
+                                if (repliedMsg) {
+                                    enrichedMessage = { ...enrichedMessage, replyTo: repliedMsg };
+                                }
+                            }
+
                             if (existsIndex !== -1) {
                                 const newMsgs = [...prev];
-                                newMsgs[existsIndex] = newMessage;
+                                newMsgs[existsIndex] = enrichedMessage;
                                 return newMsgs;
                             }
-                            return [newMessage, ...prev];
+                            return [enrichedMessage, ...prev];
                         });
 
                         // If message is from other user, mark as read
@@ -152,7 +163,6 @@ const OneToOneChatScreen = () => {
                 };
 
                 const handleReadReceipt = (data: any) => {
-                    console.log("readReceipt------>", data);
                     if (data.roomId === roomId) {
                         setMessages((prev) =>
                             prev.map((msg) =>
@@ -212,10 +222,12 @@ const OneToOneChatScreen = () => {
         if (!message.trim()) return;
 
         const receiverId = user?.id || user?.otherUser?.id;
+        const replyToId = replyingTo?.id || replyingTo?._id;
+        const tempId = `temp-${Date.now()}`;
 
         // Optimistic message object
         const optimisticMessage = {
-            id: `temp-${Date.now()}`,
+            id: tempId,
             roomId: roomId,
             sender: {
                 id: currentUser?.id,
@@ -225,7 +237,9 @@ const OneToOneChatScreen = () => {
             content: message,
             messageType: 'text',
             isRead: false,
-            createdAt: new Date().toISOString()
+            createdAt: new Date().toISOString(),
+            replyToId: replyToId,
+            replyTo: replyingTo || undefined,
         };
 
         // Push locally for instant feedback
@@ -234,16 +248,44 @@ const OneToOneChatScreen = () => {
         sendDMMessage({
             receiverId: receiverId,
             content: message,
-            messageType: 'text'
+            messageType: 'text',
+            replyToId: replyToId,
+            tempId: tempId
+        }, (response) => {
+            if (response) {
+                setMessages((prev) => {
+                    const idx = prev.findIndex((m) => m.id === tempId);
+                    if (idx !== -1) {
+                        const newMessages = [...prev];
+                        // Preserve reply context if it was optimistic
+                        const updatedMessage = {
+                            ...response,
+                            replyTo: response.replyTo || optimisticMessage.replyTo
+                        };
+                        newMessages[idx] = updatedMessage;
+                        return newMessages;
+                    }
+                    return prev;
+                });
+            }
         });
 
         setMessage('');
+        setReplyingTo(null);
         stopTyping(roomId);
 
         if (typingTimeoutRef.current) {
             clearTimeout(typingTimeoutRef.current);
         }
-    }, [message, user, roomId, currentUser, isGuest, handleGuestAction]);
+    }, [message, user, roomId, currentUser, isGuest, handleGuestAction, replyingTo]);
+
+    const handleReply = useCallback((item: any) => {
+        setReplyingTo(item);
+    }, []);
+
+    const handleCancelReply = useCallback(() => {
+        setReplyingTo(null);
+    }, []);
 
     const handleTextChange = useCallback((text: string) => {
         setMessage(text);
@@ -315,6 +357,8 @@ const OneToOneChatScreen = () => {
                         }
                     }}
                     onLongPress={() => setActiveMessageId(messageId)}
+                    onReply={() => handleReply(item)}
+                    replyTo={item.replyTo}
                 />
                 {activeMessageId === messageId && (
                     <MessageInlineActions
@@ -322,7 +366,7 @@ const OneToOneChatScreen = () => {
                         themeColor={themeColor}
                         onReact={(emoji) => handleReaction(item, emoji)}
                         onReply={() => {
-                            console.log('Reply:', item);
+                            handleReply(item);
                             setActiveMessageId(null);
                         }}
                         onDelete={() => {
@@ -395,25 +439,45 @@ const OneToOneChatScreen = () => {
                 />
 
                 {/* Input Area */}
-                <View style={styles.inputContainer}>
-                    <TouchableOpacity style={styles.iconButton} />
-                    <TextInput
-                        style={styles.input}
-                        placeholder="Type your message"
-                        placeholderTextColor={themeColor.lightBlack}
-                        value={message}
-                        onChangeText={handleTextChange}
-                        multiline
-                        onSubmitEditing={handleSendMessage}
-                        blurOnSubmit={false}
-                        editable={!isGuest}
-                        onPressIn={() => {
-                            if (isGuest) handleGuestAction();
-                        }}
-                    />
-                    <TouchableOpacity onPress={handleSendMessage} style={styles.iconButton}>
-                        <Text style={styles.sendButtonText}>Send</Text>
-                    </TouchableOpacity>
+                <View style={styles.inputContainerMain}>
+                    {replyingTo && (
+                        <View style={styles.replyPreviewContainer}>
+                            <View style={styles.replyContent}>
+                                <Text style={styles.replyingToText}>
+                                    Replying to {replyingTo.sender?.username || replyingTo.sender?.name || 'User'}
+                                </Text>
+                                <Text style={styles.replyMessageText} numberOfLines={1}>
+                                    {replyingTo.content}
+                                </Text>
+                            </View>
+                            <TouchableOpacity
+                                style={styles.cancelReplyButton}
+                                onPress={handleCancelReply}
+                            >
+                                <CloseIcon color={themeColor.text} />
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                    <View style={styles.inputContainer}>
+                        <TouchableOpacity style={styles.iconButton} />
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Type your message"
+                            placeholderTextColor={themeColor.lightBlack}
+                            value={message}
+                            onChangeText={handleTextChange}
+                            multiline
+                            onSubmitEditing={handleSendMessage}
+                            blurOnSubmit={false}
+                            editable={!isGuest}
+                            onPressIn={() => {
+                                if (isGuest) handleGuestAction();
+                            }}
+                        />
+                        <TouchableOpacity onPress={handleSendMessage} style={styles.iconButton}>
+                            <Text style={styles.sendButtonText}>Send</Text>
+                        </TouchableOpacity>
+                    </View>
                 </View>
             </KeyboardAvoidingView>
         </SafeAreaWrapper>
@@ -476,17 +540,48 @@ const createStyle = (themeColor: themeType) =>
             marginVertical: 15,
             opacity: 0.7,
         },
-        inputContainer: {
-            flexDirection: 'row',
-            alignItems: 'center',
+        sendButtonText: {
+            color: themeColor.secondery,
+            fontWeight: 'bold',
+        },
+        inputContainerMain: {
             backgroundColor: themeColor.primary,
-            paddingHorizontal: 10,
-            paddingVertical: 10,
             margin: 16,
             borderRadius: 25,
             marginBottom: 20,
             borderWidth: 1,
-            borderColor: themeColor.text
+            borderColor: themeColor.text,
+            overflow: 'hidden'
+        },
+        inputContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingHorizontal: 10,
+            paddingVertical: 10,
+        },
+        replyPreviewContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: 'rgba(0,0,0,0.05)',
+            padding: 10,
+            borderBottomWidth: 1,
+            borderBottomColor: 'rgba(0,0,0,0.1)',
+        },
+        replyContent: {
+            flex: 1,
+        },
+        replyingToText: {
+            fontSize: 12,
+            color: themeColor.secondery,
+            fontWeight: 'bold',
+        },
+        replyMessageText: {
+            fontSize: 14,
+            color: themeColor.text,
+            marginTop: 2,
+        },
+        cancelReplyButton: {
+            padding: 4,
         },
         iconButton: {
             padding: 8,
@@ -498,8 +593,4 @@ const createStyle = (themeColor: themeType) =>
             paddingHorizontal: 10,
             maxHeight: 100,
         },
-        sendButtonText: {
-            color: themeColor.secondery,
-            fontWeight: 'bold',
-        }
     })

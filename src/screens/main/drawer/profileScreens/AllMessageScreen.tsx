@@ -1,14 +1,14 @@
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import React, { useEffect, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
 
 import { IMAGES } from '@/assets';
-import { SearchIcon } from '@/assets/svg/MainSvg';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import MessageItem from '@/components/layout/chatComponent/MessageItem';
+import { CloseIcon, SearchIcon } from '@/assets/svg/UploadSvg';
 import { themeType } from '@/interface/theme.type';
 import { useGetAllConversationsQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { RootState } from '@/store';
@@ -18,9 +18,23 @@ const AllMessageScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const [page, setPage] = React.useState<number>(1);
+    const [search, setSearch] = React.useState<string>('');
     const navigation = useNavigation<any>();
-    const { data: conversationsData, isLoading } = useGetAllConversationsQuery();
+    const [searchQuery, setSearchQuery] = React.useState<string>('');
+    const [isSearchVisible, setIsSearchVisible] = React.useState<boolean>(false);
+
+    const { data: conversationsData, isLoading } = useGetAllConversationsQuery({ search });
     const [localConversations, setLocalConversations] = React.useState<any[]>([]);
+
+    // Debounce search
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setSearch(searchQuery);
+        }, 500);
+
+        return () => clearTimeout(handler);
+    }, [searchQuery]);
 
     useEffect(() => {
         if (conversationsData?.data?.conversations) {
@@ -123,7 +137,40 @@ const AllMessageScreen = () => {
             style={styles.mainContainer}
             statusBarColor={themeColor.primary}
         >
-            <StackHeader title='Message' titleColor={themeColor.text} RightIcon={<SearchIcon />} />
+            <StackHeader
+                title='Message'
+                titleColor={themeColor.text}
+                RightIcon={
+                    <TouchableOpacity onPress={() => {
+                        setIsSearchVisible(!isSearchVisible);
+                        if (isSearchVisible) {
+                            setSearchQuery('');
+                        }
+                    }}>
+                        {isSearchVisible ? <CloseIcon color={themeColor.text} /> : <SearchIcon color={themeColor.text} />}
+                    </TouchableOpacity>
+                }
+            />
+            {isSearchVisible && (
+                <View style={styles.searchContainer}>
+                    <View style={styles.searchInputWrapper}>
+                        <SearchIcon color={themeColor.text} size={18} />
+                        <TextInput
+                            style={styles.searchInput}
+                            placeholder="Search messages..."
+                            placeholderTextColor={themeColor.lightBlack}
+                            value={searchQuery}
+                            onChangeText={setSearchQuery}
+                            autoFocus
+                        />
+                        {searchQuery.length > 0 && (
+                            <TouchableOpacity onPress={() => setSearchQuery('')}>
+                                <CloseIcon color={themeColor.text} />
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                </View>
+            )}
             {isLoading && localConversations.length === 0 ? (
                 <View style={styles.loaderContainer}>
                     <ActivityIndicator size="large" color={themeColor.secondery} />
@@ -185,5 +232,27 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
             fontSize: 16,
             opacity: 0.6,
+        },
+        searchContainer: {
+            paddingHorizontal: 16,
+            paddingVertical: 10,
+            backgroundColor: themeColor.primary,
+        },
+        searchInputWrapper: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            backgroundColor: themeColor.primaryLight,
+            borderRadius: 10,
+            paddingHorizontal: 12,
+            height: 45,
+            borderWidth: 1,
+            borderColor: themeColor.gray,
+        },
+        searchInput: {
+            flex: 1,
+            marginLeft: 10,
+            color: themeColor.text,
+            fontSize: 15,
+            paddingVertical: 0,
         }
     })

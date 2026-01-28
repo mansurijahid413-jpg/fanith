@@ -11,6 +11,7 @@ import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setTabBarVisible } from '@/store/UISlice';
+import { TextInput } from 'react-native-gesture-handler';
 
 dayjs.extend(relativeTime);
 
@@ -251,7 +252,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                         <View style={styles.inputRow}>
                             <Image source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser} style={styles.inputAvatar} />
 
-                            <BottomSheetTextInput
+                            <TextInput
                                 style={styles.input}
                                 placeholder={replyingTo ? "Add your reply" : "Add your comment"}
                                 placeholderTextColor={themeColor.gray}
@@ -273,7 +274,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                                         return part;
                                     })}
                                 </Text>
-                            </BottomSheetTextInput>
+                            </TextInput>
 
                             <TouchableOpacity
                                 style={[

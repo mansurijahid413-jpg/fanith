@@ -83,8 +83,8 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
             setSelectedTeams([]);
             setSelectAll(false);
         } else {
-            // setSelectedTeams(teams.map((team: any) => team.id));
-            setSelectedTeams(IPL_TEAMS.map((team: any) => team.id));
+            setSelectedTeams(teams.map((team: any) => team.id));
+            // setSelectedTeams(IPL_TEAMS.map((team: any) => team.id));
 
             setSelectAll(true);
         }
@@ -161,8 +161,8 @@ const TeamSelectionScreen = ({ navigation }: TTeamSelectionStackProps) => {
                 </View>
 
                 <FlatList
-                    // data={teams}
-                    data={IPL_TEAMS}
+                    data={teams}
+                    // data={IPL_TEAMS}
                     renderItem={renderTeamItem}
                     keyExtractor={item => item.id.toString()}
                     horizontal

@@ -33,7 +33,7 @@ import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton'
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 
-const tabsArray = ['FANITH', 'FEED', 'MENTIONS'];
+const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 const StickyHeader = memo(

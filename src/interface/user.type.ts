@@ -19,4 +19,9 @@ export interface User {
   isPublic?: boolean;
   referralCode?: string;
   totalPoints?: number;
+  totalReferrals?: number;
+  totalReferralRewards?: number;
+  referrals?: any[];
+  unreadNotificationCount?: number;
+  unreadDmCountByPeople?: number;
 }

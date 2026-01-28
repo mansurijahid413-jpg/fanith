@@ -130,10 +130,11 @@ export const sendDMMessage = (payload: {
     content: string;
     messageType?: string;
     replyToId?: string;
-}) => {
+    tempId?: string;
+}, callback?: (response: any) => void) => {
     if (!socket?.connected) return;
     console.log('📤 Sending DM:', payload);
-    socket.emit('dm:send', payload);
+    socket.emit('dm:send', payload, callback);
 };
 
 export const startTyping = (roomId: string) => {

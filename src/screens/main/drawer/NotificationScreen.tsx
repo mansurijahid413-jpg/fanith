@@ -8,12 +8,15 @@ import { useSelector } from 'react-redux'
 import StackHeader from '@/components/headers/StackHeader'
 import { useGetNotificationsQuery, useGetUnreadCountQuery, useMarkAllAsReadMutation } from '@/service/rtkQuery/endpoints/userEndpoints'
 import { useFocusEffect } from '@react-navigation/native'
+import FastImage from '@d11/react-native-fast-image'
 
 type NotificationCategory = 'MATCH_ALERT' | 'ENGAGEMENT' | undefined;
 
 const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const [notificationList, setNotificationList] = useState<any[]>([]);
+
 
     const [page, setPage] = useState(1);
     const [category, setCategory] = useState<NotificationCategory>(undefined);
@@ -24,6 +27,23 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
         limit,
         category,
     });
+    useEffect(() => {
+        if (!data?.data?.items) return;
+
+        setNotificationList(prev => {
+            const map = new Map<string, any>();
+
+            // old data
+            prev.forEach(item => map.set(item.id, item));
+
+            // new page data
+            data.data.items.forEach(item => map.set(item.id, item));
+
+            return Array.from(map.values());
+        });
+    }, [data]);
+
+
 
     const { data: unreadData } = useGetUnreadCountQuery();
     const unreadCount = unreadData?.data?.count || 0;
@@ -56,19 +76,24 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
 
     const handleLoadMore = () => {
         if (!isFetching && hasMore) {
-            setPage(prevPage => prevPage + 1);
+            setPage(prev => prev + 1);
         }
     };
 
+
     const handleRefresh = () => {
         setPage(1);
+        setNotificationList([]);
         refetch();
     };
+
 
     const handleCategoryFilter = (selectedCategory: NotificationCategory) => {
         setCategory(selectedCategory);
         setPage(1);
+        setNotificationList([]);
     };
+
 
     const handleMarkAllAsRead = async () => {
         try {
@@ -79,27 +104,67 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
         }
     };
 
-    const renderNotificationItem = ({ item }: { item: any }) => (
-        <View style={styles.notificationCard}>
-            <View style={styles.notificationContent}>
-                <Text style={styles.notificationTitle}>{item.title || 'Notification'}</Text>
-                <Text style={styles.notificationMessage}>{item.message || item.body}</Text>
-                {item.createdAt && (
-                    <Text style={styles.notificationTime}>
-                        {new Date(item.createdAt).toLocaleString()}
-                    </Text>
+    const renderNotificationItem = ({ item }: { item: any }) => {
+        const profileImage =
+            item.imageUrl || ''
+
+        const username =
+            item.data?.followerUsername ||
+            item.data?.likerUsername ||
+            item.data?.commenterUsername ||
+            item.data?.senderUsername ||
+            'Someone';
+
+        return (
+            <TouchableOpacity
+                activeOpacity={0.7}
+                style={[
+                    styles.instaRow,
+                    !item.isRead && styles.unreadRow
+                ]}
+            >
+                {/* Left Profile Image */}
+                {profileImage ? (
+                    <FastImage
+                        source={{ uri: profileImage }}
+                        style={styles.avatar}
+                    />
+                ) : (
+                    <View style={styles.avatarPlaceholder}>
+                        <Text style={styles.avatarText}>
+                            {username.slice(0, 2).toUpperCase()}
+                        </Text>
+                    </View>
                 )}
-            </View>
-            {item.category && (
-                <View style={[
-                    styles.categoryBadge,
-                    item.category === 'MATCH_ALERT' ? styles.matchAlertBadge : styles.engagementBadge
-                ]}>
-                    <Text style={styles.categoryText}>{item.category}</Text>
+
+                {/* Center Text */}
+                <View style={styles.textContainer}>
+                    <Text style={styles.notificationText} numberOfLines={2}>
+                        <Text style={styles.username}>{username} </Text>
+                        {item.body}
+                    </Text>
+
+                    <Text style={styles.timeText}>
+                        {new Date(item.createdAt).toLocaleDateString()}
+                    </Text>
                 </View>
-            )}
-        </View>
-    );
+
+                {/* Right Action */}
+                {/* {item.type === 'NEW_FOLLOWER' && (
+                    <TouchableOpacity style={styles.followButton}>
+                        <Text style={styles.followText}>Follow</Text>
+                    </TouchableOpacity>
+                )} */}
+
+                {(item.type === 'POST_LIKE' || item.type === 'POST_COMMENT') && (
+                    <FastImage
+                        source={{ uri: item?.post?.mediaUrl }}
+                        style={styles.postThumb}
+                    />
+                )}
+            </TouchableOpacity>
+        );
+    };
 
     const renderEmptyComponent = () => (
         <View style={styles.emptyContainer}>
@@ -177,7 +242,7 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                 </View>
             ) : (
                 <FlatList
-                    data={notifications}
+                    data={notificationList}
                     renderItem={renderNotificationItem}
                     keyExtractor={(item, index) => item.id?.toString() || index.toString()}
                     contentContainerStyle={styles.listContainer}
@@ -327,4 +392,76 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text + '80',
             fontSize: 16,
         },
+        instaRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            paddingVertical: 12,
+            paddingHorizontal: 16,
+        },
+
+        unreadRow: {
+            backgroundColor: themeColor.secondery + '15',
+        },
+
+        avatar: {
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            marginRight: 12,
+        },
+
+        textContainer: {
+            flex: 1,
+        },
+
+        notificationText: {
+            color: themeColor.text,
+            fontSize: 14,
+            lineHeight: 20,
+        },
+
+        username: {
+            fontWeight: '600',
+        },
+
+        timeText: {
+            fontSize: 12,
+            color: themeColor.text + '80',
+            marginTop: 2,
+        },
+
+        followButton: {
+            paddingHorizontal: 14,
+            paddingVertical: 6,
+            borderRadius: 6,
+            backgroundColor: themeColor.secondery,
+        },
+
+        followText: {
+            color: '#fff',
+            fontSize: 13,
+            fontWeight: '600',
+        },
+
+        postThumb: {
+            width: 44,
+            height: 44,
+            borderRadius: 6,
+            marginLeft: 10,
+        },
+        avatarPlaceholder: {
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            marginRight: 12,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: themeColor.primary,
+        },
+        avatarText: {
+            color: themeColor.text,
+            fontSize: 16,
+            fontWeight: '600',
+        },
+
     })

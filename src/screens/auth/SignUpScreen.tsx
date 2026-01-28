@@ -52,7 +52,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
 
     const payload: any = {
       username: values.userName.toLowerCase(),
-      referralCode: '',
+      referralCode: values.referralCode?.trim(),
       fullName: values.fullName,
       dateOfBirth: values.dateOfBirth,
     };

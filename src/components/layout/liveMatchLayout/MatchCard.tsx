@@ -51,7 +51,7 @@ const MatchCard = ({
       activeOpacity={0.7}
     >
       <View style={[StyleSheet.absoluteFillObject, { paddingVertical: 15 }]}>
-        <IplBgImage rectOpacity={isDarkTheme ? 0.09 : 0.2} />
+        {/* <IplBgImage rectOpacity={isDarkTheme ? 0.09 : 0.2} /> */}
       </View>
 
       {isLive ? (
@@ -159,7 +159,7 @@ const createStyle = (themeColor: themeType) =>
       alignItems: 'center',
     },
     logo: {
-      width: 55,
+      width: 75,
       height: 55,
       resizeMode: 'contain',
       marginBottom: 4,

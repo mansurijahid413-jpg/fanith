@@ -11,7 +11,7 @@ import {
   SettingItem,
 } from '@/utils/content.utils';
 import SettingItemRow from '@/components/layout/profileCopmponent/SettingItemRow';
-import { fontSizes } from '@/utils/helper.utils';
+import { fontSizes, useShareReferral } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import StackHeader from '@/components/headers/StackHeader';
 
@@ -19,7 +19,36 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
+  const { user } = useSelector((state: RootState) => state.AuthManager)
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { shareReferral } = useShareReferral();
+
+
+  const memoizedSettingsData = useMemo(() => {
+    return settingsData.map(section => {
+      if (section.id === 'referral') {
+        return {
+          ...section,
+          data: section.data.map(item => {
+            if (item.id === 'referral-code') {
+              return {
+                ...item,
+                subtitle: user?.referralCode || item.subtitle,
+              };
+            }
+            if (item.id === 'successful-referral') {
+              return {
+                ...item,
+                rightText: user?.totalReferrals !== undefined ? user.totalReferrals.toString() : item.rightText,
+              };
+            }
+            return item;
+          }),
+        };
+      }
+      return section;
+    });
+  }, [user]);
 
   const handleItemPress = (item: SettingItem) => {
     if (item?.id === 'personalization-option') {
@@ -30,6 +59,9 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     }
     if (item?.id === 'update-profile') {
       navigation.navigate('UpdateProfileScreen');
+    }
+    if (item?.id === 'referral-code') {
+      shareReferral(user?.referralCode || '');
     }
   };
 
@@ -53,7 +85,7 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
       <StackHeader title="Settings" titleColor={themeColor.text} />
 
       <SectionList
-        sections={settingsData}
+        sections={memoizedSettingsData}
         keyExtractor={item => item.id}
         renderItem={renderItem}
         renderSectionHeader={renderSectionHeader}
@@ -61,6 +93,7 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
         showsVerticalScrollIndicator={false}
         stickySectionHeadersEnabled={false}
       />
+
     </SafeAreaWrapper>
   );
 };

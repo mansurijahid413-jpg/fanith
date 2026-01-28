@@ -189,7 +189,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
 
         <PointsBreakdown points={pointsBreakdown} />
 
-        {!userId && (
+        {!isOtherUser && (
           <YourRanking rankings={leaderboardData?.data?.users} />
         )}
       </ScrollView>

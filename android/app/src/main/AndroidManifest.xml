@@ -43,6 +43,15 @@
                     android:host="post" />
             </intent-filter>
 
+            <intent-filter android:label="DeepLink">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="fanithapp"
+                    android:host="referral" />
+            </intent-filter>
+
         </activity>
 
     </application>

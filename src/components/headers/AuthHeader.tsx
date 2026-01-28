@@ -45,7 +45,7 @@ const AuthHeader: React.FC<AuthHeaderProps> = ({
       {/* Center Logo & Title */}
       <View style={styles.centerWrapper}>
         <AppLogo />
-        {!!title && <Text style={[styles.title, titleStyle]}>{title}</Text>}
+        {/* {!!title && <Text style={[styles.title, titleStyle]}>{title}</Text>} */}
       </View>
 
       {/* Right Skip */}

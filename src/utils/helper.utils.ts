@@ -209,3 +209,22 @@ export const useSharePost = () => {
 
   return { sharePost };
 };
+
+export const useShareReferral = () => {
+
+  const shareReferral = async (referralCode: string) => {
+    try {
+      const shareUrl = `${DEEP_LINK_URL}referral/${referralCode}`;
+      const message = `Join Fanith with my referral code: ${referralCode}\n\nJoin here: ${shareUrl}`;
+      const result = await ShareModal.open({
+        title: 'Share post',
+        message,
+        failOnCancel: false,
+      });
+    } catch (err: any) {
+      console.log('Error sharing post ----->', err);
+    }
+  }
+  return { shareReferral };
+
+};
