@@ -36,7 +36,7 @@ import { Extrapolate, interpolate } from 'react-native-reanimated';
 const { width } = Dimensions.get('window');
 const CAROUSEL_WIDTH = width;
 const ITEM_WIDTH = width * 0.45;
-const ITEM_HEIGHT = 220;
+const ITEM_HEIGHT = 250;
 
 const hapticOptions = {
     enableVibrateFallback: true,
@@ -61,7 +61,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
     const [selectTeam, { isLoading: isUpdating }] = useSelectTeamMutation();
     const { data: selectedTeamData } = useGetSelectedTeamQuery(user?.id, { skip: !user?.id });
 
-    console.log("leaguesData---->", leagueTeamsData);
+    console.log("leaguesData---->", leaguesData);
 
 
 
@@ -160,9 +160,9 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                     {/* 🔥 SVG Border Layer */}
                     <View style={styles.svgBorder}>
                         {isSelected ? (
-                            <AfterSelectedBorder width="120%" height="100%" />
+                            <AfterSelectedBorder width="120%" height="105%" />
                         ) : (
-                            <BeforeSelectedBorder width="80%" height="105%" />
+                            <BeforeSelectedBorder width="80%" height="110%" />
                         )}
                     </View>
 
@@ -210,7 +210,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                     <Pressable onPress={toggleVideoModal}>
                         <Text style={styles.watchFanTribeText}>Watch Fan Tribe</Text>
                     </Pressable>
-                    <SearchIcon width={24} height={24} color={themeColor.white} />
+                    {/* <SearchIcon width={24} height={24} color={themeColor.white} /> */}
                 </View>
 
                 {/* Leagues Section */}
@@ -297,25 +297,25 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                         customAnimation={(value) => {
                             'worklet';
 
-                            const translateX = value * width * 0.45;
+                            const translateX = value * width * 0.38;
 
                             const rotateY = interpolate(
                                 value,
                                 [-1, 0, 1],
-                                [35, 0, -35], // left → center → right
+                                [45, 0, -45], // left → center → right
                                 Extrapolate.CLAMP
                             );
 
                             const scale = interpolate(
                                 value,
                                 [-1, 0, 1],
-                                [0.85, 1, 0.85],
+                                [0.80, 1.01, 0.80],
                                 Extrapolate.CLAMP
                             );
 
                             return {
                                 transform: [
-                                    { perspective: -2000 }, // ⭐ required for 3D
+                                    { perspective: -1800 }, // ⭐ required for 3D
                                     { translateX },
                                     { rotateY: `${rotateY}deg` },
                                     { scale },
@@ -328,9 +328,6 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                             g.activeOffsetX([-20, 20]);
                         }}
                     />
-
-
-
                 </View>
 
                 {/* International Teams Section */}
@@ -345,7 +342,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                 </View>
 
                 <View style={styles.carouselContainer}>
-                    <Carousel
+                    {/* <Carousel
                         loop={true}
                         width={width}
                         height={ITEM_HEIGHT}
@@ -360,6 +357,54 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                             parallaxAdjacentItemScale: 0.7,
                         }}
                         vertical={false}
+                        onConfigurePanGesture={g => {
+                            'worklet';
+                            g.activeOffsetY([-999999, 999999]);
+                            g.activeOffsetX([-20, 20]);
+                        }}
+                    /> */}
+                    <Carousel
+                        loop
+                        width={width}
+                        height={ITEM_HEIGHT}
+                        data={internationalTeams}
+                        renderItem={renderTeamItem}
+                        onSnapToItem={onSnap}
+                        mode="parallax"
+                        modeConfig={{
+                            parallaxScrollingScale: 1,
+                            parallaxScrollingOffset: 270,
+                            parallaxAdjacentItemScale: 0.7,
+                        }}
+                        customAnimation={(value) => {
+                            'worklet';
+
+                            const translateX = value * width * 0.38;
+
+
+                            const rotateY = interpolate(
+                                value,
+                                [-1, 0, 1],
+                                [45, 0, -45], // left → center → right
+                                Extrapolate.CLAMP
+                            );
+
+                            const scale = interpolate(
+                                value,
+                                [-1, 0, 1],
+                                [0.80, 1.01, 0.80],
+                                Extrapolate.CLAMP
+                            );
+
+                            return {
+                                transform: [
+                                    { perspective: -1800 }, // ⭐ required for 3D
+                                    { translateX },
+                                    { rotateY: `${rotateY}deg` },
+                                    { scale },
+                                ],
+                            };
+                        }}
                         onConfigurePanGesture={g => {
                             'worklet';
                             g.activeOffsetY([-999999, 999999]);

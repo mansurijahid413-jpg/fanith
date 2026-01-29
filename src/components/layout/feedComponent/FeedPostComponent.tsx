@@ -130,7 +130,7 @@ const PostHeader = memo(({
             <Pressable style={styles.userInfo} onPress={handleProfilePress}>
                 <Text style={styles.userName}>{name}</Text>
                 <Text style={styles.handle}>{handle}</Text>
-                <Text style={styles.handle}>{moment(createdAt).fromNow()}</Text>
+                <Text style={styles.handle}>{moment.utc(createdAt).utcOffset('+05:30').fromNow()}</Text>
             </Pressable>
             <View style={styles.headerRight}>
                 <View style={styles.typeBadge}>

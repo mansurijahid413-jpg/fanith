@@ -9,6 +9,7 @@ import StackHeader from '@/components/headers/StackHeader'
 import { useGetNotificationsQuery, useGetUnreadCountQuery, useMarkAllAsReadMutation } from '@/service/rtkQuery/endpoints/userEndpoints'
 import { useFocusEffect } from '@react-navigation/native'
 import FastImage from '@d11/react-native-fast-image'
+import { AppLogo } from '@/assets/svg/AuthSvg'
 
 type NotificationCategory = 'MATCH_ALERT' | 'ENGAGEMENT' | undefined;
 
@@ -113,7 +114,7 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
             item.data?.likerUsername ||
             item.data?.commenterUsername ||
             item.data?.senderUsername ||
-            'Someone';
+            '';
 
         return (
             <TouchableOpacity
@@ -131,9 +132,13 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                     />
                 ) : (
                     <View style={styles.avatarPlaceholder}>
-                        <Text style={styles.avatarText}>
-                            {username.slice(0, 2).toUpperCase()}
-                        </Text>
+                        {username ? (
+                            <Text style={styles.avatarText}>
+                                {username.slice(0, 2).toUpperCase()}
+                            </Text>
+                        ) : (
+                            <AppLogo height={44} width={44} />
+                        )}
                     </View>
                 )}
 

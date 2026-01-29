@@ -1,0 +1,254 @@
+import React, { useEffect } from 'react'
+import { View, Text, StyleSheet, Dimensions } from 'react-native'
+import Svg, { Path, G, Text as SvgText, Defs, LinearGradient, Stop } from 'react-native-svg'
+import Animated, {
+    useSharedValue,
+    withTiming,
+    useAnimatedStyle,
+    Easing,
+} from 'react-native-reanimated'
+
+const { width } = Dimensions.get('window')
+const SIZE = width * 0.95
+const CENTER = SIZE / 2
+const INNER_WHITE_RADIUS_MIN = 30
+const INNER_WHITE_RADIUS_MAX = 55
+const SEGMENT_INNER_RADIUS = 55
+const MIN_RADIUS = 95
+const MAX_RADIUS = 175
+
+type CategoryPoint = {
+    category: string
+    lifetimePoints: number
+}
+
+interface Props {
+    totalLifetimePoints: number
+    categoryPoints: CategoryPoint[]
+    onSegmentPress?: (category: string) => void
+}
+
+const COLORS = ['#FEE45C', '#FEC052', '#FF4D17', '#BE1E1E']
+
+const formatCategory = (cat: string) => {
+    if (!cat) return ''
+    return cat
+        .split('_')
+        .map(word => {
+            if (word.toLowerCase() === 'fan') return 'Fan'
+            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        })
+        .join(' ')
+}
+
+const polarToCartesian = (cx: number, cy: number, r: number, angle: number) => {
+    const rad = ((angle - 90) * Math.PI) / 180
+    return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad),
+    }
+}
+
+const describeSector = (
+    cx: number,
+    cy: number,
+    innerRadius: number,
+    outerRadius: number,
+    startAngle: number,
+    endAngle: number,
+) => {
+    const startOuter = polarToCartesian(cx, cy, outerRadius, endAngle)
+    const endOuter = polarToCartesian(cx, cy, outerRadius, startAngle)
+    const startInner = polarToCartesian(cx, cy, innerRadius, endAngle)
+    const endInner = polarToCartesian(cx, cy, innerRadius, startAngle)
+
+    const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1'
+
+    return `
+        M ${startOuter.x} ${startOuter.y}
+        A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 0 ${endOuter.x} ${endOuter.y}
+        L ${endInner.x} ${endInner.y}
+        A ${innerRadius} ${innerRadius} 0 ${largeArcFlag} 1 ${startInner.x} ${startInner.y}
+        Z
+    `
+}
+
+const FanPointsGauge: React.FC<Props> = ({
+    totalLifetimePoints,
+    categoryPoints,
+    onSegmentPress,
+}) => {
+    const rotation = useSharedValue(90)
+    const opacity = useSharedValue(0)
+
+    useEffect(() => {
+        rotation.value = withTiming(0, {
+            duration: 1000,
+            easing: Easing.out(Easing.cubic),
+        })
+        opacity.value = withTiming(1, { duration: 800 })
+    }, [])
+
+    const animatedStyle = useAnimatedStyle(() => ({
+        transform: [{ rotateZ: `${rotation.value}deg` }],
+        opacity: opacity.value,
+    }))
+
+    const maxPoints = Math.max(...categoryPoints.map(i => i.lifetimePoints), 1)
+    const totalAngle = 180
+
+    let currentAngle = -90 // Start from Left
+
+    const arcs = categoryPoints.map((item, index) => {
+        const angle =
+            (item.lifetimePoints / (totalLifetimePoints || 1)) * totalAngle
+
+        const radius =
+            MIN_RADIUS +
+            (item.lifetimePoints / maxPoints) * (MAX_RADIUS - MIN_RADIUS)
+
+        const startAngle = currentAngle
+        const endAngle = currentAngle + angle
+        currentAngle += angle
+
+        return {
+            ...item,
+            radius,
+            startAngle,
+            endAngle,
+            color: COLORS[index % COLORS.length],
+        }
+    })
+
+    return (
+        <View style={styles.container}>
+            <View style={styles.header}>
+                <Text style={styles.title}>YOU EARNED</Text>
+                <Text style={styles.points}>{totalLifetimePoints} Pts</Text>
+            </View>
+
+            <Animated.View style={animatedStyle}>
+                <Svg width={SIZE} height={SIZE / 2 + 20}>
+                    <Defs>
+                        {arcs.map((arc, idx) => (
+                            <LinearGradient
+                                key={`grad-${idx}`}
+                                id={`grad-${idx}`}
+                                x1="0%"
+                                y1="0%"
+                                x2="0%"
+                                y2="100%"
+                            >
+                                <Stop offset="0%" stopColor={arc.color} stopOpacity="1" />
+                                <Stop offset="100%" stopColor={arc.color} stopOpacity="0.8" />
+                            </LinearGradient>
+                        ))}
+                    </Defs>
+                    <G y={0}>
+                        {/* Inner grey/white ring segment */}
+                        <Path
+                            d={describeSector(
+                                CENTER,
+                                CENTER,
+                                INNER_WHITE_RADIUS_MIN,
+                                INNER_WHITE_RADIUS_MAX,
+                                -90,
+                                90,
+                            )}
+                            fill="#EAEEF2"
+                        />
+
+                        {arcs.map((arc, idx) => {
+                            const midAngle = (arc.startAngle + arc.endAngle) / 2
+                            const { x: px, y: py } = polarToCartesian(
+                                CENTER,
+                                CENTER,
+                                (SEGMENT_INNER_RADIUS + arc.radius) / 2,
+                                midAngle,
+                            )
+                            const { x: lx, y: ly } = polarToCartesian(
+                                CENTER,
+                                CENTER,
+                                arc.radius + 25,
+                                midAngle,
+                            )
+
+                            return (
+                                <React.Fragment key={idx}>
+                                    {/* Filled Segment */}
+                                    <Path
+                                        d={describeSector(
+                                            CENTER,
+                                            CENTER,
+                                            SEGMENT_INNER_RADIUS,
+                                            arc.radius,
+                                            arc.startAngle,
+                                            arc.endAngle,
+                                        )}
+                                        fill={`url(#grad-${idx})`}
+                                        onPress={() => onSegmentPress?.(arc.category)}
+                                    />
+
+                                    {/* Points Text inside segment */}
+                                    <SvgText
+                                        fill="#fff"
+                                        fontSize="14"
+                                        fontWeight="700"
+                                        x={px}
+                                        y={py}
+                                        textAnchor="middle"
+                                        alignmentBaseline="middle"
+                                        onPress={() => onSegmentPress?.(arc.category)}
+                                    >
+                                        {arc.lifetimePoints} pts
+                                    </SvgText>
+
+                                    {/* Category Label following the arc */}
+                                    <SvgText
+                                        fill="#9AA0A6"
+                                        fontSize="13"
+                                        fontWeight="500"
+                                        x={lx}
+                                        y={ly}
+                                        textAnchor="middle"
+                                        transform={`rotate(${midAngle}, ${lx}, ${ly})`}
+                                        onPress={() => onSegmentPress?.(arc.category)}
+                                    >
+                                        {formatCategory(arc.category)}
+                                    </SvgText>
+                                </React.Fragment>
+                            )
+                        })}
+                    </G>
+                </Svg>
+            </Animated.View>
+        </View>
+    )
+}
+
+export default FanPointsGauge
+
+const styles = StyleSheet.create({
+    container: {
+        alignItems: 'center',
+        backgroundColor: '#0B0E13',
+        paddingVertical: 20,
+        width: '100%',
+    },
+    header: {
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    title: {
+        color: '#9AA0A6',
+        fontSize: 12,
+        letterSpacing: 1.5,
+        fontWeight: '600',
+    },
+    points: {
+        color: '#fff',
+        fontSize: 32,
+        fontWeight: '800',
+    },
+})
+
