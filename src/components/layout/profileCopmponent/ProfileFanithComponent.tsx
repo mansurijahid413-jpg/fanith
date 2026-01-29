@@ -9,6 +9,7 @@ import { fanithPointsData } from '@/utils/content.utils';
 import PointsCategoryRow from './PointsCategoryRow';
 import { navigate } from '@/utils/navigation.utils';
 import { useGetPointsBreakdownQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import FanPointsGauge from './FanPointsGauge';
 
 interface ProfileFanithComponentProps {
   userId?: string;
@@ -48,9 +49,21 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
     navigate(navigation as any, { category, userId });
   };
 
+
+  const sortedCategoryPoints = useMemo(() => {
+    if (!apiData?.categoryPoints) return [];
+    return [...apiData.categoryPoints].sort(
+      (a: any, b: any) => a.lifetimePoints - b.lifetimePoints,
+    );
+  }, [apiData]);
+
   return (
-    <View style={{ flex: 1 }}>
-      <View style={styles.chartContainer}>
+    <View style={{
+      flexGrow: 1,
+      alignItems: 'center',
+      justifyContent: 'center'
+    }}>
+      {/* <View style={styles.chartContainer}>
         <PieChart
           data={pieData}
           donut
@@ -79,7 +92,15 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
             }
           />
         ))}
-      </View>
+      </View> */}
+
+      <FanPointsGauge
+        totalLifetimePoints={apiData?.totalLifetimePoints ?? 0}
+        categoryPoints={sortedCategoryPoints}
+        onSegmentPress={(category) =>
+          handleCategoryPress(category, 'ProfileEngagement')
+        }
+      />
     </View>
   );
 };

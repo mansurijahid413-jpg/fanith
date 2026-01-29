@@ -96,16 +96,28 @@ const FanPointsGauge: React.FC<Props> = ({
 
     const maxPoints = Math.max(...categoryPoints.map(i => i.lifetimePoints), 1)
     const totalAngle = 180
+    const MIN_ANGLE = Math.min(22, totalAngle / (categoryPoints.length || 1))
+
+    // 1. Calculate raw angles
+    const rawAngles = categoryPoints.map(item =>
+        (item.lifetimePoints / (totalLifetimePoints || 1)) * totalAngle
+    )
+
+    // 2. Adjust for MIN_ANGLE and normalize
+    const adjustedAngles = rawAngles.map(angle => Math.max(angle, MIN_ANGLE))
+    const sumAdjusted = adjustedAngles.reduce((acc, curr) => acc + curr, 0)
+    const normalizedAngles = adjustedAngles.map(
+        angle => (angle / sumAdjusted) * totalAngle,
+    )
 
     let currentAngle = -90 // Start from Left
 
     const arcs = categoryPoints.map((item, index) => {
-        const angle =
-            (item.lifetimePoints / (totalLifetimePoints || 1)) * totalAngle
+        const angle = normalizedAngles[index]
 
-        const radius =
-            MIN_RADIUS +
-            (item.lifetimePoints / maxPoints) * (MAX_RADIUS - MIN_RADIUS)
+        // Ensure even 1 point has a visible "height" above the base
+        const radiusPercent = Math.max(0.12, item.lifetimePoints / maxPoints)
+        const radius = MIN_RADIUS + radiusPercent * (MAX_RADIUS - MIN_RADIUS)
 
         const startAngle = currentAngle
         const endAngle = currentAngle + angle
@@ -127,7 +139,7 @@ const FanPointsGauge: React.FC<Props> = ({
                 <Text style={styles.points}>{totalLifetimePoints} Pts</Text>
             </View>
 
-            <Animated.View style={animatedStyle}>
+            <Animated.View>
                 <Svg width={SIZE} height={SIZE / 2 + 20}>
                     <Defs>
                         {arcs.map((arc, idx) => (
@@ -230,10 +242,9 @@ export default FanPointsGauge
 
 const styles = StyleSheet.create({
     container: {
+        flexGrow: 1,
         alignItems: 'center',
-        backgroundColor: '#0B0E13',
-        paddingVertical: 20,
-        width: '100%',
+        justifyContent: 'center',
     },
     header: {
         alignItems: 'center',
