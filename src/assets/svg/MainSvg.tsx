@@ -1,5 +1,5 @@
 import * as React from 'react';
-import Svg, { SvgProps, Path, G, Defs, ClipPath, Rect, Ellipse } from 'react-native-svg';
+import Svg, { SvgProps, Path, G, Defs, ClipPath, Rect, Ellipse, LinearGradient, Stop } from 'react-native-svg';
 export const HomeIcon = (props: SvgProps) => (
   <Svg
     width={25}
@@ -371,5 +371,82 @@ export const UploadCoverIcon = (props: SvgProps) => (
       strokeWidth={2}
       strokeLinecap="round"
     />
+  </Svg>
+);
+
+export const BeforeSelectedBorder = (props: SvgProps) => (
+  <Svg
+    width={142}
+    height={189}
+    viewBox="0 0 142 189"
+    fill="none"
+    {...props}
+  >
+    <Path
+      d="M1 162.432V11C1 5.47715 5.47716 1 11 1H131C136.523 1 141 5.47715 141 11V162.395C141 166.995 137.862 171.002 133.397 172.104L72.7363 187.079C71.1471 187.471 69.4858 187.467 67.8984 187.068L8.55878 172.13C4.11485 171.011 1 167.015 1 162.432Z"
+      stroke="url(#paint0_linear_43_94)"
+      strokeWidth={2}
+    />
+    <Defs>
+      <LinearGradient
+        id="paint0_linear_43_94"
+        x1={70.3333}
+        y1={98.8333}
+        x2={71.166}
+        y2={188.21}
+        gradientUnits="userSpaceOnUse"
+      >
+        <Stop stopColor="#D32735" stopOpacity={0} />
+        <Stop offset={1} stopColor="#D32735" />
+      </LinearGradient>
+    </Defs>
+  </Svg>
+);
+
+
+export const AfterSelectedBorder = (props: SvgProps) => (
+  <Svg
+    width={259}
+    height={256}
+    viewBox="0 0 259 256"
+    fill="none"
+    {...props}
+  >
+    <G filter="url(#filter0_dddddd_42_164)">
+      <Path
+        d="M39.7097 188.025V49.7096C39.7097 44.1867 44.1869 39.7096 49.7097 39.7096H208.601C214.124 39.7096 218.601 44.1867 218.601 49.7096V188.025"
+        stroke="url(#paint0_linear_42_164)"
+        strokeWidth={1.4}
+      />
+    </G>
+    <Path
+      d="M39.7097 226.626V49.7096C39.7097 44.1867 44.1869 39.7096 49.7097 39.7096H208.71C214.233 39.7096 218.71 44.1868 218.71 49.7096V226.592C218.71 231.279 215.455 235.336 210.88 236.354L130.527 254.222C129.084 254.543 127.587 254.54 126.145 254.213L47.4982 236.379C42.9431 235.346 39.7097 231.297 39.7097 226.626Z"
+      stroke="url(#paint1_linear_42_164)"
+      strokeWidth={2}
+    />
+    <Defs>
+      <LinearGradient
+        id="paint0_linear_42_164"
+        x1={129.155}
+        y1={39.7096}
+        x2={129.155}
+        y2={188.025}
+        gradientUnits="userSpaceOnUse"
+      >
+        <Stop stopColor="#D51415" />
+        <Stop offset={1} stopColor="#6F0A0B" />
+      </LinearGradient>
+      <LinearGradient
+        id="paint1_linear_42_164"
+        x1={129.92}
+        y1={-102.857}
+        x2={129.518}
+        y2={254.71}
+        gradientUnits="userSpaceOnUse"
+      >
+        <Stop stopColor="#FFC5C5" />
+        <Stop offset={1} stopColor="#960018" />
+      </LinearGradient>
+    </Defs>
   </Svg>
 );

@@ -72,7 +72,6 @@ export type TMainStack = {
     replyToId?: string;
   };
   TeamSelectionScreen: undefined;
-  SelectedTeamScreen: { selectedTeamIds: string[] };
   AllPollAndTrivia: { roomId?: string }
   SearchScreen: undefined
   OtherUserProfileDetail: { userId: string };
@@ -91,7 +90,6 @@ export type TAuthStack = {
   UpdateProfilePhotoScreen: { userId?: string, profilePhoto?: string };
   ForgotPassOrUserNameScreen: { type: string };
   TeamSelectionScreen: { userId?: string };
-  SelectedTeamScreen: { selectedTeamIds: string[] };
 };
 
 /* ---------------------- Auth Stacks ------------------------------ */
@@ -167,8 +165,7 @@ export type TAllMessageStackProps = StackScreenProps<TMainStack, 'AllMessageScre
 export type TOneToOneChatStackProps = StackScreenProps<TMainStack, 'OneToOneChatScreen'>;
 export type TFeedUploadStackProps = StackScreenProps<TMainStack, 'FeedUploadScreen'>;
 export type TTeamSelectionStackProps = StackScreenProps<TMainStack, 'TeamSelectionScreen'>;
-export type TSelectedTeamStackProps = StackScreenProps<TMainStack, 'SelectedTeamScreen'>;
-export type TSearchStackProps = StackScreenProps<TMainStack, 'SearchScreen'>
+export type TSearchStackProps = StackScreenProps<TMainStack, 'SearchScreen'>;
 export type TOtherUserProfileDetailStackProps = StackScreenProps<TMainStack, 'OtherUserProfileDetail'>
 export type TFollowListStackProps = StackScreenProps<TMainStack, 'FollowList'>
 export type TNotificationScreenStackProps = StackScreenProps<TMainStack, 'NotificationScreen'>

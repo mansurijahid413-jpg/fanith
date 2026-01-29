@@ -136,6 +136,24 @@ export const authEndpoints = baseApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getLeagues: builder.query<any, any>({
+      query: () => ({
+        url: ENDPOINTS.auth.GET_LEAGUES,
+        method: 'GET',
+      }),
+    }),
+    getLeagueTeams: builder.query<any, string>({
+      query: (leagueId: string) => ({
+        url: ENDPOINTS.auth.GET_LEAGUE_TEAMS(leagueId),
+        method: 'GET',
+      }),
+    }),
+    getInternationalTeams: builder.query<any, any>({
+      query: () => ({
+        url: ENDPOINTS.auth.GET_INTERNATIONAL_TEAMS,
+        method: 'GET',
+      }),
+    }),
   }),
 });
 
@@ -159,4 +177,7 @@ export const {
   useGetSelectedTeamQuery,
   useSelectPlayersMutation,
   useGetSelectedPlayersQuery,
+  useGetLeaguesQuery,
+  useGetLeagueTeamsQuery,
+  useGetInternationalTeamsQuery,
 } = authEndpoints;
