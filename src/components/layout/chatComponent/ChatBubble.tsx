@@ -13,6 +13,7 @@ import Animated, {
     Extrapolation,
 } from 'react-native-reanimated';
 import { BackIcon } from '@/assets/svg/MainSvg';
+import { UnSeenIcon  , SeenIcon} from '@/assets/svg/LiveChatSVg'
 
 type ChatBubbleProps = {
     message: string
@@ -140,7 +141,8 @@ const ChatBubble = ({
                     <View style={styles.footer}>
                         <Text style={styles.time}>{time}</Text>
                         {isMyMessage && (
-                            <Text style={styles.ticks}>{isRead ? '✓✓' : '✓'}</Text>
+                            // <Text style={styles.ticks}>{isRead ? '✓✓' : '✓'}</Text>
+                            (isRead ? <SeenIcon /> : <UnSeenIcon />)
                         )}
                     </View>
                 </Animated.View>
@@ -218,6 +220,7 @@ const createStyle = (themeColor: themeType, isMyMessage: boolean) =>
             justifyContent: isMyMessage ? 'flex-end' : 'flex-start',
             alignItems: 'center',
             marginTop: 4,
+            columnGap:5
         },
         time: {
             fontSize: 10,

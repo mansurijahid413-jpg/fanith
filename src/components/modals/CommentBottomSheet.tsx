@@ -12,6 +12,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { setTabBarVisible } from '@/store/UISlice';
 import { TextInput } from 'react-native-gesture-handler';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
 dayjs.extend(relativeTime);
 
@@ -293,9 +294,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                                 onPress={handleSendComment}
                                 disabled={!commentText.trim() || isSending}
                             >
-                                <Text style={styles.sendButtonText}>
-                                    {isSending ? '...' : 'Post'}
-                                </Text>
+                               <FEEDICONS.SendIcon/>
                             </TouchableOpacity>
                         </View>
                     </View>
@@ -472,7 +471,7 @@ const createStyles = (theme: themeType) =>
             marginLeft: 12,
             paddingHorizontal: 12,
             paddingVertical: 6,
-            backgroundColor: '#C51A1A',
+            // backgroundColor: '#C51A1A',
             borderRadius: 16,
         },
         sendButtonDisabled: {

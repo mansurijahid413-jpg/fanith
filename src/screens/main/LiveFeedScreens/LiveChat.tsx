@@ -7,13 +7,12 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import StackHeader from '@/components/headers/StackHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
-import { width } from '@/utils/helper.utils';
+import { height, width } from '@/utils/helper.utils';
 import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
 import { useSocket } from '@/service/socket/SocketContext';
 import ChatBubble from '@/components/layout/liveChatComponent/ChatBubble';
 import ChatInput from '@/components/layout/liveChatComponent/ChatInput';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
 import CreateContentBottomSheet from '@/components/modals/CreateContentBottomSheet';
 import {
   useLazyGetRoomInfoQuery,
@@ -27,12 +26,12 @@ import {
   useGetGameRoomLeaderboardQuery,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { Message } from '@/service/socket/socketService';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { TeamCounts, PollData } from '@/service/socket';
 import LiveScoreHeader from '@/components/headers/LiveScoreHeader';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { PollIcon } from '@/assets/svg/LiveChatSVg';
-import { KeyboardBackgroundView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView, KeyboardBackgroundView } from 'react-native-keyboard-controller';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 
@@ -711,8 +710,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     return (
       <KeyboardAvoidingView
         style={styles.chatContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 190 : 160}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 190 : 110}
       >
         <FlatList
           ref={flatListRef}

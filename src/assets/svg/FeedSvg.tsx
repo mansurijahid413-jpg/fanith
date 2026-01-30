@@ -282,6 +282,23 @@ const RightIcon = (props: SvgProps) => (
 );
 
 
+const SendIcon = (props: SvgProps) => (
+  <Svg
+    width={40}
+    height={40}
+    viewBox="0 0 32 32"
+    fill="none"
+    {...props}
+  >
+    <Path
+      d="M6.84368 24.0268C6.48279 24.1717 6.14057 24.1424 5.81701 23.9388C5.49346 23.7353 5.33212 23.4393 5.33301 23.0508V17.7948L13.1277 16.0001L5.33301 14.2055V8.94948C5.33301 8.56015 5.49479 8.26415 5.81834 8.06148C6.1419 7.85881 6.48412 7.82904 6.84501 7.97215L23.5277 14.9975C23.9632 15.1975 24.181 15.5335 24.181 16.0055C24.181 16.4766 23.9632 16.809 23.5277 17.0028L6.84368 24.0268Z"
+      fill={props.fill || "white"}
+    />
+  </Svg>
+);
+
+
+
 
 
 
@@ -300,5 +317,6 @@ export const FEEDICONS = {
     CommentIcon: CommentIcon,
     ThreeDotIcon: ThreeDotIcon,
     DotIcon: DotIcon,
-    RightIcon: RightIcon
+    RightIcon: RightIcon,
+    SendIcon: SendIcon
 }   

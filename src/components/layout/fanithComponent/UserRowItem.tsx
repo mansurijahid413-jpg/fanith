@@ -14,6 +14,11 @@ interface UserRowItemProps {
     points?: number;
     rank?: number;
     profileImage?: string;
+    imageUrl?: string;
+    currentTeamName?: string;
+    fullName?: string;
+    lifetimePoints?: string;
+    id?: any;
   };
   isCurrentUser?: boolean;
   isPlayer?: boolean;
@@ -47,7 +52,16 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer }: UserRowItemProps) => {
         <Text style={styles.rankText}>
           {isCurrentUser ? `#${item.rank}` : item.rank}
         </Text>
-        <Image source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser} style={styles.avatar} />
+        <Image
+          source={
+            item?.profileImage
+              ? { uri: item.profileImage }
+              : item?.imageUrl
+                ? { uri: item.imageUrl }
+                : IMAGES.normalUser
+          }
+          style={styles.avatar}
+        />
         <View>
           <Text style={styles.nameText}>{item.username || item?.fullName}</Text>
           {item?.currentTeamName && (

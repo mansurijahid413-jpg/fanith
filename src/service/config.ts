@@ -44,7 +44,7 @@ export const ENDPOINTS = {
   matches: {
     LIVE_MATCHES: 'sports/matches/live',
     UPCOMING_MATCHES: (id: string) => `sports/leagues/${id}/matches/upcoming`,
-    TEAM_PEDIA_STANDINGS: 'sports/seasons/1730/standings',
+    TEAM_PEDIA_STANDINGS: (seasonId: string) => `sports/seasons/${seasonId}/standings`,
     ALL_MATCHES: 'rooms'
   },
   gameRoom: {

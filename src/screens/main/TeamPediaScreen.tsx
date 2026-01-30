@@ -8,12 +8,9 @@ import StackHeader from '@/components/headers/StackHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
 import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScreen';
 import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
-import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
-
-import TeamPediaSkeleton from '@/components/skelotens/TeamPediaSkeleton';
 import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
-const tabsArray = ['IPL', 'Tribe Leaderboard'];
+const tabsArray = ['LEAGUES', 'Tribe Leaderboard'];
 
 const TeamPediaScreen = () => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -21,10 +18,7 @@ const TeamPediaScreen = () => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
-  const { data: teamPediaStandingsData, isLoading: isTeamPediaStandingsLoading, isFetching } = useGetTeamPediaStandingsQuery();
   const { data: teamLeaderboardData, isLoading: isTeamLeaderboardLoading, isFetching: isTeamLeaderboardFetching } = useGetTeamLeaderboardQuery();
-
-  const isDataLoading = isTeamPediaStandingsLoading || isFetching;
 
   return (
     <SafeAreaWrapper
@@ -42,15 +36,10 @@ const TeamPediaScreen = () => {
         <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} />
       </View>
       <View style={{ flex: 1, marginBottom: 60 }}>
-        {!isDataLoading && (activeTab === 0 && !teamPediaStandingsData) ? (
-          <TeamPediaSkeleton />
-        ) : (
-          <>
-            {activeTab === 0 && <TeamPediaPointTableScreen data={teamPediaStandingsData?.standings || []} />}
-            {activeTab === 1 && <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />}
-          </>
-        )}
-
+        <>
+          {activeTab === 0 && <TeamPediaPointTableScreen />}
+          {activeTab === 1 && <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />}
+        </>
       </View>
     </SafeAreaWrapper>
   );

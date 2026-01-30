@@ -233,7 +233,7 @@ export const SeenIcon = (props: SvgProps) => (
 
 export const UnSeenIcon = (props: SvgProps) => (
     <Svg
-        fill="#000000"
+        fill="#9E1D1D"
         width="15px"
         height="15px"
         viewBox="0 0 24 24"
@@ -247,7 +247,7 @@ export const UnSeenIcon = (props: SvgProps) => (
             points="5 12 10 17 19 8"
             style={{
                 fill: "none",
-                stroke: "rgb(0, 0, 0)",
+                stroke: "#9E1D1D",
                 strokeLinecap: "round",
                 strokeLinejoin: "round",
                 strokeWidth: 2,

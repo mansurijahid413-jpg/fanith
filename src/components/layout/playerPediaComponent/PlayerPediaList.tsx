@@ -15,6 +15,7 @@ const PlayerPediaList = () => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { data: playerLeaderboardData } = useGetPlayerLeaderboardQuery();
+  
 
   return (
     <View style={styles.main}>

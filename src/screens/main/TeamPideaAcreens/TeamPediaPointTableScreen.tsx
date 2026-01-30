@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, FlatList, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, FlatList, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -11,15 +11,54 @@ import { TTeamPediaPointTableScreenStackProps } from '@/interface/navigation.typ
 import CustomTextInput from '@/components/input/CustomTextInput';
 import { useLazySearchTeamsQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import { BackArrow } from '@/assets/svg/AuthSvg';
+import { useGetLeaguesQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import TeamPediaSkeleton from '@/components/skelotens/TeamPediaSkeleton';
+import FastImage from '@d11/react-native-fast-image';
 
 
-const TeamPediaPointTableScreen = ({ data }: TTeamPediaPointTableScreenStackProps | any) => {
+const TeamPediaPointTableScreen = ({}: TTeamPediaPointTableScreenStackProps | any) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [triggerSearch, { data: searchResults, isLoading: isSearching, error: searchError }] = useLazySearchTeamsQuery();
+
+  const { data: leaguesData, isLoading: isLeaguesLoading, isFetching: isLeaguesFetching } = useGetLeaguesQuery({});
+  const leagues = leaguesData?.data?.leagues || [];
+
+  const [selectedLeagueId, setSelectedLeagueId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (leagues.length > 0 && !selectedLeagueId) {
+      setSelectedLeagueId(leagues[0].leagueId || leagues[0].id);
+    }
+  }, [leagues, selectedLeagueId]);
+
+  const selectedLeague = useMemo(
+    () => leagues.find((league: any) => league.leagueId === selectedLeagueId || league.id === selectedLeagueId),
+    [leagues, selectedLeagueId],
+  );
+
+  console.log("leaguesData---->",leaguesData);
+  
+
+  const seasonId =
+    selectedLeague?.seasonId || undefined;
+
+  const {
+    data: standingsData,
+    isLoading: isStandingsLoading,
+    isFetching: isStandingsFetching,
+  } = useGetTeamPediaStandingsQuery(seasonId, {
+    skip: !seasonId,
+  });
+
+  const standings = standingsData?.standings || [];
+
+  console.log("standingsData--->",standingsData);
+  
 
 
 
@@ -34,7 +73,55 @@ const TeamPediaPointTableScreen = ({ data }: TTeamPediaPointTableScreenStackProp
     }
   }, [searchQuery, triggerSearch]);
 
+  const renderLeagueTabs = () => {
+    if (isLeaguesLoading && !leagues.length) {
+      return null;
+    }
+
+    return (
+      <FlatList
+        horizontal
+        data={leagues}
+        keyExtractor={item => item.id?.toString() || item.leagueId?.toString()}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.leagueListContainer}
+        renderItem={({ item }) => {
+          const isActive = item.leagueId === selectedLeagueId || item.id === selectedLeagueId;
+          const logoUri = item.logoUrl || item.logo_url || item.logo;
+
+          return (
+            <TouchableOpacity
+              style={[styles.leagueItem, isActive && styles.activeLeagueItem]}
+              onPress={() => setSelectedLeagueId(item.leagueId || item.id)}
+              activeOpacity={0.8}
+            >
+              <View style={[styles.leagueLogoWrapper, isActive && styles.activeLeagueLogoWrapper]}>
+                {logoUri ? (
+                  <FastImage source={{ uri: logoUri }} style={styles.leagueLogo} />
+                ) : (
+                  <Text style={styles.leagueLogoFallback}>
+                    {(item.leagueShortName || item.leagueName || '?')?.[0]?.toUpperCase?.() || '?'}
+                  </Text>
+                )}
+              </View>
+              <Text
+                style={[styles.leagueName, isActive && styles.activeLeagueName]}
+                numberOfLines={1}
+              >
+                {item.leagueShortName || item.leagueName}
+              </Text>
+            </TouchableOpacity>
+          );
+        }}
+      />
+    );
+  };
+
   const renderContent = () => {
+    if ((isLeaguesLoading || isLeaguesFetching || isStandingsLoading || isStandingsFetching) && !isSearchVisible) {
+      return <TeamPediaSkeleton />;
+    }
+
     if (isSearchVisible) {
       return (
         <View style={{ flex: 1 }}>
@@ -75,7 +162,7 @@ const TeamPediaPointTableScreen = ({ data }: TTeamPediaPointTableScreenStackProp
 
     return (
       <FlatList
-        data={data}
+        data={standings}
         keyExtractor={item => item.teamId.toString()}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
@@ -105,6 +192,7 @@ const TeamPediaPointTableScreen = ({ data }: TTeamPediaPointTableScreenStackProp
 
   return (
     <View style={styles.main}>
+      {/* <View style={styles.leagueTabsWrapper}>{renderLeagueTabs()}</View> */}
       {isSearchVisible ? (
         <View style={styles.searchHeaderContainer}>
           <TouchableOpacity onPress={() => setIsSearchVisible(false)} style={styles.backButton}>
@@ -139,6 +227,60 @@ const createStyle = (themeColor: themeType) =>
       flex: 1,
       paddingHorizontal: 16,
       gap: 12,
+    },
+    leagueTabsWrapper: {
+      marginTop: 8,
+      marginBottom: 12,
+    },
+    leagueListContainer: {
+      paddingVertical: 4,
+      paddingLeft: 10,
+      columnGap: 18,
+    },
+    leagueItem: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: 70,
+    },
+    activeLeagueItem: {},
+    leagueLogoWrapper: {
+      width: 80,
+      height: 80,
+      borderRadius: 80,
+      borderWidth: 1,
+      borderColor: themeColor.lightBlack + '40',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: themeColor.white,
+      marginBottom: 6,
+    },
+    activeLeagueLogoWrapper: {
+      borderColor: themeColor.secondery,
+      shadowColor: themeColor.secondery,
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.6,
+      shadowRadius: 6,
+      elevation: 4,
+    },
+    leagueLogo: {
+      width: 36,
+      height: 36,
+      resizeMode: 'contain',
+    },
+    leagueLogoFallback: {
+      color: themeColor.text,
+      fontFamily: fontFamily.boldfont,
+      fontSize: 18,
+    },
+    leagueName: {
+      color: themeColor.lightBlack,
+      fontSize: 11,
+      textAlign: 'center',
+      fontFamily: fontFamily.normalfont,
+    },
+    activeLeagueName: {
+      color: themeColor.text,
+      fontFamily: fontFamily.mediumfont,
     },
     headerRow: {
       flexDirection: 'row',

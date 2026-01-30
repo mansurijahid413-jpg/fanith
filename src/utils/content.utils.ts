@@ -39,31 +39,43 @@ export const PRIVATE_PROFILE_ITEMS: DrawerMenuItem[] = [
     id: 'engagement',
     label: 'Engagement',
     icon: EngegementIcon,
+    route: 'ProfileDetailScreen',
+
   },
   {
     id: 'streak-tracker',
     label: 'Streak Tracker',
     icon: StreakIcon,
+    route: 'ProfileDetailScreen',
+
   },
   {
     id: 'fan-pedia',
     label: 'Fan Pedia',
     icon: FanPidiaBookIcon,
+    route: 'ProfileDetailScreen',
+
   },
   {
     id: 'personalization',
     label: 'Personalization',
     icon: PersnalizationIcon,
+    route: 'TeamSelectionScreen',
+
   },
   {
     id: 'feed-viewer',
     label: 'Feed viewer',
     icon: FeedIcon,
+    route: 'ProfileDetailScreen',
+
   },
   {
     id: 'settings',
     label: 'Settings',
     icon: SettingIcon,
+    route: 'SettingScreen',
+
   },
 ];
 
@@ -72,16 +84,22 @@ export const PUBLIC_PROFILE_ITEMS: DrawerMenuItem[] = [
     id: 'social',
     label: 'Social',
     icon: SocialIcon,
+    route: 'ProfileDetailScreen',
+
   },
   {
     id: 'badges',
     label: 'Badges',
     icon: BadgeIcon,
+    route: 'ProfileDetailScreen',
+
   },
   {
     id: 'posts',
     label: 'Posts',
     icon: PostIcon,
+    route: 'ProfileDetailScreen',
+
   },
   {
     id: 'direct-messaging',

@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, ScrollView } from 'react-native';
-import React, { useMemo } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { useSelector } from 'react-redux';
@@ -10,6 +10,8 @@ import PointsCategoryRow from './PointsCategoryRow';
 import { navigate } from '@/utils/navigation.utils';
 import { useGetPointsBreakdownQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import FanPointsGauge from './FanPointsGauge';
+import { skipToken } from '@reduxjs/toolkit/query/react';
+import FanPointsGaugeSkeleton from '@/components/skelotens/FanPointsGaugeSkeleton';
 
 interface ProfileFanithComponentProps {
   userId?: string;
@@ -18,10 +20,9 @@ interface ProfileFanithComponentProps {
 const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const { data: pointsBreakdown } = useGetPointsBreakdownQuery(userId || '');
+  const { data: pointsBreakdown, isLoading, isFetching, isUninitialized } =
+    useGetPointsBreakdownQuery(userId ? userId : skipToken);
   const apiData = pointsBreakdown?.data;
-
-  console.log("pointsBreakdown---------->", apiData);
 
 
 
@@ -45,25 +46,32 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
   }, [apiData]);
 
 
-  const handleCategoryPress = (category: string | undefined, navigation: string) => {
+  const handleCategoryPress = useCallback((category: string | undefined, navigation: string) => {
     navigate(navigation as any, { category, userId });
-  };
+  }, [userId]);
 
+  const onSegmentPress = useCallback((category: string) => {
+    handleCategoryPress(category, 'ProfileEngagement');
+  }, [handleCategoryPress]);
 
   const sortedCategoryPoints = useMemo(() => {
-    if (!apiData?.categoryPoints) return [];
+    if (!apiData?.categoryPoints || !Array.isArray(apiData.categoryPoints)) return [];
     return [...apiData.categoryPoints].sort(
-      (a: any, b: any) => a.lifetimePoints - b.lifetimePoints,
+      (a: any, b: any) => (a.lifetimePoints || 0) - (b.lifetimePoints || 0),
     );
-  }, [apiData]);
+  }, [apiData?.categoryPoints]);
 
   return (
     <View style={{
       flexGrow: 1,
+      height:'60%',
       alignItems: 'center',
-      justifyContent: 'center'
+      justifyContent: 'center',
     }}>
-      {/* <View style={styles.chartContainer}>
+      {/* {(isUninitialized || isLoading || isFetching || !apiData) && (
+        <FanPointsGaugeSkeleton />
+      )} */}
+      <View style={styles.chartContainer}>
         <PieChart
           data={pieData}
           donut
@@ -92,15 +100,14 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
             }
           />
         ))}
-      </View> */}
-
-      <FanPointsGauge
-        totalLifetimePoints={apiData?.totalLifetimePoints ?? 0}
-        categoryPoints={sortedCategoryPoints}
-        onSegmentPress={(category) =>
-          handleCategoryPress(category, 'ProfileEngagement')
-        }
-      />
+      </View>
+      {/* {!isLoading && !isFetching && apiData?.totalLifetimePoints && sortedCategoryPoints.length > 0 && (
+        <FanPointsGauge
+          totalLifetimePoints={apiData.totalLifetimePoints}
+          categoryPoints={sortedCategoryPoints}
+          onSegmentPress={onSegmentPress}
+        />
+      )} */}
     </View>
   );
 };

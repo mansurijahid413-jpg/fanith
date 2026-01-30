@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, FlatList, StyleSheet } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import MatchCard from './MatchCard';
 import { matches } from '@/utils/content.utils';
 import { themeType } from '@/interface/theme.type';
@@ -62,7 +62,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
     });
   };
 
-  const renderMatchItem = ({ item }: { item: any }) => {
+  const renderMatchItem = ({ item, index }: { item: any; index: number }) => {
     const homeRuns = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
     const awayRuns = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
 
@@ -87,7 +87,13 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       startTime: item.startTime,
     };
 
-    return <MatchCard {...matchProps} onPress={() => handleMatchPress(item)} />;
+    return (
+      <MatchCard
+        {...matchProps}
+        isActive={index === activeIndex}
+        onPress={() => handleMatchPress(item)}
+      />
+    );
   };
 
   if (isLoading && (!data || data.length === 0)) {
@@ -103,6 +109,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       {data && data.length > 0 && (
         <View style={styles.headerRow}>
           <Text style={styles.title}>Live Match</Text>
+         <TouchableOpacity onPress={()=>{navigate('GameRoomScreen')}}><Text style={styles.seeAll}>See all</Text></TouchableOpacity>
         </View>
       )}
 
@@ -174,9 +181,9 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.semifont,
     },
     seeAll: {
-      color: themeColor.secondery,
+      color: themeColor.text,
       fontFamily: fontFamily.semifont,
-      fontSize: 12,
+      fontSize: 14,
     },
     upcomingText: {
       color: themeColor.secondery,
