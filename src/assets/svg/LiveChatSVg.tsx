@@ -1,5 +1,5 @@
 import * as React from "react";
-import Svg, { SvgProps, Path } from "react-native-svg";
+import Svg, { SvgProps, Path, Polyline } from "react-native-svg";
 export const RopeSvg = ({ leftTeamColor = "#000000", rightTeamColor = "#000000", ...props }: SvgProps & { leftTeamColor?: string; rightTeamColor?: string }) => (
     <Svg
         width={390}
@@ -213,6 +213,45 @@ export const PollIcon = (props: SvgProps) => (
         <Path
             d="M24.7917 15.5835H24.0833C23.6921 15.5835 23.375 15.9006 23.375 16.2918V19.1252C23.375 19.5164 23.6921 19.8335 24.0833 19.8335H24.7917C25.1829 19.8335 25.5 19.5164 25.5 19.1252V16.2918C25.5 15.9006 25.1829 15.5835 24.7917 15.5835Z"
             fill="#9E1D1D"
+        />
+    </Svg>
+);
+
+
+export const SeenIcon = (props: SvgProps) => (
+    <Svg
+        fill="#9E1D1D"
+        width="15px"
+        height="15px"
+        viewBox="0 0 24 24"
+        {...props}
+    >
+        <Path d="M2.305,11.235a1,1,0,0,1,1.414.024l3.206,3.319L14.3,7.289A1,1,0,0,1,15.7,8.711l-8.091,8a1,1,0,0,1-.7.289H6.9a1,1,0,0,1-.708-.3L2.281,12.649A1,1,0,0,1,2.305,11.235ZM20.3,7.289l-7.372,7.289-.263-.273a1,1,0,1,0-1.438,1.39l.966,1a1,1,0,0,0,.708.3h.011a1,1,0,0,0,.7-.289l8.091-8A1,1,0,0,0,20.3,7.289Z" />
+    </Svg>
+);
+
+
+export const UnSeenIcon = (props: SvgProps) => (
+    <Svg
+        fill="#000000"
+        width="15px"
+        height="15px"
+        viewBox="0 0 24 24"
+        id="check"
+        data-name="Line Color"
+        className="icon line-color"
+        {...props}
+    >
+        <Polyline
+            id="primary"
+            points="5 12 10 17 19 8"
+            style={{
+                fill: "none",
+                stroke: "rgb(0, 0, 0)",
+                strokeLinecap: "round",
+                strokeLinejoin: "round",
+                strokeWidth: 2,
+            }}
         />
     </Svg>
 );

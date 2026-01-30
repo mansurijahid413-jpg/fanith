@@ -1,5 +1,5 @@
 import React, { forwardRef, useMemo, useState, useCallback } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, Image, Platform } from 'react-native';
+import { StyleSheet, View, Text, TouchableOpacity, Image, Platform, StatusBar } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList, BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useDispatch, useSelector } from 'react-redux';
@@ -233,10 +233,19 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 )}
 
                 {/* Fixed Input Container */}
-                <KeyboardAvoidingView
+                {/* <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : undefined}
                     keyboardVerticalOffset={0}
                     style={styles.keyboardAvoidingView}
+                > */}
+                <KeyboardAvoidingView
+                    style={styles.keyboardAvoidingView}
+                    behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+                    keyboardVerticalOffset={
+                        Platform.OS === 'ios'
+                            ? 180 // safe for most iPhones (navigation header)
+                            : 180
+                    }
                 >
                     <View style={[styles.inputContainer, { paddingBottom: bottom + 20 }]}>
                         {replyingTo && (
@@ -475,7 +484,7 @@ const createStyles = (theme: themeType) =>
             fontSize: 12,
         },
         keyboardAvoidingView: {
-            width: '100%',
+            // width: '100%',
         },
     });
 

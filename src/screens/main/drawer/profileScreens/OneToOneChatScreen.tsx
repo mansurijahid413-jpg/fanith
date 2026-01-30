@@ -1,4 +1,4 @@
-import { FlatList, Image, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { themeType } from '@/interface/theme.type'
 import { useSelector } from 'react-redux';
@@ -16,6 +16,7 @@ import moment from 'moment';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 const OneToOneChatScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -417,11 +418,13 @@ const OneToOneChatScreen = () => {
 
             {/* Chat Area */}
             <KeyboardAvoidingView
-                behavior={Platform.OS === "ios" ? "padding" : "height"}
-                style={[
-                    styles.keyboardAvoidingView,
-                    Platform.OS === 'android' && { marginBottom: 15 }
-                ]}
+                style={{ flex: 1 }}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+                keyboardVerticalOffset={
+                    Platform.OS === 'ios'
+                        ? 0
+                        : 0
+                }
             >
                 <FlatList
                     ref={flatListRef}
