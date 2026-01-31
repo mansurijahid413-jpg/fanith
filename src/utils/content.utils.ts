@@ -808,7 +808,7 @@ export const fandomLeaderBoardData = {
 export const staticUserdata = {
   teamName: 'test name',
   teamLogo: IMAGES.normalUser,
-  teamBackgroundImg: IMAGES.teamBackgroundImg,
+  teamBackgroundImg: '',
   status: 'testnkjb',
   fans: '300',
   posts: '27',
@@ -1376,7 +1376,7 @@ export interface UploadOption {
 
 export const UPLOAD_OPTIONS: UploadOption[] = [
   { id: '1', label: 'General Post', icon: 'GenralIcon' },
-  // { id: '2', label: 'Stats', icon: 'StatsIcon' },
+  { id: '2', label: 'Stats', icon: 'StatsIcon' },
   { id: '3', label: 'Polls', icon: 'PollIcon' },
   { id: '4', label: 'Trivia', icon: 'TriviaIcon' },
   { id: '5', label: 'Memes', icon: 'MemeIcon' },

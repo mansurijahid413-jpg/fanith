@@ -26,7 +26,7 @@ import { IMAGES } from '@/assets';
 interface PostProps {
     item: {
         id: string;
-        postType: 'REGULAR' | 'MEME' | 'POLL' | 'TRIVIA';
+        postType: 'REGULAR' | 'MEME' | 'POLL' | 'TRIVIA' | 'STATS';
         mediaType?: 'IMAGE' | 'VIDEO';
         author?: {
             id: string;
@@ -81,10 +81,12 @@ interface PostProps {
         viewCount: number;
         isLikedByUser?: boolean;
         stats?: {
-            likes: string;
-            comments: string;
-            views: string;
-            shares: string;
+            likes?: string;
+            comments?: string;
+            views?: string;
+            shares?: string;
+            statValue?: string;
+            formattedValue?: string;
         };
         createdAt: string;
     },
@@ -446,7 +448,8 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
         return item.postType === 'MEME' ? FEEDICONS.MemeIcon :
             item.postType === 'POLL' ? FEEDICONS.PollIcon :
                 item.postType === 'TRIVIA' ? FEEDICONS.TriviaIcon :
-                    FEEDICONS.GenralIcon;
+                    item.postType === 'STATS' ? FEEDICONS.StatsIcon :
+                        FEEDICONS.GenralIcon;
     }, [item.postType]);
 
     const [localLikeCount, setLocalLikeCount] = useState(
@@ -591,6 +594,13 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     onReportPress={handleReportPress}
                     onDeletePress={handleDeletePress}
                 />
+                {item.postType === 'STATS' && (item.stats?.statValue != null || item.stats?.formattedValue != null) && (
+                    <View style={styles.statValueContainer}>
+                        <Text style={[styles.statValueText, { color: themeColor.text }]}>
+                            {item.stats?.formattedValue ?? item.stats?.statValue}
+                        </Text>
+                    </View>
+                )}
                 <PostContent
                     contentText={contentText}
                     styles={styles}
@@ -754,6 +764,13 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         color: themeColor.secondery,
         fontSize: 10,
         fontFamily: fontFamily.semifont,
+    },
+    statValueContainer: {
+        marginBottom: 8,
+    },
+    statValueText: {
+        fontSize: 16,
+        fontFamily: fontFamily.mediumfont,
     },
     imageContainer: {
         width: '100%',

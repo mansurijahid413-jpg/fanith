@@ -60,6 +60,7 @@ const FeedUploadScreen = () => {
     const { uploadType = 'General Post', isLiveChat = false, roomId, replyToId } = route.params || {};
     const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
     const [text, setText] = useState('');
+    const [statValue, setStatValue] = useState('');
     const [pollOptions, setPollOptions] = useState(['', '']);
     const [pollDuration, setPollDuration] = useState('1 hour');
     const [correctAnswer, setCorrectAnswer] = useState<number>(1);
@@ -155,12 +156,14 @@ const FeedUploadScreen = () => {
             case 'Polls': return 'New Poll';
             case 'Trivia': return 'New Trivia';
             case 'Memes': return 'New Meme';
+            case 'Stats': return 'New Stats';
             default: return 'New Post';
         }
     };
 
     const isPoll = uploadType === 'Polls';
     const isTrivia = uploadType === 'Trivia';
+    const isStats = uploadType === 'Stats';
 
     const handleLivePoll = () => {
         if (!roomId) {
@@ -414,6 +417,65 @@ const FeedUploadScreen = () => {
 
             if (uploadType === 'Trivia') {
                 handleTriviaPost();
+                return;
+            }
+
+            if (uploadType === 'Stats') {
+                const parsedStat = parseFloat(statValue.trim());
+                if (Number.isNaN(parsedStat)) {
+                    Alert.alert('Error', 'Please enter a valid stat value (number)');
+                    return;
+                }
+                if (!text.trim()) {
+                    Alert.alert('Error', 'Please enter a description');
+                    return;
+                }
+
+                try {
+                    if (!selectedMedia) {
+                        dispatch(showLoading());
+                        await createTextPost({
+                            postType: 'STATS',
+                            caption: text.trim(),
+                            statValue: parsedStat,
+                        }).unwrap();
+                        showSuccess('Stats post created successfully');
+                        dispatch(hideLoading());
+                        navigation.goBack();
+                        return;
+                    }
+
+                    dispatch(showLoading());
+                    const s3Result = await uploadFileToS3({
+                        file: {
+                            uri: selectedMedia.uri,
+                            type: selectedMedia.type || 'image/jpeg',
+                            name: selectedMedia.name,
+                            size: selectedMedia.size || 0
+                        },
+                        getPresignedUrl: getPresignedUrl
+                    });
+
+                    const uploadKey = s3Result?.uploadKey;
+                    if (!uploadKey) {
+                        throw new Error('Failed to get upload key from S3');
+                    }
+
+                    await createPost({
+                        uploadKey,
+                        postType: 'STATS',
+                        statValue: parsedStat,
+                        caption: text.trim(),
+                        contentType: selectedMedia.type || 'image/jpeg',
+                    }).unwrap();
+                    showSuccess('Stats post created successfully');
+                    dispatch(hideLoading());
+                    navigation.goBack();
+                } catch (error: any) {
+                    console.error('Stats post creation failed:', error);
+                    showError(error?.message || error?.data?.message || 'Failed to create stats post. Please try again.');
+                    dispatch(hideLoading());
+                }
                 return;
             }
 
@@ -764,6 +826,31 @@ const FeedUploadScreen = () => {
         </View>
     );
 
+    const renderStatsContent = () => (
+        <View style={styles.contentContainer}>
+            <Text style={styles.sectionLabel}>Stat Value :</Text>
+            <TextInput
+                style={styles.statsValueInput}
+                placeholder="Stat Value"
+                placeholderTextColor={themeColor.gray}
+                value={statValue}
+                onChangeText={setStatValue}
+                keyboardType="decimal-pad"
+            />
+            <Text style={styles.sectionLabel}>Description :</Text>
+            <TextInput
+                style={styles.textInput}
+                placeholder="Run-chase average this season"
+                placeholderTextColor={themeColor.gray}
+                multiline
+                onChangeText={handleTextChange}
+            >
+                {renderRichText(text)}
+            </TextInput>
+            {renderMediaPreview()}
+        </View>
+    );
+
     const renderBottomToolbar = () => (
         <View style={styles.bottomToolbar}>
             <View style={styles.mediaButtons}>
@@ -1005,7 +1092,7 @@ const FeedUploadScreen = () => {
             {renderHeader()}
             <ScrollView contentContainerStyle={styles.scrollContent}>
                 {renderUserRow()}
-                {isPoll ? renderPollContent() : isTrivia ? renderTriviaContent() : renderPostContent()}
+                {isPoll ? renderPollContent() : isTrivia ? renderTriviaContent() : isStats ? renderStatsContent() : renderPostContent()}
             </ScrollView>
 
             {!isPoll && !isTrivia && renderBottomToolbar()}
@@ -1154,6 +1241,13 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
             fontSize: 16,
             flex: 1,
+        },
+        statsValueInput: {
+            backgroundColor: themeColor.primaryLight,
+            padding: 16,
+            borderRadius: 16,
+            color: themeColor.text,
+            fontSize: 16,
         },
         pollInputWithRemove: {
             flex: 1,

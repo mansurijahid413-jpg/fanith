@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, View, ActivityIndicator } from 'react-native';
 import React, { useMemo, useState } from 'react';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import { themeType } from '@/interface/theme.type';
@@ -17,13 +17,30 @@ const FanithScreen = () => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
+
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
 
-  const { data: leaderboardData, isLoading, error } = useGetPointLeaderboardQuery({
-    period: activeTab === 0 ? LeaderboardPeriod.TODAY : LeaderboardPeriod.OVERALL,
+  const { data, isLoading } = useGetPointLeaderboardQuery({
+    period: activeTab === 0
+      ? LeaderboardPeriod.TODAY
+      : LeaderboardPeriod.OVERALL,
   });
 
+  const finalLeaderboardData = useMemo(() => {
+    const topUsers = data?.data?.topUsers || [];
+    const currentUser = data?.data?.currentUser;
+
+    if (!currentUser) return topUsers;
+
+    const isInTop10 = topUsers.some(
+      user => user.userId === currentUser.userId
+    );
+
+    if (isInTop10) return topUsers;
+
+    return [...topUsers, { ...currentUser, isCurrentUser: true }];
+  }, [data]);
 
   return (
     <SafeAreaWrapper
@@ -35,12 +52,12 @@ const FanithScreen = () => {
       <StackHeader
         title="Fanith Leaderboard"
         titleColor={themeColor.text}
-        titleStyle={{ textAlign: 'left' }}
         style={{ backgroundColor: themeColor.primary }}
       />
+
       <CustomTopTabs
         tabs={tabsArray}
-        onTabChange={i => setActiveTab(i)}
+        onTabChange={setActiveTab}
         style={{
           width: width * 0.7,
           alignSelf: 'center',
@@ -48,20 +65,16 @@ const FanithScreen = () => {
         }}
         deviceWidth={width * 0.7}
       />
-      <View
-        style={{
-          height: 1,
-          backgroundColor: themeColor.tertiary,
-          bottom: 2,
-        }}
-      />
-      <View style={{ flex: 1, marginBottom: 60 }}>
+
+      <View style={styles.separator} />
+
+      <View style={{ flex: 1 }}>
         {isLoading ? (
-          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <View style={styles.loader}>
             <ActivityIndicator size="large" color={themeColor.tertiary} />
           </View>
         ) : (
-          <FandomLeaderBoard data={leaderboardData?.data?.topUsers || []} />
+          <FandomLeaderBoard data={finalLeaderboardData} />
         )}
       </View>
     </SafeAreaWrapper>
@@ -75,5 +88,15 @@ const createStyle = (themeColor: themeType) =>
     mainContainer: {
       flex: 1,
       backgroundColor: themeColor.primary,
+    },
+    separator: {
+      height: 1,
+      backgroundColor: themeColor.tertiary,
+      bottom: 2,
+    },
+    loader: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
     },
   });

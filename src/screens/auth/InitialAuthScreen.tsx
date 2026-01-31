@@ -9,6 +9,7 @@ import SafeAreaWrapper from '../../components/hoc/SafeAreaWrapper';
 import { TInitialAuthScreenStackProps } from '../../interface/navigation.type';
 import { themeType } from '../../interface/theme.type';
 import { fontFamily } from '../../utils/fontIcon.utils';
+import FastImage from '@d11/react-native-fast-image';
 
 const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -29,7 +30,7 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
       statusBarColor="transparent"
     >
       <View style={styles.container}>
-        <Video
+        {/* <Video
           source={VIDEOS.authVideo2}
           style={styles.video}
           resizeMode="cover"
@@ -37,6 +38,11 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
           repeat
           paused={false}
           ignoreSilentSwitch="obey"
+        /> */}
+        <FastImage
+          source={VIDEOS.FanithAuth}
+          style={styles.video}
+          resizeMode={FastImage.resizeMode.cover}
         />
 
         <View style={styles.bottomContainer}>

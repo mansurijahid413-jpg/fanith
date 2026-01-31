@@ -14,9 +14,10 @@ export const feedEndpoints = baseApi.injectEndpoints({
         }),
         createPost: builder.mutation<any, {
             uploadKey: string;
-            postType: 'REGULAR' | 'MEME';
+            postType: 'REGULAR' | 'MEME' | 'STATS';
             caption?: string;
             contentType: string;
+            statValue?: number;
         }>({
             query: (body) => ({
                 url: ENDPOINTS.feedUpload.UPLOAD_POST_AND_MEME,
@@ -26,8 +27,9 @@ export const feedEndpoints = baseApi.injectEndpoints({
             invalidatesTags: ['Posts'],
         }),
         createTextPost: builder.mutation<any, {
-            postType: 'REGULAR' | 'MEME';
+            postType: 'REGULAR' | 'MEME' | 'STATS';
             caption?: string;
+            statValue?: number;
         }>({
             query: (body) => ({
                 url: ENDPOINTS.feedUpload.UPLOAD_POST_AND_MEME_WITHOUT_IMAGE,
