@@ -6,6 +6,7 @@ import SignUpScreen from '../screens/auth/SignUpScreen';
 import VerifyOtpSCreen from '../screens/auth/VerifyOtpSCreen';
 import SetPasswordScreen from '../screens/auth/SetPasswordScreen';
 import LoginScreen from '../screens/auth/LoginScreen';
+import LoginWithOtpScreen from '../screens/auth/LoginWithOtpScreen';
 import UpdateProfilePhotoScreen from '../screens/auth/UpdateProfilePhotoScreen';
 import ForgotPassOrUserNameScreen from '@/screens/auth/ForgotPassOrUserNameScreen';
 import MainAuthScreen from '@/screens/auth/MainAuthScreen';
@@ -31,6 +32,7 @@ export default function AuthStack() {
         name="SetPasswordScreen"
       />
       <AuthNavigator.Screen component={LoginScreen} name="LoginScreen" />
+      <AuthNavigator.Screen component={LoginWithOtpScreen} name="LoginWithOtp" />
       <AuthNavigator.Screen
         component={UpdateProfilePhotoScreen}
         name="UpdateProfilePhotoScreen"

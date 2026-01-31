@@ -15,6 +15,8 @@ export const ENDPOINTS = {
     VERIFY_PASSWORD: 'auth/verify-reset-otp',
     CONFIRM_PASSWORD: 'auth/set-password',
     LOGIN: 'auth/login',
+    SEND_LOGIN_OTP: 'auth/send-login-otp',
+    VERIFY_LOGIN_OTP: 'auth/verify-login-otp',
     UPDATE_PROFILE_PHOTO: (id: string | any) => `users/${id}/profile-photo`,
     GET_PROFILE_PHOTO_PRESIGNED: (id: string) => `users/${id}/profile-photo/presigned-url`,
     CONFIRM_PROFILE_PHOTO: (id: string) => `users/${id}/profile-photo/confirm`,

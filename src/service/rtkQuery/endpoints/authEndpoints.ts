@@ -32,6 +32,20 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: userData,
       }),
     }),
+    sendLoginOtp: builder.mutation<any, { identifier: string }>({
+      query: body => ({
+        url: ENDPOINTS.auth.SEND_LOGIN_OTP,
+        method: 'POST',
+        body,
+      }),
+    }),
+    verifyLoginOtp: builder.mutation<any, { identifier: string; code: string }>({
+      query: body => ({
+        url: ENDPOINTS.auth.VERIFY_LOGIN_OTP,
+        method: 'POST',
+        body,
+      }),
+    }),
     profileUpdate: builder.mutation<any, { id: string; formData: FormData }>({
       query: ({ id, formData }) => ({
         url: ENDPOINTS.auth.UPDATE_PROFILE_PHOTO(id),
@@ -162,6 +176,8 @@ export const {
   useVerifyOtpMutation,
   useSetPasswordMutation,
   useLoginMutation,
+  useSendLoginOtpMutation,
+  useVerifyLoginOtpMutation,
   useProfileUpdateMutation,
   useForgotPasswordMutation,
   useForgotUsernameMutation,

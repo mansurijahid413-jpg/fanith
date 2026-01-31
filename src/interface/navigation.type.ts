@@ -87,6 +87,7 @@ export type TAuthStack = {
   VerifyOtpSCreen: { identifier?: string; type: string };
   SetPasswordScreen: { userId?: string; isForgot?: boolean };
   LoginScreen: undefined;
+  LoginWithOtp: undefined;
   UpdateProfilePhotoScreen: { userId?: string, profilePhoto?: string };
   ForgotPassOrUserNameScreen: { type: string };
   TeamSelectionScreen: { userId?: string };
@@ -118,6 +119,10 @@ export type TSetPasswordScreenStackProps = StackScreenProps<
 export type TLoginScreenStackProps = StackScreenProps<
   TAuthStack,
   'LoginScreen'
+>;
+export type TLoginWithOtpStackProps = StackScreenProps<
+  TAuthStack,
+  'LoginWithOtp'
 >;
 
 export type TUpdateProfilePhotoScreenStackProps = StackScreenProps<

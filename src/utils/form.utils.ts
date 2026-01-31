@@ -93,3 +93,33 @@ export const loginInitialValues = {
   identifier: '',
   password: '',
 };
+
+// Login with OTP (email or phone)
+export const loginOtpValidationSchema = Yup.object().shape(
+  {
+    email: Yup.string()
+      .email('Please enter a valid email')
+      .when('phoneNumber', {
+        is: (phoneNumber: string) => !phoneNumber || phoneNumber.length === 0,
+        then: schema => schema.required('Email or phone number is required'),
+        otherwise: schema => schema.notRequired(),
+      }),
+
+    phoneNumber: Yup.string()
+      .matches(/^[0-9]{10}$/, 'Phone number must be 10 digits')
+      .when('email', {
+        is: (email: string) => !email || email.length === 0,
+        then: schema => schema.required('Email or phone number is required'),
+        otherwise: schema => schema.notRequired(),
+      }),
+
+    countryCode: Yup.string().default('+91'),
+  },
+  [['email', 'phoneNumber']],
+);
+
+export const loginOtpInitialValues = {
+  email: '',
+  phoneNumber: '',
+  countryCode: '+91',
+};
