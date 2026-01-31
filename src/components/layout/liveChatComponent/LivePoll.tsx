@@ -4,6 +4,7 @@ import { Poll } from '@/service/socket/socketService';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import PollOption from './PollOption';
+import moment from 'moment';
 
 interface LivePollProps {
     poll: Poll;
@@ -82,7 +83,9 @@ const LivePoll: React.FC<LivePollProps> = ({ poll, messageId, onVote, themeColor
                 <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}</Text>
                 {timeLeft > 0 && !poll.isClosed && (
                     <View style={styles.timerBadge}>
-                        <Text style={styles.timerText}>Ends in: {timeLeft}s</Text>
+                        <Text style={styles.timerText}>
+                            Ends in: {moment.utc(timeLeft * 1000).format(timeLeft >= 60 ? 'mm[m] ss[s]' : 's[s]')}
+                        </Text>
                     </View>
                 )}
                 {isExpired && (

@@ -1,5 +1,5 @@
 import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigation } from '@react-navigation/native';
 import moment from 'moment';
@@ -10,7 +10,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import MessageItem from '@/components/layout/chatComponent/MessageItem';
 import { CloseIcon, SearchIcon } from '@/assets/svg/UploadSvg';
 import { themeType } from '@/interface/theme.type';
-import { useGetAllConversationsQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetAllConversationsQuery, useLazyGetAllConversationsQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { RootState } from '@/store';
 import { onDMNew, connectDMSocket, offDMEvent, onReadConfirmed } from '@/service/socket/dmSocketService';
 
@@ -24,8 +24,12 @@ const AllMessageScreen = () => {
     const [searchQuery, setSearchQuery] = React.useState<string>('');
     const [isSearchVisible, setIsSearchVisible] = React.useState<boolean>(false);
 
-    const { data: conversationsData, isLoading } = useGetAllConversationsQuery({ search });
+    // RTK fetch + lazy fetch for refetching
+    const { data: conversationsData, isLoading, refetch } = useGetAllConversationsQuery({ search });
+    const [triggerGetAllConversations] = useLazyGetAllConversationsQuery();
+
     const [localConversations, setLocalConversations] = React.useState<any[]>([]);
+    const [refreshing, setRefreshing] = React.useState<boolean>(false);
 
     // Debounce search
     useEffect(() => {
@@ -130,6 +134,21 @@ const AllMessageScreen = () => {
         );
     };
 
+    // Pull to refresh logic
+    const onRefresh = async () => {
+        setRefreshing(true);
+        try {
+            // Use RTK lazy query to fetch latest data
+            const result = await triggerGetAllConversations({ search }, true);
+            if (result?.data?.data?.conversations) {
+                setLocalConversations(result.data.data.conversations);
+            }
+        } catch (e) {
+            // Optionally handle error
+        }
+        setRefreshing(false);
+    }
+
     return (
         <SafeAreaWrapper
             useSafeArea
@@ -199,6 +218,8 @@ const AllMessageScreen = () => {
                         )
                     }}
                     contentContainerStyle={styles.listContent}
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
                 />
             )}
         </SafeAreaWrapper>

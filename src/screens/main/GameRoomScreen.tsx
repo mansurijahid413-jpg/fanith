@@ -30,6 +30,7 @@ export default function GameRoomScreen() {
     const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery({ matchStatus });
 
     const isDataLoading = isAllLoading || isAllFetching;
+    
 
 
 
@@ -43,11 +44,12 @@ export default function GameRoomScreen() {
             // If liveScore is available, use it as priority
             const homeTeamScore = liveScore ? `${liveScore.homeTeam.score}/${liveScore.homeTeam.wickets}` : (homeScore ? `${homeScore.score}/${homeScore.wickets}` : (selectedTab === 'UPCOMING' ? '' : '0/0'));
             const homeTeamOvers = liveScore ? `(${liveScore.homeTeam.overs})` : (homeScore ? `(${homeScore.overs})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
-
             const awayTeamScore = liveScore ? `${liveScore.awayTeam.score}/${liveScore.awayTeam.wickets}` : (awayScore ? `${awayScore.score}/${awayScore.wickets}` : (selectedTab === 'UPCOMING' ? '' : '0/0'));
             const awayTeamOvers = liveScore ? `(${liveScore.awayTeam.overs})` : (awayScore ? `(${awayScore.overs})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
+            const isFuture = moment(item.startTime).isAfter(moment()) && item?.status === 'UPCOMING';
 
-            const isFuture = moment(item.startTime).isAfter(moment());
+            console.log("startTime---->",item?.startTime);
+            
 
             return {
                 id: item.id,

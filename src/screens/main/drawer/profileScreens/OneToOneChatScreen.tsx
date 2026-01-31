@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { navigateBack } from '@/utils/navigation.utils';
+import { navigate, navigateBack } from '@/utils/navigation.utils';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import ChatBubble from '@/components/layout/chatComponent/ChatBubble';
 import { IMAGES } from '@/assets';
@@ -17,6 +17,7 @@ import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import FastImage from '@d11/react-native-fast-image';
 
 const OneToOneChatScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -405,14 +406,28 @@ const OneToOneChatScreen = () => {
                     <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
                         <BackArrow fill="#FFF" />
                     </TouchableOpacity>
-                    <Image
-                        source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser}
-                        style={styles.avatar}
-                    />
-                    <View>
+                    <TouchableOpacity onPress={() => {
+                        if (currentUser?.id === user?.id) {
+                            navigate('ProfileDetailScreen');
+                        } else {
+                            navigate('OtherUserProfileDetail', { userId: user?.id });
+                        }
+                    }}>
+                        <FastImage
+                            source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser}
+                            style={styles.avatar}
+                        />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => {
+                        if (currentUser?.id === user?.id) {
+                            navigate('ProfileDetailScreen');
+                        } else {
+                            navigate('OtherUserProfileDetail', { userId: user?.id });
+                        }
+                    }}>
                         <Text style={styles.headerTitle}>{displayName}</Text>
                         {isTyping && <Text style={styles.typingText}>typing...</Text>}
-                    </View>
+                    </TouchableOpacity>
                 </View>
             </View>
 

@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
         backgroundColor: '#1E1E1E',
         borderRadius: 12,
         padding: 8,
-        maxWidth: '85%',
+        maxWidth: '100%',
     },
     reactionRow: {
         flexDirection: 'row',

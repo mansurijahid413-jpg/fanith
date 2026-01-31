@@ -25,6 +25,7 @@ import {
     useGetInternationalTeamsQuery,
     useSelectTeamMutation,
     useGetSelectedTeamQuery,
+    useSkipStepMutation,
 } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { updateUser } from '@/store/AuthSlice';
@@ -48,6 +49,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const dispatch = useDispatch();
+    const [skipStep, skipStepRes] = useSkipStepMutation();
 
     const [selectedLeagueId, setSelectedLeagueId] = useState<string | null>(null);
     const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
@@ -194,6 +196,13 @@ const TeamSelectionScreen = ({ navigation }: any) => {
         setIsVideoVisible(!isVideoVisible);
         setIsPaused(false);
     };
+
+    const handleSkip = async () => {
+        const skipStepRes = await skipStep(1);
+        console.log('skipStepRes------>', skipStepRes);
+        dispatch(updateUser(skipStepRes.data?.data));
+        navigation.navigate('TeamSelectionScreen', { userId: user?.id });
+      };
 
     const isAllLeagueSelected = leagueTeams.length > 0 && leagueTeams.every((t: any) => selectedTeams.includes(t.id));
     const isAllInternationalSelected = internationalTeams.length > 0 && internationalTeams.every((t: any) => selectedTeams.includes(t.id));

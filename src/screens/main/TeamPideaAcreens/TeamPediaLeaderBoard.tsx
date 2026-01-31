@@ -1,10 +1,11 @@
 import React, { useMemo } from 'react';
-import { View, FlatList, StyleSheet, Text, Image } from 'react-native';
+import { View, FlatList, StyleSheet, Text, Image, TouchableOpacity } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import TopThreeLeaderboard from '@/components/layout/teamPediaComponent/TopThreeLeaderboard';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { navigate } from '@/utils/navigation.utils';
 
 interface Team {
   id: string;
@@ -33,7 +34,9 @@ const TeamPediaLeaderBoard = ({ data }: Props) => {
   const bottomList = data?.teams?.slice(3) ?? [];
 
   const renderItem = ({ item }: { item: Team }) => (
-    <View style={styles.rowContainer}>
+    <TouchableOpacity style={styles.rowContainer} onPress={() => {
+      navigate('TeamPediaDetailScreen', { teamId: item.externalTeamId, item: item });
+    }}>
       <Text style={styles.rank}>{item.rank}</Text>
 
       <Image
@@ -48,7 +51,7 @@ const TeamPediaLeaderBoard = ({ data }: Props) => {
       <Text style={styles.points}>
         {item.lifetimePoints} pts
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 
   return (

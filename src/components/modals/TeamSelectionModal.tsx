@@ -12,6 +12,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { VSIcon } from '@/assets/svg/GameRoomComponentSvg';
 
 interface TeamSelectionModalProps {
     visible: boolean;
@@ -36,7 +37,7 @@ const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({
     teamB,
     onSelectTeam,
 }) => {
-    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [selectedTeam, setSelectedTeam] = React.useState<'teamA' | 'teamB' | null>(null);
 
@@ -88,6 +89,11 @@ const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({
                                 </View>
                             )}
                         </TouchableOpacity>
+
+                        <View style={{alignSelf:'center'}}><VSIcon
+                            fill={isDarkTheme ? themeColor.white : themeColor.secondery}
+                         height={30} width={30}/>
+                        </View>
 
                         {/* Team B */}
                         <TouchableOpacity
@@ -151,13 +157,13 @@ const createStyle = (themeColor: themeType) =>
         },
         closeButton: {
             position: 'absolute',
-            top: 16,
-            right: 16,
+            top: 10,
+            right: 10,
             zIndex: 10,
             width: 32,
             height: 32,
             borderRadius: 16,
-            backgroundColor: themeColor.lightBlack + '40',
+            backgroundColor: themeColor.primary ,
             justifyContent: 'center',
             alignItems: 'center',
         },

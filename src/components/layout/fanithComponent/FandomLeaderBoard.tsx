@@ -1,5 +1,5 @@
-import { StyleSheet, View, FlatList, ViewStyle, Text } from 'react-native';
-import React, { useMemo } from 'react';
+import { StyleSheet, View, FlatList, ViewStyle, Text, RefreshControl } from 'react-native';
+import React, { useMemo, useState, useCallback } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -9,9 +9,11 @@ import UserRowItem from './UserRowItem';
 interface FandomLeaderBoardProps {
   style?: ViewStyle;
   data: any[];
+  onRefresh?: () => void; // Optional prop for parent-controlled refresh
+  refreshing?: boolean;   // Optional external control
 }
 
-const FandomLeaderBoard = ({ style, data }: FandomLeaderBoardProps) => {
+const FandomLeaderBoard = ({ style, data, onRefresh, refreshing }: FandomLeaderBoardProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -24,6 +26,21 @@ const FandomLeaderBoard = ({ style, data }: FandomLeaderBoardProps) => {
   /** Extract current user if exists */
   const currentUser = rest.find(item => item.isCurrentUser);
   const list = rest.filter(item => !item.isCurrentUser);
+
+  // Local state for refreshing if not externally controlled
+  const [internalRefreshing, setInternalRefreshing] = useState(false);
+
+  const handleRefresh = useCallback(() => {
+    if (onRefresh) {
+      onRefresh();
+    } else {
+      setInternalRefreshing(true);
+      // Simulate async refresh, in real usage, replace with API call or event
+      setTimeout(() => {
+        setInternalRefreshing(false);
+      }, 1000);
+    }
+  }, [onRefresh]);
 
   const renderItem = ({ item }: { item: any }) => {
     return <UserRowItem item={item} />;
@@ -40,9 +57,17 @@ const FandomLeaderBoard = ({ style, data }: FandomLeaderBoardProps) => {
           keyExtractor={item => item.userId}
           showsVerticalScrollIndicator={false}
           bounces={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing !== undefined ? refreshing : internalRefreshing}
+              onRefresh={handleRefresh}
+              tintColor={themeColor.text}
+              colors={[themeColor.primary]}
+            />
+          }
           ListFooterComponent={
             currentUser ? (
-              <View style={{marginBottom: 48}}>
+              <View style={{ marginBottom: 90 }}>
                 <UserRowItem item={currentUser} isCurrentUser />
               </View>
             ) : null

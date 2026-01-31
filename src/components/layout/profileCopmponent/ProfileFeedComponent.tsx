@@ -62,14 +62,12 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoriesContainer}
-        >
-          {PROFILE_FEED_CATEGORIES.map(category => (
+        <FlatList
+          data={PROFILE_FEED_CATEGORIES}
+          renderItem={({ item: category }) => (
             <TouchableOpacity
               key={category.id}
+              activeOpacity={0.7}
               style={[
                 styles.categoryTab,
                 activeTab === parseInt(category.id) && styles.categoryTabActive,
@@ -85,8 +83,16 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
                 {category.label}
               </Text>
             </TouchableOpacity>
-          ))}
-        </ScrollView>
+          )}
+          keyExtractor={category => category.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={[
+            styles.categoriesContainer,
+            { flexDirection: 'row', flexGrow: 1 }
+          ]}
+        />
       </View>
       {isLoading ? (
         <View style={styles.emptyContainer}>
@@ -146,9 +152,9 @@ const createStyle = (themeType: themeType) =>
       width: '100%'
     },
     categoryTab: {
-      paddingHorizontal: 20,
-      paddingVertical: 10,
-      borderRadius: 20,
+      paddingHorizontal: 15,
+      paddingVertical: 7,
+      borderRadius: 15,
       backgroundColor: themeType.primaryLight,
     },
     categoryTabActive: {

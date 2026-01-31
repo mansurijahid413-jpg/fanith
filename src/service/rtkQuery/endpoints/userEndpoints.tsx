@@ -270,5 +270,6 @@ export const {
     useGetNotificationsQuery,
     useGetUnreadCountQuery,
     useMarkAllAsReadMutation,
+    useLazyGetAllConversationsQuery
 } = userEndpoints;
 
