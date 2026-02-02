@@ -79,6 +79,10 @@ export const ENDPOINTS = {
     CREATE_TRIVIA: 'posts/trivias',
     VOTE_TRIVIA: (postId: string) => `posts/${postId}/vote-trivia`,
     SHARE_POST: (postId: string) => `posts/${postId}/share`,
+    COMMENT_UPLOAD_PRESIGNED_URL: (postId: string) => `posts/${postId}/comments/upload/presigned-url`,
+    COMMENT_UPLOAD_CONFIRM: (postId: string) => `posts/${postId}/comments/upload/confirm`,
+    UPDATE_COMMENT: (commentId: string) => `posts/comments/${commentId}`,
+    DELETE_COMMENT: (commentId: string) => `posts/comments/${commentId}`,
   },
   user: {
     GET_OTHER_USER_PROFILE: (userId: string) => `users/${userId}`,

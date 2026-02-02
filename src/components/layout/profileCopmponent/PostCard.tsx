@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity, Alert } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, Alert, TextInput, Modal, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import React, { useMemo } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
@@ -9,7 +9,7 @@ import Video from 'react-native-video';
 import moment from 'moment';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useFeedActions } from '@/hooks/useFeedActions';
-import { useDeletePostMutation, useFlagPostMutation, useVotePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useDeletePostMutation, useUpdatePostMutation, useFlagPostMutation, useVotePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import PollOption from '../liveChatComponent/PollOption';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
@@ -59,8 +59,11 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
   const [votePoll] = useVotePollMutation();
   const [deletePost] = useDeletePostMutation();
   const [flagPost] = useFlagPostMutation();
+  const [updatePost, { isLoading: isUpdating }] = useUpdatePostMutation();
   const { showError, showSuccess } = useToastMessage();
   const [showMenu, setShowMenu] = useState(false);
+  const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+  const [editCaption, setEditCaption] = useState('');
   const bottomSheetRef = useRef<BottomSheet>(null);
 
   const isOwner = user?.id === author?.id;
@@ -119,6 +122,23 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
     );
   }, [post.id, deletePost, showSuccess, showError]);
 
+  const handleEditPress = useCallback(() => {
+    setShowMenu(false);
+    setEditCaption(post.caption || '');
+    setIsEditModalVisible(true);
+  }, [post.caption]);
+
+  const handleUpdatePost = async () => {
+    try {
+      await updatePost({ postId: post.id, caption: editCaption }).unwrap();
+      setIsEditModalVisible(false);
+      showSuccess('Post updated successfully');
+    } catch (error: any) {
+      console.error('Error updating post:', error);
+      showError(error?.data?.message || 'Failed to update post');
+    }
+  };
+
   const handleFlagPost = useCallback(async (reason: FlagReason) => {
     try {
       const res = await flagPost({ postId: post.id, reason, details: '' }).unwrap();
@@ -168,14 +188,31 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
             <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
           </TouchableOpacity> */}
           {showMenu && (
-            <TouchableOpacity
-              style={styles.menuButton}
-              onPress={isOwner ? handleDeletePress : handleReportPress}
-            >
-              <Text style={isOwner ? styles.deleteText : styles.reportText}>
-                {isOwner ? 'Delete' : 'Report'}
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.menuButton}>
+              {isOwner ? (
+                <>
+                  <TouchableOpacity
+                    onPress={handleEditPress}
+                    style={{ paddingVertical: 4 }}
+                  >
+                    <Text style={styles.reportText}>Edit</Text>
+                  </TouchableOpacity>
+                  <View style={{ height: 1, backgroundColor: themeColor.lightBlack + '33', marginVertical: 4 }} />
+                  <TouchableOpacity
+                    onPress={handleDeletePress}
+                    style={{ paddingVertical: 4 }}
+                  >
+                    <Text style={styles.deleteText}>Delete</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <TouchableOpacity
+                  onPress={handleReportPress}
+                >
+                  <Text style={styles.reportText}>Report</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           )}
         </View>
       </View>
@@ -327,6 +364,55 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
           </View>
         </View>
       </CustomBottomSheet>
+
+      <Modal
+        visible={isEditModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setIsEditModalVisible(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalOverlay}
+        >
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>Edit Caption</Text>
+              <TouchableOpacity onPress={() => setIsEditModalVisible(false)}>
+                <FEEDICONS.CrossIcon width={24} height={24} fill={themeColor.text} />
+              </TouchableOpacity>
+            </View>
+            <TextInput
+              style={styles.captionInput}
+              multiline
+              value={editCaption}
+              onChangeText={setEditCaption}
+              placeholder="Write a caption..."
+              placeholderTextColor={themeColor.lightBlack}
+              maxLength={2000}
+            />
+            <View style={styles.modalFooter}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.cancelButton]}
+                onPress={() => setIsEditModalVisible(false)}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.saveButton]}
+                onPress={handleUpdatePost}
+                disabled={isUpdating}
+              >
+                {isUpdating ? (
+                  <ActivityIndicator size="small" color="#FFF" />
+                ) : (
+                  <Text style={styles.saveButtonText}>Save</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 };
@@ -542,5 +628,65 @@ const createStyle = (themeColor: themeType) =>
     reasonText: {
       fontSize: 15,
       color: themeColor.text,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    modalContent: {
+      width: '100%',
+      backgroundColor: themeColor.cardBg || themeColor.primary,
+      borderRadius: 16,
+      padding: 20,
+    },
+    modalHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 15,
+    },
+    modalTitle: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: themeColor.text,
+    },
+    captionInput: {
+      backgroundColor: themeColor.primaryLight || themeColor.cardBg,
+      borderRadius: 12,
+      padding: 12,
+      color: themeColor.text,
+      fontSize: 14,
+      minHeight: 120,
+      textAlignVertical: 'top',
+    },
+    modalFooter: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      marginTop: 20,
+      gap: 12,
+    },
+    modalButton: {
+      paddingHorizontal: 20,
+      paddingVertical: 10,
+      borderRadius: 8,
+      minWidth: 80,
+      alignItems: 'center',
+    },
+    cancelButton: {
+      backgroundColor: 'transparent',
+    },
+    saveButton: {
+      backgroundColor: themeColor.secondery,
+    },
+    cancelButtonText: {
+      color: themeColor.text,
+      fontWeight: '500',
+    },
+    saveButtonText: {
+      color: '#FFF',
+      fontWeight: '500',
     },
   });

@@ -52,7 +52,7 @@ const HotFeedComponent = ({
           ref={ref}
           scrollAnimationDuration={1000}
           renderItem={({ item }) => (
-            <HomeFeedCard item={item} onPress={() => navigate('FeedScreen', { initialPost: item })} />
+            <HomeFeedCard item={item} onPress={() => navigate('PostDetailScreen', { postId: item.id })} />
           )}
           mode="parallax"
           modeConfig={{

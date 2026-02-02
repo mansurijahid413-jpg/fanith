@@ -159,6 +159,7 @@ const FeedScreen = () => {
 
         } else if (category.label === 'Memes') {
             setSelectedPostType('MEME');
+            setSelectedFeedType('HOT');
         } else if (category.label === 'Polls') {
             setSelectedPostType('POLL');
         } else if (category.label === 'Trivia') {

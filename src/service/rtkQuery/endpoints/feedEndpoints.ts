@@ -195,12 +195,57 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             providesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
         }),
+        updatePost: builder.mutation<any, { postId: string; caption: string }>({
+            query: ({ postId, caption }) => ({
+                url: ENDPOINTS.feedUpload.DELETE_POST(postId),
+                method: 'PUT',
+                body: { caption },
+            }),
+            invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }, { type: 'Posts', id: 'LIST' }],
+        }),
         sharePost: builder.mutation<any, string>({
             query: (postId) => ({
                 url: ENDPOINTS.feedUpload.SHARE_POST(postId),
                 method: 'POST',
             }),
             invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
+        }),
+        getCommentPresignedUrl: builder.mutation<any, { postId: string; contentType: string; contentLength: number; originalName?: string }>({
+            query: ({ postId, ...body }) => ({
+                url: ENDPOINTS.feedUpload.COMMENT_UPLOAD_PRESIGNED_URL(postId),
+                method: 'POST',
+                body,
+            }),
+        }),
+        uploadCommentMedia: builder.mutation<any, { postId: string; uploadKey: string; contentType: string; content?: string; parentCommentId?: string }>({
+            query: ({ postId, ...body }) => ({
+                url: ENDPOINTS.feedUpload.COMMENT_UPLOAD_CONFIRM(postId),
+                method: 'POST',
+                body,
+            }),
+            invalidatesTags: (result, error, { postId }) => [
+                { type: 'Posts', id: postId },
+                { type: 'Comments', id: `LIST_${postId}` }
+            ],
+        }),
+        updateComment: builder.mutation<any, { commentId: string; content: string; postId: string }>({
+            query: ({ commentId, content }) => ({
+                url: ENDPOINTS.feedUpload.UPDATE_COMMENT(commentId),
+                method: 'PATCH',
+                body: { content },
+            }),
+            invalidatesTags: (result, error, { postId }) => [
+                { type: 'Comments', id: `LIST_${postId}` }
+            ],
+        }),
+        deleteComment: builder.mutation<any, { commentId: string; postId: string }>({
+            query: ({ commentId }) => ({
+                url: ENDPOINTS.feedUpload.DELETE_COMMENT(commentId),
+                method: 'DELETE',
+            }),
+            invalidatesTags: (result, error, { postId }) => [
+                { type: 'Comments', id: `LIST_${postId}` }
+            ],
         }),
     }),
 });
@@ -218,6 +263,7 @@ export const {
     useLazyGetCommentRepliesQuery,
     useViewPostMutation,
     useDeletePostMutation,
+    useUpdatePostMutation,
     useGetUserPostsQuery,
     useFlagPostMutation,
     useVotePollMutation,
@@ -227,4 +273,8 @@ export const {
     useGetPostByIdQuery,
     useLazyGetPostByIdQuery,
     useSharePostMutation,
+    useGetCommentPresignedUrlMutation,
+    useUploadCommentMediaMutation,
+    useUpdateCommentMutation,
+    useDeleteCommentMutation,
 } = feedEndpoints;

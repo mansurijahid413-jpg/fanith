@@ -14,8 +14,9 @@ import { navigate } from '@/utils/navigation.utils';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { FlagReason } from '@Interface/feed.type';
-import { useDeletePostMutation, useFlagPostMutation, useVotePollMutation, useVoteTriviaMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useDeletePostMutation, useUpdatePostMutation, useFlagPostMutation, useVotePollMutation, useVoteTriviaMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { TextInput, Modal, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { CheckIcon } from '@/assets/svg/AuthSvg';
 import { TeamIcon } from '@/assets/svg/MainSvg';
 import PollOption from '../liveChatComponent/PollOption';
@@ -107,6 +108,7 @@ const PostHeader = memo(({
     setShowReportButton,
     onReportPress,
     onDeletePress,
+    onEditPress,
 }: any) => {
     const isOwner = user?.id === item.author?.id;
     const avatarSource = item.author?.profilePhoto ? { uri: item.author.profilePhoto } : (item.user?.avatar || IMAGES.normalUser);
@@ -148,14 +150,31 @@ const PostHeader = memo(({
                         <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
                     </TouchableOpacity>
                     {showReportButton && (
-                        <TouchableOpacity
-                            style={styles.reportButton}
-                            onPress={isOwner ? onDeletePress : onReportPress}
-                        >
-                            <Text style={isOwner ? styles.deleteText : styles.reportText}>
-                                {isOwner ? 'Delete' : 'Report'}
-                            </Text>
-                        </TouchableOpacity>
+                        <View style={styles.reportButton}>
+                            {isOwner ? (
+                                <>
+                                    <TouchableOpacity
+                                        onPress={onEditPress}
+                                        style={{ paddingVertical: 4 }}
+                                    >
+                                        <Text style={styles.reportText}>Edit</Text>
+                                    </TouchableOpacity>
+                                    <View style={{ height: 1, backgroundColor: themeColor.lightBlack + '33', marginVertical: 4 }} />
+                                    <TouchableOpacity
+                                        onPress={onDeletePress}
+                                        style={{ paddingVertical: 4 }}
+                                    >
+                                        <Text style={styles.deleteText}>Delete</Text>
+                                    </TouchableOpacity>
+                                </>
+                            ) : (
+                                <TouchableOpacity
+                                    onPress={onReportPress}
+                                >
+                                    <Text style={styles.reportText}>Report</Text>
+                                </TouchableOpacity>
+                            )}
+                        </View>
                     )}
                 </View>
             </View>
@@ -378,7 +397,9 @@ const MediaView = memo(({ item, styles }: any) => {
                     style={styles.postImage}
                     resizeMode="cover"
                     repeat
+                    paused
                     muted
+                    controls={true}
                     playWhenInactive={false}
                     ignoreSilentSwitch="obey"
                 />
@@ -467,6 +488,10 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
     const [votePoll] = useVotePollMutation();
     const [voteTrivia] = useVoteTriviaMutation();
     const [deletePost] = useDeletePostMutation();
+    const [updatePost, { isLoading: isUpdating }] = useUpdatePostMutation();
+
+    const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+    const [editCaption, setEditCaption] = useState('');
 
     const hasMedia = (item.postType !== 'POLL' && item.postType !== 'TRIVIA') && (item.mediaUrl || (item as any).image);
     const contentText = (item.postType === 'POLL' ? item.poll?.question : item.postType === 'TRIVIA' ? item.trivia?.question : item.caption) || (item as any).content || '';
@@ -522,6 +547,23 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             ]
         );
     }, [item.id, deletePost, showSuccess, showError]);
+
+    const handleEditPress = useCallback(() => {
+        setShowReportButton(false);
+        setEditCaption(item.caption || '');
+        setIsEditModalVisible(true);
+    }, [item.caption]);
+
+    const handleUpdatePost = async () => {
+        try {
+            await updatePost({ postId: item.id, caption: editCaption }).unwrap();
+            setIsEditModalVisible(false);
+            showSuccess('Post updated successfully');
+        } catch (error: any) {
+            console.error('Error updating post:', error);
+            showError(error?.data?.message || 'Failed to update post');
+        }
+    };
 
     const handleCommentPress = useCallback(() => {
         if (isGuest) {
@@ -593,6 +635,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     setShowReportButton={setShowReportButton}
                     onReportPress={handleReportPress}
                     onDeletePress={handleDeletePress}
+                    onEditPress={handleEditPress}
                 />
                 {item.postType === 'STATS' && (item.stats?.statValue != null || item.stats?.formattedValue != null) && (
                     <View style={styles.statValueContainer}>
@@ -673,6 +716,55 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     </View>
                 </View>
             </CustomBottomSheet>
+
+            <Modal
+                visible={isEditModalVisible}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={() => setIsEditModalVisible(false)}
+            >
+                <KeyboardAvoidingView
+                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                    style={styles.modalOverlay}
+                >
+                    <View style={styles.modalContent}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Edit Caption</Text>
+                            <TouchableOpacity onPress={() => setIsEditModalVisible(false)}>
+                                <FEEDICONS.CrossIcon width={24} height={24} fill={themeColor.text} />
+                            </TouchableOpacity>
+                        </View>
+                        <TextInput
+                            style={styles.captionInput}
+                            multiline
+                            value={editCaption}
+                            onChangeText={setEditCaption}
+                            placeholder="Write a caption..."
+                            placeholderTextColor={themeColor.lightBlack}
+                            maxLength={2000}
+                        />
+                        <View style={styles.modalFooter}>
+                            <TouchableOpacity
+                                style={[styles.modalButton, styles.cancelButton]}
+                                onPress={() => setIsEditModalVisible(false)}
+                            >
+                                <Text style={styles.cancelButtonText}>Cancel</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.modalButton, styles.saveButton]}
+                                onPress={handleUpdatePost}
+                                disabled={isUpdating}
+                            >
+                                {isUpdating ? (
+                                    <ActivityIndicator size="small" color="#FFF" />
+                                ) : (
+                                    <Text style={styles.saveButtonText}>Save</Text>
+                                )}
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </KeyboardAvoidingView>
+            </Modal>
         </View>
     );
 });
@@ -691,6 +783,7 @@ export const getFeedListProps = () => ({
     snapToInterval: SNAP_INTERVAL,
     snapToAlignment: 'start' as const,
     decelerationRate: 'fast' as const,
+    disableIntervalMomentum: true,
     removeClippedSubviews: true,
     maxToRenderPerBatch: 5,
     updateCellsBatchingPeriod: 50,
@@ -934,5 +1027,66 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         fontSize: 15,
         fontFamily: fontFamily.normalfont,
         color: themeColor.text,
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+    },
+    modalContent: {
+        width: '100%',
+        backgroundColor: themeColor.cardBg,
+        borderRadius: 16,
+        padding: 20,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 15,
+    },
+    modalTitle: {
+        fontSize: 18,
+        fontFamily: fontFamily.semifont,
+        color: themeColor.text,
+    },
+    captionInput: {
+        backgroundColor: themeColor.primary,
+        borderRadius: 12,
+        padding: 12,
+        color: themeColor.text,
+        fontSize: 14,
+        fontFamily: fontFamily.normalfont,
+        minHeight: 120,
+        textAlignVertical: 'top',
+    },
+    modalFooter: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        marginTop: 20,
+        gap: 12,
+    },
+    modalButton: {
+        paddingHorizontal: 20,
+        paddingVertical: 10,
+        borderRadius: 8,
+        minWidth: 80,
+        alignItems: 'center',
+    },
+    cancelButton: {
+        backgroundColor: 'transparent',
+    },
+    saveButton: {
+        backgroundColor: themeColor.secondery,
+    },
+    cancelButtonText: {
+        color: themeColor.text,
+        fontFamily: fontFamily.mediumfont,
+    },
+    saveButtonText: {
+        color: '#FFF',
+        fontFamily: fontFamily.mediumfont,
     },
 });

@@ -38,7 +38,7 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
             prev.forEach(item => map.set(item.id, item));
 
             // new page data
-            data.data.items.forEach(item => map.set(item.id, item));
+            data.data.items.forEach((item: any) => map.set(item.id, item));
 
             return Array.from(map.values());
         });
@@ -95,6 +95,34 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
         setNotificationList([]);
     };
 
+    const handleNotificationPress = (item: any) => {
+        switch (item.type) {
+            case 'NEW_FOLLOWER':
+                navigation.navigate('OtherUserProfileDetail', { userId: item.data?.followerId });
+                break;
+            case 'POST_LIKE':
+                navigation.navigate('PostDetailScreen', { postId: item.post?.id });
+                break;
+            case 'POST_COMMENT':
+                navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
+                break;
+            case 'TAG_REJECTED':
+                navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
+                break;
+            case 'TAG_APPROVED':
+                navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
+                break;
+            case 'POLL_WINNER':
+                navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
+                break;
+            case 'MATCH_ALERT':
+                // navigation.navigate('OtherUserProfileDetail', { userId: item.data?.senderId });
+                break;
+            default:
+                break;
+        }
+    }
+
 
     const handleMarkAllAsRead = async () => {
         try {
@@ -123,6 +151,7 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                     styles.instaRow,
                     !item.isRead && styles.unreadRow
                 ]}
+                onPress={() => handleNotificationPress(item)}
             >
                 {/* Left Profile Image */}
                 {profileImage ? (
@@ -252,7 +281,7 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                     keyExtractor={(item, index) => item.id?.toString() || index.toString()}
                     contentContainerStyle={styles.listContainer}
                     onEndReached={handleLoadMore}
-                    onEndReachedThreshold={0.5}
+                    onEndReachedThreshold={0.2}
                     ListFooterComponent={renderFooter}
                     ListEmptyComponent={renderEmptyComponent}
                     refreshControl={

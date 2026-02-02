@@ -635,7 +635,7 @@ const FeedUploadScreen = () => {
                         style={styles.mediaContent}
                         resizeMode="contain"
                         controls={true}
-                        paused={true}
+                        paused={false}
                     />
                 ) : (
                     <FastImage

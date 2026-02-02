@@ -134,7 +134,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
 
     const scrollY = useRef(new Animated.Value(0)).current;
     const [showStickyHeader, setShowStickyHeader] = useState(false);
-    const [activeTab, setActiveTab] = useState(1);
+    const [activeTab, setActiveTab] = useState(0);
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const commentSheetRef = useRef<BottomSheet>(null);
     const guestAuthSheetRef = useRef<BottomSheet>(null);

@@ -78,19 +78,12 @@ function ThemeInitializer() {
           return;
         }
 
-        // Navigate to FeedScreen with params
-        // Navigation path: MainStack -> DrawerStack -> TabStack -> FeedScreen
+        // Navigate to PostDetailScreen with postId
+        // Navigation path: MainStack -> PostDetailScreen
         navigationRef.navigate('MainStack' as any, {
-          screen: 'DrawerStack',
+          screen: 'PostDetailScreen',
           params: {
-            screen: 'TabStack',
-            params: {
-              screen: 'FeedScreen',
-              params: {
-                postId: postId,
-                isDeeplink: true
-              }
-            }
+            postId: postId
           }
         });
       };

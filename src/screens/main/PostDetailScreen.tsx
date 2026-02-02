@@ -1,0 +1,888 @@
+import { StyleSheet, Text, View, Image, TouchableOpacity, ActivityIndicator, FlatList, TextInput, Platform, Alert } from 'react-native';
+import React, { useMemo, useState, useCallback, memo, useRef } from 'react';
+import { useRoute } from '@react-navigation/native';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
+import { themeType } from '@/interface/theme.type';
+import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
+import MainHeader from '@/components/headers/MainHeader';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
+import { GalleryIcon, GifIcon, CloseIcon } from '@/assets/svg/UploadSvg';
+import ImagePicker from 'react-native-image-crop-picker';
+import { uploadFileToS3 } from '@/utils/s3Upload.utils';
+import { useGetCommentPresignedUrlMutation, useUploadCommentMediaMutation, useUpdateCommentMutation, useDeleteCommentMutation, useCommentPostMutation, useGetPostByIdQuery, useGetCommentsQuery, useLazyGetCommentRepliesQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useToastMessage } from '@/hooks/useToastMessage';
+import FeedPostComponent from '@/components/layout/feedComponent/FeedPostComponent';
+import { IMAGES } from '@/assets';
+import dayjs from 'dayjs';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
+import { fontFamily } from '@/utils/fontIcon.utils';
+import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import BottomSheet from '@gorhom/bottom-sheet';
+import { height } from '@/utils/helper.utils';
+import StackHeader from '@/components/headers/StackHeader';
+import FastImage from '@d11/react-native-fast-image';
+
+dayjs.extend(relativeTime);
+
+// Memoized Comment Item Component with optimizations
+const CommentItem = memo(({
+    item,
+    isReply = false,
+    onReply,
+    onEdit,
+    onDelete,
+    level = 0,
+    themeColor,
+    styles,
+    userId
+}: {
+    item: any;
+    isReply?: boolean;
+    onReply: (comment: any) => void;
+    onEdit: (comment: any) => void;
+    onDelete: (commentId: string) => void;
+    level?: number;
+    themeColor: themeType;
+    styles: any;
+    userId?: string;
+}) => {
+    const [extraReplies, setExtraReplies] = useState<any[]>([]);
+    const [getReplies, { isLoading: isFetchingReplies }] = useLazyGetCommentRepliesQuery();
+    const [hasLoadedExtra, setHasLoadedExtra] = useState(false);
+    const [showReplies, setShowReplies] = useState(false);
+
+    const allReplies = useMemo(() => {
+        if (!showReplies) return [];
+        return [...(item.replies || []), ...extraReplies];
+    }, [showReplies, item.replies, extraReplies]);
+
+    const showViewReplies = !showReplies && item.replyCount > 0;
+    const showLoadMore = showReplies && allReplies.length < item.replyCount && !hasLoadedExtra;
+    const showHideReplies = showReplies && allReplies.length > 0;
+
+    const handleLoadMore = useCallback(async () => {
+        if (isFetchingReplies) return;
+
+        try {
+            const lastReplyId = allReplies[allReplies.length - 1]?.id;
+            const res = await getReplies({
+                commentId: item.id,
+                beforeId: lastReplyId
+            }).unwrap();
+
+            if (res && Array.isArray(res)) {
+                if (res.length > 0) {
+                    setExtraReplies(prev => [...prev, ...res]);
+                } else {
+                    setHasLoadedExtra(true);
+                }
+            }
+        } catch (error) {
+            console.error('Failed to load more replies:', error);
+        }
+    }, [allReplies, getReplies, item.id, isFetchingReplies]);
+
+    const toggleReplies = useCallback(() => {
+        setShowReplies(prev => !prev);
+    }, []);
+
+    const handleReplyPress = useCallback(() => {
+        onReply(item);
+    }, [item, onReply]);
+
+    return (
+        <View style={[styles.commentItem, isReply && styles.replyCommentItem]}>
+            <Image
+                source={item.author?.profilePhoto ? { uri: item.author.profilePhoto } : IMAGES.normalUser}
+                style={isReply ? styles.replyAvatar : styles.commentAvatar}
+            />
+            <View style={styles.commentContentContainer}>
+                <View style={styles.commentHeader}>
+                    <Text style={styles.commentfullName} numberOfLines={1}>
+                        {item.author?.fullName || 'User'}
+                    </Text>
+                    <Text style={styles.commentTime}>{dayjs(item.createdAt).fromNow()}</Text>
+                </View>
+                <Text style={styles.commentText}>{item.content}</Text>
+                {item.mediaUrl && (
+                    <FastImage
+                        source={{ uri: item.mediaUrl, priority: FastImage.priority.high }}
+                        style={styles.commentImage}
+                        resizeMode="contain"
+                    />
+                )}
+
+                <View style={styles.actionRow}>
+                    {level < 2 && (
+                        <TouchableOpacity
+                            style={styles.replyButton}
+                            onPress={handleReplyPress}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        >
+                            <Text style={styles.replyText}>Reply</Text>
+                        </TouchableOpacity>
+                    )}
+                    {item.author?.id === userId && (
+                        <>
+                            <TouchableOpacity
+                                style={styles.replyButton}
+                                onPress={() => onEdit(item)}
+                            >
+                                <Text style={styles.replyText}>Edit</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.replyButton}
+                                onPress={() => onDelete(item.id)}
+                            >
+                                <Text style={[styles.replyText, { color: '#C51A1A' }]}>Delete</Text>
+                            </TouchableOpacity>
+                        </>
+                    )}
+                </View>
+
+                {/* Replies List */}
+                {allReplies.length > 0 && (
+                    <View style={styles.repliesList}>
+                        {allReplies.map((reply: any) => (
+                            <CommentItem
+                                key={reply.id}
+                                item={reply}
+                                isReply={true}
+                                onReply={onReply}
+                                level={level + 1}
+                                themeColor={themeColor}
+                                styles={styles}
+                                userId={userId}
+                                onEdit={onEdit}
+                                onDelete={onDelete}
+                            />
+                        ))}
+                    </View>
+                )}
+
+                {/* View Initial Replies Button */}
+                {showViewReplies && (
+                    <TouchableOpacity
+                        style={styles.loadMoreButton}
+                        onPress={toggleReplies}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                        <View style={styles.loadMoreLine} />
+                        <Text style={styles.loadMoreText}>
+                            View {item.replyCount} {item.replyCount === 1 ? 'reply' : 'replies'}
+                        </Text>
+                    </TouchableOpacity>
+                )}
+
+                {/* Load More Replies Button */}
+                {showLoadMore && (
+                    <TouchableOpacity
+                        style={styles.loadMoreButton}
+                        onPress={handleLoadMore}
+                        disabled={isFetchingReplies}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                        <View style={styles.loadMoreLine} />
+                        <Text style={styles.loadMoreText}>
+                            {isFetchingReplies ? 'Loading...' : `View ${item.replyCount - allReplies.length} more ${item.replyCount - allReplies.length === 1 ? 'reply' : 'replies'}`}
+                        </Text>
+                    </TouchableOpacity>
+                )}
+
+                {/* Hide Replies Button */}
+                {showHideReplies && (
+                    <TouchableOpacity
+                        style={styles.loadMoreButton}
+                        onPress={toggleReplies}
+                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    >
+                        <View style={styles.loadMoreLine} />
+                        <Text style={styles.loadMoreText}>Hide replies</Text>
+                    </TouchableOpacity>
+                )}
+            </View>
+        </View>
+    );
+}, (prevProps, nextProps) => {
+    // Custom comparison for better memoization
+    return (
+        prevProps.item.id === nextProps.item.id &&
+        prevProps.item.replyCount === nextProps.item.replyCount &&
+        prevProps.isReply === nextProps.isReply &&
+        prevProps.level === nextProps.level
+    );
+});
+
+CommentItem.displayName = 'CommentItem';
+
+// Memoized Header Component
+const PostHeader = memo(({
+    isLoading,
+    error,
+    postData,
+    onGuestAction,
+    isGuest,
+    commentsCount,
+    themeColor,
+    styles
+}: any) => {
+    if (isLoading) {
+        return (
+            <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={themeColor.secondery} />
+                <Text style={styles.loadingText}>Loading post...</Text>
+            </View>
+        );
+    }
+
+    if (error || !postData) {
+        return (
+            <View style={styles.errorContainer}>
+                <Text style={styles.errorText}>Failed to load post</Text>
+            </View>
+        );
+    }
+
+    // Check if post has media
+    const hasMedia = postData?.mediaUrl || (postData as any)?.image;
+
+    return (
+        <View style={hasMedia ? styles.postWithMediaContainer : undefined}>
+            <FeedPostComponent
+                item={postData}
+                onGuestAction={onGuestAction}
+                isGuest={isGuest}
+            />
+            <View style={styles.commentsSectionHeader}>
+                <Text style={styles.commentsSectionTitle}>
+                    Comments ({commentsCount || 0})
+                </Text>
+            </View>
+        </View>
+    );
+}, (prevProps, nextProps) => {
+    return (
+        prevProps.isLoading === nextProps.isLoading &&
+        prevProps.error === nextProps.error &&
+        prevProps.postData?.id === nextProps.postData?.id &&
+        prevProps.isGuest === nextProps.isGuest &&
+        prevProps.commentsCount === nextProps.commentsCount
+    );
+});
+
+PostHeader.displayName = 'PostHeader';
+
+// Memoized Empty Component
+const EmptyCommentsComponent = memo(({ styles }: any) => (
+    <Text style={styles.emptyText}>No comments yet. Be the first to comment!</Text>
+));
+
+EmptyCommentsComponent.displayName = 'EmptyCommentsComponent';
+
+// Memoized Comment Input Component
+const CommentInput = memo(({
+    user,
+    commentText,
+    onChangeText,
+    replyingTo,
+    isEditing,
+    onCancelReply,
+    onCancelEdit,
+    onSendComment,
+    onPickMedia,
+    selectedMedia,
+    onRemoveMedia,
+    isSending,
+    bottom,
+    themeColor,
+    styles
+}: any) => {
+    return (
+        <View style={[styles.inputContainer, { paddingBottom: bottom + 10 }]}>
+            {selectedMedia && (
+                <View style={styles.mediaPreviewContainer}>
+                    <Image source={{ uri: selectedMedia.uri }} style={styles.mediaPreview} />
+                    <TouchableOpacity
+                        style={styles.removeMediaButton}
+                        onPress={onRemoveMedia}
+                    >
+                        <CloseIcon color="white" />
+                    </TouchableOpacity>
+                </View>
+            )}
+            {replyingTo && (
+                <View style={styles.replyBar}>
+                    <Text style={styles.replyBarText}>
+                        Replying to <Text style={styles.replyBarUser}>@{replyingTo.author?.fullName || 'User'}</Text>
+                    </Text>
+                    <TouchableOpacity onPress={onCancelReply} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                        <Text style={styles.cancelReplyText}>Cancel</Text>
+                    </TouchableOpacity>
+                </View>
+            )}
+            {isEditing && (
+                <View style={styles.replyBar}>
+                    <Text style={styles.replyBarText}>
+                        Editing comment
+                    </Text>
+                    <TouchableOpacity onPress={onCancelEdit}>
+                        <Text style={styles.cancelReplyText}>Cancel</Text>
+                    </TouchableOpacity>
+                </View>
+            )}
+            <View style={styles.inputRow}>
+                <Image
+                    source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser}
+                    style={styles.inputAvatar}
+                />
+
+                <TextInput
+                    style={styles.input}
+                    placeholder={replyingTo ? "Add your reply" : isEditing ? "Edit your comment" : "Add your comment"}
+                    placeholderTextColor={themeColor.gray}
+                    value={commentText}
+                    onChangeText={onChangeText}
+                    multiline
+                    maxLength={500}
+                />
+
+                <View style={styles.mediaButtons}>
+                    <TouchableOpacity onPress={() => onPickMedia(false)} style={styles.mediaIconButton}>
+                        <GalleryIcon fill={themeColor.text} width={20} height={20} />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => onPickMedia(true)} style={styles.mediaIconButton}>
+                        <GifIcon fill={themeColor.text} width={20} height={20} />
+                    </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity
+                    style={[
+                        styles.sendButton,
+                        !commentText.trim() && !selectedMedia && styles.sendButtonDisabled,
+                    ]}
+                    onPress={onSendComment}
+                    disabled={(!commentText.trim() && !selectedMedia) || isSending}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                    {isSending ? (
+                        <ActivityIndicator size="small" color={themeColor.secondery} />
+                    ) : (
+                        <FEEDICONS.SendIcon fill={themeColor.text} />
+                    )}
+                </TouchableOpacity>
+            </View>
+        </View>
+    );
+});
+
+CommentInput.displayName = 'CommentInput';
+
+const PostDetailScreen = () => {
+    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const { user, isGuest } = useSelector((state: RootState) => state.AuthManager);
+    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const { bottom } = useSafeAreaInsets();
+    const route = useRoute<any>();
+    const { postId } = route.params || {};
+    const guestAuthSheetRef = useRef<BottomSheet>(null);
+    const flatListRef = useRef<FlatList>(null);
+
+    const [commentText, setCommentText] = useState('');
+    const [replyingTo, setReplyingTo] = useState<any>(null);
+    const [selectedMedia, setSelectedMedia] = useState<any>(null);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editingComment, setEditingComment] = useState<any>(null);
+
+    const { showSuccess, showError } = useToastMessage();
+
+    // Fetch post data
+    const { data: postData, isLoading: isLoadingPost, error: postError } = useGetPostByIdQuery(postId, {
+        skip: !postId
+    });
+
+    // Fetch comments
+    const { data: commentsData, isLoading: isLoadingComments } = useGetCommentsQuery(
+        { postId },
+        { skip: !postId }
+    );
+
+    const [sendComment, { isLoading: isSendingComment }] = useCommentPostMutation();
+    const [getPresignedUrl] = useGetCommentPresignedUrlMutation();
+    const [uploadCommentMedia, { isLoading: isUploadingMedia }] = useUploadCommentMediaMutation();
+    const [updateComment, { isLoading: isUpdatingComment }] = useUpdateCommentMutation();
+    const [deleteComment] = useDeleteCommentMutation();
+    const [isS3Uploading, setIsS3Uploading] = useState(false);
+
+    const isSending = isSendingComment || isUploadingMedia || isUpdatingComment || isS3Uploading;
+
+    const handlePickMedia = useCallback(async (isGif: boolean = false) => {
+        try {
+            if (isGuest) {
+                guestAuthSheetRef.current?.expand();
+                return;
+            }
+            const image = await ImagePicker.openPicker({
+                mediaType: 'photo',
+                compressImageQuality: 0.8,
+                ...(isGif ? { mime: 'image/gif' } : {})
+            });
+
+            setSelectedMedia({
+                uri: image.path,
+                type: image.mime,
+                size: image.size,
+                name: image.path.split('/').pop(),
+            });
+        } catch (error) {
+            console.log('Image picker error:', error);
+        }
+    }, [isGuest]);
+
+    const handleSendComment = useCallback(async () => {
+        const trimmedText = commentText?.trim() || '';
+        if ((!trimmedText && !selectedMedia) || isSending) return;
+
+        if (isGuest) {
+            guestAuthSheetRef.current?.expand();
+            return;
+        }
+
+        try {
+            if (isEditing) {
+                await updateComment({
+                    commentId: editingComment.id,
+                    content: trimmedText,
+                    postId
+                }).unwrap();
+                showSuccess('Comment updated');
+                setIsEditing(false);
+                setEditingComment(null);
+                setCommentText('');
+                return;
+            }
+
+            if (selectedMedia) {
+                setIsS3Uploading(true);
+                try {
+                    const s3Result = await uploadFileToS3({
+                        file: selectedMedia,
+                        getPresignedUrl: (data) => getPresignedUrl({ postId, ...data }).unwrap()
+                    });
+
+                    await uploadCommentMedia({
+                        postId,
+                        uploadKey: s3Result.uploadKey,
+                        contentType: selectedMedia.type,
+                        content: trimmedText || undefined,
+                        parentCommentId: replyingTo?.id
+                    }).unwrap();
+                } finally {
+                    setIsS3Uploading(false);
+                }
+            } else {
+                await sendComment({
+                    postId,
+                    content: trimmedText,
+                    parentCommentId: replyingTo?.id
+                }).unwrap();
+            }
+
+            setCommentText('');
+            setSelectedMedia(null);
+            setReplyingTo(null);
+        } catch (error: any) {
+            console.error('Failed to send comment:', error);
+            showError(error?.data?.message || 'Failed to send comment');
+        }
+    }, [commentText, isSending, isGuest, postId, replyingTo, selectedMedia, isEditing, editingComment, updateComment, uploadCommentMedia, sendComment, getPresignedUrl, showSuccess, showError]);
+
+    const handleEdit = useCallback((comment: any) => {
+        setIsEditing(true);
+        setEditingComment(comment);
+        setCommentText(comment.content || '');
+        setReplyingTo(null);
+        setSelectedMedia(null);
+    }, []);
+
+    const cancelEdit = useCallback(() => {
+        setIsEditing(false);
+        setEditingComment(null);
+        setCommentText('');
+    }, []);
+
+    const handleDelete = useCallback((commentId: string) => {
+        Alert.alert(
+            'Delete Comment',
+            'Are you sure you want to delete this comment?',
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await deleteComment({ commentId, postId }).unwrap();
+                            showSuccess('Comment deleted');
+                        } catch (error) {
+                            showError('Failed to delete comment');
+                        }
+                    }
+                }
+            ]
+        );
+    }, [deleteComment, postId, showSuccess, showError]);
+
+    const handleReply = useCallback((comment: any) => {
+        if (isGuest) {
+            guestAuthSheetRef.current?.expand();
+            return;
+        }
+        setReplyingTo(comment);
+    }, [isGuest]);
+
+    const cancelReply = useCallback(() => {
+        setReplyingTo(null);
+    }, []);
+
+    const handleGuestAction = useCallback(() => {
+        guestAuthSheetRef.current?.expand();
+    }, []);
+
+    const renderComment = useCallback(({ item }: { item: any }) => (
+        <CommentItem
+            item={item}
+            onReply={handleReply}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            themeColor={themeColor}
+            styles={styles}
+            userId={user?.id}
+        />
+    ), [handleReply, handleEdit, handleDelete, themeColor, styles, user?.id]);
+
+    const renderHeader = useCallback(() => (
+        <PostHeader
+            isLoading={isLoadingPost}
+            error={postError}
+            postData={postData}
+            onGuestAction={handleGuestAction}
+            isGuest={isGuest}
+            commentsCount={commentsData?.length || 0}
+            themeColor={themeColor}
+            styles={styles}
+        />
+    ), [isLoadingPost, postError, postData, handleGuestAction, isGuest, commentsData, themeColor, styles]);
+
+    const renderEmpty = useCallback(() => {
+        if (isLoadingPost || isLoadingComments) return null;
+        return <EmptyCommentsComponent styles={styles} />;
+    }, [isLoadingPost, isLoadingComments, styles]);
+
+    const keyExtractor = useCallback((item: any) => item.id, []);
+
+    const getItemLayout = useCallback((data: any, index: number) => ({
+        length: 100, // Approximate height, adjust based on your design
+        offset: 100 * index,
+        index,
+    }), []);
+
+    return (
+        <SafeAreaWrapper
+            useSafeArea
+            StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+            style={styles.mainContainer}
+            statusBarColor={themeColor.primary}
+        >
+            <StackHeader title='Post' titleColor={themeColor.text} />
+            <KeyboardAvoidingView
+                style={styles.keyboardView}
+                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+            >
+                <FlatList
+                    ref={flatListRef}
+                    data={commentsData || []}
+                    keyExtractor={keyExtractor}
+                    renderItem={renderComment}
+                    ListHeaderComponent={renderHeader}
+                    ListEmptyComponent={renderEmpty}
+                    contentContainerStyle={styles.listContent}
+                    showsVerticalScrollIndicator={false}
+                    removeClippedSubviews={true}
+                    maxToRenderPerBatch={5}
+                    windowSize={10}
+                    initialNumToRender={8}
+                    updateCellsBatchingPeriod={50}
+                // getItemLayout={getItemLayout} // Uncomment if all items have fixed height
+                />
+
+                <CommentInput
+                    user={user}
+                    commentText={commentText}
+                    onChangeText={setCommentText}
+                    replyingTo={replyingTo}
+                    isEditing={isEditing}
+                    onCancelReply={cancelReply}
+                    onCancelEdit={cancelEdit}
+                    onSendComment={handleSendComment}
+                    onPickMedia={handlePickMedia}
+                    selectedMedia={selectedMedia}
+                    onRemoveMedia={() => setSelectedMedia(null)}
+                    isSending={isSending}
+                    bottom={bottom}
+                    themeColor={themeColor}
+                    styles={styles}
+                />
+            </KeyboardAvoidingView>
+
+            <GuestAuthBottomSheet ref={guestAuthSheetRef} />
+        </SafeAreaWrapper>
+    );
+};
+
+export default PostDetailScreen;
+
+const createStyle = (themeColor: themeType) =>
+    StyleSheet.create({
+        mainContainer: {
+            flex: 1,
+            backgroundColor: themeColor.primary,
+        },
+        keyboardView: {
+            flex: 1,
+        },
+        postWithMediaContainer: {
+            minHeight: height * 0.72,
+            maxHeight: height * 0.72,
+            // marginBottom: 150,
+        },
+        loadingContainer: {
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingVertical: 100,
+        },
+        loadingText: {
+            marginTop: 12,
+            color: themeColor.text,
+            fontSize: 14,
+            fontFamily: fontFamily.normalfont,
+        },
+        errorContainer: {
+            justifyContent: 'center',
+            alignItems: 'center',
+            paddingVertical: 100,
+        },
+        errorText: {
+            color: themeColor.text,
+            fontSize: 16,
+            fontFamily: fontFamily.normalfont,
+        },
+        commentsSectionHeader: {
+            marginTop: 16,
+            paddingHorizontal: 16,
+            paddingVertical: 16,
+            borderTopWidth: 1,
+            borderTopColor: themeColor.borderColor,
+            backgroundColor: themeColor.primary,
+        },
+        commentsSectionTitle: {
+            fontSize: 18,
+            fontWeight: '600',
+            color: themeColor.text,
+            fontFamily: fontFamily.semifont,
+        },
+        listContent: {
+            paddingBottom: 20,
+        },
+        emptyText: {
+            textAlign: 'center',
+            color: themeColor.gray,
+            marginTop: 20,
+            paddingHorizontal: 20,
+            fontSize: 14,
+            fontFamily: fontFamily.normalfont,
+        },
+        commentItem: {
+            flexDirection: 'row',
+            marginBottom: 20,
+            paddingHorizontal: 16,
+        },
+        replyCommentItem: {
+            marginTop: 12,
+            marginLeft: 32,
+        },
+        repliesList: {
+            marginTop: 8,
+        },
+        commentAvatar: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            marginRight: 12,
+        },
+        replyAvatar: {
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            marginRight: 10,
+        },
+        commentContentContainer: {
+            flex: 1,
+        },
+        commentHeader: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginBottom: 4,
+        },
+        commentfullName: {
+            fontSize: 14,
+            fontWeight: '600',
+            color: themeColor.text,
+            marginRight: 8,
+            fontFamily: fontFamily.semifont,
+            flex: 1,
+        },
+        commentTime: {
+            fontSize: 12,
+            color: themeColor.gray,
+            fontFamily: fontFamily.normalfont,
+        },
+        commentText: {
+            fontSize: 14,
+            color: themeColor.text,
+            lineHeight: 18,
+            fontFamily: fontFamily.normalfont,
+        },
+        replyButton: {
+            marginTop: 4,
+        },
+        replyText: {
+            fontSize: 12,
+            color: themeColor.gray,
+            fontWeight: '500',
+            fontFamily: fontFamily.normalfont,
+        },
+        loadMoreButton: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginTop: 8,
+            gap: 8,
+        },
+        loadMoreLine: {
+            width: 20,
+            height: 1,
+            backgroundColor: themeColor.gray,
+            opacity: 0.5,
+        },
+        loadMoreText: {
+            fontSize: 12,
+            color: themeColor.gray,
+            fontWeight: '600',
+            fontFamily: fontFamily.normalfont,
+        },
+        inputContainer: {
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+            borderTopWidth: 1,
+            borderTopColor: themeColor.borderColor,
+            backgroundColor: themeColor.primary,
+        },
+        replyBar: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            backgroundColor: themeColor.primaryLight,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            borderRadius: 8,
+            marginBottom: 8,
+        },
+        replyBarText: {
+            fontSize: 12,
+            color: themeColor.gray,
+            fontFamily: fontFamily.normalfont,
+        },
+        replyBarUser: {
+            fontWeight: '600',
+            color: themeColor.text,
+            fontFamily: fontFamily.semifont,
+        },
+        cancelReplyText: {
+            fontSize: 12,
+            color: '#C51A1A',
+            fontWeight: '600',
+            fontFamily: fontFamily.semifont,
+        },
+        inputRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+        },
+        inputAvatar: {
+            width: 32,
+            height: 32,
+            borderRadius: 16,
+            marginRight: 12,
+        },
+        input: {
+            flex: 1,
+            color: themeColor.text,
+            fontSize: 14,
+            maxHeight: 100,
+            paddingTop: 8,
+            fontFamily: fontFamily.normalfont,
+        },
+        sendButton: {
+            marginLeft: 12,
+            paddingHorizontal: 12,
+            paddingVertical: 6,
+            borderRadius: 16,
+        },
+        sendButtonDisabled: {
+            opacity: 0.5,
+        },
+        actionRow: {
+            flexDirection: 'row',
+            gap: 16,
+            marginTop: 4,
+        },
+        commentImage: {
+            width: '50%',
+            height: 100,
+            borderRadius: 12,
+            marginTop: 8,
+            backgroundColor: themeColor.primary,
+        },
+        mediaButtons: {
+            flexDirection: 'row',
+            gap: 8,
+            marginHorizontal: 8,
+        },
+        mediaIconButton: {
+            padding: 4,
+        },
+        mediaPreviewContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            padding: 8,
+            backgroundColor: themeColor.primaryLight,
+            borderRadius: 8,
+            marginBottom: 8,
+            position: 'relative',
+        },
+        mediaPreview: {
+            width: 60,
+            height: 60,
+            borderRadius: 8,
+        },
+        removeMediaButton: {
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            borderRadius: 10,
+            padding: 2,
+        },
+    });

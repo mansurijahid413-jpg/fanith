@@ -20,7 +20,7 @@ export const uploadFileToS3 = async ({ file, getPresignedUrl }: S3UploadParams) 
 
         console.log("presignedResponse", presignedResponse);
 
-        const uploadUrl = presignedResponse?.data?.uploadUrl;
+        const uploadUrl = presignedResponse?.data?.uploadUrl || presignedResponse?.uploadUrl;
         if (!uploadUrl) throw new Error('No upload URL');
 
         console.log("uploadUrl", uploadUrl);
@@ -52,7 +52,7 @@ export const uploadFileToS3 = async ({ file, getPresignedUrl }: S3UploadParams) 
             } as any);
         });
 
-        return presignedResponse.data;
+        return presignedResponse.data || presignedResponse;
     } catch (error) {
         console.error('File Upload Error:', error);
         throw error;

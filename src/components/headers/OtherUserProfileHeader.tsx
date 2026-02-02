@@ -41,7 +41,7 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
     }, [userData]);
 
     const stats = [
-        { label: 'Fans', value: userData?.followersCount || 0 },
+        { label: 'followers', value: userData?.followersCount || 0 },
         { label: 'Following', value: userData?.followingCount || 0 },
         { label: 'Posts', value: userData?.totalPosts || 0 },
     ];

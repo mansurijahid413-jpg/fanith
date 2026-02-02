@@ -65,20 +65,21 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   const renderMatchItem = ({ item, index }: { item: any; index: number }) => {
     const homeRuns = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
     const awayRuns = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
+    const liveScore = item.liveScore;
 
     const matchProps = {
       teamA: {
         logo: item.homeTeam.logoUrl ? { uri: item.homeTeam.logoUrl } : null,
-        runs: homeRuns?.score || 0,
-        wickets: homeRuns?.wickets || 0,
-        oversPlayed: homeRuns?.overs || '0',
+        runs: liveScore ? liveScore.homeTeam.score : (homeRuns?.score || 0),
+        wickets: liveScore ? liveScore.homeTeam.wickets : (homeRuns?.wickets || 0),
+        oversPlayed: liveScore ? liveScore.homeTeam.overs : (homeRuns?.overs || '0'),
         shortName: item?.homeTeam?.shortName
       },
       teamB: {
         logo: item.awayTeam.logoUrl ? { uri: item.awayTeam.logoUrl } : null,
-        runs: awayRuns?.score || 0,
-        wickets: awayRuns?.wickets || 0,
-        oversPlayed: awayRuns?.overs || '0',
+        runs: liveScore ? liveScore.awayTeam.score : (awayRuns?.score || 0),
+        wickets: liveScore ? liveScore.awayTeam.wickets : (awayRuns?.wickets || 0),
+        oversPlayed: liveScore ? liveScore.awayTeam.overs : (awayRuns?.overs || '0'),
         shortName: item?.awayTeam?.shortName
       },
       leagueName: item.leagueName,
@@ -109,7 +110,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       {data && data.length > 0 && (
         <View style={styles.headerRow}>
           <Text style={styles.title}>Live Match</Text>
-         <TouchableOpacity onPress={()=>{navigate('GameRoomScreen')}}><Text style={styles.seeAll}>See all</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => { navigate('GameRoomScreen') }}><Text style={styles.seeAll}>See all</Text></TouchableOpacity>
         </View>
       )}
 
