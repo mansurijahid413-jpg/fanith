@@ -30,6 +30,7 @@ import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import { navigate } from '@/utils/navigation.utils';
 
 const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -164,11 +165,11 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
         guestAuthSheetRef.current?.expand();
     }, []);
 
-    const handleStatsPress = (type: 'Fans' | 'Following' | 'Posts') => {
-        if (type === 'Fans' || type === 'Following') {
+    const handleStatsPress = (type: 'Followers' | 'Following' | 'Posts') => {
+        if (type === 'Followers' || type === 'Following') {
             navigation.navigate('FollowList', {
                 userId,
-                initialTab: type === 'Fans' ? 0 : 1,
+                initialTab: type === 'Followers' ? 0 : 1,
                 username: userData?.username || userData?.fullName
             });
         }
@@ -249,6 +250,13 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     onFollowPress={handleFollowPress}
                     followLoading={isFollowingLoading || isUnfollowingLoading}
                     onStatsPress={handleStatsPress}
+                    onChatPress={() => {
+                        if (isGuest) {
+                            handleGuestAction();
+                            return;
+                        }
+                        navigate('OneToOneChatScreen', { user: userData })
+                    }}
                 />
 
                 {!showStickyHeader && (

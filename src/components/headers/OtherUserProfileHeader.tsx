@@ -24,10 +24,11 @@ interface OtherUserProfileHeaderProps {
     currentUserId?: string;
     onFollowPress?: () => void;
     followLoading?: boolean;
-    onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void;
+    onStatsPress?: (type: 'Followers' | 'Following' | 'Posts') => void;
+    onChatPress?: () => void;
 }
 
-const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, followLoading, onStatsPress }: OtherUserProfileHeaderProps) => {
+const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, followLoading, onStatsPress, onChatPress }: OtherUserProfileHeaderProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -41,7 +42,7 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
     }, [userData]);
 
     const stats = [
-        { label: 'followers', value: userData?.followersCount || 0 },
+        { label: 'Followers', value: userData?.followersCount || 0 },
         { label: 'Following', value: userData?.followingCount || 0 },
         { label: 'Posts', value: userData?.totalPosts || 0 },
     ];
@@ -93,7 +94,7 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                         {userData?.id !== undefined && ( // Show message button if it's not the current user and profile is public or followed
                             <CustomButton
                                 title="Chat"
-                                onPress={() => { navigate('OneToOneChatScreen', { user: userData }) }}
+                                onPress={() => onChatPress?.()}
                                 mainStyle={styles.messageButton}
                                 textStyle={styles.messageButtonText}
                             />

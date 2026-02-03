@@ -25,6 +25,7 @@ type ChatBubbleProps = {
     onReactionPress?: (reaction: any) => void
     onReply?: () => void
     replyTo?: any
+    isDeleted?: boolean
 }
 
 const EMOJI_MAP: { [key: string]: string } = {
@@ -44,7 +45,8 @@ const ChatBubble = ({
     reactions,
     onReactionPress,
     onReply,
-    replyTo
+    replyTo,
+    isDeleted
 }: ChatBubbleProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager)
     const styles = useMemo(
@@ -73,7 +75,8 @@ const ChatBubble = ({
             translateX.value = withSpring(0);
             isReplyTriggered.value = false;
         })
-        .activeOffsetX([-10, 10]);
+        .activeOffsetX([-10, 10])
+        .enabled(!isDeleted);
 
     const animatedBubbleStyle = useAnimatedStyle(() => {
         return {
@@ -112,21 +115,23 @@ const ChatBubble = ({
                 <Animated.View style={[styles.container, animatedBubbleStyle]}>
                     <Pressable onLongPress={onLongPress}>
                         <View style={styles.bubble}>
-                            {replyTo && (
+                            {replyTo && !isDeleted && (
                                 <View style={styles.replyBubblePreview}>
                                     <Text style={styles.replyUserName} numberOfLines={1}>
                                         {replyTo.sender?.username || replyTo.sender?.name || 'User'}
                                     </Text>
-                                    <Text style={styles.replyContentText} numberOfLines={1}>
-                                        {replyTo.content}
+                                    <Text style={[styles.replyContentText, replyTo.isDeleted && styles.deletedText]} numberOfLines={1}>
+                                        {replyTo.isDeleted ? 'This message was deleted' : replyTo.content}
                                     </Text>
                                 </View>
                             )}
-                            <Text style={styles.messageText}>{message}</Text>
+                            <Text style={[styles.messageText, isDeleted && styles.deletedText]}>
+                                {isDeleted ? 'This message was deleted' : message}
+                            </Text>
                         </View>
                     </Pressable>
 
-                    {reactions && reactions.length > 0 && (
+                    {!isDeleted && reactions && reactions.length > 0 && (
                         <View style={styles.reactionContainer}>
                             {reactions.map((r, index) => (
                                 <Pressable key={index} onPress={() => onReactionPress?.(r)}>
@@ -213,6 +218,10 @@ const createStyle = (themeColor: themeType, isMyMessage: boolean) =>
             color: themeColor.white,
             fontSize: 14,
             lineHeight: 20,
+        },
+        deletedText: {
+            fontStyle: 'italic',
+            opacity: 0.7,
         },
         footer: {
             flexDirection: 'row',

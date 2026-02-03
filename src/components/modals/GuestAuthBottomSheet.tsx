@@ -33,7 +33,7 @@ const GuestAuthBottomSheet = forwardRef<BottomSheet, GuestAuthBottomSheetProps>(
         return (
             <CustomBottomSheet
                 ref={ref}
-                snapPoints={['50%']}
+                snapPoints={['70%']}
                 onClose={onClose}
                 title="Join our Tribe!"
             >

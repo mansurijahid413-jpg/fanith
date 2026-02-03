@@ -166,6 +166,12 @@ export const unreactToDM = (payload: { messageId: string }) => {
     socket.emit('dm:unreact', payload);
 };
 
+export const deleteDMMessage = (payload: { messageId: string }) => {
+    if (!socket?.connected) return;
+    console.log('📤 Deleting DM:', payload);
+    socket.emit('dm:delete', payload);
+};
+
 /* ===================== LISTENERS ===================== */
 
 export const onDMJoined = (cb: (data: any) => void) => {
@@ -194,6 +200,10 @@ export const onReadReceipt = (cb: (data: any) => void) => {
 
 export const onDMReactionUpdated = (cb: (data: any) => void) => {
     socket?.on('dm:reaction:updated', cb);
+};
+
+export const onDMMessageDeleted = (cb: (data: any) => void) => {
+    socket?.on('dm:message:deleted', cb);
 };
 
 export const onDMError = (cb: (data: any) => void) => {

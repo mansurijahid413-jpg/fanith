@@ -30,7 +30,11 @@ export default function GameRoomScreen() {
     const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery({ matchStatus });
 
     const isDataLoading = isAllLoading || isAllFetching;
-    
+
+
+    console.log("allData---->", allData);
+
+
 
 
 
@@ -48,8 +52,6 @@ export default function GameRoomScreen() {
             const awayTeamOvers = liveScore ? `(${liveScore.awayTeam.overs})` : (awayScore ? `(${awayScore.overs})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
             const isFuture = moment(item.startTime).isAfter(moment()) && item?.status === 'UPCOMING';
 
-            console.log("startTime---->",item?.startTime);
-            
 
             return {
                 id: item.id,

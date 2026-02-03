@@ -37,6 +37,7 @@ const HotFeedComponent = ({
   if (!data || data.length === 0) {
     return null;
   }
+  console.log("data---->", data);
 
   return (
     <View style={styles.container}>

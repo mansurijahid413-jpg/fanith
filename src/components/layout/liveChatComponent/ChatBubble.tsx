@@ -436,18 +436,6 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       onShowReplyMenu?.(null);
                     }}
                   />
-                  <TouchableOpacity
-                    style={styles.replyMenuButton}
-                    onPress={handleReplyPress}
-                  >
-                    <BackIcon
-                      width={16}
-                      height={16}
-                      fill="#FFFFFF"
-                      style={styles.replyIcon}
-                    />
-                    <Text style={styles.replyButtonText}>Reply</Text>
-                  </TouchableOpacity>
                 </View>
               )}
             </View>
@@ -511,18 +499,6 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       onShowReplyMenu?.(null);
                     }}
                   />
-                  <TouchableOpacity
-                    style={styles.replyMenuButton}
-                    onPress={handleReplyPress}
-                  >
-                    <BackIcon
-                      width={16}
-                      height={16}
-                      fill="#FFFFFF"
-                      style={styles.replyIcon}
-                    />
-                    <Text style={styles.replyButtonText}>Reply</Text>
-                  </TouchableOpacity>
                 </View>
               )}
             </View>
@@ -600,18 +576,6 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       onShowReplyMenu?.(null);
                     }}
                   />
-                  <TouchableOpacity
-                    style={styles.replyMenuButton}
-                    onPress={handleReplyPress}
-                  >
-                    <BackIcon
-                      width={16}
-                      height={16}
-                      fill="#FFFFFF"
-                      style={styles.replyIcon}
-                    />
-                    <Text style={styles.replyButtonText}>Reply</Text>
-                  </TouchableOpacity>
                 </View>
               )}
             </View>

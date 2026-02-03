@@ -32,6 +32,7 @@ import CustomMobileNumberInput from '../../components/input/CustomMobileNumberIn
 import CustomButton from '../../components/buttons/CustomButton';
 import { useRegisterMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { useToastMessage } from '@/hooks/useToastMessage';
 
 const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -43,6 +44,8 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
   const [pickerDate, setPickerDate] = useState<Date>(new Date());
   const [register, { isLoading }] = useRegisterMutation();
   const [apiError, setApiError] = useState<string>('');
+  const { showError, showSuccess, showInfo } = useToastMessage();
+
 
   const handleSubmit = async (
     values: typeof signUpInitialValues,
@@ -95,6 +98,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
         setFieldError('userName', msg);
       } else {
         setApiError(msg || 'Registration failed');
+        showError(msg || 'Registration failed');
       }
     }
   };

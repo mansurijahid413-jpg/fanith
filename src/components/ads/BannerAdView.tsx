@@ -63,7 +63,7 @@ const createStyle = (themeColor: themeType, size: BannerAdSize) => {
         },
         placeholderContainer: {
             ...StyleSheet.absoluteFillObject,
-            backgroundColor: themeColor.primaryLight || '#1C1C1E',
+            backgroundColor: themeColor.primary || '#1C1C1E',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: -1,

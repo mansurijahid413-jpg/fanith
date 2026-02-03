@@ -23,6 +23,7 @@ import PollOption from '../liveChatComponent/PollOption';
 import TriviaOption from '../liveChatComponent/TriviaOption';
 import moment from 'moment';
 import { IMAGES } from '@/assets';
+import { BannerAdSize } from 'react-native-google-mobile-ads';
 
 interface PostProps {
     item: {
@@ -668,7 +669,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             <MediaView item={item} styles={styles} />
 
             {((item.postType !== 'POLL' && item.postType !== 'TRIVIA' && !item.mediaUrl && !(item as any).image) || item.postType === 'POLL' || item.postType === 'TRIVIA') && (
-                <BannerAdView style={{ flex: 1, height: 'auto' }} />
+                <BannerAdView style={{ flex: 1, height: 'auto' }} size={BannerAdSize.MEDIUM_RECTANGLE} />
             )}
 
             <View style={{ marginTop: 'auto' }}>

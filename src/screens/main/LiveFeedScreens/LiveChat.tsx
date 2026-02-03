@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -740,6 +740,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
               <Text style={styles.emptySubText}>Be the first to start the conversation!</Text>
             </View>
           }
+          onScrollBeginDrag={() => setActiveReplyId(null)}
         />
 
         {showScrollToBottom && (

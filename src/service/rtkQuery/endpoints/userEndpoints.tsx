@@ -233,6 +233,12 @@ export const userEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: ['Notifications', 'NotificationCount'],
         }),
+        deleteDMMessage: builder.mutation<any, string>({
+            query: (messageId) => ({
+                url: ENDPOINTS.chat.DELETE_DM_MESSAGE(messageId),
+                method: 'DELETE',
+            }),
+        }),
     }),
 });
 
@@ -270,6 +276,7 @@ export const {
     useGetNotificationsQuery,
     useGetUnreadCountQuery,
     useMarkAllAsReadMutation,
-    useLazyGetAllConversationsQuery
+    useLazyGetAllConversationsQuery,
+    useDeleteDMMessageMutation
 } = userEndpoints;
 

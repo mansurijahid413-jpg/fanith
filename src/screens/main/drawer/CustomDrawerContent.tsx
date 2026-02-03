@@ -31,6 +31,7 @@ const CustomDrawerContent = ({ navigation }: any) => {
     const { themeColor, isDarkTheme } = useSelector(
         (state: RootState) => state.ThemeManager,
     );
+    const { isGuest } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     const renderMenuItem = (item: any) => {
@@ -83,15 +84,19 @@ const CustomDrawerContent = ({ navigation }: any) => {
                     <BackIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>
 
-                <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>PRIVATE PROFILE</Text>
-                    {PRIVATE_PROFILE_ITEMS.map(renderMenuItem)}
-                </View>
+                {!isGuest && (
+                    <>
+                        <View style={styles.section}>
+                            <Text style={styles.sectionTitle}>PRIVATE PROFILE</Text>
+                            {PRIVATE_PROFILE_ITEMS.map(renderMenuItem)}
+                        </View>
 
-                <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>PUBLIC PROFILE</Text>
-                    {PUBLIC_PROFILE_ITEMS.map(renderMenuItem)}
-                </View>
+                        <View style={styles.section}>
+                            <Text style={styles.sectionTitle}>PUBLIC PROFILE</Text>
+                            {PUBLIC_PROFILE_ITEMS.map(renderMenuItem)}
+                        </View>
+                    </>
+                )}
             </ScrollView>
             {/* Logout Section */}
             <View style={styles.footer}>
@@ -122,7 +127,7 @@ const CustomDrawerContent = ({ navigation }: any) => {
                             strokeWidth={0}
                         />
                     </View>
-                    <Text style={styles.menuItemText}>Logout</Text>
+                    <Text style={styles.menuItemText}>{isGuest ? 'Login / Sign Up' : 'Logout'}</Text>
                 </TouchableOpacity>
             </View>
         </SafeAreaWrapper>

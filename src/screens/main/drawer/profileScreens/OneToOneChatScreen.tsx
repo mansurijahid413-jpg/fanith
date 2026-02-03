@@ -1,4 +1,4 @@
-import { FlatList, Image, Platform, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { FlatList, Image, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { themeType } from '@/interface/theme.type'
 import { useSelector } from 'react-redux';
@@ -11,7 +11,7 @@ import ChatBubble from '@/components/layout/chatComponent/ChatBubble';
 import { IMAGES } from '@/assets';
 import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
 import { useGetConversationByIdQuery, useGetDMMessagesQuery, useLazyGetDMMessagesQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
-import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, startTyping, stopTyping, readAllMessages, onDMTyping, offDMEvent, onDMJoined, onReadConfirmed, onReadReceipt, reactToDM, unreactToDM, onDMReactionUpdated } from '@/service/socket/dmSocketService';
+import { connectDMSocket, joinDMRoom, leaveDMRoom, onDMMessage, sendDMMessage, startTyping, stopTyping, readAllMessages, onDMTyping, offDMEvent, onDMJoined, onReadConfirmed, onReadReceipt, reactToDM, unreactToDM, onDMReactionUpdated, onDMMessageDeleted, deleteDMMessage as deleteDMMessageSocket } from '@/service/socket/dmSocketService';
 import moment from 'moment';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
@@ -34,6 +34,8 @@ const OneToOneChatScreen = () => {
     const flatListRef = useRef<FlatList>(null);
     const typingTimeoutRef = useRef<any>(null);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
+
+    const [isDeletingMessage, setIsDeletingMessage] = useState(false);
 
     const handleGuestAction = useCallback(() => {
         guestAuthSheetRef.current?.expand();
@@ -186,12 +188,25 @@ const OneToOneChatScreen = () => {
                     );
                 };
 
+                const handleMessageDeleted = (data: any) => {
+                    setActiveMessageId(prev => (prev === data.messageId ? null : prev));
+                    setIsDeletingMessage(false);
+                    setMessages((prev) =>
+                        prev.map((msg) =>
+                            (msg.id === data.messageId || msg._id === data.messageId)
+                                ? { ...msg, isDeleted: true, deletedBy: data.deletedBy, deletedAt: data.deletedAt }
+                                : msg
+                        )
+                    );
+                };
+
                 onDMJoined((data) => console.log('Joined DM Room:', data));
                 onDMMessage(handleMessage);
                 onDMTyping(handleTyping);
                 onReadConfirmed(handleReadConfirmed);
                 onReadReceipt(handleReadReceipt);
                 onDMReactionUpdated(handleReactionUpdated);
+                onDMMessageDeleted(handleMessageDeleted);
 
                 cleanupFunctions = [
                     () => offDMEvent('dm:message', handleMessage),
@@ -199,6 +214,7 @@ const OneToOneChatScreen = () => {
                     () => offDMEvent('dm:read:all:confirmed', handleReadConfirmed),
                     () => offDMEvent('dm:read:receipt', handleReadReceipt),
                     () => offDMEvent('dm:reaction:updated', handleReactionUpdated),
+                    () => offDMEvent('dm:message:deleted', handleMessageDeleted),
                 ];
             } catch (error) {
                 console.error('Socket connection error:', error);
@@ -329,6 +345,13 @@ const OneToOneChatScreen = () => {
         setActiveMessageId(null);
     }, [currentUser?.id, isGuest, handleGuestAction]);
 
+    const handleDeleteMessage = useCallback((messageId: string) => {
+        setIsDeletingMessage(true);
+        deleteDMMessageSocket({ messageId });
+        // Set a timeout to clear loading in case socket fails
+        setTimeout(() => setIsDeletingMessage(false), 5000);
+    }, []);
+
     const getMessageId = useCallback((item: any) => item.id || item._id, []);
 
     const renderItem = useCallback(({ item, index }: { item: any, index: number }) => {
@@ -358,9 +381,10 @@ const OneToOneChatScreen = () => {
                             unreactToDM({ messageId });
                         }
                     }}
-                    onLongPress={() => setActiveMessageId(messageId)}
-                    onReply={() => handleReply(item)}
+                    onLongPress={() => !item.isDeleted && setActiveMessageId(messageId)}
+                    onReply={() => !item.isDeleted && handleReply(item)}
                     replyTo={item.replyTo}
+                    isDeleted={item.isDeleted}
                 />
                 {activeMessageId === messageId && (
                     <MessageInlineActions
@@ -371,15 +395,13 @@ const OneToOneChatScreen = () => {
                             handleReply(item);
                             setActiveMessageId(null);
                         }}
-                        onDelete={() => {
-                            console.log('Delete:', item);
-                            setActiveMessageId(null);
-                        }}
+                        onDelete={() => handleDeleteMessage(messageId)}
+                        isDeleting={isDeletingMessage}
                     />
                 )}
             </View>
         );
-    }, [messages, currentUser?.id, activeMessageId, themeColor, handleReaction, getMessageId, styles.dateSeparator]);
+    }, [messages, currentUser?.id, activeMessageId, themeColor, handleReaction, getMessageId, styles.dateSeparator, isDeletingMessage]);
 
     const keyExtractor = useCallback((item: any, index: number) =>
         getMessageId(item) || index.toString(),
@@ -401,35 +423,37 @@ const OneToOneChatScreen = () => {
                 ref={guestAuthSheetRef}
             />
             {/* Header */}
-            <View style={styles.header}>
-                <View style={styles.headerLeft}>
-                    <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
-                        <BackArrow fill="#FFF" />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => {
-                        if (currentUser?.id === user?.id) {
-                            navigate('ProfileDetailScreen');
-                        } else {
-                            navigate('OtherUserProfileDetail', { userId: user?.id });
-                        }
-                    }}>
-                        <FastImage
-                            source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser}
-                            style={styles.avatar}
-                        />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => {
-                        if (currentUser?.id === user?.id) {
-                            navigate('ProfileDetailScreen');
-                        } else {
-                            navigate('OtherUserProfileDetail', { userId: user?.id });
-                        }
-                    }}>
-                        <Text style={styles.headerTitle}>{displayName}</Text>
-                        {isTyping && <Text style={styles.typingText}>typing...</Text>}
-                    </TouchableOpacity>
+            <Pressable onPress={() => setActiveMessageId(null)}>
+                <View style={styles.header}>
+                    <View style={styles.headerLeft}>
+                        <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
+                            <BackArrow fill="#FFF" />
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => {
+                            if (currentUser?.id === user?.id) {
+                                navigate('ProfileDetailScreen');
+                            } else {
+                                navigate('OtherUserProfileDetail', { userId: user?.id });
+                            }
+                        }}>
+                            <FastImage
+                                source={user?.profilePhoto ? { uri: user.profilePhoto } : IMAGES.normalUser}
+                                style={styles.avatar}
+                            />
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => {
+                            if (currentUser?.id === user?.id) {
+                                navigate('ProfileDetailScreen');
+                            } else {
+                                navigate('OtherUserProfileDetail', { userId: user?.id });
+                            }
+                        }}>
+                            <Text style={styles.headerTitle}>{displayName}</Text>
+                            {isTyping && <Text style={styles.typingText}>typing...</Text>}
+                        </TouchableOpacity>
+                    </View>
                 </View>
-            </View>
+            </Pressable>
 
             {/* Chat Area */}
             <KeyboardAvoidingView
