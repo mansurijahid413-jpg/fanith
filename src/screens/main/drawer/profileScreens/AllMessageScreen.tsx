@@ -13,6 +13,8 @@ import { themeType } from '@/interface/theme.type';
 import { useGetAllConversationsQuery, useLazyGetAllConversationsQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { RootState } from '@/store';
 import { onDMNew, connectDMSocket, offDMEvent, onReadConfirmed } from '@/service/socket/dmSocketService';
+import BannerAdView from '@/components/ads/BannerAdView';
+import { BannerAdSize } from 'react-native-google-mobile-ads';
 
 const AllMessageScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -156,6 +158,7 @@ const AllMessageScreen = () => {
             style={styles.mainContainer}
             statusBarColor={themeColor.primary}
         >
+            <BannerAdView size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} />
             <StackHeader
                 title='Message'
                 titleColor={themeColor.text}

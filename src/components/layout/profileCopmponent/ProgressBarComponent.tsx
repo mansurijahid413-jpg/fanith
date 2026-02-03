@@ -1,68 +1,188 @@
-import { Image, StyleSheet, Text, View } from 'react-native';
 import React from 'react';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import Svg, { Circle } from 'react-native-svg';
 import { useSelector } from 'react-redux';
+
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { ProgressBarData } from '@/utils/content.utils';
+import FastImage from '@d11/react-native-fast-image';
 
 interface ProgressBarComponentProps {
   data: ProgressBarData;
   dynamicData?: any;
 }
 
-const ProgressBarComponent = ({ data, dynamicData }: ProgressBarComponentProps) => {
-  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-  const { user } = useSelector((state: RootState) => state.AuthManager);
+const SIZE = 84;
+const STROKE = 7;
+const RADIUS = (SIZE - STROKE) / 2;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+const ProgressBarComponent = ({
+  data,
+  dynamicData,
+}: ProgressBarComponentProps) => {
+  const { themeColor } = useSelector(
+    (state: RootState) => state.ThemeManager,
+  );
+
+  const { user } = useSelector(
+    (state: RootState) => state.AuthManager,
+  );
+
   const styles = createStyle(themeColor);
 
-  const displayPoints = dynamicData ? dynamicData.lifetimePoints : data.currentPoints;
-  const nextLevelPoints = dynamicData ? dynamicData.nextTier?.minPoints : data.nextLevelPoints;
-  const progressPercentage = dynamicData ? dynamicData.progressPercentage : (data.currentPoints / data.nextLevelPoints) * 100;
-  const levelText = dynamicData ? dynamicData.currentBadgeName : data.level;
+  /* -------------------------
+     DATA
+  -------------------------- */
 
+  const displayPoints = dynamicData
+    ? dynamicData.lifetimePoints
+    : data.currentPoints;
 
+  const nextLevelPoints = dynamicData
+    ? dynamicData.nextTier?.minPoints
+    : data.nextLevelPoints;
 
+  const progressPercentage = dynamicData
+    ? dynamicData.progressPercentage
+    : (data.currentPoints / data.nextLevelPoints) * 100;
+
+  const safeProgress = Math.min(progressPercentage, 100);
+
+  const levelText = dynamicData
+    ? dynamicData.currentBadgeName
+    : data.level;
+
+  const profileImage =
+    dynamicData?.profileImage || user?.profileImage;
+
+  const currentBadge =
+    dynamicData?.currentBadgeImageUrl;
+
+  const nextBadge =
+    dynamicData?.nextTier?.badgeImageUrl;
+
+  /* -------------------------
+     CIRCLE PROGRESS CALC
+  -------------------------- */
+
+  const strokeDashoffset =
+    CIRCUMFERENCE -
+    (CIRCUMFERENCE * safeProgress) / 100;
+
+  /* -------------------------
+     UI
+  -------------------------- */
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Progression bar</Text>
-
       <View style={styles.card}>
-        {/* User Info */}
-        <View style={styles.userInfo}>
-          <Image
-            source={dynamicData?.profileImage ? { uri: dynamicData.profileImage } : user?.profileImage}
-            style={styles.userImage}
-          />
-          <View style={styles.userDetails}>
-            <Text style={styles.userName}>{dynamicData?.username || user?.username}</Text>
-            <Text style={styles.userLevel}>{levelText}</Text>
+        {/* ================= USER SIDE ================= */}
+        <View style={styles.leftSection}>
+          {/* Circle Progress */}
+          <View>
+            <Svg width={SIZE} height={SIZE}>
+              <Circle
+                stroke="#3A3D44"
+                fill="none"
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={RADIUS}
+                strokeWidth={STROKE}
+              />
+
+              <Circle
+                stroke={themeColor.secondery}
+                fill="none"
+                cx={SIZE / 2}
+                cy={SIZE / 2}
+                r={RADIUS}
+                strokeWidth={STROKE}
+                strokeDasharray={`${CIRCUMFERENCE}`}
+                strokeDashoffset={strokeDashoffset}
+                strokeLinecap="round"
+                rotation="90"
+                origin={`${SIZE / 2}, ${SIZE / 2}`}
+              />
+            </Svg>
+
+            <Image
+              source={{ uri: profileImage }}
+              style={styles.userImage}
+            />
+
+            {/* level tag */}
+            <View style={styles.levelBadge}>
+              <Text style={styles.levelBadgeText}>
+                {levelText}
+              </Text>
+            </View>
           </View>
         </View>
 
-        {/* Points Section */}
-        <View style={styles.pointsSection}>
-          <View style={styles.pointsHeader}>
-            <Text style={styles.pointsLabel}>Fandom Points</Text>
-            <Text style={styles.pointsValue}>
-              {displayPoints.toLocaleString()} pts
-            </Text>
+        {/* ================= RIGHT SIDE ================= */}
+        <View style={styles.rightSection}>
+          <Text style={styles.username}>
+            {dynamicData?.username || user?.username}
+          </Text>
+
+          <Text style={styles.levelText}>
+            {levelText}
+          </Text>
+
+          {/* -------- HORIZONTAL PROGRESS -------- */}
+          <View style={styles.barWrapper}>
+            <View style={styles.barContainer}>
+              <LinearGradient
+                colors={[
+                  '#FFD54F',
+                  '#FFB74D',
+                  '#F4511E',
+                  '#B71C1C',
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={[
+                  styles.barFill,
+                  { width: `${safeProgress}%` },
+                ]}
+              />
+            </View>
+
+            {/* Current badge on progress */}
+            {currentBadge && (
+              // <View style={styles.currentBadge}>
+              <FastImage
+                source={{ uri: currentBadge }}
+                style={[
+                  styles.currentBadge,
+                  { left: `${safeProgress - 6}%` },
+                ]}
+              />
+              // </View>
+            )}
+
+            {/* Next badge at end */}
+            {nextBadge && (
+              <Image
+                source={{ uri: nextBadge }}
+                style={styles.nextBadge}
+              />
+            )}
           </View>
 
-          {/* Progress Bar */}
-          <View style={styles.progressBarContainer}>
-            <View
-              style={[
-                styles.progressBarFill,
-                { width: `${progressPercentage}%` },
-              ]}
-            />
-          </View>
-
-          {/* Next Level */}
-          <Text style={styles.nextLevelText}>
-            {dynamicData ? `Points to next tier: ${dynamicData.pointsToNextTier.toLocaleString()} pts` : `Next Level : ${data.nextLevelPoints.toLocaleString()} pts`}
+          {/* points */}
+          <Text style={styles.pointsText}>
+            {displayPoints.toLocaleString()} /{' '}
+            {nextLevelPoints?.toLocaleString()} pts
           </Text>
         </View>
       </View>
@@ -72,85 +192,112 @@ const ProgressBarComponent = ({ data, dynamicData }: ProgressBarComponentProps) 
 
 export default ProgressBarComponent;
 
+/* =====================================================
+   STYLES
+===================================================== */
+
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      marginTop: 25,
       paddingHorizontal: 15,
+      marginTop: 25,
     },
-    title: {
-      fontSize: 18,
-      fontFamily: fontFamily.mediumfont,
-      color: themeColor.text,
-      marginBottom: 15,
-    },
+
     card: {
-      backgroundColor: '#2C2E33', // Darker gray as per UI
-      borderRadius: 16,
-      padding: 16,
-    },
-    userInfo: {
       flexDirection: 'row',
+      backgroundColor: '#2C2E33',
+      borderRadius: 20,
+      padding: 18,
       alignItems: 'center',
-      marginBottom: 20,
     },
+
+    leftSection: {
+      marginRight: 16,
+    },
+
     userImage: {
-      width: 60,
-      height: 60,
-      borderRadius: 30,
-      marginRight: 12,
-      backgroundColor: themeColor.primary,
+      position: 'absolute',
+      width: 70,
+      height: 70,
+      borderRadius: 35,
+      top: 7,
+      left: 7,
     },
-    userDetails: {
+
+    levelBadge: {
+      position: 'absolute',
+      bottom: -30,
+      alignSelf: 'center',
+      backgroundColor: '#111',
+      paddingHorizontal: 10,
+      paddingVertical: 3,
+      borderRadius: 12,
+    },
+
+    levelBadgeText: {
+      color: '#FFF',
+      fontSize: 12,
+      fontFamily: fontFamily.mediumfont,
+    },
+
+    rightSection: {
       flex: 1,
     },
-    userName: {
-      fontSize: 20,
+
+    username: {
+      fontSize: 22,
       fontFamily: fontFamily.semifont,
-      color: themeColor.white,
-      marginBottom: 2,
+      color: '#FFF',
     },
-    userLevel: {
-      fontSize: 14,
-      fontFamily: fontFamily.normalfont,
+
+    levelText: {
       color: '#CBD5E1',
-    },
-    pointsSection: {
-      marginTop: 5,
-    },
-    pointsHeader: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginBottom: 8,
-    },
-    pointsLabel: {
-      fontSize: 16,
-      fontFamily: fontFamily.mediumfont,
-      color: '#F8FAFC',
-    },
-    pointsValue: {
-      fontSize: 18,
-      fontFamily: fontFamily.semifont,
-      color: '#F8FAFC',
-    },
-    progressBarContainer: {
-      height: 10,
-      backgroundColor: '#4A4C52',
-      borderRadius: 5,
-      overflow: 'hidden',
-      marginBottom: 8,
-    },
-    progressBarFill: {
-      height: '100%',
-      backgroundColor: '#9E1D1D', // Specific red from UI
-      borderRadius: 5,
-    },
-    nextLevelText: {
-      fontSize: 14,
-      fontFamily: fontFamily.mediumfont,
-      color: '#94A3B8',
-      textAlign: 'right',
       marginTop: 2,
+      marginBottom: 14,
+    },
+
+    barWrapper: {
+      justifyContent: 'center',
+      height: 30,
+    },
+
+    barContainer: {
+      height: 18,
+      backgroundColor: '#101215',
+      borderRadius: 12,
+      overflow: 'hidden',
+    },
+
+    barFill: {
+      height: '100%',
+      borderRadius: 12,
+    },
+
+    currentBadge: {
+      position: 'absolute',
+      width: 32,
+      height: 32,
+      top: 0,
+      borderWidth: 3,
+      backgroundColor: '#F4511E',
+      borderRadius: 16,
+      borderColor: '#F4511E',
+    },
+    currentBadge2: {
+      width: 3,
+      height: 32,
+    },
+    nextBadge: {
+      position: 'absolute',
+      right: -5,
+      width: 32,
+      height: 32,
+    },
+
+    pointsText: {
+      marginTop: 10,
+      fontSize: 16,
+      color: '#E2E8F0',
+      fontFamily: fontFamily.mediumfont,
     },
   });

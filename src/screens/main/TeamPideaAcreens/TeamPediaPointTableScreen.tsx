@@ -17,7 +17,7 @@ import TeamPediaSkeleton from '@/components/skelotens/TeamPediaSkeleton';
 import FastImage from '@d11/react-native-fast-image';
 
 
-const TeamPediaPointTableScreen = ({}: TTeamPediaPointTableScreenStackProps | any) => {
+const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | any) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -41,8 +41,8 @@ const TeamPediaPointTableScreen = ({}: TTeamPediaPointTableScreenStackProps | an
     [leagues, selectedLeagueId],
   );
 
-  console.log("leaguesData---->",leaguesData);
-  
+  console.log("leaguesData---->", leaguesData);
+
 
   const seasonId =
     selectedLeague?.seasonId || undefined;
@@ -57,8 +57,8 @@ const TeamPediaPointTableScreen = ({}: TTeamPediaPointTableScreenStackProps | an
 
   const standings = standingsData?.standings || [];
 
-  console.log("standingsData--->",standingsData);
-  
+  console.log("standingsData--->", standingsData);
+
 
 
 

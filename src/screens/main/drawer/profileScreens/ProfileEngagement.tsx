@@ -40,7 +40,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
 
   const isOtherUser = Boolean(userId) && user?.id !== userId;
 
-  console.log("isOtherUser---->", isOtherUser);
+  // console.log("isOtherUser---->", isOtherUser);
 
 
   // -------------------- BADGES API --------------------
@@ -51,7 +51,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
     skip: isOtherUser,
   });
 
-  console.log("badgesData--->", badgesData);
+  // console.log("badgesData--->", badgesData);
 
 
   const {
@@ -104,7 +104,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
   }, [finalBadgesData]);
 
 
-  console.log("finalBadgesData", finalBadgesData);
+  // console.log("finalBadgesData", finalBadgesData);
 
 
   // ------------------ POINT BREAKDOWN ------------------
@@ -125,7 +125,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
     }));
   }, [pointBreakdownData]);
 
-  console.log("pointBreakdownData------>", pointBreakdownData);
+  // console.log("pointBreakdownData------>", pointBreakdownData);
 
 
   return (

@@ -32,6 +32,17 @@ export const signUpValidationSchema = Yup.object().shape(
         if (!value) return false;
         const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
         return dateRegex.test(value);
+      })
+      .test('is-old-enough', 'You must be at least 13 years old', value => {
+        if (!value) return false;
+        const dob = new Date(value);
+        const today = new Date();
+        const minDate = new Date(
+          today.getFullYear() - 13,
+          today.getMonth(),
+          today.getDate(),
+        );
+        return dob <= minDate;
       }),
 
     userName: Yup.string()

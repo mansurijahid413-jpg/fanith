@@ -16,17 +16,18 @@ const adUnitId = __DEV__
 
 interface BannerAdViewProps {
     style?: any;
+    size?: BannerAdSize;
 }
 
-const BannerAdView: React.FC<BannerAdViewProps> = ({ style }) => {
+const BannerAdView: React.FC<BannerAdViewProps> = ({ style, size = BannerAdSize.ANCHORED_ADAPTIVE_BANNER }) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
-    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const styles = useMemo(() => createStyle(themeColor, size), [themeColor, size]);
 
     return (
-        <View style={[styles.container, { backgroundColor: '#1C1C1E' }, style]}>
+        <View style={[styles.container, style]}>
             <BannerAd
                 unitId={adUnitId}
-                size={BannerAdSize.MEDIUM_RECTANGLE}
+                size={size}
                 requestOptions={{
                     requestNonPersonalizedAdsOnly: true,
                 }}
@@ -43,28 +44,35 @@ const BannerAdView: React.FC<BannerAdViewProps> = ({ style }) => {
 
 export default BannerAdView;
 
-const createStyle = (themeColor: themeType) =>
-    StyleSheet.create({
+const createStyle = (themeColor: themeType, size: BannerAdSize) => {
+    let height = 50;
+    if (size === BannerAdSize.MEDIUM_RECTANGLE) {
+        height = 250;
+    } else if (size === BannerAdSize.LARGE_BANNER) {
+        height = 100;
+    }
+
+    return StyleSheet.create({
         container: {
             width: '100%',
-            height: 250,
+            height: height,
             alignItems: 'center',
             justifyContent: 'center',
-            borderRadius: 12,
             overflow: 'hidden',
-            marginVertical: 10,
+            marginVertical: 5,
         },
         placeholderContainer: {
             ...StyleSheet.absoluteFillObject,
-            backgroundColor: themeColor.primary,
+            backgroundColor: themeColor.primaryLight || '#1C1C1E',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: -1,
         },
         adText: {
             color: 'white',
-            fontSize: 100,
+            fontSize: 10,
             fontWeight: '900',
             opacity: 0.8
         },
     });
+}
