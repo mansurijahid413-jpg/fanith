@@ -32,8 +32,6 @@ export default function GameRoomScreen() {
     const isDataLoading = isAllLoading || isAllFetching;
 
 
-    console.log("allData---->", allData);
-
 
 
 

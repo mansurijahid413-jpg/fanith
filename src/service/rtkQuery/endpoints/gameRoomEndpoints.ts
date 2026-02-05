@@ -1,5 +1,6 @@
 import { baseApi } from '../baseApi';
 import { ENDPOINTS } from '../../config';
+import { WeeklyChallengeData } from '@/components/layout/profileCopmponent/WeeklyChallengeComponent';
 
 export interface RoomInfo {
     id: string;
@@ -212,10 +213,18 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 }),
             }
         ),
-        getCategoryPointBreakdown: builder.query<{ data: any[] }, { userId: string, category: string }>(
+        getCategoryPointBreakdown: builder.query<{ data: any }, { userId: string, category: string }>(
             {
                 query: ({ userId, category }) => ({
                     url: ENDPOINTS.user.CATOGERY_POINT_BREAKDOWN(category, userId),
+                    method: 'GET',
+                }),
+            }
+        ),
+        getWeeklyChallenge: builder.query<{ data: WeeklyChallengeData }, { category: string }>(
+            {
+                query: ({ category }) => ({
+                    url: ENDPOINTS.user.GET_WEEKLY_CHALLENGE(category),
                     method: 'GET',
                 }),
             }
@@ -242,4 +251,5 @@ export const {
     useGetGameRoomLeaderboardQuery,
     useGetOtherUserStreakInfoQuery,
     useGetCategoryPointBreakdownQuery,
+    useGetWeeklyChallengeQuery,
 } = gameRoomEndpoints;

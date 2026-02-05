@@ -16,6 +16,7 @@ interface AuthWrapperProps {
   showBack?: boolean;
   showSkip?: boolean;
   onSkip?: () => void;
+  topSectionStyle?: ViewStyle;
 }
 
 const AuthWrapper = ({
@@ -28,6 +29,7 @@ const AuthWrapper = ({
   showBack = false,
   showSkip = false,
   onSkip,
+  topSectionStyle,
 }: AuthWrapperProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
@@ -51,9 +53,9 @@ const AuthWrapper = ({
       />
 
       {/* Logo + Heading */}
-      <View style={styles.topSection}>
+      <View style={[styles.topSection, topSectionStyle]}>
         <Text style={styles.title}>{title}</Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
 
       {children}

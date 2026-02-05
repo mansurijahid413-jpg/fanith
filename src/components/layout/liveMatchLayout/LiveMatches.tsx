@@ -16,6 +16,7 @@ interface LiveMatchesProps {
 }
 
 import LiveMatchSkeleton from '../../skelotens/LiveMatchSkeleton';
+import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
 
 const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -110,7 +111,18 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       {data && data.length > 0 && (
         <View style={styles.headerRow}>
           <Text style={styles.title}>Live Match</Text>
-          <TouchableOpacity onPress={() => { navigate('GameRoomScreen') }}><Text style={styles.seeAll}>See all</Text></TouchableOpacity>
+          <TouchableOpacity onPress={() => { navigate('GameRoomScreen') }} style={{
+            paddingHorizontal: 10,
+            paddingVertical: 5,
+            borderWidth: 1,
+            borderColor: themeColor.text,
+            borderRadius: 20,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5
+          }}><Text style={styles.seeAll}>See all</Text>
+            <RIghtArrowIcon color={themeColor.text} height={10} width={10} />
+          </TouchableOpacity>
         </View>
       )}
 
@@ -133,7 +145,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         keyExtractor={item => item.id.toString()}
         snapToInterval={width - 50 + 20}
       />
-      {data && data.length > 1 && (
+      {/* {data && data.length > 1 && (
         <View style={styles.dotContainer}>
           {data.map((_, i) => (
             <View
@@ -142,7 +154,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
             />
           ))}
         </View>
-      )}
+      )} */}
       {/* Team Selection Modal */}
       {selectedMatch && (
         <TeamSelectionModal
@@ -182,9 +194,9 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.semifont,
     },
     seeAll: {
-      color: themeColor.text,
+      color: themeColor.secondery,
       fontFamily: fontFamily.semifont,
-      fontSize: 14,
+      fontSize: 12,
     },
     upcomingText: {
       color: themeColor.secondery,

@@ -8,6 +8,7 @@ import MyBadges from '@/components/layout/profileCopmponent/MyBadges';
 import ProgressBarComponent from '@/components/layout/profileCopmponent/ProgressBarComponent';
 import PointsBreakdown from '@/components/layout/profileCopmponent/PointsBreakdown';
 import YourRanking from '@/components/layout/profileCopmponent/YourRanking';
+import WeeklyChallengeComponent from '@/components/layout/profileCopmponent/WeeklyChallengeComponent';
 import {
   engagementBadgesData,
   engagementProgressData,
@@ -25,7 +26,7 @@ import {
 } from '@/service/rtkQuery/endpoints/userEndpoints';
 import StreakComponent from '@/components/layout/profileCopmponent/StreakComponent';
 import { useToast } from 'react-native-toast-notifications';
-import { useGetCategoryPointBreakdownQuery, useGetOtherUserStreakInfoQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { useGetCategoryPointBreakdownQuery, useGetOtherUserStreakInfoQuery, useGetWeeklyChallengeQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 
 const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) => {
   const { category, userId } = route.params || {};
@@ -110,7 +111,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
   // ------------------ POINT BREAKDOWN ------------------
 
   const { data: pointBreakdownData } = useGetCategoryPointBreakdownQuery(
-    { category, userId },
+    { category: category as string, userId: userId as string },
     { skip: !userId || !category }
   );
 
@@ -125,7 +126,14 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
     }));
   }, [pointBreakdownData]);
 
-  // console.log("pointBreakdownData------>", pointBreakdownData);
+  // ------------- WEEKLY CHALLENGE -------------
+
+  const { data: weeklyChallengeData } = useGetWeeklyChallengeQuery(
+    { category: category as string },
+    { skip: !category }
+  );
+
+  console.log("weeklyChallengeData------>", weeklyChallengeData);
 
 
   return (
@@ -161,6 +169,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
           dynamicData={finalBadgesData?.data}
         />
 
+
         {category?.toUpperCase() === 'STREAKS' && (
           <StreakComponent
             streakData={finalStreakData}
@@ -192,6 +201,10 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
         {!isOtherUser && (
           <YourRanking rankings={leaderboardData?.data?.users} />
         )}
+
+        {/* {weeklyChallengeData?.data && (
+          <WeeklyChallengeComponent data={weeklyChallengeData.data} />
+        )} */}
       </ScrollView>
     </SafeAreaWrapper>
   );

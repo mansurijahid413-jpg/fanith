@@ -28,7 +28,7 @@ const HotFeedComponent = ({
   if (isLoading && (!data || data.length === 0)) {
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>What’s Hot In The Feed</Text>
+        <Text style={styles.title}>Fanboard Spotlight</Text>
         <HotFeedSkeleton />
       </View>
     );
@@ -37,11 +37,10 @@ const HotFeedComponent = ({
   if (!data || data.length === 0) {
     return null;
   }
-  console.log("data---->", data);
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>What’s Hot In The Feed</Text>
+      <Text style={styles.title}>Fanboard Spotlight</Text>
       <View style={{ alignItems: 'center' }}>
         <Carousel
           loop
@@ -78,7 +77,7 @@ export default HotFeedComponent;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      marginVertical: 5,
+      marginTop: 15,
       width: width,
     },
     title: {

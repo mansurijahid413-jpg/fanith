@@ -39,6 +39,7 @@ import { skipToken } from '@reduxjs/toolkit/query';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const STICKY_HEADER_THRESHOLD = 260;
@@ -178,7 +179,7 @@ const TeamPediaDetailScreen = ({
 
   // console.log("nData", nData);
   const playerHeaderData = useMemo(() => {
-    if (!nData) return teamDetailData;
+    if (!nData) return [];
     if (playerId) {
       return {
         ...teamDetailData,
@@ -249,8 +250,27 @@ const TeamPediaDetailScreen = ({
           setShowStickyHeader(shouldShow);
         }
       },
-    },
+    }
   );
+
+  if (isLoading || !nData) {
+    return (
+      <SafeAreaWrapper
+        useSafeArea
+        StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+        style={styles.mainContainer}
+        statusBarColor={themeColor.primary}
+      >
+        <StackHeader
+          title="Team Pedia"
+          titleStyle={{ textAlign: 'left' }}
+          style={{ height: 45 }}
+          titleColor={themeColor.text}
+        />
+        <ProfileDetailSkeleton />
+      </SafeAreaWrapper>
+    );
+  }
 
   return (
     <SafeAreaWrapper

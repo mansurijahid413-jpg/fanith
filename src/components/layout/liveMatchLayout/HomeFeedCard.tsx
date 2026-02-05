@@ -118,7 +118,7 @@ const createStyle = (themeColor: themeType) =>
       width: '90%',
       alignSelf: 'center',
       height: 150,
-      marginVertical: 8,
+      marginBottom: 8,
     },
 
     leftImageContainer: {

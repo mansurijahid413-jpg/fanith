@@ -12,6 +12,7 @@ import { themeType } from '@/interface/theme.type';
 import FanithUserCard from './FanithUserCard';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import TopFanithSkeleton from '@/components/skelotens/TopFanithSkeleton';
+import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
 
 interface TopFanithComponentProps {
   data?: any[];
@@ -26,9 +27,10 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>FanZen - Fans at the Zenith</Text>
-        <TouchableOpacity onPress={onSeeAll}>
+        <Text style={styles.title}>FanZen</Text>
+        <TouchableOpacity onPress={onSeeAll} style={styles.seeAllContainer}>
           <Text style={styles.seeAll}>See all</Text>
+          <RIghtArrowIcon fill={themeColor.secondery} height={10} width={10} />
         </TouchableOpacity>
       </View>
       {isLoading ? (
@@ -66,10 +68,20 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 18,
       fontFamily: fontFamily.semifont,
     },
+    seeAllContainer: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderWidth: 1,
+      borderColor: themeColor.text,
+      borderRadius: 20,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+    },
     seeAll: {
-      color: themeColor.text,
-      fontSize: 16,
-      fontFamily: fontFamily.mediumfont,
+      color: themeColor.secondery,
+      fontSize: 12,
+      fontFamily: fontFamily.semifont,
     },
     listContent: {
       paddingHorizontal: 10,

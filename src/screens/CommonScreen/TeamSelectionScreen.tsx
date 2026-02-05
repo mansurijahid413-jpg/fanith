@@ -37,7 +37,7 @@ import { Extrapolate, interpolate } from 'react-native-reanimated';
 const { width } = Dimensions.get('window');
 const CAROUSEL_WIDTH = width;
 const ITEM_WIDTH = width * 0.45;
-const ITEM_HEIGHT = 250;
+const ITEM_HEIGHT = 200;
 
 const hapticOptions = {
     enableVibrateFallback: true,
@@ -63,13 +63,14 @@ const TeamSelectionScreen = ({ navigation }: any) => {
     const [selectTeam, { isLoading: isUpdating }] = useSelectTeamMutation();
     const { data: selectedTeamData } = useGetSelectedTeamQuery(user?.id, { skip: !user?.id });
 
-    console.log("leaguesData---->", leaguesData);
 
 
 
     const leagues = leaguesData?.data?.leagues || [];
     const leagueTeams = leagueTeamsData?.data?.teams || [];
     const internationalTeams = internationalTeamsData?.data?.teams || [];
+    console.log("leaguesData----->", leagueTeamsData);
+
 
     useEffect(() => {
         if (leagues.length > 0 && !selectedLeagueId) {
@@ -162,9 +163,9 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                     {/* 🔥 SVG Border Layer */}
                     <View style={styles.svgBorder}>
                         {isSelected ? (
-                            <AfterSelectedBorder width="120%" height="105%" />
+                            <AfterSelectedBorder width="120%" height="96%" />
                         ) : (
-                            <BeforeSelectedBorder width="80%" height="110%" />
+                            <BeforeSelectedBorder width="80%" height="96%" />
                         )}
                     </View>
 
@@ -182,7 +183,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                             ]}
                             numberOfLines={1}
                         >
-                            {item.name}
+                            {item.shortName || item.name}
                         </Text>
                     </View>
 
@@ -202,7 +203,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
         console.log('skipStepRes------>', skipStepRes);
         dispatch(updateUser(skipStepRes.data?.data));
         navigation.navigate('TeamSelectionScreen', { userId: user?.id });
-      };
+    };
 
     const isAllLeagueSelected = leagueTeams.length > 0 && leagueTeams.every((t: any) => selectedTeams.includes(t.id));
     const isAllInternationalSelected = internationalTeams.length > 0 && internationalTeams.every((t: any) => selectedTeams.includes(t.id));
@@ -213,6 +214,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
             subtitle=""
             onBack={() => navigation.goBack()}
             showBack={true}
+            topSectionStyle={{ marginTop: 0 }}
         >
             <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
                 <View style={styles.headerRow}>
@@ -223,7 +225,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                 </View>
 
                 {/* Leagues Section */}
-                <View style={styles.sectionHeader}>
+                <View style={[styles.sectionHeader, { marginBottom: 20 }]}>
                     <Text style={styles.sectionTitle}>Leagues</Text>
                     <Pressable style={styles.selectAllRow} onPress={handleSelectAllLeagues}>
                         <Text style={styles.selectAllText}>Select All</Text>
@@ -243,57 +245,11 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                 />
 
                 <View style={styles.carouselContainer}>
-                    {/* <Carousel
-                        loop
-                        width={width}
-                        height={ITEM_HEIGHT}
-                        data={leagueTeams}
-                        renderItem={renderTeamItem}
-                        onSnapToItem={onSnap}
-                        mode="parallax"
-                        modeConfig={{
-                            parallaxScrollingScale: 1,
-                            parallaxScrollingOffset: 200,
-                            parallaxAdjacentItemScale: 0.5,
-                        }}
-                        customAnimation={(value) => {
-                            'worklet';
-
-                            const translateX = value * ITEM_WIDTH;
-
-                            const rotateZ = interpolate(
-                                value,
-                                [-1, 0, 1],
-                                [-5, 0, 5], // left tilt → center → right tilt
-                                Extrapolate.CLAMP
-                            );
-
-                            const scale = interpolate(
-                                value,
-                                [-1, 0, 1],
-                                [0.6, 1, 0.6],
-                                Extrapolate.CLAMP
-                            );
-
-                            return {
-                                transform: [
-                                    { translateX },
-                                    { rotateZ: `${rotateZ}deg` },
-                                    { scale },
-                                ],
-                            };
-                        }}
-                        onConfigurePanGesture={g => {
-                            'worklet';
-                            g.activeOffsetY([-999999, 999999]);
-                            g.activeOffsetX([-20, 20]);
-                        }}
-                    /> */}
-
                     <Carousel
                         loop
                         width={width}
                         height={ITEM_HEIGHT}
+                        style={{}}
                         data={leagueTeams}
                         renderItem={renderTeamItem}
                         onSnapToItem={onSnap}
@@ -306,7 +262,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                         customAnimation={(value) => {
                             'worklet';
 
-                            const translateX = value * width * 0.38;
+                            const translateX = value * width * 0.35;
 
                             const rotateY = interpolate(
                                 value,
@@ -324,7 +280,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
 
                             return {
                                 transform: [
-                                    { perspective: -1800 }, // ⭐ required for 3D
+                                    { perspective: -3800 }, // ⭐ required for 3D
                                     { translateX },
                                     { rotateY: `${rotateY}deg` },
                                     { scale },
@@ -340,7 +296,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                 </View>
 
                 {/* International Teams Section */}
-                <View style={[styles.sectionHeader, { marginTop: 20 }]}>
+                <View style={[styles.sectionHeader, { marginTop: 10 }]}>
                     <Text style={styles.sectionTitle}>International Teams</Text>
                     <Pressable style={styles.selectAllRow} onPress={handleSelectAllInternational}>
                         <Text style={styles.selectAllText}>Select All</Text>
@@ -351,27 +307,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                 </View>
 
                 <View style={styles.carouselContainer}>
-                    {/* <Carousel
-                        loop={true}
-                        width={width}
-                        height={ITEM_HEIGHT}
-                        style={{ width: width, height: ITEM_HEIGHT }}
-                        data={internationalTeams}
-                        onSnapToItem={onSnap}
-                        renderItem={renderTeamItem}
-                        mode="parallax"
-                        modeConfig={{
-                            parallaxScrollingScale: 1,
-                            parallaxScrollingOffset: 270,
-                            parallaxAdjacentItemScale: 0.7,
-                        }}
-                        vertical={false}
-                        onConfigurePanGesture={g => {
-                            'worklet';
-                            g.activeOffsetY([-999999, 999999]);
-                            g.activeOffsetX([-20, 20]);
-                        }}
-                    /> */}
+
                     <Carousel
                         loop
                         width={width}
@@ -485,7 +421,7 @@ const createStyle = (theme: themeType) =>
             flexDirection: 'row',
             justifyContent: 'center',
             alignItems: 'center',
-            marginBottom: 20,
+            marginBottom: 5,
             position: 'relative',
         },
         watchFanTribeText: {
@@ -498,7 +434,7 @@ const createStyle = (theme: themeType) =>
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 15,
+            // marginBottom: 10,
         },
         sectionTitle: {
             color: theme.white,
@@ -534,7 +470,6 @@ const createStyle = (theme: themeType) =>
             fontWeight: 'bold',
         },
         leagueList: {
-            paddingBottom: 20,
         },
         leagueTab: {
             paddingHorizontal: 16,
@@ -586,14 +521,14 @@ const createStyle = (theme: themeType) =>
             elevation: 5,
         },
         jerseyImage: {
-            width: '60%',
-            height: '60%',
+            width: '50%',
+            height: '50%',
             resizeMode: 'contain',
             marginBottom: 10,
         },
         teamName: {
             color: theme.white,
-            fontSize: 14,
+            fontSize: 16,
             fontFamily: fontFamily.mediumfont,
             textAlign: 'center',
         },
@@ -601,14 +536,15 @@ const createStyle = (theme: themeType) =>
             fontFamily: fontFamily.boldfont,
         },
         footer: {
-            marginTop: 30,
             marginBottom: 50,
-            gap: 15,
+            gap: 10,
             alignItems: 'center',
         },
         continueButton: {
             width: '100%',
-            backgroundColor: theme.secondery,
+            backgroundColor: '#960018',
+            borderRadius: 20,
+            height: 50
         },
         disabledButton: {
             opacity: 0.5,

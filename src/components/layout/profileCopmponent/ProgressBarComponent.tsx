@@ -21,8 +21,8 @@ interface ProgressBarComponentProps {
 }
 
 const SIZE = 84;
-const STROKE = 7;
-const RADIUS = (SIZE - STROKE) / 2;
+const STROKE = 6;
+const RADIUS = (SIZE - STROKE) / 2.1;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const ProgressBarComponent = ({

@@ -25,7 +25,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
   const [searchQuery, setSearchQuery] = useState('');
   const [triggerSearch, { data: searchResults, isLoading: isSearching, error: searchError }] = useLazySearchTeamsQuery();
 
-  const { data: leaguesData, isLoading: isLeaguesLoading, isFetching: isLeaguesFetching } = useGetLeaguesQuery({});
+  const { data: leaguesData, isLoading: isLeaguesLoading, isFetching: isLeaguesFetching } = useGetLeaguesQuery({ type: 'league' });
   const leagues = leaguesData?.data?.leagues || [];
 
   const [selectedLeagueId, setSelectedLeagueId] = useState<string | null>(null);
@@ -41,7 +41,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
     [leagues, selectedLeagueId],
   );
 
-  console.log("leaguesData---->", leaguesData);
+  console.log("searchResults---->", searchResults);
 
 
   const seasonId =
@@ -56,8 +56,6 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
   });
 
   const standings = standingsData?.standings || [];
-
-  console.log("standingsData--->", standingsData);
 
 
 
@@ -192,7 +190,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
 
   return (
     <View style={styles.main}>
-      {/* <View style={styles.leagueTabsWrapper}>{renderLeagueTabs()}</View> */}
+      <View style={styles.leagueTabsWrapper}>{renderLeagueTabs()}</View>
       {isSearchVisible ? (
         <View style={styles.searchHeaderContainer}>
           <TouchableOpacity onPress={() => setIsSearchVisible(false)} style={styles.backButton}>
@@ -247,7 +245,7 @@ const createStyle = (themeColor: themeType) =>
       width: 80,
       height: 80,
       borderRadius: 80,
-      borderWidth: 1,
+      borderWidth: 2,
       borderColor: themeColor.lightBlack + '40',
       alignItems: 'center',
       justifyContent: 'center',
@@ -256,15 +254,18 @@ const createStyle = (themeColor: themeType) =>
     },
     activeLeagueLogoWrapper: {
       borderColor: themeColor.secondery,
+      width: 82,
+      height: 82,
+      borderRadius: 80,
       shadowColor: themeColor.secondery,
       shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.6,
+      shadowOpacity: 1,
       shadowRadius: 6,
       elevation: 4,
     },
     leagueLogo: {
-      width: 36,
-      height: 36,
+      width: 45,
+      height: 45,
       resizeMode: 'contain',
     },
     leagueLogoFallback: {

@@ -405,7 +405,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                     <View style={[styles.inputContainer, { paddingBottom: bottom }]}>
                         {selectedMedia && (
                             <View style={styles.mediaPreviewContainer}>
-                                <Image source={{ uri: selectedMedia.uri }} style={styles.mediaPreview} />
+                                <FastImage source={{ uri: selectedMedia.uri }} style={styles.mediaPreview} />
                                 <TouchableOpacity
                                     style={styles.removeMediaButton}
                                     onPress={() => setSelectedMedia(null)}

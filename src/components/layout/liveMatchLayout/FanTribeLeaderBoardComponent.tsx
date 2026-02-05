@@ -22,14 +22,13 @@ const FanTribeLeaderBoardComponent = ({ data, isLoading }: { data: any, isLoadin
       {isLoading ? (
         <FanTribeLeaderBoardSkeleton />
       ) : (
-        <FlatList
-          data={data?.slice(0, 10) || []}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => <FanTribeLeaderBoardCard item={item} />}
-          keyExtractor={item => item.id}
-        />
+        <View style={styles.listContainer}>
+          {data?.slice(0, 3).map((item: any) => (
+            <View key={item.id} style={styles.cardWrapper}>
+              <FanTribeLeaderBoardCard item={item} />
+            </View>
+          ))}
+        </View>
       )}
     </View>
   );
@@ -44,13 +43,22 @@ const createStyle = (themeColor: themeType) =>
     },
     headerRow: {
       paddingHorizontal: 16,
-      marginBottom: 12,
+      marginBottom: 5,
     },
     title: {
       fontSize: 20,
       color: themeColor.text,
       fontFamily: fontFamily.semifont,
       fontWeight: '600',
+    },
+    listContainer: {
+      width: '100%',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+    },
+    cardWrapper: {
+      alignItems: 'center',
     },
     listContent: {
       paddingHorizontal: 16,

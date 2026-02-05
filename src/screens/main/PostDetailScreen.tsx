@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity, ActivityIndicator, FlatList, TextInput, Platform, Alert } from 'react-native';
 import React, { useMemo, useState, useCallback, memo, useRef } from 'react';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -24,6 +24,7 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import { height } from '@/utils/helper.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import FastImage from '@d11/react-native-fast-image';
+import { navigate } from '@/utils/navigation.utils';
 
 dayjs.extend(relativeTime);
 
@@ -389,7 +390,7 @@ const PostDetailScreen = () => {
     const { postId } = route.params || {};
     const guestAuthSheetRef = useRef<BottomSheet>(null);
     const flatListRef = useRef<FlatList>(null);
-
+    const navigation = useNavigation()
     const [commentText, setCommentText] = useState('');
     const [replyingTo, setReplyingTo] = useState<any>(null);
     const [selectedMedia, setSelectedMedia] = useState<any>(null);
@@ -596,7 +597,7 @@ const PostDetailScreen = () => {
             style={styles.mainContainer}
             statusBarColor={themeColor.primary}
         >
-            <StackHeader title='Post' titleColor={themeColor.text} />
+            <StackHeader title='Post' titleColor={themeColor.text} onBackPress={() => navigate('FeedScreen')} />
             <KeyboardAvoidingView
                 style={styles.keyboardView}
                 behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -657,7 +658,7 @@ const createStyle = (themeColor: themeType) =>
         postWithMediaContainer: {
             minHeight: height * 0.72,
             maxHeight: height * 0.72,
-            // marginBottom: 150,
+            marginBottom: '25%',
         },
         loadingContainer: {
             justifyContent: 'center',
@@ -695,7 +696,7 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.semifont,
         },
         listContent: {
-            paddingBottom: 20,
+            paddingBottom: '65%',
         },
         emptyText: {
             textAlign: 'center',

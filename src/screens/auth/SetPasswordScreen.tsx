@@ -13,6 +13,7 @@ import { ASYNC_KEYS } from '../../utils/content.utils';
 import { setAsyncStorage } from '../../utils/helper.utils';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { useToastMessage } from '@/hooks/useToastMessage';
 
 const SetPasswordScreen = ({
   route,
@@ -27,8 +28,9 @@ const SetPasswordScreen = ({
   const [confirmPassword, setConfirmPassword] = useState('');
   const dispatch = useDispatch();
   const { user } = useSelector((state: RootState) => state.AuthManager);
+  const { showError, showSuccess, showInfo } = useToastMessage();
 
-  console.log("isForgot----->", isForgot);
+
 
 
 
@@ -38,6 +40,10 @@ const SetPasswordScreen = ({
       password: password || '',
       confirmPassword: confirmPassword || '',
     };
+    if (password !== confirmPassword) {
+      showError('Password does not match');
+      return;
+    }
     try {
       const response = await passwordset(payload).unwrap();
       console.log('response -----', response);
@@ -61,6 +67,10 @@ const SetPasswordScreen = ({
       password: password || '',
       confirmPassword: confirmPassword || '',
     };
+    if (password !== confirmPassword) {
+      showError('Password does not match');
+      return;
+    }
     console.log("payload", payload);
 
     try {
@@ -82,6 +92,7 @@ const SetPasswordScreen = ({
       }
     } catch (error) {
       console.log("error in set Password", error);
+      showError(error?.data?.message || 'Login failed');
 
     }
   };

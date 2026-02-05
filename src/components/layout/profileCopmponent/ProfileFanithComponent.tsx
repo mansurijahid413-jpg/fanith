@@ -64,7 +64,7 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
   return (
     <View style={{
       flexGrow: 1,
-      height:'60%',
+      height: '60%',
       alignItems: 'center',
       justifyContent: 'center',
     }}>

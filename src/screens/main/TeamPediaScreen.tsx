@@ -9,8 +9,9 @@ import CustomTopTabs from '@/components/headers/CustomTopTabs';
 import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScreen';
 import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
 import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import InterNaltionalTeamLeaderBoard from './TeamPideaAcreens/InterNaltionalTeamLeaderBoard';
 
-const tabsArray = ['LEAGUES', 'Tribe Leaderboard'];
+const tabsArray = ['FANTEIBE', 'LEAGUES', "TEAMS"];
 
 const TeamPediaScreen = () => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -37,8 +38,9 @@ const TeamPediaScreen = () => {
       </View>
       <View style={{ flex: 1, marginBottom: 60 }}>
         <>
-          {activeTab === 0 && <TeamPediaPointTableScreen />}
-          {activeTab === 1 && <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />}
+          {activeTab === 0 && <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />}
+          {activeTab === 1 && <TeamPediaPointTableScreen />}
+          {activeTab === 2 && <InterNaltionalTeamLeaderBoard data={[]} />}
         </>
       </View>
     </SafeAreaWrapper>

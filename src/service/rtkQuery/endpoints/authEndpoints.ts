@@ -150,10 +150,13 @@ export const authEndpoints = baseApi.injectEndpoints({
         method: 'GET',
       }),
     }),
-    getLeagues: builder.query<any, any>({
-      query: () => ({
+    getLeagues: builder.query<any, { type: string } | any | void>({
+      query: (params) => ({
         url: ENDPOINTS.auth.GET_LEAGUES,
         method: 'GET',
+        params: {
+          type: params?.type,
+        },
       }),
     }),
     getLeagueTeams: builder.query<any, string>({
@@ -165,6 +168,12 @@ export const authEndpoints = baseApi.injectEndpoints({
     getInternationalTeams: builder.query<any, any>({
       query: () => ({
         url: ENDPOINTS.auth.GET_INTERNATIONAL_TEAMS,
+        method: 'GET',
+      }),
+    }),
+    getPhaseRankings: builder.query<any, string>({
+      query: (leagueId: string) => ({
+        url: ENDPOINTS.auth.GET_PHASE_RANKINGS(leagueId),
         method: 'GET',
       }),
     }),
@@ -196,4 +205,5 @@ export const {
   useGetLeaguesQuery,
   useGetLeagueTeamsQuery,
   useGetInternationalTeamsQuery,
+  useGetPhaseRankingsQuery,
 } = authEndpoints;

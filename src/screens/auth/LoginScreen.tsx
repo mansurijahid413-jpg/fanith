@@ -63,11 +63,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
 
     try {
       dispatch(showLoading());
-      console.log('payload login ----->', payload);
-
       const res = await loginMutation(payload).unwrap();
-      console.log('Login success:', res);
-
       if (res?.success && res?.data) {
         dispatch(setUserData(res?.data));
         dispatch(setProfilePhotoSkipped(true));
@@ -95,6 +91,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
       }
 
       setFieldError('identifier', error?.data?.message || 'Login failed');
+      showError(error?.data?.message || 'Login failed');
     } finally {
       dispatch(hideLoading());
     }

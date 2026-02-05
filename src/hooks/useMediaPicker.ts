@@ -42,13 +42,14 @@ export const useMediaPicker = () => {
             const media = await ImagePicker.openPicker(options);
 
             if (mediaType === 'gif') {
-                console.log("🔹 Media:--------->", media);
-                
-                if (media.mime === 'image/gif') {
-                    console.log('GIF selected:', media.path);
+                const isGif = media.mime?.toLowerCase() === 'image/gif' ||
+                    media.filename?.toLowerCase().endsWith('.gif') ||
+                    media.path.toLowerCase().endsWith('.gif');
+
+                if (isGif) {
                     setSelectedMedia(processMedia(media));
                 } else {
-                    Alert.alert('Only GIF files are allowed');
+                    Alert.alert('Error', 'Only GIF files are allowed');
                 }
             } else {
                 setSelectedMedia(processMedia(media));
