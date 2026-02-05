@@ -30,7 +30,7 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
         <Text style={styles.title}>FanZen</Text>
         <TouchableOpacity onPress={onSeeAll} style={styles.seeAllContainer}>
           <Text style={styles.seeAll}>See all</Text>
-          <RIghtArrowIcon fill={themeColor.secondery} height={10} width={10} />
+          <RIghtArrowIcon fill={themeColor.text} height={10} width={10} />
         </TouchableOpacity>
       </View>
       {isLoading ? (

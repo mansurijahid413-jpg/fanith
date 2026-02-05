@@ -256,6 +256,7 @@ const PostHeader = memo(({
                 item={postData}
                 onGuestAction={onGuestAction}
                 isGuest={isGuest}
+                isDetailView={true}
             />
             <View style={styles.commentsSectionHeader}>
                 <Text style={styles.commentsSectionTitle}>
@@ -656,9 +657,7 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
         },
         postWithMediaContainer: {
-            minHeight: height * 0.72,
-            maxHeight: height * 0.72,
-            marginBottom: '25%',
+            marginBottom: 20,
         },
         loadingContainer: {
             justifyContent: 'center',

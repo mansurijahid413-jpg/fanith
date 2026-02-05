@@ -242,6 +242,7 @@ const FeedUploadScreen = () => {
             return;
         }
 
+        const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
         // Prepare trivia payload
         const triviaPayload: {
             roomId: string;
@@ -251,6 +252,7 @@ const FeedUploadScreen = () => {
             option3?: string;
             option4?: string;
             correctOption: number;
+            durationSeconds?: number | string;
             replyToId?: string;
         } = {
             roomId: roomId,
@@ -258,6 +260,7 @@ const FeedUploadScreen = () => {
             option1: validOptions[0].trim(),
             option2: validOptions[1].trim(),
             correctOption: correctAnswer,
+            durationSeconds: durationSeconds,
             replyToId: replyToId
         };
 
@@ -823,6 +826,15 @@ const FeedUploadScreen = () => {
                     )
                 ))}
             </View>
+
+            <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Duration :</Text>
+            <TouchableOpacity
+                style={styles.durationSelector}
+                onPress={() => durationSheetRef.current?.expand()}
+            >
+                <Text style={styles.durationText}>{pollDuration}</Text>
+                <ChevronDown color={themeColor.text} />
+            </TouchableOpacity>
         </View>
     );
 
@@ -965,7 +977,7 @@ const FeedUploadScreen = () => {
         <CustomBottomSheet
             ref={durationSheetRef}
             snapPoints={['50%']}
-            title="Poll Duration"
+            title={`${uploadType.endsWith('s') ? uploadType.slice(0, -1) : uploadType} Duration`}
         >
             <BottomSheetScrollView
                 contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}

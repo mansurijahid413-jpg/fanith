@@ -96,6 +96,7 @@ interface PostProps {
     onCommentPress?: (postId: string) => void;
     onGuestAction?: () => void;
     isGuest?: boolean;
+    isDetailView?: boolean;
 }
 
 // Memoized sub-components for better performance
@@ -185,31 +186,28 @@ const PostHeader = memo(({
 
 PostHeader.displayName = 'PostHeader';
 
-const PostContent = memo(({ contentText, styles, isExpanded, setIsExpanded, hasMedia }: any) => {
+const PostContent = memo(({ contentText, styles, isExpanded, setIsExpanded, hasMedia, isDetailView, onReadMore }: any) => {
+    if (isDetailView) {
+        return <Text style={[styles.content, { marginBottom: 10 }]}>{contentText}</Text>;
+    }
     if (hasMedia) {
         return (
             <View>
-                {isExpanded ? (
-                    <View style={{ maxHeight: 40 }}>
-                        <ScrollView showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
-                            <Text style={styles.content}>{contentText}</Text>
-                            <TouchableOpacity onPress={() => setIsExpanded(false)}>
-                                <Text style={styles.readMoreText}>Read Less</Text>
-                            </TouchableOpacity>
-                        </ScrollView>
-                    </View>
-                ) : (
-                    <View>
-                        <Text style={styles.content} numberOfLines={1}>
-                            {contentText}
-                        </Text>
-                        {contentText.length > 40 && (
-                            <TouchableOpacity onPress={() => setIsExpanded(true)}>
-                                <Text style={styles.readMoreText}>Read More</Text>
-                            </TouchableOpacity>
-                        )}
-                    </View>
-                )}
+                <View>
+                    <Text style={styles.content} numberOfLines={isExpanded ? undefined : 2}>
+                        {contentText}
+                    </Text>
+                    {contentText.length > 40 && !isExpanded && (
+                        <TouchableOpacity onPress={onReadMore}>
+                            <Text style={styles.readMoreText}>Read More</Text>
+                        </TouchableOpacity>
+                    )}
+                    {isExpanded && (
+                        <TouchableOpacity onPress={() => setIsExpanded(false)}>
+                            <Text style={styles.readMoreText}>Read Less</Text>
+                        </TouchableOpacity>
+                    )}
+                </View>
             </View>
         );
     }
@@ -372,12 +370,14 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
             <View style={styles.triviaFooter}>
                 <Text style={styles.triviaMeta}>
                     {totalVotes} {totalVotes === 1 ? 'answer' : 'answers'}
-                    {timeLeft > 0 && !trivia.isClosed ? ` • Ends in: ${timeLeft}s` : ''}
+                    {timeLeft > 0 && !trivia.isClosed ? (
+                        ` • Ends in: ${moment.utc(timeLeft * 1000).format('HH:mm:ss')}`
+                    ) : ''}
                     {isExpired ? ' • Trivia Closed' : ''}
                 </Text>
-                {hasVoted && trivia.isCorrect !== undefined && (
-                    <Text style={[styles.triviaResult, trivia.isCorrect ? styles.triviaCorrect : styles.triviaIncorrect]}>
-                        {trivia.isCorrect ? 'Correct!' : 'Wrong answer'}
+                {hasVoted && trivia.userVote !== undefined && (
+                    <Text style={[styles.triviaResult, trivia.userVote === trivia.correctOption ? styles.triviaCorrect : styles.triviaIncorrect]}>
+                        {trivia.userVote === trivia.correctOption ? 'Correct!' : 'Wrong answer'}
                     </Text>
                 )}
             </View>
@@ -387,11 +387,11 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
 
 TriviaView.displayName = 'TriviaView';
 
-const MediaView = memo(({ item, styles }: any) => {
+const MediaView = memo(({ item, styles, isDetailView }: any) => {
     if (item.postType === 'POLL' || item.postType === 'TRIVIA' || (!item.mediaUrl && !(item as any).image)) return null;
 
     return (
-        <View style={styles.imageContainer}>
+        <View style={[styles.imageContainer, isDetailView && styles.imageContainerDetail]}>
             {item.mediaType === 'VIDEO' ? (
                 <Video
                     source={{ uri: item.mediaUrl || (item as any).image }}
@@ -458,7 +458,7 @@ const PostStats = memo(({
 
 PostStats.displayName = 'PostStats';
 
-const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest }) => {
+const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest, isDetailView }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -610,6 +610,12 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
         }
     }, [item.id, voteTrivia, showSuccess, showError, isGuest, onGuestAction]);
 
+    const handlePostPress = useCallback(() => {
+        if (!isDetailView) {
+            navigate('PostDetailScreen', { postId: item.id });
+        }
+    }, [isDetailView, item.id]);
+
     const handleFlagPost = useCallback(async (reason: FlagReason) => {
         try {
             const res = await flagPost({ postId: item.id, reason, details: '' }).unwrap();
@@ -625,52 +631,64 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
 
     return (
         <View style={[styles.container, cardHeight ? { height: cardHeight } : {}]}>
-            <View>
-                <PostHeader
-                    item={item}
-                    user={user}
-                    Icon={Icon}
+            <TouchableOpacity
+                activeOpacity={isDetailView ? 1 : 0.9}
+                onPress={handlePostPress}
+                style={{ flex: 1 }}
+            >
+                <View>
+                    <PostHeader
+                        item={item}
+                        user={user}
+                        Icon={Icon}
+                        styles={styles}
+                        themeColor={themeColor}
+                        showReportButton={showReportButton}
+                        setShowReportButton={setShowReportButton}
+                        onReportPress={handleReportPress}
+                        onDeletePress={handleDeletePress}
+                        onEditPress={handleEditPress}
+                    />
+                    {item.postType === 'STATS' && (item.stats?.statValue != null || item.stats?.formattedValue != null) && (
+                        <View style={styles.statValueContainer}>
+                            <Text style={[styles.statValueText, { color: themeColor.text }]}>
+                                {item.stats?.formattedValue ?? item.stats?.statValue}
+                            </Text>
+                        </View>
+                    )}
+                    <PostContent
+                        contentText={contentText}
+                        styles={styles}
+                        isExpanded={isExpanded}
+                        setIsExpanded={setIsExpanded}
+                        hasMedia={hasMedia}
+                        isDetailView={isDetailView}
+                        onReadMore={handlePostPress}
+                    />
+                </View>
+
+                <PollView
+                    poll={item.poll}
                     styles={styles}
+                    onVote={handleVotePoll}
                     themeColor={themeColor}
-                    showReportButton={showReportButton}
-                    setShowReportButton={setShowReportButton}
-                    onReportPress={handleReportPress}
-                    onDeletePress={handleDeletePress}
-                    onEditPress={handleEditPress}
                 />
-                {item.postType === 'STATS' && (item.stats?.statValue != null || item.stats?.formattedValue != null) && (
-                    <View style={styles.statValueContainer}>
-                        <Text style={[styles.statValueText, { color: themeColor.text }]}>
-                            {item.stats?.formattedValue ?? item.stats?.statValue}
-                        </Text>
-                    </View>
-                )}
-                <PostContent
-                    contentText={contentText}
+                <TriviaView
+                    trivia={item.trivia}
                     styles={styles}
-                    isExpanded={isExpanded}
-                    setIsExpanded={setIsExpanded}
-                    hasMedia={hasMedia}
+                    onVote={handleVoteTrivia}
+                    themeColor={themeColor}
                 />
-            </View>
+                <MediaView item={item} styles={styles} isDetailView={isDetailView} />
+            </TouchableOpacity>
 
-            <PollView
-                poll={item.poll}
-                styles={styles}
-                onVote={handleVotePoll}
-                themeColor={themeColor}
-            />
-            <TriviaView
-                trivia={item.trivia}
-                styles={styles}
-                onVote={handleVoteTrivia}
-                themeColor={themeColor}
-            />
-            <MediaView item={item} styles={styles} />
-
-            {((item.postType !== 'POLL' && item.postType !== 'TRIVIA' && !item.mediaUrl && !(item as any).image) || item.postType === 'POLL' || item.postType === 'TRIVIA') && (
-                <BannerAdView style={{ flex: 1, height: 'auto' }} size={BannerAdSize.MEDIUM_RECTANGLE} />
-            )}
+            {
+                (item.postType === 'POLL' || item.postType === 'TRIVIA') ? (
+                    <BannerAdView size={BannerAdSize.BANNER} />
+                ) : (!item.mediaUrl && !(item as any).image) && (
+                    <BannerAdView size={BannerAdSize.MEDIUM_RECTANGLE} />
+                )
+            }
 
             <View style={{ marginTop: 'auto' }}>
                 <PostStats
@@ -766,7 +784,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     </View>
                 </KeyboardAvoidingView>
             </Modal>
-        </View>
+        </View >
     );
 });
 
@@ -873,6 +891,9 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         marginVertical: 12,
         position: 'relative',
         borderRadius: 10
+    },
+    imageContainerDetail: {
+        height: 300,
     },
     postImage: {
         width: '100%',

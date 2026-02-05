@@ -12,7 +12,7 @@ import { themeType } from '@/interface/theme.type';
 
 const adUnitId = __DEV__
     ? TestIds.BANNER
-    : 'ca-app-pub-XXXXXXXXXXXXXXXX/YYYYYYYYYY';
+    : 'ca-app-pub-2106864610284025/7355101904';
 
 interface BannerAdViewProps {
     style?: any;
