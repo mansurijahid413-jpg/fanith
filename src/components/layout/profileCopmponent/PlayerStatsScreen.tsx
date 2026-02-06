@@ -163,7 +163,6 @@ const PlayerStatsScreen: React.FC<PlayerStatsScreenProps> = ({ playerData, stats
                 textColor={themeColor.text}
             />
 
-            {/* <View style={styles.divider} /> */}
 
             <PlayerStatsGauge
                 title={isBowler ? "Hauls" : "Milestones"}
@@ -182,6 +181,8 @@ const createStyle = (themeColor: themeType) =>
             padding: 16,
             flex: 1,
             overflow: 'visible',
+            alignItems: 'center',
+            justifyContent: 'center',
         },
         divider: {
             height: 1,
