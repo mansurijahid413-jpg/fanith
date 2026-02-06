@@ -14,6 +14,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 
 interface StackHeaderProps {
   title: string;
@@ -52,7 +53,7 @@ export default function StackHeader({
           style={styles.backButton}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <BackArrow fill={themeColor.text} />
+          <HeaderNavBackIcon fill={themeColor.text} height={20} width={20} />
         </TouchableOpacity>
       )}
 
@@ -99,10 +100,13 @@ const createStyle = (themeColor: themeType) =>
     },
 
     backButton: {
-      width: 40,
       justifyContent: 'center',
       alignItems: 'flex-start',
       marginRight: 6,
+      padding: 6,
+      borderWidth: 1,
+      borderRadius: 50,
+      borderColor: themeColor.secondery,
     },
 
     title: {

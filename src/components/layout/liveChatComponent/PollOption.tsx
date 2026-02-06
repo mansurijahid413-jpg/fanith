@@ -7,6 +7,7 @@ import {
   Animated,
 } from 'react-native';
 import { useSelector } from 'react-redux';
+import LinearGradient from 'react-native-linear-gradient';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
@@ -21,6 +22,13 @@ interface PollOptionProps {
   isIncorrect?: boolean;
 }
 
+const POLL_GRADIENT = [
+  '#FFD54F',
+  '#FFB74D',
+  '#F4511E',
+  '#B71C1C',
+];
+
 const PollOption: React.FC<PollOptionProps> = ({
   label,
   percent,
@@ -34,11 +42,12 @@ const PollOption: React.FC<PollOptionProps> = ({
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  // Width interpolation for progress bar
   const widthAnimation = animWidth.interpolate({
     inputRange: [0, 100],
     outputRange: ['0%', '120%'],
   });
+
+  console.log("revealed----->", revealed);
 
   useEffect(() => {
     if (revealed) {
@@ -60,11 +69,18 @@ const PollOption: React.FC<PollOptionProps> = ({
       activeOpacity={0.8}
       disabled={revealed}
     >
-      {/* Animated progress background */}
+      {/* Animated gradient progress */}
       {revealed && (
         <Animated.View
-          style={[styles.progress, { width: widthAnimation }]}
-        />
+          style={[styles.progressWrapper, { width: widthAnimation }]}
+        >
+          <LinearGradient
+            colors={POLL_GRADIENT}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.gradient}
+          />
+        </Animated.View>
       )}
 
       {/* Content */}
@@ -96,9 +112,23 @@ const createStyle = (themeColor: themeType) =>
       borderWidth: 1,
       borderColor: themeColor.lightBlack + '20',
       justifyContent: 'center',
-
       width: '100%',
     },
+
+    progressWrapper: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      bottom: 0,
+      borderRadius: 12,
+      overflow: 'hidden',
+    },
+
+    gradient: {
+      flex: 1,
+      borderRadius: 12,
+    },
+
     contentWrapper: {
       flexDirection: 'row',
       justifyContent: 'center',
@@ -107,25 +137,20 @@ const createStyle = (themeColor: themeType) =>
       zIndex: 2,
       width: '100%',
     },
+
     label: {
       color: themeColor.lightBlack,
       fontSize: 16,
       fontFamily: fontFamily.mediumfont,
     },
+
     percentText: {
       color: themeColor.lightBlack,
       fontSize: 16,
       fontFamily: fontFamily.normalfont,
     },
+
     revealedText: {
       color: themeColor.text,
-    },
-    progress: {
-      backgroundColor: themeColor.secondery,
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
-      borderRadius: 12,
     },
   });

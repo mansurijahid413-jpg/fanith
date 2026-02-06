@@ -167,19 +167,19 @@ const FeedUploadScreen = () => {
 
     const handleLivePoll = () => {
         if (!roomId) {
-            Alert.alert('Error', 'Room ID is missing');
+            showError('Room ID is missing');
             return;
         }
 
         // Validate poll data
         const validOptions = pollOptions.filter(opt => opt.trim().length > 0);
         if (validOptions.length < 2) {
-            Alert.alert('Error', 'Please provide at least 2 poll options');
+            showError('Please provide at least 2 poll options');
             return;
         }
 
         if (!text.trim()) {
-            Alert.alert('Error', 'Please enter a poll question');
+            showError('Please enter a poll question');
             return;
         }
         const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
@@ -221,24 +221,24 @@ const FeedUploadScreen = () => {
 
     const handleLiveTrivia = () => {
         if (!roomId) {
-            Alert.alert('Error', 'Room ID is missing');
+            showError('Room ID is missing');
             return;
         }
 
         // Validate trivia data
         const validOptions = pollOptions.filter(opt => opt.trim().length > 0);
         if (validOptions.length < 2) {
-            Alert.alert('Error', 'Please provide at least 2 trivia options');
+            showError('Please provide at least 2 trivia options');
             return;
         }
 
         if (!text.trim()) {
-            Alert.alert('Error', 'Please enter a trivia question');
+            showError('Please enter a trivia question');
             return;
         }
 
         if (!correctAnswer || correctAnswer < 1 || correctAnswer > validOptions.length) {
-            Alert.alert('Error', 'Please select a correct answer');
+            showError('Please select a correct answer');
             return;
         }
 
@@ -284,12 +284,12 @@ const FeedUploadScreen = () => {
     const handlePollPost = async () => {
         const validOptions = pollOptions.filter(opt => opt.trim().length > 0);
         if (validOptions.length < 2) {
-            Alert.alert('Error', 'Please provide at least 2 poll options');
+            showError('Please provide at least 2 poll options');
             return;
         }
 
         if (!text.trim()) {
-            Alert.alert('Error', 'Please enter a poll question');
+            showError('Please enter a poll question');
             return;
         }
 
@@ -316,17 +316,17 @@ const FeedUploadScreen = () => {
     const handleTriviaPost = async () => {
         const validOptions = pollOptions.filter(opt => opt.trim().length > 0);
         if (validOptions.length < 2) {
-            Alert.alert('Error', 'Please provide at least 2 trivia options');
+            showError('Please provide at least 2 trivia options');
             return;
         }
 
         if (!text.trim()) {
-            Alert.alert('Error', 'Please enter a trivia question');
+            showError('Please enter a trivia question');
             return;
         }
 
         if (!correctAnswer || correctAnswer < 1 || correctAnswer > validOptions.length) {
-            Alert.alert('Error', 'Please select a correct answer');
+            showError('Please select a correct answer');
             return;
         }
 
@@ -367,7 +367,7 @@ const FeedUploadScreen = () => {
         // If it's a live chat post or meme
         if (isLiveChat && (uploadType === 'Post' || uploadType === 'Meme' || uploadType === 'Memes')) {
             if (!selectedMedia) {
-                Alert.alert('Error', 'Please select media to upload');
+                showError('Please select media to upload');
                 return;
             }
 
@@ -426,11 +426,11 @@ const FeedUploadScreen = () => {
             if (uploadType === 'Stats') {
                 const parsedStat = parseFloat(statValue.trim());
                 if (Number.isNaN(parsedStat)) {
-                    Alert.alert('Error', 'Please enter a valid stat value (number)');
+                    showError('Please enter a valid stat value (number)');
                     return;
                 }
                 if (!text.trim()) {
-                    Alert.alert('Error', 'Please enter a description');
+                    showError('Please enter a description');
                     return;
                 }
 
@@ -486,10 +486,14 @@ const FeedUploadScreen = () => {
                 const postType = uploadType === 'Memes' ? 'MEME' : 'REGULAR';
 
                 try {
-                    // If NO media is selected, use createTextPost
+                    // If NO media is selected
                     if (!selectedMedia) {
+                        if (postType === 'MEME') {
+                            showError('Please select an image or video for your meme');
+                            return;
+                        }
                         if (!text.trim()) {
-                            Alert.alert('Error', 'Please enter some text or select media');
+                            showError('Please enter some text or select media');
                             return;
                         }
                         dispatch(showLoading());
@@ -618,9 +622,10 @@ const FeedUploadScreen = () => {
     const renderMediaPreview = () => {
         if (!selectedMedia) {
             return (
-                <View style={styles.previewContainer}>
-                    <Text style={styles.previewText}>Preview</Text>
-                </View>
+                // <View style={styles.previewContainer}>
+                //     <Text style={styles.previewText}>Preview</Text>
+                // </View>
+                <></>
             );
         }
 
@@ -685,30 +690,44 @@ const FeedUploadScreen = () => {
 
     const renderPostContent = () => (
         <View style={styles.contentContainer}>
-            <TextInput
-                style={styles.textInput}
-                placeholder="Write something..."
-                placeholderTextColor={themeColor.gray}
-                multiline
-                onChangeText={handleTextChange}
-            >
-                {renderRichText(text)}
-            </TextInput>
+            <Text style={styles.sectionLabel}>Caption</Text>
+            <View style={styles.inputWrapper}>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="Write something..."
+                    placeholderTextColor={themeColor.gray}
+                    multiline
+                    maxLength={280}
+                    onChangeText={handleTextChange}
+                >
+                    {renderRichText(text)}
+                </TextInput>
+                <Text style={styles.charCounter}>
+                    {text.length.toString().padStart(3, '0')}/280
+                </Text>
+            </View>
             {renderMediaPreview()}
         </View>
     );
 
     const renderPollContent = () => (
         <View style={styles.contentContainer}>
-            <TextInput
-                style={styles.textInput}
-                placeholder="Ask something to the fans..."
-                placeholderTextColor={themeColor.gray}
-                multiline
-                onChangeText={handleTextChange}
-            >
-                {renderRichText(text)}
-            </TextInput>
+            <Text style={styles.sectionLabel}>Caption</Text>
+            <View style={styles.inputWrapper}>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="Ask something to the fans..."
+                    placeholderTextColor={themeColor.gray}
+                    multiline
+                    maxLength={280}
+                    onChangeText={handleTextChange}
+                >
+                    {renderRichText(text)}
+                </TextInput>
+                <Text style={styles.charCounter}>
+                    {text.length.toString().padStart(3, '0')}/280
+                </Text>
+            </View>
 
             <Text style={styles.sectionLabel}>Options</Text>
 
@@ -758,15 +777,22 @@ const FeedUploadScreen = () => {
 
     const renderTriviaContent = () => (
         <View style={styles.contentContainer}>
-            <TextInput
-                style={styles.textInput}
-                placeholder="Ask something to the fans..."
-                placeholderTextColor={themeColor.gray}
-                multiline
-                onChangeText={handleTextChange}
-            >
-                {renderRichText(text)}
-            </TextInput>
+            <Text style={styles.sectionLabel}>Caption</Text>
+            <View style={styles.inputWrapper}>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="Ask something to the fans..."
+                    placeholderTextColor={themeColor.gray}
+                    multiline
+                    maxLength={280}
+                    onChangeText={handleTextChange}
+                >
+                    {renderRichText(text)}
+                </TextInput>
+                <Text style={styles.charCounter}>
+                    {text.length.toString().padStart(3, '0')}/280
+                </Text>
+            </View>
 
             <Text style={styles.sectionLabel}>Options</Text>
 
@@ -850,15 +876,21 @@ const FeedUploadScreen = () => {
                 keyboardType="decimal-pad"
             />
             <Text style={styles.sectionLabel}>Description :</Text>
-            <TextInput
-                style={styles.textInput}
-                placeholder="Run-chase average this season"
-                placeholderTextColor={themeColor.gray}
-                multiline
-                onChangeText={handleTextChange}
-            >
-                {renderRichText(text)}
-            </TextInput>
+            <View style={styles.inputWrapper}>
+                <TextInput
+                    style={styles.textInput}
+                    placeholder="Run-chase average this season"
+                    placeholderTextColor={themeColor.gray}
+                    multiline
+                    maxLength={280}
+                    onChangeText={handleTextChange}
+                >
+                    {renderRichText(text)}
+                </TextInput>
+                <Text style={styles.charCounter}>
+                    {text.length.toString().padStart(3, '0')}/280
+                </Text>
+            </View>
             {renderMediaPreview()}
         </View>
     );
@@ -1202,6 +1234,20 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 16,
             color: themeColor.text,
             minHeight: 40,
+            textAlignVertical: 'top',
+        },
+        inputWrapper: {
+            backgroundColor: themeColor.primaryLight,
+            borderRadius: 24,
+            padding: 16,
+            minHeight: 90,
+            justifyContent: 'space-between',
+        },
+        charCounter: {
+            alignSelf: 'flex-end',
+            color: themeColor.gray,
+            fontSize: 12,
+            marginTop: 8,
         },
         previewContainer: {
             backgroundColor: themeColor.primaryLight,

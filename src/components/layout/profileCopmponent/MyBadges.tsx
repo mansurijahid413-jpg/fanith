@@ -19,16 +19,17 @@ const MyBadges = ({ badges }: MyBadgesProps) => {
 
   const renderBadgeItem = ({ item }: { item: BadgeItem }) => (
     <View style={styles.badgeContainer}>
-      <View style={styles.badgeCircle}>
-        {item.currentBadgeImageUrl ? (
-          <FastImage
-            source={{ uri: item.currentBadgeImageUrl }}
-            style={styles.badgeImage}
-          />
-        ) : (
+      {item.currentBadgeImageUrl ? (
+        <FastImage
+          source={{ uri: item.currentBadgeImageUrl }}
+          style={styles.badgeImage}
+          resizeMode={FastImage.resizeMode.contain}
+        />
+      ) : (
+        <View style={styles.badgeCircle}>
           <Text style={styles.badgeText}>{item.badgeText}</Text>
-        )}
-      </View>
+        </View>
+      )}
     </View>
   );
 
@@ -94,5 +95,6 @@ const createStyle = (themeColor: themeType) =>
       width: 60,
       height: 60,
       borderRadius: 30,
+      overflow: 'visible'
     },
   });

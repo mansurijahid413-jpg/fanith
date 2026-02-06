@@ -75,7 +75,7 @@ const StreakComponent = ({ streakData, onAction, isLoading, hideAction }: Streak
                                 item.status === 'checked' && styles.dotChecked,
                                 item.status === 'at-risk' && styles.dotAtRisk,
                             ]}>
-                                {item.status === 'checked' && <CheckIconCopy />}
+                                {item.status === 'checked' && <CheckIconCopy stroke={themeColor.text} />}
                             </View>
                         </View>
                     ))}
@@ -110,7 +110,7 @@ const createStyle = (themeColor: themeType) =>
             paddingHorizontal: 15,
         },
         card: {
-            backgroundColor: '#2C2E33',
+            backgroundColor: themeColor.primaryLight,
             borderRadius: 16,
             padding: 20,
         },
@@ -165,23 +165,25 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
         },
         dotChecked: {
-            backgroundColor: '#9E1D1D',
+            backgroundColor: themeColor.primary,
+            borderWidth: 2,
+            borderColor: themeColor.secondery,
         },
         dotAtRisk: {
             borderWidth: 1.5,
-            borderColor: '#9E1D1D',
+            borderColor: themeColor.secondery,
             borderStyle: 'dashed',
             backgroundColor: 'transparent',
         },
         button: {
-            backgroundColor: '#9E1D1D',
+            backgroundColor: themeColor.secondery,
             borderRadius: 12,
             height: 50,
             justifyContent: 'center',
             alignItems: 'center',
         },
         recoverButton: {
-            backgroundColor: '#9E1D1D', // Same color but different logic/label
+            backgroundColor: themeColor.secondery, // Same color but different logic/label
         },
         buttonText: {
             fontSize: 16,

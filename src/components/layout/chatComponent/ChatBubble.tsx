@@ -188,8 +188,8 @@ const createStyle = (themeColor: themeType, isMyMessage: boolean) =>
         },
         bubble: {
             backgroundColor: isMyMessage
-                ? themeColor.secondery
-                : themeColor.chatBubble,
+                ? themeColor.chatBubble
+                : themeColor.chatBubble + '8F',
             paddingHorizontal: 15,
             paddingVertical: 12,
             borderTopLeftRadius: 16,

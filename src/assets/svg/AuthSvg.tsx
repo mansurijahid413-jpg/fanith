@@ -278,7 +278,7 @@ export const CheckIconCopy = (props: SvgProps) => (
       points="5 12 10 17 19 8"
       style={{
         fill: "none",
-        stroke: "rgb(0, 0, 0)",
+        stroke: props.stroke || "rgb(0, 0, 0)",
         strokeLinecap: "round",
         strokeLinejoin: "round",
         strokeWidth: 2,

@@ -53,6 +53,9 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 
   console.log("user---->", isGuest);
 
+  console.log("user-->", user);
+
+
 
   return (
     <View style={styles.container}>
