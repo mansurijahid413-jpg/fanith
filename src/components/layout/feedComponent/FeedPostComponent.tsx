@@ -248,15 +248,19 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
 
     const options = useMemo(() => {
         return [
-            { label: poll.option1, votes: poll.option1Votes, number: 1 },
-            { label: poll.option2, votes: poll.option2Votes, number: 2 },
-            { label: poll.option3, votes: poll.option3Votes, number: 3 },
-            { label: poll.option4, votes: poll.option4Votes, number: 4 },
+            { label: poll.option1, votes: Number(poll.option1Votes || 0), number: 1 },
+            { label: poll.option2, votes: Number(poll.option2Votes || 0), number: 2 },
+            { label: poll.option3, votes: Number(poll.option3Votes || 0), number: 3 },
+            { label: poll.option4, votes: Number(poll.option4Votes || 0), number: 4 },
         ].filter(opt => opt.label !== null && opt.label !== '');
     }, [poll]);
 
-    const totalVotes = poll.totalVotes || 0;
-    const revealed = poll.hasVoted || isExpired;
+    const totalVotes = useMemo(() => {
+        const calculatedTotal = options.reduce((acc, opt) => acc + opt.votes, 0);
+        return calculatedTotal > 0 ? calculatedTotal : Number(poll.totalVotes || 0);
+    }, [options, poll.totalVotes]);
+
+    const revealed = !!poll.hasVoted || isExpired;
 
     return (
         <View style={styles.pollContainer}>

@@ -348,7 +348,7 @@ const CommentInput = memo(({
                     value={commentText}
                     onChangeText={onChangeText}
                     multiline
-                    maxLength={500}
+                    maxLength={150}
                 />
 
                 <View style={styles.mediaButtons}>

@@ -24,9 +24,9 @@ const CATEGORY_UI: Record<
   string,
   { title: string; color: string }
 > = {
-  GAME_ROOM: { title: 'Game Room', color: '#4CAF50' },
-  STREAKS: { title: 'Streaks', color: '#FF9800' },
-  GENERAL_FEED: { title: 'General Feed', color: '#2196F3' },
+  GAME_ROOM: { title: 'Fan Room', color: '#4CAF50' },
+  STREAKS: { title: 'Fan Pulse', color: '#FF9800' },
+  GENERAL_FEED: { title: 'Fan Board', color: '#2196F3' },
   FAN_PEDIA: { title: 'Fan Pedia', color: '#9C27B0' },
 };
 

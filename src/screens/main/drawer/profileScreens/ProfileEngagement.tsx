@@ -202,9 +202,9 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
           <YourRanking rankings={leaderboardData?.data?.users} />
         )}
 
-        {/* {weeklyChallengeData?.data && (
+        {weeklyChallengeData?.data && (
           <WeeklyChallengeComponent data={weeklyChallengeData.data} />
-        )} */}
+        )}
       </ScrollView>
     </SafeAreaWrapper>
   );

@@ -142,6 +142,12 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 },
             }),
         }),
+        getPlayerStates: builder.query<any, string>({
+            query: (playerId) => ({
+                url: ENDPOINTS.common.GET_PLAYERS_STATES(playerId),
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -163,4 +169,5 @@ export const {
     useUnfollowEntityMutation,
     useSearchTaggingQuery,
     useLazySearchTaggingQuery,
+    useGetPlayerStatesQuery,
 } = commonEndpoints;

@@ -442,6 +442,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                                 onChangeText={setCommentText}
                                 value={commentText}
                                 multiline
+                                maxLength={150}
                             />
 
                             <View style={styles.mediaButtons}>

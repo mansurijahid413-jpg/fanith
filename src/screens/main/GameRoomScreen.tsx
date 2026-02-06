@@ -10,6 +10,9 @@ import GameRoomTab from '@/components/layout/gameRoomComponent/GameRoomTab';
 import GameRoomCard from '@/components/layout/gameRoomComponent/GameRoomCard';
 import { gameRoomData } from '@/utils/content.utils';
 import { useGetAllMatchesQuery, MatchStatusFilter } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import { navigate } from '@/utils/navigation.utils';
+import { TouchableOpacity } from 'react-native';
+import { fontFamily } from '@/utils/fontIcon.utils';
 
 import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
 
@@ -108,8 +111,23 @@ export default function GameRoomScreen() {
                     showsVerticalScrollIndicator={false}
                     ListEmptyComponent={
                         !isDataLoading ? (
-                            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', marginTop: 50 }}>
-                                <Text style={{ color: themeColor.text }}>No matches found</Text>
+                            <View style={styles.emptyContainer}>
+                                <Text style={styles.emptyText}>
+                                    {selectedTab === 'ONGOING'
+                                        ? 'No ongoing matches at the moment'
+                                        : 'No matches found'}
+                                </Text>
+                                {selectedTab === 'ONGOING' && (
+                                    <TouchableOpacity
+                                        activeOpacity={0.8}
+                                        style={styles.feedButton}
+                                        onPress={() => navigate('FeedScreen')}
+                                    >
+                                        <Text style={styles.feedButtonText}>
+                                            Continue your chat in general feed
+                                        </Text>
+                                    </TouchableOpacity>
+                                )}
                             </View>
                         ) : null
                     }
@@ -130,5 +148,36 @@ const createStyle = (themeColor: themeType) =>
         },
         listContent: {
             paddingBottom: 60,
+        },
+        emptyContainer: {
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginTop: 100,
+            paddingHorizontal: 40,
+        },
+        emptyText: {
+            color: themeColor.text,
+            fontSize: 16,
+            textAlign: 'center',
+            fontFamily: fontFamily.mediumfont,
+            marginBottom: 20,
+        },
+        feedButton: {
+            backgroundColor: themeColor.secondery,
+            paddingHorizontal: 20,
+            paddingVertical: 12,
+            borderRadius: 25,
+            shadowColor: themeColor.secondery,
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.3,
+            shadowRadius: 5,
+            elevation: 5,
+        },
+        feedButtonText: {
+            color: '#FFFFFF',
+            fontSize: 14,
+            fontFamily: fontFamily.boldfont,
+            textAlign: 'center',
         },
     });

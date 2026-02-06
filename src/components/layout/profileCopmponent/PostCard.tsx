@@ -21,9 +21,10 @@ interface PostCardProps {
   onCommentPress?: (postId: string) => void;
   onGuestAction?: () => void;
   isGuest?: boolean;
+  onPress?: () => void;
 }
 
-const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction, isGuest }) => {
+const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction, isGuest, onPress }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -159,7 +160,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
     : author?.avatar;
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity style={styles.container} activeOpacity={0.9} onPress={onPress}>
       {/* User Info Header */}
       <View style={styles.header}>
         <Image source={profilePhoto} style={styles.avatar} />
@@ -413,7 +414,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </View>
+    </TouchableOpacity>
   );
 };
 

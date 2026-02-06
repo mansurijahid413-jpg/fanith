@@ -13,6 +13,7 @@ import { ScrollView, TouchableOpacity } from 'react-native';
 import PostCard from './PostCard';
 import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { navigateInMain } from '@/utils/navigation.utils';
 
 const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGuest, isLoading }: { postsData?: any[], onCommentPress?: (postId: string) => void, onGuestAction?: () => void, isGuest?: boolean, isLoading?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -55,8 +56,20 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
     itemVisiblePercentThreshold: 50
   }).current;
 
+  const handlePostPress = (postId: string) => {
+    navigateInMain('PostDetailScreen', { postId });
+  };
+
   const renderPost = ({ item }: { item: any }) => {
-    return <PostCard post={item} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} />;
+    return (
+      <PostCard
+        post={item}
+        onCommentPress={onCommentPress}
+        onGuestAction={onGuestAction}
+        isGuest={isGuest}
+        onPress={() => handlePostPress(item.id)}
+      />
+    );
   };
 
   return (

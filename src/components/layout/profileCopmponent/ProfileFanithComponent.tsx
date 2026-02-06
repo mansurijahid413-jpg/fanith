@@ -24,6 +24,8 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
     useGetPointsBreakdownQuery(userId ? userId : skipToken);
   const apiData = pointsBreakdown?.data;
 
+  console.log("pointsBreakdown", apiData);
+
 
 
 

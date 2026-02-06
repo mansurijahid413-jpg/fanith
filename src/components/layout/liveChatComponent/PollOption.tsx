@@ -44,10 +44,10 @@ const PollOption: React.FC<PollOptionProps> = ({
 
   const widthAnimation = animWidth.interpolate({
     inputRange: [0, 100],
-    outputRange: ['0%', '120%'],
+    outputRange: ['0%', '100%'],
   });
 
-  console.log("revealed----->", revealed);
+  console.log("revealed----->", revealed, "percent----->", percent);
 
   useEffect(() => {
     if (revealed) {
@@ -104,7 +104,7 @@ export default PollOption;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      backgroundColor: themeColor.primary,
+      backgroundColor: themeColor.primaryLight,
       padding: 16,
       borderRadius: 12,
       marginBottom: 10,
@@ -122,10 +122,12 @@ const createStyle = (themeColor: themeType) =>
       bottom: 0,
       borderRadius: 12,
       overflow: 'hidden',
+      zIndex: 1,
     },
 
     gradient: {
-      flex: 1,
+      width: '100%',
+      height: '100%',
       borderRadius: 12,
     },
 

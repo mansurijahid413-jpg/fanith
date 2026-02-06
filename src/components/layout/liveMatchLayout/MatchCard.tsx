@@ -158,7 +158,7 @@ const createStyle = (themeColor: themeType) =>
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: 0.3,
       shadowRadius: 10,
-      elevation: 4,
+      elevation: 0,
     },
     activeBorderWrapper: {
       borderRadius: 17,
@@ -192,7 +192,7 @@ const createStyle = (themeColor: themeType) =>
     },
     header: {
       alignItems: 'center',
-      marginTop: 10,
+      marginTop: 8,
       paddingHorizontal: 10,
     },
     headerText: {
@@ -200,12 +200,13 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.semifont,
       fontSize: 14,
       textAlign: 'center',
+      includeFontPadding: false,
     },
     contentRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      marginTop: 5,
+      marginTop: 2,
       paddingHorizontal: 5,
     },
     teamSide: {
@@ -213,13 +214,13 @@ const createStyle = (themeColor: themeType) =>
       flex: 1,
     },
     logoCircle: {
-      width: 45,
-      height: 45,
-      borderRadius: 28,
+      width: 42,
+      height: 42,
+      borderRadius: 25,
       backgroundColor: themeColor.white,
       justifyContent: 'center',
       alignItems: 'center',
-      marginBottom: 5,
+      marginBottom: 4,
       overflow: 'hidden',
     },
     logoInside: {
@@ -227,9 +228,10 @@ const createStyle = (themeColor: themeType) =>
       height: '75%',
     },
     teamNamePlaceholder: {
-      fontSize: 15,
+      fontSize: 14,
       fontFamily: fontFamily.boldfont,
       color: themeColor.primary,
+      includeFontPadding: false,
     },
     middleCol: {
       alignItems: 'center',
@@ -243,7 +245,7 @@ const createStyle = (themeColor: themeType) =>
       paddingHorizontal: 8,
       paddingVertical: 2,
       borderRadius: 10,
-      marginBottom: 6,
+      marginBottom: 4,
     },
     upcomingBadge: {
       backgroundColor: '#FFB800',
@@ -252,12 +254,13 @@ const createStyle = (themeColor: themeType) =>
       paddingHorizontal: 8,
       paddingVertical: 2,
       borderRadius: 10,
-      marginBottom: 6,
+      marginBottom: 4,
     },
     badgeText: {
       color: '#FFFFFF',
       fontFamily: fontFamily.boldfont,
       fontSize: 9,
+      includeFontPadding: false,
     },
     vsBox: {
       borderWidth: 1,
@@ -270,37 +273,41 @@ const createStyle = (themeColor: themeType) =>
       color: '#FFFFFF',
       fontFamily: fontFamily.mediumfont,
       fontSize: 11,
+      includeFontPadding: false,
     },
     scoreText: {
       color: '#FFFFFF',
       fontFamily: fontFamily.boldfont,
       fontSize: 16,
+      includeFontPadding: false,
     },
     oversText: {
       color: 'rgba(255,255,255,0.7)',
       fontFamily: fontFamily.mediumfont,
       fontSize: 11,
+      includeFontPadding: false,
     },
     statusContainer: {
       alignItems: 'center',
-      marginTop: 8,
+      marginTop: 4,
+      marginBottom: 8,
     },
     statusText: {
       color: '#FFFFFF',
       fontFamily: fontFamily.mediumfont,
       fontSize: 12,
-      bottom: 10
+      includeFontPadding: false,
     },
     buttonWrapper: {
       alignItems: 'center',
-      marginBottom: 5,
+      marginBottom: 10,
     },
     actionButton: {
       backgroundColor: themeColor.secondery,
       borderRadius: 9,
-      paddingVertical: 10,
+      height: 38,
       paddingHorizontal: 25,
-      width: '50%',
+      width: '60%',
       alignItems: 'center',
       justifyContent: 'center',
       shadowColor: '#000',
@@ -313,5 +320,6 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.white,
       fontFamily: fontFamily.semifont,
       fontSize: 14,
+      includeFontPadding: false,
     },
   });

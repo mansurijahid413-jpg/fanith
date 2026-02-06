@@ -33,8 +33,10 @@ import {
   useUnfollowTeamMutation,
   useGetPlayerPostsQuery,
   useGetTeamPostsQuery,
+  useGetPlayerStatesQuery,
 } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import TeamPlayerDetailScreen from '@/components/layout/profileCopmponent/TeamPlayerDetailScreen';
+import PlayerStatsScreen from '@/components/layout/profileCopmponent/PlayerStatsScreen';
 import { skipToken } from '@reduxjs/toolkit/query';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
@@ -102,12 +104,12 @@ const StickyTabs = memo(({ activeTab, setActiveTab, styles }: any) => (
 StickyTabs.displayName = 'StickyTabs';
 
 /* ---------------- Tab Content ---------------- */
-const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading }: any) => {
+const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading, playerStats }: any) => {
   if (activeTab === 0)
     return <TeamPlayerDetailScreen playerData={playerData} />;
   if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
   if (activeTab === 2)
-    return <Text style={{ color: themeColor.text }}>STATS</Text>;
+    return <PlayerStatsScreen playerData={playerData} stats={playerStats} />;
   return null;
 });
 
@@ -138,8 +140,8 @@ const TeamPediaDetailScreen = ({
 
   const { data: playerPostsResponse, isLoading: isPlayerPostsLoading } = useGetPlayerPostsQuery(playerId ? { playerId: playerId as string } : skipToken);
   const { data: teamPostsResponse, isLoading: isTeamPostsLoading, refetch } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string } : skipToken);
+  const { data: playerStatesResponse, isLoading: isPlayerStatesLoading } = useGetPlayerStatesQuery(playerId ? (playerId as string) : skipToken);
 
-  console.log("teamPostsResponse", teamPostsResponse);
 
 
   const postsData = useMemo(() => {
@@ -342,6 +344,7 @@ const TeamPediaDetailScreen = ({
           onGuestAction={handleGuestAction}
           isGuest={isGuest}
           isPostsLoading={isPostsLoading}
+          playerStats={playerStatesResponse}
         />
       </ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

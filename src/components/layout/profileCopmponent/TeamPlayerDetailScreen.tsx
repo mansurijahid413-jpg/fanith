@@ -170,6 +170,7 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
             fontSize: 16,
             fontFamily: fontFamily.boldfont,
+            marginBottom: 5
         },
         highlightsList: {
             gap: 8,

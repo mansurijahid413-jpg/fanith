@@ -62,7 +62,7 @@ const FollowListScreen = ({ route, navigation }: TFollowListStackProps) => {
             if (isPlayer) {
                 navigation.navigate('TeamPediaDetailScreen', { playerId: item.entityId });
             } else if (isTeam) {
-                navigation.navigate('TeamPediaDetailScreen', { teamId: item.entityId });
+                navigation.navigate('TeamPediaDetailScreen', { teamId: item.externalTeamId });
             } else {
                 navigation.navigate('OtherUserProfileDetail', { userId: item.entityId || item.id });
             }
