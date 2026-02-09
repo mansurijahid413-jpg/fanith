@@ -41,6 +41,10 @@ interface GameRoomCardProps {
     timer: string;
     showTimer?: boolean;
     statusReason?: string;
+    myParticipation?: {
+      supportedTeamId: string;
+      joinedAt: string;
+    };
   };
 }
 
@@ -84,6 +88,21 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
       // Don't open modal for upcoming matches
       return;
     }
+
+    // If user already has a participation, navigate directly
+    if (item.myParticipation?.supportedTeamId) {
+      const team = item.myParticipation.supportedTeamId === item.teamA.id ? 'teamA' : 'teamB';
+      navigate('LiveChat', {
+        matchId: item.id,
+        team: team,
+        teamA: item.teamA,
+        teamB: item.teamB,
+        matchTitle: item.matchTitle,
+        supportedTeamId: item.myParticipation.supportedTeamId,
+      });
+      return;
+    }
+
     setShowTeamModal(true);
   };
 

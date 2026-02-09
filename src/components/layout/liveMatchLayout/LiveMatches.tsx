@@ -31,6 +31,36 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
     if (!item.isLive) {
       return;
     }
+
+    // If user already has a participation, navigate directly
+    if (item.myParticipation?.supportedTeamId) {
+      const teamA = {
+        id: item.homeTeam?.id,
+        name: item.homeTeam?.name,
+        shortName: item.homeTeam?.shortName,
+        logo: { uri: item.homeTeam?.logoUrl },
+      };
+
+      const teamB = {
+        id: item.awayTeam?.id,
+        name: item.awayTeam?.name,
+        shortName: item.awayTeam?.shortName,
+        logo: { uri: item.awayTeam?.logoUrl },
+      };
+
+      const team = item.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
+
+      navigate('LiveChat', {
+        matchId: item.id,
+        team: team,
+        teamA: teamA,
+        teamB: teamB,
+        matchTitle: item.leagueName,
+        supportedTeamId: item.myParticipation.supportedTeamId,
+      });
+      return;
+    }
+
     setSelectedMatch(item);
     setShowTeamModal(true);
   };
@@ -122,7 +152,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
             alignItems: 'center',
             gap: 5
           }}><Text style={styles.seeAll}>See all</Text>
-            <RIghtArrowIcon color={themeColor.text} height={10} width={10} />
+            <RIghtArrowIcon fill={themeColor.text} height={10} width={10} />
           </TouchableOpacity>
         </View>
       )}

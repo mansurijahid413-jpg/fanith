@@ -77,6 +77,7 @@ export default function GameRoomScreen() {
                 matchTitle: item.leagueName,
                 timer: item.startTime,
                 showTimer: isFuture,
+                myParticipation: item.myParticipation,
             };
         }) : [];
     }, [selectedTab, allData]);

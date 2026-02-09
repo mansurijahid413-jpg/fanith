@@ -102,6 +102,22 @@ const FeedScreen = () => {
 
     const handleGameRoomPress = () => {
         if (activeMatchData?.type === 'LIVE') {
+            const item = activeMatchData.data;
+
+            // If user already has a participation, navigate directly
+            if (item.myParticipation?.supportedTeamId) {
+                const team = item.myParticipation.supportedTeamId === item.homeTeam.id ? 'teamA' : 'teamB';
+                navigate('LiveChat', {
+                    matchId: item.id,
+                    team: team,
+                    teamA: item.homeTeam,
+                    teamB: item.awayTeam,
+                    matchTitle: item.leagueName,
+                    supportedTeamId: item.myParticipation.supportedTeamId,
+                });
+                return;
+            }
+
             setShowTeamModal(true);
         }
     };
