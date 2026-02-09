@@ -9,7 +9,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import { TTeamPediaPointTableScreenStackProps } from '@/interface/navigation.type';
 import CustomTextInput from '@/components/input/CustomTextInput';
-import { useLazySearchTeamsQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
+import { useGetInternationalTeamsRankingQuery, useLazySearchTeamsQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { useGetLeaguesQuery, useGetPhaseRankingsQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
@@ -24,6 +24,9 @@ const InterNaltionalTeamLeaderBoard = ({ }: TTeamPediaPointTableScreenStackProps
     const [isSearchVisible, setIsSearchVisible] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [triggerSearch, { data: searchResults, isLoading: isSearching, error: searchError }] = useLazySearchTeamsQuery();
+    const { data: internationalTeamsRanking, isLoading: isInternationalTeamsRankingLoading, isFetching: isInternationalTeamsRankingFetching } = useGetInternationalTeamsRankingQuery();
+    console.log("internationalTeamsRanking---------->", internationalTeamsRanking);
+
 
     const { data: leaguesData, isLoading: isLeaguesLoading, isFetching: isLeaguesFetching } = useGetLeaguesQuery({ type: 'phase' });
     const leagues = leaguesData?.data?.leagues || [];

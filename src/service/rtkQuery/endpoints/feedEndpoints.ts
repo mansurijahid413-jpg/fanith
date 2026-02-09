@@ -24,7 +24,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: ['Posts'],
+            invalidatesTags: ['Posts', 'User', 'Leaderboard'],
         }),
         createTextPost: builder.mutation<any, {
             postType: 'REGULAR' | 'MEME' | 'STATS';
@@ -36,7 +36,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: ['Posts'],
+            invalidatesTags: ['Posts', 'User', 'Leaderboard'],
         }),
         getFeed: builder.query<any, {
             postType?: 'REGULAR' | 'MEME' | 'POLL' | string;
@@ -77,14 +77,14 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 url: ENDPOINTS.feedUpload.LIKE_POST(postId),
                 method: 'POST',
             }),
-            // Removed invalidatesTags to prevent feed refresh - UI uses optimistic updates
+            invalidatesTags: ['User', 'Leaderboard'],
         }),
         unlikePost: builder.mutation<any, string>({
             query: (postId) => ({
-                url: ENDPOINTS.feedUpload.LIKE_POST(postId), // The user said DELETE for unlike
+                url: ENDPOINTS.feedUpload.LIKE_POST(postId),
                 method: 'DELETE',
             }),
-            // Removed invalidatesTags to prevent feed refresh - UI uses optimistic updates
+            invalidatesTags: ['User', 'Leaderboard'],
         }),
         commentPost: builder.mutation<any, { postId: string; content: string; parentCommentId?: string }>({
             query: ({ postId, content, parentCommentId }) => ({
@@ -94,7 +94,9 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, { postId }) => [
                 { type: 'Posts', id: postId },
-                { type: 'Comments', id: `LIST_${postId}` }
+                { type: 'Comments', id: `LIST_${postId}` },
+                'User',
+                'Leaderboard'
             ],
         }),
         getComments: builder.query<any, { postId: string; limit?: number; beforeId?: string }>({
@@ -134,10 +136,6 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
                 params: { authorId, postType, beforeId, hasMentions },
             }),
-            // providesTags: (result, error, { authorId }) => [
-            //     { type: 'Posts', id: authorId },
-            //     { type: 'Posts', id: 'LIST' },
-            // ],
         }),
         flagPost: builder.mutation<any, { postId: string; reason: FlagReason; details?: string }>({
             query: ({ postId, ...body }) => ({
@@ -153,7 +151,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body: { optionNumber },
             }),
-            invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }],
+            invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }, 'User', 'Leaderboard'],
         }),
         createPoll: builder.mutation<any, {
             question: string;
@@ -165,7 +163,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: ['Posts'],
+            invalidatesTags: ['Posts', 'User', 'Leaderboard'],
         }),
         createTrivia: builder.mutation<any, {
             question: string;
@@ -178,7 +176,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
-            invalidatesTags: ['Posts'],
+            invalidatesTags: ['Posts', 'User', 'Leaderboard'],
         }),
         voteTrivia: builder.mutation<any, { postId: string; optionNumber: 1 | 2 | 3 | 4 }>({
             query: ({ postId, optionNumber }) => ({
@@ -186,7 +184,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body: { optionNumber },
             }),
-            invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }],
+            invalidatesTags: (result, error, { postId }) => [{ type: 'Posts', id: postId }, 'User', 'Leaderboard'],
         }),
         getPostById: builder.query<any, string>({
             query: (postId) => ({
@@ -208,7 +206,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 url: ENDPOINTS.feedUpload.SHARE_POST(postId),
                 method: 'POST',
             }),
-            invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }],
+            invalidatesTags: (result, error, postId) => [{ type: 'Posts', id: postId }, 'User', 'Leaderboard'],
         }),
         getCommentPresignedUrl: builder.mutation<any, { postId: string; contentType: string; contentLength: number; originalName?: string }>({
             query: ({ postId, ...body }) => ({
@@ -225,7 +223,9 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, { postId }) => [
                 { type: 'Posts', id: postId },
-                { type: 'Comments', id: `LIST_${postId}` }
+                { type: 'Comments', id: `LIST_${postId}` },
+                'User',
+                'Leaderboard'
             ],
         }),
         updateComment: builder.mutation<any, { commentId: string; content: string; postId: string }>({

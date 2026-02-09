@@ -9,6 +9,7 @@ export const pointsEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
                 params: params,
             }),
+            providesTags: ['Leaderboard'],
         }),
     }),
 });

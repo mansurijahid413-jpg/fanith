@@ -116,6 +116,7 @@ export const authEndpoints = baseApi.injectEndpoints({
         url: ENDPOINTS.auth.ME,
         method: 'GET',
       }),
+      providesTags: ['User'],
     }),
     selectTeam: builder.mutation<any, { id: string; teamIds: string[] }>({
       query: ({ id, teamIds }) => ({

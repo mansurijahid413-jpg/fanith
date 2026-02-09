@@ -19,6 +19,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import { fontSizes } from '@/utils/helper.utils';
 import { useGetUnreadCountQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import FastImage from '@d11/react-native-fast-image';
 import { IMAGES } from '@/assets';
 import ImageViewing from 'react-native-image-viewing';
@@ -53,9 +54,10 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   const { data: unreadData } = useGetUnreadCountQuery();
   const unreadCount = unreadData?.data?.count || 0;
 
-  console.log("user---->", isGuest);
+  // Use the query to subscribe to User tag updates
+  useGetUserQuery(undefined, { skip: isGuest });
 
-  console.log("user-->", user);
+
 
 
 

@@ -22,6 +22,14 @@
           }
         },
         {
+          "client_id": "66077901050-kf77sj5d2rifkrbj3dp4khbua1lhg3u7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.fanithapp",
+            "certificate_hash": "0606bf827be2f5fae194ba151e9d4da4e9c69873"
+          }
+        },
+        {
           "client_id": "66077901050-pfj5m6dsmn4q3fgeccum7roqihohk8dc.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

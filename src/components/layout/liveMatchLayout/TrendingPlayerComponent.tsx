@@ -37,7 +37,7 @@ export default TrendingPlayerComponent;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      marginTop: 15,
+      marginTop: 5,
       marginBottom: 30,
       width: '100%',
     },

@@ -56,9 +56,9 @@ const HotFeedComponent = ({
           )}
           mode="parallax"
           modeConfig={{
-            parallaxScrollingScale: 0.9,
+            parallaxScrollingScale: 0.89,
             parallaxScrollingOffset: 110,
-            parallaxAdjacentItemScale: 0.6,
+            // parallaxAdjacentItemScale: 0.,
           }}
           vertical={false}
           onConfigurePanGesture={g => {

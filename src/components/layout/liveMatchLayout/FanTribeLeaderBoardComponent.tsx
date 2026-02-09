@@ -39,11 +39,11 @@ export default FanTribeLeaderBoardComponent;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      marginVertical: 16,
+      marginTop: 5,
     },
     headerRow: {
       paddingHorizontal: 16,
-      marginBottom: 5,
+      // marginBottom: 5,
     },
     title: {
       fontSize: 20,

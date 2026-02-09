@@ -148,6 +148,12 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getInternationalTeamsRanking: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.common.GET_INTERNATIONAL_TEAMS_RANKING,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -170,4 +176,5 @@ export const {
     useSearchTaggingQuery,
     useLazySearchTaggingQuery,
     useGetPlayerStatesQuery,
+    useGetInternationalTeamsRankingQuery,
 } = commonEndpoints;

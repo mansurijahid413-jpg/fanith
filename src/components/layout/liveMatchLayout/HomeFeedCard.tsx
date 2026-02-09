@@ -115,7 +115,7 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primaryLight,
       borderRadius: 16,
       overflow: 'hidden',
-      width: '90%',
+      width: '86%',
       alignSelf: 'center',
       height: 150,
       marginBottom: 8,

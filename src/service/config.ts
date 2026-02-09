@@ -132,7 +132,7 @@ export const ENDPOINTS = {
     UNFOLLOW_ENTITY: 'follow/entity',
     SEARCH_TAGGING: 'posts/tagging/search',
     GET_PLAYERS_STATES: (playerId: string) => `players/${playerId}/career-stats`,
-
+    GET_INTERNATIONAL_TEAMS_RANKING: 'sports/rankings',
   },
   points: {
     GET_POINT_LEADERBOARD: 'points/leaderboard',

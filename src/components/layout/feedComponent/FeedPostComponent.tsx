@@ -411,11 +411,13 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
 
 TriviaView.displayName = 'TriviaView';
 
-const MediaView = memo(({ item, styles, isDetailView, onImagePress }: any) => {
+const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight }: any) => {
     if (item.postType === 'POLL' || item.postType === 'TRIVIA' || (!item.mediaUrl && !(item as any).image)) return null;
 
+    const mediaHeight = cardHeight ? cardHeight * 0.55 : 300;
+
     return (
-        <View style={[styles.imageContainer, isDetailView && styles.imageContainerDetail]}>
+        <View style={[styles.imageContainer, { height: isDetailView ? 300 : mediaHeight }]}>
             {item.mediaType === 'VIDEO' ? (
                 <Video
                     source={{ uri: item.mediaUrl || (item as any).image }}
@@ -665,7 +667,6 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             <TouchableOpacity
                 activeOpacity={isDetailView ? 1 : 0.9}
                 onPress={handlePostPress}
-                style={{ flex: 1 }}
             >
                 <View>
                     <PostHeader
@@ -715,6 +716,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     styles={styles}
                     isDetailView={isDetailView}
                     onImagePress={() => setIsImageViewerVisible(true)}
+                    cardHeight={cardHeight}
                 />
             </TouchableOpacity>
 
@@ -725,15 +727,9 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                 onRequestClose={() => setIsImageViewerVisible(false)}
             />
 
-            {
-                (item.postType === 'POLL' || item.postType === 'TRIVIA') ? (
-                    <BannerAdView size={BannerAdSize.BANNER} />
-                ) : (!item.mediaUrl && !(item as any).image) && (
-                    <BannerAdView size={BannerAdSize.MEDIUM_RECTANGLE} />
-                )
-            }
+            {/* Removed ad from here to show below PostStats */}
 
-            <View style={{ marginTop: 'auto' }}>
+            <View style={{ marginTop: 10 }}>
                 <PostStats
                     localIsLiked={localIsLiked}
                     localLikeCount={localLikeCount}
@@ -746,6 +742,16 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     onCommentPress={handleCommentPress}
                     onShare={handleShare}
                 />
+            </View>
+
+            <View style={{ marginTop: 'auto', alignItems: 'center', width: '100%' }}>
+                {
+                    (item.postType === 'POLL' || item.postType === 'TRIVIA') ? (
+                        <BannerAdView size={BannerAdSize.BANNER} />
+                    ) : (!item.mediaUrl && !(item as any).image) && (
+                        <BannerAdView size={BannerAdSize.MEDIUM_RECTANGLE} />
+                    )
+                }
             </View>
 
             <CustomBottomSheet
@@ -929,7 +935,6 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     },
     imageContainer: {
         width: '100%',
-        height: '70%',
         overflow: 'hidden',
         marginVertical: 12,
         position: 'relative',
@@ -1162,5 +1167,24 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     pollClosed: {
         color: themeColor.lightBlack, // optional (red / muted)
     },
-
+    verticalStatsContainer: {
+        position: 'absolute',
+        right: 12,
+        top: '40%',
+        alignItems: 'center',
+        gap: 20,
+        backgroundColor: 'rgba(0,0,0,0.1)',
+        paddingVertical: 15,
+        paddingHorizontal: 8,
+        borderRadius: 30,
+    },
+    verticalStatItem: {
+        alignItems: 'center',
+        gap: 4,
+    },
+    verticalStatText: {
+        color: themeColor.text,
+        fontSize: 10,
+        fontFamily: fontFamily.mediumfont,
+    },
 });
