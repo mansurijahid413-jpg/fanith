@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -17,6 +17,7 @@ import CustomButton from '@/components/buttons/CustomButton';
 import { EditArrowIcon } from '@/assets/svg/MainSvg';
 import { navigate } from '@/utils/navigation.utils';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
+import ImageViewing from 'react-native-image-viewing';
 
 const { width } = Dimensions.get('window');
 
@@ -24,16 +25,39 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
   const { user } = useSelector((state: RootState) => state.AuthManager);
+  const [imageViewerVisible, setImageViewerVisible] = useState(false);
+  const [imageViewerIndex, setImageViewerIndex] = useState(0);
 
+  const images = [
+    { uri: user?.profilePhoto || '' },
+    { uri: user?.coverPhoto || '' },
+  ].filter(img => img.uri);
+
+  const handleProfileImagePress = () => {
+    if (user?.profilePhoto) {
+      setImageViewerIndex(0);
+      setImageViewerVisible(true);
+    }
+  };
+
+  const handleCoverImagePress = () => {
+    if (user?.coverPhoto) {
+      const coverIndex = user?.profilePhoto ? 1 : 0;
+      setImageViewerIndex(coverIndex);
+      setImageViewerVisible(true);
+    }
+  };
 
   return (
     <View style={styles.container}>
       {/* Banner Image */}
-      <ImageBackground
-        source={user?.coverPhoto ? { uri: user.coverPhoto } : item.teamBackgroundImg}
-        style={styles.bannerImage}
-        resizeMode="cover"
-      />
+      <TouchableOpacity onPress={handleCoverImagePress} activeOpacity={0.9}>
+        <ImageBackground
+          source={user?.coverPhoto ? { uri: user.coverPhoto } : item.teamBackgroundImg}
+          style={styles.bannerImage}
+          resizeMode="cover"
+        />
+      </TouchableOpacity>
       <Pressable onPress={() => navigate('SettingScreen')} style={styles.settingIconContainer}>
         <SettingIcon
           fill={themeColor.text}
@@ -48,11 +72,13 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
         {/* Left Side - Profile Image and Name */}
         <View style={styles.leftSection}>
           <View style={styles.profileImageWrapper}>
-            <Image
-              source={user?.profilePhoto ? { uri: user.profilePhoto } : item.teamLogo}
-              style={styles.profileImage}
-              resizeMode="cover"
-            />
+            <TouchableOpacity onPress={handleProfileImagePress} activeOpacity={0.9}>
+              <Image
+                source={user?.profilePhoto ? { uri: user.profilePhoto } : item.teamLogo}
+                style={styles.profileImage}
+                resizeMode="cover"
+              />
+            </TouchableOpacity>
             <TouchableOpacity
               style={styles.editIconContainer}
               onPress={() => {
@@ -98,6 +124,14 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
           />
         </View>
       </View>
+
+      {/* Image Viewer */}
+      <ImageViewing
+        images={images}
+        imageIndex={imageViewerIndex}
+        visible={imageViewerVisible}
+        onRequestClose={() => setImageViewerVisible(false)}
+      />
     </View>
   );
 };

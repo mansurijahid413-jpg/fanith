@@ -15,6 +15,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 interface PollOptionProps {
   label: string;
   percent: number;
+  votes?: any;
   revealed: boolean;
   onPress: () => void;
 }

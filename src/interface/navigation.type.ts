@@ -94,6 +94,7 @@ export type TAuthStack = {
   UpdateProfilePhotoScreen: { userId?: string, profilePhoto?: string };
   ForgotPassOrUserNameScreen: { type: string };
   TeamSelectionScreen: { userId?: string };
+  SetUsernameScreen: undefined;
 };
 
 /* ---------------------- Auth Stacks ------------------------------ */

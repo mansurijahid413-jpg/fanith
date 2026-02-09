@@ -24,6 +24,7 @@ import TriviaOption from '../liveChatComponent/TriviaOption';
 import moment from 'moment';
 import { IMAGES } from '@/assets';
 import { BannerAdSize } from 'react-native-google-mobile-ads';
+import ImageViewing from 'react-native-image-viewing';
 
 interface PostProps {
     item: {
@@ -410,7 +411,7 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
 
 TriviaView.displayName = 'TriviaView';
 
-const MediaView = memo(({ item, styles, isDetailView }: any) => {
+const MediaView = memo(({ item, styles, isDetailView, onImagePress }: any) => {
     if (item.postType === 'POLL' || item.postType === 'TRIVIA' || (!item.mediaUrl && !(item as any).image)) return null;
 
     return (
@@ -428,11 +429,17 @@ const MediaView = memo(({ item, styles, isDetailView }: any) => {
                     ignoreSilentSwitch="obey"
                 />
             ) : (
-                <FastImage
-                    source={item.mediaUrl ? { uri: item.mediaUrl, priority: FastImage.priority.normal } : (item as any).image}
-                    style={styles.postImage}
-                    resizeMode="cover"
-                />
+                <TouchableOpacity
+                    activeOpacity={0.9}
+                    onPress={onImagePress}
+                    style={{ width: '100%', height: '100%' }}
+                >
+                    <FastImage
+                        source={item.mediaUrl ? { uri: item.mediaUrl, priority: FastImage.priority.normal } : (item as any).image}
+                        style={styles.postImage}
+                        resizeMode="cover"
+                    />
+                </TouchableOpacity>
             )}
         </View>
     );
@@ -516,6 +523,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
 
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
     const [editCaption, setEditCaption] = useState('');
+    const [isImageViewerVisible, setIsImageViewerVisible] = useState(false);
 
     const hasMedia = (item.postType !== 'POLL' && item.postType !== 'TRIVIA') && (item.mediaUrl || (item as any).image);
     const contentText = (item.postType === 'POLL' ? item.poll?.question : item.postType === 'TRIVIA' ? item.trivia?.question : item.caption) || (item as any).content || '';
@@ -702,8 +710,20 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     onVote={handleVoteTrivia}
                     themeColor={themeColor}
                 />
-                <MediaView item={item} styles={styles} isDetailView={isDetailView} />
+                <MediaView
+                    item={item}
+                    styles={styles}
+                    isDetailView={isDetailView}
+                    onImagePress={() => setIsImageViewerVisible(true)}
+                />
             </TouchableOpacity>
+
+            <ImageViewing
+                images={item.mediaUrl ? [{ uri: item.mediaUrl }] : [(item as any).image]}
+                imageIndex={0}
+                visible={isImageViewerVisible}
+                onRequestClose={() => setIsImageViewerVisible(false)}
+            />
 
             {
                 (item.postType === 'POLL' || item.postType === 'TRIVIA') ? (

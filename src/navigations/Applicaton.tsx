@@ -93,7 +93,15 @@ export default function Application() {
 
       const currentOnboardingStep = user?.onboardingStep;
 
-      if (currentOnboardingStep === 0) {
+      // Check if username is null or empty - highest priority
+      if (!user?.username || user?.username.trim() === '') {
+        navigateAndSimpleReset('AuthStack');
+        InteractionManager.runAfterInteractions(() => {
+          navigationRef.current?.navigate('AuthStack', {
+            screen: 'SetUsernameScreen',
+          } as never);
+        });
+      } else if (currentOnboardingStep === 0) {
         navigateAndSimpleReset('AuthStack');
         InteractionManager.runAfterInteractions(() => {
           navigationRef.current?.navigate('AuthStack', {

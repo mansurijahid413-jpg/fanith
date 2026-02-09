@@ -44,6 +44,7 @@ export const ENDPOINTS = {
     GET_INTERNATIONAL_TEAMS: 'users/default-league/teams',
     GET_PHASE_RANKINGS: (leagueId: string) => `users/leagues/${leagueId}/rankings`,
     CHANGE_PASSWORD: 'users/reset-password',
+    SET_USERNAME: 'users/set-username',
   },
   matches: {
     LIVE_MATCHES: 'sports/matches/live',

@@ -185,6 +185,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         // Step 4: Get message history from API
         const messagesResult = await getMessages(roomId).unwrap();
 
+        console.log("messagesResult--->", messagesResult);
+
+
         if (!mountedRef.current) return;
 
         // Transform all messages in one pass

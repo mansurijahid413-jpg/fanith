@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   Pressable,
 } from 'react-native';
-import React, { memo, useMemo } from 'react';
+import React, { memo, useMemo, useState } from 'react';
 import {
   DefaultUserIcon,
   SearchIcon,
@@ -21,6 +21,7 @@ import { fontSizes } from '@/utils/helper.utils';
 import { useGetUnreadCountQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import FastImage from '@d11/react-native-fast-image';
 import { IMAGES } from '@/assets';
+import ImageViewing from 'react-native-image-viewing';
 
 interface MainHeaderProps {
   userName?: string | null;
@@ -47,6 +48,7 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const displayName = userName?.trim() || user?.username || 'Guest User';
   const showTitleOnly = Boolean(title) && !showLeft;
+  const [imageViewerVisible, setImageViewerVisible] = useState(false);
 
   const { data: unreadData } = useGetUnreadCountQuery();
   const unreadCount = unreadData?.data?.count || 0;

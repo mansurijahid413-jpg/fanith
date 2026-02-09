@@ -7,7 +7,7 @@ import {
     View,
     TouchableOpacity,
 } from 'react-native';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -16,6 +16,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import CustomButton from '../buttons/CustomButton';
 import { IMAGES } from '@/assets';
 import { navigate } from '@/utils/navigation.utils';
+import ImageViewing from 'react-native-image-viewing';
 
 const { width } = Dimensions.get('window');
 
@@ -31,6 +32,8 @@ interface OtherUserProfileHeaderProps {
 const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, followLoading, onStatsPress, onChatPress }: OtherUserProfileHeaderProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const [imageViewerVisible, setImageViewerVisible] = useState(false);
+    const [imageViewerIndex, setImageViewerIndex] = useState(0);
 
     const isSelf = userData?.id === currentUserId;
 
@@ -47,22 +50,44 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
         { label: 'Posts', value: userData?.totalPosts || 0 },
     ];
 
+    const images = [
+        { uri: userData?.profilePhoto || '' },
+        { uri: userData?.coverPhoto || '' },
+    ].filter(img => img.uri);
+
+    const handleProfileImagePress = () => {
+        if (userData?.profilePhoto) {
+            setImageViewerIndex(0);
+            setImageViewerVisible(true);
+        }
+    };
+
+    const handleCoverImagePress = () => {
+        if (userData?.coverPhoto) {
+            const coverIndex = userData?.profilePhoto ? 1 : 0;
+            setImageViewerIndex(coverIndex);
+            setImageViewerVisible(true);
+        }
+    };
+
     return (
         <View style={styles.container}>
-            <ImageBackground
-                source={userData?.coverPhoto ? { uri: userData.coverPhoto } : IMAGES.teamBackgroundImg}
-                style={styles.bannerImage}
-                resizeMode="cover"
-            />
+            <TouchableOpacity onPress={handleCoverImagePress} activeOpacity={0.9}>
+                <ImageBackground
+                    source={userData?.coverPhoto ? { uri: userData.coverPhoto } : IMAGES.teamBackgroundImg}
+                    style={styles.bannerImage}
+                    resizeMode="cover"
+                />
+            </TouchableOpacity>
 
             <View style={styles.logoContainer}>
-                <View style={styles.logoWrapper}>
+                <TouchableOpacity onPress={handleProfileImagePress} activeOpacity={0.9} style={styles.logoWrapper}>
                     <Image
                         source={userData?.profilePhoto ? { uri: userData.profilePhoto } : IMAGES.normalUser}
                         style={styles.logo}
                         resizeMode="cover"
                     />
-                </View>
+                </TouchableOpacity>
             </View>
 
             <View style={styles.contentContainer}>
@@ -102,6 +127,14 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                     </View>
                 )}
             </View>
+
+            {/* Image Viewer */}
+            <ImageViewing
+                images={images}
+                imageIndex={imageViewerIndex}
+                visible={imageViewerVisible}
+                onRequestClose={() => setImageViewerVisible(false)}
+            />
         </View>
     );
 };

@@ -184,6 +184,13 @@ export const authEndpoints = baseApi.injectEndpoints({
         body,
       }),
     }),
+    setUsername: builder.mutation<any, { username: string }>({
+      query: (body) => ({
+        url: ENDPOINTS.auth.SET_USERNAME,
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -214,4 +221,5 @@ export const {
   useGetInternationalTeamsQuery,
   useGetPhaseRankingsQuery,
   useChangePasswordMutation,
+  useSetUsernameMutation,
 } = authEndpoints;

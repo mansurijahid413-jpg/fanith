@@ -132,7 +132,11 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(false));
         showSuccess(res?.message || 'Successfully signed in with Google');
-        if (
+
+        // Check if username is null or empty
+        if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+          navigation.navigate('SetUsernameScreen');
+        } else if (
           res?.data?.user?.isOnboarded === false &&
           res?.data?.user?.onboardingStep === 0
         ) {
