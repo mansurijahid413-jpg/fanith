@@ -10,6 +10,7 @@ import { useGetNotificationsQuery, useGetUnreadCountQuery, useMarkAllAsReadMutat
 import { useFocusEffect } from '@react-navigation/native'
 import FastImage from '@d11/react-native-fast-image'
 import { AppLogo } from '@/assets/svg/AuthSvg'
+import moment from 'moment'
 
 type NotificationCategory = 'MATCH_ALERT' | 'ENGAGEMENT' | undefined;
 
@@ -179,7 +180,7 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                     </Text>
 
                     <Text style={styles.timeText}>
-                        {new Date(item.createdAt).toLocaleDateString()}
+                        {moment(item.createdAt).fromNow()}
                     </Text>
                 </View>
 

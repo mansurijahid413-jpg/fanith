@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import {
-  TouchableOpacity,
+  Pressable,
   Text,
   View,
   StyleSheet,
@@ -15,75 +15,57 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 interface PollOptionProps {
   label: string;
   percent: number;
-  votes: number;
   revealed: boolean;
   onPress: () => void;
-  isCorrect?: boolean;
-  isIncorrect?: boolean;
 }
 
-const POLL_GRADIENT = [
-  '#FFD54F',
-  '#FFB74D',
-  '#F4511E',
-  '#B71C1C',
-];
+const POLL_GRADIENT = ['#FFD54F', '#FFB74D', '#F4511E', '#B71C1C'];
 
 const PollOption: React.FC<PollOptionProps> = ({
   label,
   percent,
   revealed,
   onPress,
-  isCorrect = false,
-  isIncorrect = false,
 }) => {
-  const animWidth = useRef(new Animated.Value(0)).current;
+  const progress = useRef(new Animated.Value(0)).current;
 
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  const widthAnimation = animWidth.interpolate({
-    inputRange: [0, 100],
-    outputRange: ['0%', '100%'],
-  });
-
-  console.log("revealed----->", revealed, "percent----->", percent);
-
+  // 🔥 Animate scale instead of width
   useEffect(() => {
-    if (revealed) {
-      Animated.spring(animWidth, {
-        toValue: percent,
-        useNativeDriver: false,
-        friction: 8,
-        tension: 40,
-      }).start();
-    } else {
-      animWidth.setValue(0);
-    }
+    Animated.timing(progress, {
+      toValue: revealed ? percent / 100 : 0,
+      duration: 500,
+      useNativeDriver: true, // GPU FAST
+    }).start();
   }, [revealed, percent]);
 
   return (
-    <TouchableOpacity
+    <Pressable
       style={styles.container}
       onPress={onPress}
-      activeOpacity={0.8}
       disabled={revealed}
     >
-      {/* Animated gradient progress */}
-      {revealed && (
-        <Animated.View
-          style={[styles.progressWrapper, { width: widthAnimation }]}
-        >
-          <LinearGradient
-            colors={POLL_GRADIENT}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.gradient}
-          />
-        </Animated.View>
-      )}
+      {/* ALWAYS mounted */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.progressWrapper,
+          {
+            transform: [{ scaleX: progress }],
+            opacity: revealed ? 1 : 0,
+          },
+        ]}
+      >
+        <LinearGradient
+          colors={POLL_GRADIENT}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.gradient}
+        />
+      </Animated.View>
 
-      {/* Content */}
       <View style={styles.contentWrapper}>
         <Text style={[styles.label, revealed && styles.revealedText]}>
           {label}
@@ -91,15 +73,15 @@ const PollOption: React.FC<PollOptionProps> = ({
 
         {revealed && (
           <Text style={[styles.percentText, styles.revealedText]}>
-            ({percent.toFixed(0)}%)
+            {percent.toFixed(0)}%
           </Text>
         )}
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
-export default PollOption;
+export default React.memo(PollOption);
 
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
@@ -116,19 +98,19 @@ const createStyle = (themeColor: themeType) =>
     },
 
     progressWrapper: {
-      position: 'absolute',
-      left: 0,
-      top: 0,
-      bottom: 0,
+      ...StyleSheet.absoluteFillObject,
       borderRadius: 12,
       overflow: 'hidden',
       zIndex: 1,
+
+      // important for scale animation origin
+      transform: [{ scaleX: 0 }],
+      transformOrigin: 'left',
     },
 
     gradient: {
       width: '100%',
       height: '100%',
-      borderRadius: 12,
     },
 
     contentWrapper: {
@@ -137,7 +119,6 @@ const createStyle = (themeColor: themeType) =>
       alignItems: 'center',
       columnGap: 10,
       zIndex: 2,
-      width: '100%',
     },
 
     label: {

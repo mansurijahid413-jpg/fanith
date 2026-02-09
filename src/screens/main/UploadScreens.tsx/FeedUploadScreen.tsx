@@ -1008,7 +1008,7 @@ const FeedUploadScreen = () => {
     const renderDurationSheet = () => (
         <CustomBottomSheet
             ref={durationSheetRef}
-            snapPoints={['50%']}
+            snapPoints={['60%']}
             title={`${uploadType.endsWith('s') ? uploadType.slice(0, -1) : uploadType} Duration`}
         >
             <BottomSheetScrollView

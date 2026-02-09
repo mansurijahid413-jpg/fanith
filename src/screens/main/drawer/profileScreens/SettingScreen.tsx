@@ -63,6 +63,9 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     if (item?.id === 'referral-code') {
       shareReferral(user?.referralCode || '');
     }
+    if (item?.id === 'change-password') {
+      navigation.navigate('ChangePasswordScreen');
+    }
   };
 
   const renderSectionHeader = ({ section }: { section: SettingSection }) => (

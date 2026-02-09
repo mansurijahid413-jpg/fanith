@@ -53,7 +53,7 @@ export default function StackHeader({
           style={styles.backButton}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <HeaderNavBackIcon fill={themeColor.text} height={20} width={20} />
+          <HeaderNavBackIcon fill={themeColor.text} height={18} width={18} />
         </TouchableOpacity>
       )}
 

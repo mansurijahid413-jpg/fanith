@@ -80,6 +80,8 @@ export default function GameRoomScreen() {
             };
         }) : [];
     }, [selectedTab, allData]);
+    console.log("filteredData---->", allData);
+
 
     return (
         <SafeAreaWrapper

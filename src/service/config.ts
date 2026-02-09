@@ -1,6 +1,6 @@
 
-// export const BASE_URL = 'https://api.fanith.com/api/v1/';
-export const BASE_URL = 'https://47xd5c27-3000.inc1.devtunnels.ms/api/v1/';
+export const BASE_URL = 'https://api.fanith.com/api/v1/';
+// export const BASE_URL = 'https://47xd5c27-3000.inc1.devtunnels.ms/api/v1/';
 // export const BASE_URL = 'http://192.168.0.136:3000/api/v1/';
 // export const BASE_URL = 'https://d1293v22-3000.inc1.devtunnels.ms/api/v1/';
 export const DEEP_LINK_URL = 'https://api.fanith.com/';
@@ -43,6 +43,7 @@ export const ENDPOINTS = {
     GET_LEAGUE_TEAMS: (leagueId: string) => `users/leagues/${leagueId}/teams`,
     GET_INTERNATIONAL_TEAMS: 'users/default-league/teams',
     GET_PHASE_RANKINGS: (leagueId: string) => `users/leagues/${leagueId}/rankings`,
+    CHANGE_PASSWORD: 'users/reset-password',
   },
   matches: {
     LIVE_MATCHES: 'sports/matches/live',

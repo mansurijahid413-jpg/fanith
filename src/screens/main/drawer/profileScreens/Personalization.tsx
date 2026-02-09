@@ -26,6 +26,8 @@ const Personalization = ({ navigation }: TPersonalizationStackProps) => {
       navigation.navigate('TeamSelectionScreen');
     } else if (item.id === 'athletes') {
       navigation.navigate('PlayerSelectionScreen');
+    } else if (item.id === 'theme') {
+      navigation.navigate('ThemeScreen');
     }
   };
 

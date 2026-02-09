@@ -611,15 +611,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     guestAuthSheetRef.current?.expand();
   }, []);
 
-  // Optimized end reached handler
-  const handleEndReached = useCallback(() => {
-    if (!isInitializing && !isRoomInfoLoading && !isMessagesLoading && !isEndReached && !isOldMessagesLoading) {
-      setIsEndReached(true);
-      loadOldMessages();
-    }
-  }, [isInitializing, isRoomInfoLoading, isMessagesLoading, isEndReached, isOldMessagesLoading]);
-
-  const loadOldMessages = async () => {
+  const loadOldMessages = useCallback(async () => {
     if (messages.length === 0 || !roomInfo?.id || !mountedRef.current) return;
 
     try {
@@ -647,7 +639,15 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       console.error('Failed to load old messages:', error);
       setIsEndReached(false);
     }
-  };
+  }, [messages, roomInfo?.id, getOldGameRoomMessages, transformMessage]);
+
+  // Optimized end reached handler
+  const handleEndReached = useCallback(() => {
+    if (!isInitializing && !isRoomInfoLoading && !isMessagesLoading && !isEndReached && !isOldMessagesLoading) {
+      setIsEndReached(true);
+      loadOldMessages();
+    }
+  }, [isInitializing, isRoomInfoLoading, isMessagesLoading, isEndReached, isOldMessagesLoading, loadOldMessages]);
 
   // Optimized scroll handler with throttling
   const handleScroll = useCallback((event: any) => {
@@ -662,11 +662,23 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     if (shouldShow !== showScrollToBottom) {
       setShowScrollToBottom(shouldShow);
     }
-  }, [showScrollToBottom]);
+
+    // Load old messages when scrolled to top
+    if (offset.y < 50 && initialScrollDone.current) {
+      handleEndReached();
+    }
+  }, [showScrollToBottom, handleEndReached]);
 
   const scrollToLatest = useCallback(() => {
     scrollToEnd(true);
     setShowScrollToBottom(false);
+
+    // Retry to ensure we hit the bottom (fixes incomplete scroll issues)
+    setTimeout(() => {
+      if (mountedRef.current) {
+        flatListRef.current?.scrollToEnd({ animated: true });
+      }
+    }, 250);
   }, [scrollToEnd]);
 
   // Memoized render item
@@ -716,8 +728,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         <FlatList
           ref={flatListRef}
           data={messages}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.5}
           keyExtractor={keyExtractor}
           renderItem={renderChatBubble}
           contentContainerStyle={styles.messagesList}

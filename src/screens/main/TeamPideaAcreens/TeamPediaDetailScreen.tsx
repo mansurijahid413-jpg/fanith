@@ -108,8 +108,8 @@ const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onComme
   if (activeTab === 0)
     return <TeamPlayerDetailScreen playerData={playerData} />;
   if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
-  if (activeTab === 2)
-    return <PlayerStatsScreen playerData={playerData} stats={playerStats} />;
+  // if (activeTab === 2)
+  //   return <PlayerStatsScreen playerData={playerData} stats={playerStats} />;
   return null;
 });
 
@@ -285,6 +285,12 @@ const TeamPediaDetailScreen = ({
         title="Team Pedia"
         titleStyle={{ textAlign: 'left' }}
         style={{ height: 45 }}
+        onBackPress={() => {
+          navigation.navigate('DrawerStack', {
+            screen: 'TabStack',
+            params: { screen: 'TeamPediaScreen' }
+          } as any);
+        }}
         titleColor={themeColor.text}
       />
 

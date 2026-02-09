@@ -23,6 +23,8 @@ import OtherUserProfileDetail from '@/screens/main/drawer/profileScreens/OtherUs
 import FollowListScreen from '@/screens/main/drawer/profileScreens/FollowListScreen';
 import PlayerSelectionScreen from '@/screens/main/drawer/profileScreens/PlayerSelectionScreen';
 import NotificationScreen from '@/screens/main/drawer/NotificationScreen';
+import ThemeScreen from '@/screens/main/drawer/profileScreens/ThemeScreen';
+import ChangePasswordScreen from '@/screens/main/drawer/profileScreens/ChangePasswordScreen';
 import PostDetailScreen from '@/screens/main/PostDetailScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
@@ -89,6 +91,8 @@ export default function MainStack() {
       <MainNavigator.Screen component={FollowListScreen} name="FollowList" />
       <MainNavigator.Screen component={PlayerSelectionScreen} name="PlayerSelectionScreen" />
       <MainNavigator.Screen component={NotificationScreen} name="NotificationScreen" />
+      <MainNavigator.Screen component={ThemeScreen} name="ThemeScreen" />
+      <MainNavigator.Screen component={ChangePasswordScreen} name="ChangePasswordScreen" />
       <MainNavigator.Screen component={PostDetailScreen} name="PostDetailScreen" />
     </MainNavigator.Navigator>
   );

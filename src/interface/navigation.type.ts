@@ -78,7 +78,9 @@ export type TMainStack = {
   FollowList: { userId: string; initialTab: number; username?: string };
   PlayerSelectionScreen: undefined;
   NotificationScreen: undefined;
-  PostDetailScreen: { postId: string };
+  ThemeScreen: undefined;
+  ChangePasswordScreen: undefined;
+  PostDetailScreen: { postId: string, isHome?: boolean };
 };
 
 export type TAuthStack = {

@@ -244,6 +244,12 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
         return () => clearInterval(timer);
     }, [poll.expiresAt]);
 
+
+    const formattedTime = moment
+        .utc(timeLeft * 1000)
+        .format('HH:mm:ss');
+
+
     const isExpired = timeLeft <= 0 || poll.isClosed;
 
     const options = useMemo(() => {
@@ -261,6 +267,8 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
     }, [options, poll.totalVotes]);
 
     const revealed = !!poll.hasVoted || isExpired;
+
+
 
     return (
         <View style={styles.pollContainer}>
@@ -287,10 +295,21 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
             <View style={styles.pollFooter}>
                 <Text style={styles.pollMeta}>
                     {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
-                    {timeLeft > 0 && !poll.isClosed ? ` • Ends in: ${timeLeft}s` : ''}
-                    {isExpired ? ' • Poll Closed' : ''}
+
+                    {timeLeft > 0 && !poll.isClosed && (
+                        <Text style={styles.pollTime}>
+                            {' • Ends in: '}{formattedTime}
+                        </Text>
+                    )}
+
+                    {isExpired && (
+                        <Text style={styles.pollClosed}>
+                            {' • Poll Closed'}
+                        </Text>
+                    )}
                 </Text>
             </View>
+
         </View>
     );
 });
@@ -1115,4 +1134,13 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         color: '#FFF',
         fontFamily: fontFamily.mediumfont,
     },
+
+    pollTime: {
+        color: themeColor.secondery, // 👈 secondary color
+    },
+
+    pollClosed: {
+        color: themeColor.lightBlack, // optional (red / muted)
+    },
+
 });

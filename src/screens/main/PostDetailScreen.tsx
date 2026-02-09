@@ -388,7 +388,7 @@ const PostDetailScreen = () => {
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const { bottom } = useSafeAreaInsets();
     const route = useRoute<any>();
-    const { postId } = route.params || {};
+    const { postId, isHome } = route.params || {};
     const guestAuthSheetRef = useRef<BottomSheet>(null);
     const flatListRef = useRef<FlatList>(null);
     const navigation = useNavigation()
@@ -598,11 +598,24 @@ const PostDetailScreen = () => {
             style={styles.mainContainer}
             statusBarColor={themeColor.primary}
         >
-            <StackHeader title='Post' titleColor={themeColor.text} onBackPress={() => navigate('FeedScreen')} />
+            <StackHeader
+                title='Post'
+                titleColor={themeColor.text}
+                onBackPress={() => {
+                    if (isHome) {
+                        navigation.navigate('DrawerStack', {
+                            screen: 'TabStack',
+                            params: { screen: 'FeedScreen' }
+                        } as any);
+                    } else {
+                        navigation.goBack();
+                    }
+                }}
+            />
             <KeyboardAvoidingView
                 style={styles.keyboardView}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 180}
             >
                 <FlatList
                     ref={flatListRef}

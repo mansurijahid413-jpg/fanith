@@ -1098,11 +1098,11 @@ export const PersonalizationData: SettingSection[] = [
         title: 'Athletes',
         icon: SING_SCREEN_SVG.ProfileUpdate,
       },
-      // {
-      //   id: 'theme',
-      //   title: 'Theme',
-      //   icon: SING_SCREEN_SVG.ThemeIcon,
-      // },
+      {
+        id: 'theme',
+        title: 'Theme',
+        icon: SING_SCREEN_SVG.ThemeIcon,
+      },
     ],
   },
 ];

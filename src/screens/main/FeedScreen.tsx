@@ -255,7 +255,6 @@ const FeedScreen = () => {
                 title="My Fanboard"
                 showLeft={false}
             />
-
             <ScoreMarquee
                 scoreText={scoreText}
                 onPressGameRoom={handleGameRoomPress}
