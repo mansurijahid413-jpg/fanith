@@ -27,6 +27,9 @@ const FanithScreen = () => {
       : LeaderboardPeriod.OVERALL,
   });
 
+
+  console.log("finalLeaderboardData----------------", data);
+
   const finalLeaderboardData = useMemo(() => {
     const topUsers = data?.data?.topUsers || [];
     const currentUser = data?.data?.currentUser;

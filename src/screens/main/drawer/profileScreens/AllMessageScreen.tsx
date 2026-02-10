@@ -30,6 +30,9 @@ const AllMessageScreen = () => {
     const { data: conversationsData, isLoading, refetch } = useGetAllConversationsQuery({ search });
     const [triggerGetAllConversations] = useLazyGetAllConversationsQuery();
 
+    console.log("conversationsDatapppp---->", conversationsData);
+
+
     const [localConversations, setLocalConversations] = React.useState<any[]>([]);
     const [refreshing, setRefreshing] = React.useState<boolean>(false);
 
@@ -67,7 +70,6 @@ const AllMessageScreen = () => {
         connectDMSocket();
 
         const handleNewDM = (data: any) => {
-            console.log('newmessage-------', data);
             const { message, senderId } = data;
 
             setLocalConversations((prev) => {
@@ -214,6 +216,7 @@ const AllMessageScreen = () => {
                                     message: lastMsg.content || 'No messages yet',
                                     time: lastMsg.createdAt ? moment(lastMsg.createdAt).fromNow() : '',
                                     avatar: otherUser.profilePhoto ? { uri: otherUser.profilePhoto } : IMAGES.normalUser,
+                                    badgeUrl: item.otherUser.overallBadgeImageUrl,
                                     unreadCount: item.unreadCount,
                                 }}
                                 onPress={() => handlePress(item)}

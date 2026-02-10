@@ -40,7 +40,7 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
       ) : (
         <FlatList
           data={data?.slice(0, 5)}
-          renderItem={({ item }) => <FanithUserCard item={item} />}
+          renderItem={({ item }) => <FanithUserCard item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} />}
           keyExtractor={item => item.userId}
           horizontal
           showsHorizontalScrollIndicator={false}

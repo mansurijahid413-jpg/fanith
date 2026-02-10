@@ -13,6 +13,7 @@ interface FanithUserCardProps {
     username: string;
     points: number;
     profileImage: string;
+    currentBadgeImageUrl?: string;
   };
 }
 
@@ -31,8 +32,24 @@ const FanithUserCard: React.FC<FanithUserCardProps> = ({ item }) => {
         navigate('OtherUserProfileDetail', { userId: item.userId })
       }
     }}>
-      <View style={styles.imageContainer}>
-        <Image source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser} style={styles.image} />
+      <View style={styles.avatarWrapper}>
+        {item.currentBadgeImageUrl ? (
+          <>
+            {/* Badge background */}
+            <Image
+              source={{ uri: item.currentBadgeImageUrl }}
+              style={styles.badgeImage}
+            />
+
+            {/* Profile on top */}
+            <Image
+              source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser}
+              style={styles.avatarInsideBadge}
+            />
+          </>
+        ) : (
+          <Image source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser} style={styles.image} />
+        )}
       </View>
       <Text style={styles.name}>{item.username}</Text>
       <Text style={styles.points}>{item.points} pts</Text>
@@ -72,5 +89,23 @@ const createStyle = (themeColor: themeType) =>
       marginBottom: 2,
       textAlign: 'center',
       fontFamily: fontFamily.semifont,
+    },
+    avatarWrapper: {
+      width: 100,
+      height: 100,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+
+    badgeImage: {
+      width: 105,
+      height: 105,
+      position: 'absolute',
+    },
+
+    avatarInsideBadge: {
+      width: 70,
+      height: 70,
+      borderRadius: 35,
     },
   });

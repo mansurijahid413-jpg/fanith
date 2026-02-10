@@ -26,6 +26,8 @@ const FandomLeaderBoard = ({ style, data, onRefresh, refreshing }: FandomLeaderB
   /** Extract current user if exists */
   const currentUser = rest.find(item => item.isCurrentUser);
   const list = rest.filter(item => !item.isCurrentUser);
+  console.log("listpppppp", list);
+
 
   // Local state for refreshing if not externally controlled
   const [internalRefreshing, setInternalRefreshing] = useState(false);
@@ -43,12 +45,12 @@ const FandomLeaderBoard = ({ style, data, onRefresh, refreshing }: FandomLeaderB
   }, [onRefresh]);
 
   const renderItem = ({ item }: { item: any }) => {
-    return <UserRowItem item={item} />;
+    return <UserRowItem item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} />;
   };
 
   return (
     <View style={[styles.container, style]}>
-      <TopThreeFandomPlayer data={topThree} />
+      <TopThreeFandomPlayer data={topThree.map(item => ({ ...item, badgeUrl: item.overallBadgeImageUrl }))} />
 
       <View style={styles.listContainer}>
         <FlatList
@@ -68,7 +70,7 @@ const FandomLeaderBoard = ({ style, data, onRefresh, refreshing }: FandomLeaderB
           ListFooterComponent={
             currentUser ? (
               <View style={{ marginBottom: 90 }}>
-                <UserRowItem item={currentUser} isCurrentUser />
+                <UserRowItem item={{ ...currentUser, badgeUrl: currentUser.overallBadgeImageUrl }} isCurrentUser />
               </View>
             ) : null
           }
@@ -105,5 +107,5 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.text,
       opacity: 0.6,
     },
-    
+
   });

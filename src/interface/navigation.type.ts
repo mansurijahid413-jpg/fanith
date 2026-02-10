@@ -29,7 +29,7 @@ export type TMainStack = {
   TabStack: TBottomTabStack;
   DrawerStack: TDrawerStack;
   TeamPediaPointTableScreen: { data: any[] };
-  TeamPediaDetailScreen: { teamId?: string, playerId?: string | undefined, item?: any };
+  TeamPediaDetailScreen: { teamId?: string, playerId?: string | undefined, item?: any, isFromHome?: boolean };
   ProfileDetailScreen: undefined;
   ProfileEngagement: { category?: 'STREAKS' | 'GENERAL_FEED' | 'FAN_PEDIA', userId?: string };
   SettingScreen: undefined;

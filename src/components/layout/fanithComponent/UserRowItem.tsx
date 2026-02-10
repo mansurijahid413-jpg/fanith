@@ -19,6 +19,7 @@ interface UserRowItemProps {
     fullName?: string;
     lifetimePoints?: string;
     id?: any;
+    currentBadgeImageUrl?: string;
   };
   isCurrentUser?: boolean;
   isPlayer?: boolean;
@@ -27,6 +28,8 @@ interface UserRowItemProps {
 const UserRowItem = ({ item, isCurrentUser, isPlayer }: UserRowItemProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
+  console.log("itemmmmmm----->", item);
+
 
 
   const styles = useMemo(
@@ -52,16 +55,40 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer }: UserRowItemProps) => {
         <Text style={styles.rankText}>
           {isCurrentUser ? `#${item.rank}` : item.rank}
         </Text>
-        <Image
-          source={
-            item?.profileImage
-              ? { uri: item.profileImage }
-              : item?.imageUrl
-                ? { uri: item.imageUrl }
-                : IMAGES.normalUser
-          }
-          style={styles.avatar}
-        />
+        <View style={styles.avatarWrapper}>
+          {item.currentBadgeImageUrl ? (
+            <>
+              {/* Badge background */}
+              <Image
+                source={{ uri: item.currentBadgeImageUrl }}
+                style={styles.badgeImage}
+              />
+
+              {/* Profile on top */}
+              <Image
+                source={
+                  item?.profileImage
+                    ? { uri: item.profileImage }
+                    : item?.imageUrl
+                      ? { uri: item.imageUrl }
+                      : IMAGES.normalUser
+                }
+                style={styles.avatarInsideBadge}
+              />
+            </>
+          ) : (
+            <Image
+              source={
+                item?.profileImage
+                  ? { uri: item.profileImage }
+                  : item?.imageUrl
+                    ? { uri: item.imageUrl }
+                    : IMAGES.normalUser
+              }
+              style={styles.avatar}
+            />
+          )}
+        </View>
         <View>
           <Text style={styles.nameText}>{item.username || item?.fullName}</Text>
           {item?.currentTeamName && (
@@ -103,7 +130,6 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       width: 40,
       height: 40,
       borderRadius: 20,
-      marginRight: 12,
     },
     nameText: {
       color: themeColor.text,
@@ -124,5 +150,24 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       color: themeColor.text,
       fontSize: fontSizes.FONT12,
       fontWeight: '400',
+    },
+    avatarWrapper: {
+      width: 54,
+      height: 54,
+      marginRight: 12,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+
+    badgeImage: {
+      width: 54,
+      height: 54,
+      position: 'absolute',
+    },
+
+    avatarInsideBadge: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
     },
   });

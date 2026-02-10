@@ -5,7 +5,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import BannerAdView from '@/components/ads/BannerAdView';
-import { useSharePost, width } from '@/utils/helper.utils';
+import { fontSizes, useSharePost, width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
@@ -362,7 +362,7 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
     return (
         <View style={styles.triviaContainer}>
             <View style={styles.triviaHeader}>
-                <Text style={styles.triviaTitle}>🔥 Trivia Time! <Text style={styles.triviaSubtitle}>Answer to earn coins</Text></Text>
+                <Text style={styles.triviaTitle}>🔥 Trivia Time!   <Text style={styles.triviaSubtitle}>Answer to earn coins</Text></Text>
             </View>
             <Text style={styles.triviaQuestion}>{trivia.question}</Text>
 
@@ -967,13 +967,13 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
         marginBottom: 12,
         borderWidth: 1,
         borderColor: 'rgba(218, 218, 218, 0.5)',
-        backgroundColor: themeColor.primary,
+        backgroundColor: themeColor.primaryLight,
         borderRadius: 16,
     },
     triviaHeader: {
-        borderBottomWidth: 1,
-        borderColor: themeColor.secondery,
-        backgroundColor: 'rgba(158, 29, 29, 0.2)',
+        // borderBottomWidth: 1,
+        // borderColor: themeColor.secondery,
+        // backgroundColor: 'rgba(158, 29, 29, 0.2)',
         paddingHorizontal: 15,
         paddingVertical: 8,
         borderTopLeftRadius: 16,
@@ -981,18 +981,18 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     },
     triviaTitle: {
         color: themeColor.text,
-        fontSize: 15,
+        fontSize: fontSizes.FONT18,
         fontFamily: fontFamily.semifont,
     },
     triviaSubtitle: {
-        color: themeColor.secondery,
-        fontSize: 12,
+        color: themeColor.lightBlack,
+        fontSize: fontSizes.FONT14,
         fontFamily: fontFamily.normalfont,
     },
     triviaQuestion: {
         color: themeColor.text,
-        fontSize: 14,
-        fontFamily: fontFamily.normalfont,
+        fontSize: fontSizes.FONT14,
+        fontFamily: fontFamily.mediumfont,
         marginVertical: 12,
         paddingHorizontal: 15,
     },

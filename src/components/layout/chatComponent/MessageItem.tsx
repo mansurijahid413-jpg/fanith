@@ -12,6 +12,7 @@ type MessageItemProps = {
         time: string;
         avatar: any; // Using any for local require or check uri
         unreadCount?: number;
+        badgeUrl?: string; // NEW
         isRead?: boolean;
         isDelivered?: boolean;
     },
@@ -24,7 +25,26 @@ const MessageItem = ({ item, onPress }: MessageItemProps) => {
 
     return (
         <TouchableOpacity style={styles.container} onPress={onPress} activeOpacity={0.8}>
-            <Image source={item.avatar} style={styles.avatar} />
+            <View style={styles.avatarWrapper}>
+                {item.badgeUrl ? (
+                    <>
+                        {/* Badge background */}
+                        <Image
+                            source={{ uri: item.badgeUrl }}
+                            style={styles.badgeImage}
+                        />
+
+                        {/* Profile on top */}
+                        <Image
+                            source={{ uri: item.avatar?.uri }}
+                            style={styles.avatarInsideBadge}
+                        />
+                    </>
+                ) : (
+                    <Image source={{ uri: item.avatar?.uri }} style={styles.avatar} />
+                )}
+            </View>
+
             <View style={styles.contentContainer}>
                 <View style={styles.topRow}>
                     <Text style={styles.name}>{item.name}</Text>
@@ -59,13 +79,7 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
             backgroundColor: themeColor.primary,
         },
-        avatar: {
-            width: 50,
-            height: 50,
-            borderRadius: 25,
-            marginRight: 15,
-            backgroundColor: '#ccc', // Placeholder
-        },
+
         contentContainer: {
             flex: 1,
             justifyContent: 'center',
@@ -121,5 +135,33 @@ const createStyle = (themeColor: themeType) =>
         ticks: {
             color: '#D32F2F',
             fontSize: 12,
-        }
+        },
+        avatarWrapper: {
+            width: 60,
+            height: 60,
+            marginRight: 15,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+
+        badgeImage: {
+            width: 60,
+            height: 60,
+            position: 'absolute',
+        },
+
+        avatarInsideBadge: {
+            width: 42,
+            height: 42,
+            borderRadius: 21,
+        },
+
+        // keep your old avatar for fallback
+        avatar: {
+            width: 50,
+            height: 50,
+            borderRadius: 25,
+            backgroundColor: '#ccc',
+        },
+
     })

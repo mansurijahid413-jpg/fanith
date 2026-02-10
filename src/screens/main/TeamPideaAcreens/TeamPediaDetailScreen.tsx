@@ -124,7 +124,7 @@ const TeamPediaDetailScreen = ({
     (state: RootState) => state.ThemeManager,
   );
   const { isGuest } = useSelector((state: RootState) => state.AuthManager);
-  const { playerId, teamId, item } = route.params || {};
+  const { playerId, teamId, item, isFromHome } = route.params || {};
   const insets = useSafeAreaInsets();
   const styles = useMemo(
     () => createStyle(themeColor, insets.top),
@@ -286,10 +286,14 @@ const TeamPediaDetailScreen = ({
         titleStyle={{ textAlign: 'left' }}
         style={{ height: 45 }}
         onBackPress={() => {
-          navigation.navigate('DrawerStack', {
-            screen: 'TabStack',
-            params: { screen: 'TeamPediaScreen' }
-          } as any);
+          if (isFromHome) {
+            navigation.navigate('DrawerStack', {
+              screen: 'TabStack',
+              params: { screen: 'TeamPediaScreen' }
+            } as any);
+          } else {
+            navigation.goBack();
+          }
         }}
         titleColor={themeColor.text}
       />

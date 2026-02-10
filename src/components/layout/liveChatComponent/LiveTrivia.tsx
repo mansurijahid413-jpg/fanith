@@ -4,6 +4,7 @@ import { Trivia } from '@/service/socket/socketService';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import TriviaOption from './TriviaOption';
+import { fontSizes } from '@/utils/helper.utils';
 
 interface LiveTriviaProps {
     trivia: Trivia;
@@ -30,7 +31,7 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
     return (
         <View style={styles.container}>
             <View style={styles.header}>
-                <Text style={styles.question}>🔥 Trivia Time! <Text style={styles.subtitle}>Answer to earns coins</Text></Text>
+                <Text style={styles.question}>🔥 Trivia Time!   <Text style={styles.subtitle}>Answer to earns coins</Text></Text>
             </View>
             <Text style={styles.question2}>{trivia.question}</Text>
 
@@ -89,7 +90,8 @@ const createStyle = (themeColor: themeType) =>
             borderWidth: 1,
             borderColor: 'rgba(218, 218, 218, 0.5)',
             backgroundColor: themeColor.primaryLight,
-            borderRadius: 16
+            borderRadius: 16,
+            overflow: 'hidden'
         },
         question: {
             color: themeColor.text,
@@ -97,8 +99,8 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.semifont,
         },
         subtitle: {
-            color: themeColor.secondery,
-            fontSize: 14,
+            color: themeColor.lightBlack,
+            fontSize: fontSizes.FONT14,
             fontFamily: fontFamily.normalfont,
         },
         question2: {
@@ -142,11 +144,10 @@ const createStyle = (themeColor: themeType) =>
             color: '#F44336',
         },
         header: {
-            borderBottomWidth: 1,
-            borderColor: themeColor.secondery,
-            backgroundColor: 'rgba(158, 29, 29, 0.2)',
+            backgroundColor: themeColor.primaryLight,
             paddingHorizontal: 15,
             paddingVertical: 5
+
         },
     });
 

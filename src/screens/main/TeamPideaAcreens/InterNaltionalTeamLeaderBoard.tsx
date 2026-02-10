@@ -16,6 +16,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { useGetInternationalTeamsRankingQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import FastImage from '@d11/react-native-fast-image';
 import { fontSizes } from '@/utils/helper.utils';
+import { navigate } from '@/utils/navigation.utils';
 
 const { width } = Dimensions.get('window');
 
@@ -56,6 +57,9 @@ const InterNaltionalTeamLeaderBoard = () => {
         );
     }
 
+    console.log("selectedFormatData?.team]", selectedFormatData?.team);
+
+
     const renderFormatTab = ({ item, index }: { item: any; index: number }) => {
         const isActive = selectedTabIndex === index;
         // const formatInfo = FORMAT_MAPPING[item.type] || { label: item.type, icon: '' };
@@ -89,7 +93,9 @@ const InterNaltionalTeamLeaderBoard = () => {
 
     const renderRankingItem = ({ item }: { item: any }) => {
         return (
-            <View style={styles.rankingRow}>
+            <TouchableOpacity style={styles.rankingRow} onPress={() => {
+                navigate('TeamPediaDetailScreen', { teamId: item.id, item: item });
+            }}>
                 <Text style={styles.rankText}>{item.ranking?.position || '-'}</Text>
                 <View style={styles.teamInfo}>
                     <FastImage source={{ uri: item.image_path }} style={styles.teamLogo} resizeMode="contain" />
@@ -98,7 +104,7 @@ const InterNaltionalTeamLeaderBoard = () => {
                 <Text style={styles.dataText}>{item.ranking?.matches || '0'}</Text>
                 <Text style={styles.dataText}>{item.ranking?.rating || '0'}</Text>
                 <Text style={styles.ptsText}>{item.ranking?.points || '0'}</Text>
-            </View>
+            </TouchableOpacity>
         );
     };
 
@@ -169,7 +175,7 @@ const createStyle = (themeColor: themeType) =>
             width: 75,
             height: 75,
             borderRadius: 40,
-            backgroundColor: '#fff',
+            backgroundColor: themeColor.text,
             justifyContent: 'center',
             alignItems: 'center',
             borderWidth: 2,
@@ -180,7 +186,7 @@ const createStyle = (themeColor: themeType) =>
             borderColor: themeColor.secondery,
             shadowColor: themeColor.secondery,
             shadowOffset: { width: 0, height: 0 },
-            shadowOpacity: 0.8,
+            shadowOpacity: 0.1,
             shadowRadius: 10,
             elevation: 10,
         },
@@ -213,7 +219,7 @@ const createStyle = (themeColor: themeType) =>
         },
         headerText: {
             flex: 0.8,
-            color: 'rgba(255,255,255,0.6)',
+            color: themeColor.lightBlack,
             fontSize: 13,
             fontFamily: fontFamily.mediumfont,
             textAlign: 'center',
@@ -248,7 +254,6 @@ const createStyle = (themeColor: themeType) =>
         teamLogo: {
             width: 32,
             height: 32,
-            borderRadius: 16,
         },
         teamShortName: {
             color: themeColor.text,
@@ -268,11 +273,11 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 14,
             fontFamily: fontFamily.boldfont,
             textAlign: 'center',
-            backgroundColor: themeColor.secondery + '20',
+            backgroundColor: themeColor.primary,
             paddingVertical: 4,
             borderRadius: 12,
             borderWidth: 1,
-            borderColor: themeColor.secondery + '40',
+            borderColor: themeColor.secondery,
         },
         emptyContainer: {
             padding: 40,

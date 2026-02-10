@@ -13,11 +13,11 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import CustomButton from '@/components/buttons/CustomButton';
-import { EditArrowIcon } from '@/assets/svg/MainSvg';
-import { navigate } from '@/utils/navigation.utils';
+import { EditArrowIcon, HeaderNavBackIcon, ProfileChatIcon } from '@/assets/svg/MainSvg';
+import { navigate, navigateBack } from '@/utils/navigation.utils';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
 import ImageViewing from 'react-native-image-viewing';
+import { BellIcon } from '@/assets/svg/MainSvg';
 
 const { width } = Dimensions.get('window');
 
@@ -27,6 +27,10 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const [imageViewerVisible, setImageViewerVisible] = useState(false);
   const [imageViewerIndex, setImageViewerIndex] = useState(0);
+
+
+  console.log("user------->", user);
+
 
   const images = [
     { uri: user?.profilePhoto || '' },
@@ -56,31 +60,64 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
           source={user?.coverPhoto ? { uri: user.coverPhoto } : item.teamBackgroundImg}
           style={styles.bannerImage}
           resizeMode="cover"
-        />
+        >
+          {/* Header Icons Overlay */}
+          <View style={styles.headerOverlay}>
+            <TouchableOpacity onPress={() => navigateBack()} style={styles.headerIconCircle}>
+              <HeaderNavBackIcon fill={themeColor.white} width={24} height={24} />
+            </TouchableOpacity>
+
+            <View style={styles.rightHeaderIcons}>
+              <TouchableOpacity onPress={() => navigate('AllMessageScreen')} style={styles.headerIconCircle}>
+                <ProfileChatIcon fill={themeColor.white} width={22} height={22} />
+                {unreadMessagesCount ? (
+                  <View style={styles.countBadge}>
+                    <Text style={styles.countBadgeText}>{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</Text>
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+
+              <TouchableOpacity onPress={() => { }} style={styles.headerIconCircle}>
+                <BellIcon fill={themeColor.white} width={22} height={22} />
+                {/* Notification count logic if needed */}
+              </TouchableOpacity>
+
+              <TouchableOpacity onPress={() => navigate('SettingScreen')} style={styles.headerIconCircle}>
+                <SettingIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ImageBackground>
       </TouchableOpacity>
-      <Pressable onPress={() => navigate('SettingScreen')} style={styles.settingIconContainer}>
-        <SettingIcon
-          fill={themeColor.text}
-          width={24}
-          height={24}
-          stroke={themeColor.text}
-        />
-      </Pressable>
 
       {/* Profile Section */}
       <View style={styles.profileSection}>
         {/* Left Side - Profile Image and Name */}
         <View style={styles.leftSection}>
-          <View style={styles.profileImageWrapper}>
+          <View style={(user as any)?.overallBadgeImageUrl ? styles.badgeWrapper : styles.profileImageWrapper}>
             <TouchableOpacity onPress={handleProfileImagePress} activeOpacity={0.9}>
-              <Image
-                source={user?.profilePhoto ? { uri: user.profilePhoto } : item.teamLogo}
-                style={styles.profileImage}
-                resizeMode="cover"
-              />
+              {(user as any)?.overallBadgeImageUrl ? (
+                <View style={styles.badgeContainer}>
+                  <Image
+                    source={{ uri: (user as any).overallBadgeImageUrl }}
+                    style={styles.badgeFrame}
+                  />
+                  <Image
+                    source={user?.profilePhoto ? { uri: user.profilePhoto } : item.teamLogo}
+                    style={styles.profileImageInsideBadge}
+                    resizeMode="cover"
+                  />
+                </View>
+              ) : (
+                <Image
+                  source={user?.profilePhoto ? { uri: user.profilePhoto } : item.teamLogo}
+                  style={styles.profileImage}
+                  resizeMode="cover"
+                />
+              )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={styles.editIconContainer}
+              style={[styles.editIconContainer, (user as any)?.overallBadgeImageUrl && { bottom: 10, right: 10 }]}
               onPress={() => {
                 navigate('UpdateProfileScreen');
               }}
@@ -92,37 +129,43 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
           </View>
 
           <View style={styles.nameWrapper}>
-            <Text style={styles.nameText}>{user?.fullName || item.teamName}</Text>
-            <Text style={styles.usernameText}>{user?.username || item.status}</Text>
+            <View style={styles.nameRow}>
+              {(user as any)?.overallBadgeImageUrl && (
+                <Image
+                  source={{ uri: (user as any).overallBadgeImageUrl }}
+                  style={styles.nameBadge}
+                />
+              )}
+              <View>
+                <Text style={styles.nameText}>{user?.fullName || item.teamName}</Text>
+                <Text style={styles.usernameText}>{user?.username || item.status}</Text>
+              </View>
+            </View>
           </View>
         </View>
+      </View>
 
-        {/* Right Side - Stats and Button */}
-        <View style={styles.rightSection}>
-          <View style={styles.statsRow}>
-            <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Posts')}>
-              <Text style={styles.statValue}>{user?.totalPosts ?? 0}</Text>
-              <Text style={styles.statLabel}>Post</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Fans')}>
-              <Text style={styles.statValue}>{user?.followersCount ?? 0}</Text>
-              <Text style={styles.statLabel}>My Fan</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Following')}>
-              <Text style={styles.statValue}>{user?.followingCount ?? 0}</Text>
-              <Text style={styles.statLabel}>I'm Fan</Text>
-            </TouchableOpacity>
-          </View>
+      {/* Bio Section */}
+      {/* <View style={styles.bioContainer}>
+        <Text style={styles.bioText} numberOfLines={3}>
+          {(user as any)?.bio || 'lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ut enim ad'}
+        </Text>
+      </View> */}
 
-          <CustomButton
-            title={`Chat ${unreadMessagesCount ? `(${unreadMessagesCount})` : ''}`}
-            mainStyle={styles.messageButton}
-            textStyle={styles.messageButtonText}
-            onPress={() => {
-              navigate('AllMessageScreen');
-            }}
-          />
-        </View>
+      {/* Stats Container at Bottom */}
+      <View style={styles.statsContainer}>
+        <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Posts')}>
+          <Text style={styles.statValue}>{user?.totalPosts ?? 0}</Text>
+          <Text style={styles.statLabel}>Post</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Fans')}>
+          <Text style={styles.statValue}>{user?.followersCount ?? 0}</Text>
+          <Text style={styles.statLabel}>Followers</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.statItem} onPress={() => onStatsPress?.('Following')}>
+          <Text style={styles.statValue}>{user?.followingCount ?? 0}</Text>
+          <Text style={styles.statLabel}>Following</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Image Viewer */}
@@ -147,26 +190,88 @@ const createStyle = (themeColor: themeType) =>
     },
     bannerImage: {
       width: '100%',
-      height: 180,
+      height: 200,
+    },
+    headerOverlay: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 15,
+      paddingTop: 15,
+    },
+    headerIconCircle: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      position: 'relative',
+    },
+    rightHeaderIcons: {
+      flexDirection: 'row',
+      gap: 12,
+    },
+    countBadge: {
+      position: 'absolute',
+      top: -2,
+      right: -2,
+      backgroundColor: '#D32F2F',
+      borderRadius: 10,
+      minWidth: 18,
+      height: 18,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 4,
+      borderWidth: 1,
+      borderColor: themeColor.white,
+    },
+    countBadgeText: {
+      color: themeColor.white,
+      fontSize: 10,
+      fontWeight: 'bold',
     },
     profileSection: {
       flexDirection: 'row',
       paddingHorizontal: 15,
-      marginTop: -45,
+      marginTop: -60,
       alignItems: 'flex-start',
+      marginBottom: '4%'
     },
     /* Left Section */
     leftSection: {
-      alignItems: 'flex-start',
+      flexDirection: 'row',
+      alignItems: 'flex-end',
     },
     profileImageWrapper: {
       width: 100,
       height: 100,
       borderRadius: 50,
-      // overflow: 'hidden',
       borderWidth: 2,
       borderColor: themeColor.white,
       backgroundColor: themeColor.primary,
+    },
+    badgeWrapper: {
+      width: 140,
+      height: 140,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    badgeContainer: {
+      width: 140,
+      height: 140,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    badgeFrame: {
+      width: 140,
+      height: 140,
+      position: 'absolute',
+    },
+    profileImageInsideBadge: {
+      width: 100,
+      height: 100,
+      borderRadius: 50,
     },
     profileImage: {
       width: '100%',
@@ -175,56 +280,69 @@ const createStyle = (themeColor: themeType) =>
       overflow: 'hidden',
     },
     nameWrapper: {
-      marginTop: 10,
+      marginLeft: 10,
+      marginBottom: 10,
+    },
+    nameRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
+    nameBadge: {
+      width: 48,
+      height: 48,
     },
     nameText: {
-      fontSize: 18,
+      fontSize: 20,
       fontFamily: fontFamily.mediumfont,
       color: themeColor.text,
-      marginBottom: 2,
+      fontWeight: '700',
     },
     usernameText: {
-      fontSize: 14,
+      fontSize: 15,
       fontFamily: fontFamily.normalfont,
       color: themeColor.lightBlack,
+      opacity: 0.8,
     },
-    /* Right Section */
-    rightSection: {
-      flex: 1,
-      marginLeft: 15,
-      paddingTop: 60,
-      alignItems: 'center',
+    bioContainer: {
+      paddingHorizontal: 20,
+      marginTop: 20,
+      marginBottom: 20,
     },
-    /* Stats */
-    statsRow: {
+    bioText: {
+      color: themeColor.text,
+      fontSize: 14,
+      lineHeight: 20,
+      opacity: 0.7,
+      fontFamily: fontFamily.normalfont,
+    },
+    statsContainer: {
       flexDirection: 'row',
-      justifyContent: 'space-around',
-      columnGap: 40,
+      backgroundColor: themeColor.primaryLight + '60',
+      marginHorizontal: 40,
+      borderRadius: 24,
+      width: '70%',
+      paddingVertical: 10,
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      alignSelf: 'center'
     },
     statItem: {
       alignItems: 'center',
+      flex: 1,
     },
     statValue: {
-      fontSize: 16,
+      fontSize: 22,
       fontFamily: fontFamily.mediumfont,
       color: themeColor.text,
-      lineHeight: 20,
+      fontWeight: '700',
     },
     statLabel: {
       fontSize: 14,
       color: themeColor.text,
+      opacity: 0.8,
       fontFamily: fontFamily.normalfont,
-    },
-    messageButton: {
-      width: '90%',
-      height: 48,
-      borderRadius: 12,
-      marginTop: 15,
-    },
-    messageButtonText: {
-      fontSize: 16,
-      fontFamily: fontFamily.mediumfont,
-      color: themeColor.white,
+      marginTop: 2,
     },
     editIconContainer: {
       position: 'absolute',
@@ -238,10 +356,7 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.backgroundColor2,
       justifyContent: 'center',
       alignItems: 'center',
-    },
-    settingIconContainer: {
-      position: 'absolute',
-      top: 15,
-      right: 15,
+      borderWidth: 2,
+      borderColor: themeColor.primary,
     },
   });

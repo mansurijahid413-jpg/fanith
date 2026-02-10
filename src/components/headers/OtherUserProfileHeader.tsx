@@ -37,6 +37,9 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
 
     const isSelf = userData?.id === currentUserId;
 
+    console.log("userData----->", userData);
+
+
     const followButtonTitle = useMemo(() => {
         if (userData?.followStatus === 'pending') return 'Pending';
         if (userData?.isFollowing) return 'Following';
@@ -80,18 +83,40 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                 />
             </TouchableOpacity>
 
-            <View style={styles.logoContainer}>
-                <TouchableOpacity onPress={handleProfileImagePress} activeOpacity={0.9} style={styles.logoWrapper}>
-                    <Image
-                        source={userData?.profilePhoto ? { uri: userData.profilePhoto } : IMAGES.normalUser}
-                        style={styles.logo}
-                        resizeMode="cover"
-                    />
+            <View style={userData?.overallBadgeImageUrl ? styles.badgeWrapper : styles.logoContainer}>
+                <TouchableOpacity onPress={handleProfileImagePress} activeOpacity={0.9} style={userData?.overallBadgeImageUrl ? styles.badgeContainer : styles.logoWrapper}>
+                    {userData?.overallBadgeImageUrl ? (
+                        <>
+                            <Image
+                                source={{ uri: userData.overallBadgeImageUrl }}
+                                style={styles.badgeFrame}
+                            />
+                            <Image
+                                source={userData?.profilePhoto ? { uri: userData.profilePhoto } : IMAGES.normalUser}
+                                style={styles.logoInsideBadge}
+                                resizeMode="cover"
+                            />
+                        </>
+                    ) : (
+                        <Image
+                            source={userData?.profilePhoto ? { uri: userData.profilePhoto } : IMAGES.normalUser}
+                            style={styles.logo}
+                            resizeMode="cover"
+                        />
+                    )}
                 </TouchableOpacity>
             </View>
 
             <View style={styles.contentContainer}>
-                <Text style={styles.userName}>{userData?.fullName || userData?.username}</Text>
+                <View style={styles.nameRow}>
+                    {(userData as any)?.overallBadgeImageUrl && (
+                        <Image
+                            source={{ uri: (userData as any).overallBadgeImageUrl }}
+                            style={styles.nameBadge}
+                        />
+                    )}
+                    <Text style={styles.userName}>{userData?.fullName || userData?.username}</Text>
+                </View>
 
                 <View style={styles.statsRow}>
                     {stats.map((stat, index) => (
@@ -156,6 +181,26 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
             marginTop: -50,
         },
+        badgeWrapper: {
+            alignItems: 'center',
+            marginTop: -60,
+        },
+        badgeContainer: {
+            width: 130,
+            height: 130,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        badgeFrame: {
+            width: 130,
+            height: 130,
+            position: 'absolute',
+        },
+        logoInsideBadge: {
+            width: 90,
+            height: 90,
+            borderRadius: 45,
+        },
         logoWrapper: {
             width: 90,
             height: 90,
@@ -174,11 +219,21 @@ const createStyle = (themeColor: themeType) =>
             paddingHorizontal: 20,
             marginTop: 10,
         },
+        nameRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+            marginBottom: 15,
+        },
+        nameBadge: {
+            width: 45,
+            height: 45,
+        },
         userName: {
             fontSize: 20,
             color: themeColor.text,
             fontFamily: fontFamily.semifont,
-            marginBottom: 15,
+            marginBottom: 0,
         },
         statsRow: {
             flexDirection: 'row',

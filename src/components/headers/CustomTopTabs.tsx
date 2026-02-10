@@ -115,40 +115,36 @@ const CustomTopTabs: React.FC<Props> = ({
     [deviceWidth, tabs.length],
   );
 
-  const animConfig = useMemo(
-    () => ({
-      toValue: activeIndex,
-      useNativeDriver: true,
-      tension: 68,
-      friction: 12,
-    }),
-    [activeIndex],
-  );
+  useEffect(() => {
+    // Set value immediately to remove animation delay
+    underlineAnim.setValue(activeIndex);
+  }, [activeIndex, underlineAnim]);
 
   useEffect(() => {
-    Animated.spring(underlineAnim, animConfig).start();
-
     if (!isControlled) {
       onTabChange?.(activeIndex);
     }
-  }, [activeIndex, animConfig, isControlled, onTabChange, underlineAnim]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleTabPress = useCallback(
     (idx: number) => {
+      if (idx === activeIndex) return;
       if (isControlled) {
         onTabChange?.(idx);
       } else {
         setInternalActiveIndex(idx);
+        onTabChange?.(idx);
       }
     },
-    [isControlled, onTabChange],
+    [activeIndex, isControlled, onTabChange],
   );
 
   const translateX = useMemo(
     () =>
       underlineAnim.interpolate({
-        inputRange: [0, tabs.length - 1],
-        outputRange: [0, (tabs.length - 1) * tabWidth],
+        inputRange: [0, Math.max(1, tabs.length - 1)],
+        outputRange: [0, Math.max(0, (tabs.length - 1) * tabWidth)],
       }),
     [underlineAnim, tabs.length, tabWidth],
   );
