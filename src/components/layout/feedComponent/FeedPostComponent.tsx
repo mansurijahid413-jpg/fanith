@@ -477,14 +477,14 @@ const PostStats = memo(({
             <FEEDICONS.CommentIcon width={20} height={20} />
             <Text style={styles.statText}>{localCommentCount}</Text>
         </TouchableOpacity>
-        <View style={styles.statItem}>
-            <FEEDICONS.ViewIcon width={20} height={20} />
-            <Text style={styles.statText}>{views}</Text>
-        </View>
         <TouchableOpacity style={styles.statItem} onPress={onShare}>
             <FEEDICONS.ShareIcon width={20} height={20} />
             <Text style={styles.statText}>{shares}</Text>
         </TouchableOpacity>
+        <View style={[styles.statItem, { opacity: 0.5 }]}>
+            <FEEDICONS.ViewIcon width={20} height={20} />
+            <Text style={styles.statText}>{views}</Text>
+        </View>
     </View>
 ));
 
@@ -715,7 +715,9 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     item={item}
                     styles={styles}
                     isDetailView={isDetailView}
-                    onImagePress={() => setIsImageViewerVisible(true)}
+                    onImagePress={() => {
+                        isDetailView ? setIsImageViewerVisible(true) : handlePostPress()
+                    }}
                     cardHeight={cardHeight}
                 />
             </TouchableOpacity>

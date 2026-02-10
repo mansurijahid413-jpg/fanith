@@ -73,7 +73,7 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
       {/* {(isUninitialized || isLoading || isFetching || !apiData) && (
         <FanPointsGaugeSkeleton />
       )} */}
-      <View style={styles.chartContainer}>
+      {/* <View style={styles.chartContainer}>
         <PieChart
           data={pieData}
           donut
@@ -90,9 +90,9 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
             </View>
           )}
         />
-      </View>
+      </View> */}
 
-      <View style={styles.categoriesContainer}>
+      {/* <View style={styles.categoriesContainer}>
         {apiData?.categoryPoints?.map((item: any) => (
           <PointsCategoryRow
             key={item.category}
@@ -102,14 +102,14 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
             }
           />
         ))}
-      </View>
-      {/* {!isLoading && !isFetching && apiData?.totalLifetimePoints && sortedCategoryPoints.length > 0 && (
+      </View> */}
+      {!isLoading && !isFetching && apiData?.totalLifetimePoints && sortedCategoryPoints.length > 0 && (
         <FanPointsGauge
           totalLifetimePoints={apiData.totalLifetimePoints}
           categoryPoints={sortedCategoryPoints}
           onSegmentPress={onSegmentPress}
         />
-      )} */}
+      )}
     </View>
   );
 };

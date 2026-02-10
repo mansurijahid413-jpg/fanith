@@ -2,10 +2,12 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 export interface ConfigState {
   isLoading: boolean;
+  hasNotifications: boolean;
 }
 
 const initialState: ConfigState = {
   isLoading: false,
+  hasNotifications: false,
 };
 
 const ConfigSlice = createSlice({
@@ -21,9 +23,12 @@ const ConfigSlice = createSlice({
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.isLoading = action.payload;
     },
+    setHasNotifications: (state, action: PayloadAction<boolean>) => {
+      state.hasNotifications = action.payload;
+    },
   },
 });
 
-export const { showLoading, hideLoading, setLoading } = ConfigSlice.actions;
+export const { showLoading, hideLoading, setLoading, setHasNotifications } = ConfigSlice.actions;
 
 export default ConfigSlice.reducer;

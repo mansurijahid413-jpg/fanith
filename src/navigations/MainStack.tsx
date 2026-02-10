@@ -26,12 +26,19 @@ import NotificationScreen from '@/screens/main/drawer/NotificationScreen';
 import ThemeScreen from '@/screens/main/drawer/profileScreens/ThemeScreen';
 import ChangePasswordScreen from '@/screens/main/drawer/profileScreens/ChangePasswordScreen';
 import PostDetailScreen from '@/screens/main/PostDetailScreen';
+import messaging from '@react-native-firebase/messaging';
+import notifee, { EventType } from '@notifee/react-native';
+import { onMessageReceived, handleNotificationPress } from '@/utils/notificationSrevice';
+import { useDispatch } from 'react-redux';
+import { setHasNotifications } from '@/store/ConfigSlice';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
 
 
 export default function MainStack() {
+  const dispatch = useDispatch();
+
   useEffect(() => {
     connectSocket();
 
@@ -42,6 +49,39 @@ export default function MainStack() {
     return () => {
       offEvent('message:new');
     };
+  }, []);
+
+  useEffect(() => {
+    let lastNotificationId: any = null;
+    const handleNotification = async (res: any) => {
+      const notificationId = res?.messageId;
+      if (notificationId && notificationId !== lastNotificationId) {
+        lastNotificationId = notificationId;
+        if (res && res !== undefined && res !== null) {
+          onMessageReceived(res);
+          dispatch(setHasNotifications(true));
+        }
+      }
+    };
+    const unsubscribeMessage = messaging().onMessage(handleNotification);
+    return () => {
+      unsubscribeMessage();
+    };
+  }, []);
+
+  useEffect(() => {
+    return notifee.onForegroundEvent(async ({ type, detail }) => {
+      switch (type) {
+        case EventType.DISMISSED:
+          break;
+        case EventType.PRESS:
+          dispatch(setHasNotifications(true));
+          if (detail.notification?.data) {
+            handleNotificationPress(detail.notification.data);
+          }
+          break;
+      }
+    });
   }, []);
   return (
     <MainNavigator.Navigator

@@ -117,11 +117,12 @@ const ProfileDetailScreen = ({
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
-  const { user, isGuest } = useSelector((state: RootState) => state.AuthManager);
+  const { user, isGuest, token } = useSelector((state: RootState) => state.AuthManager);
   const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
   const userPostsData = postsResponse?.data;
   const { data: userProfileData } = useGetUserQuery({ id: user?.id }, { skip: !user?.id })
   const unreadMessagesCount = userProfileData?.data?.unreadDmCountByPeople;
+  // console.log("user------>", token);
 
   const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: user?.id, hasMentions: true }, { skip: !user?.id });
   const userMentionedPostsData = mentionedPostsResponse?.data;

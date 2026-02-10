@@ -50,7 +50,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
         { skip: !roomId || activeTab !== 1 }
     );
 
-    console.log('pollsData', pollsData);
+    console.log('pollsData----->', pollsData);
     console.log('triviaData---d', triviaData);
 
     const { votePoll, voteTrivia, onPollUpdated, onTriviaUpdated, offEvent } = useSocket();

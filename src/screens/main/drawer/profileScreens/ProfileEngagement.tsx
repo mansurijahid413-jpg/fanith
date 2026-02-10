@@ -52,7 +52,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
     skip: isOtherUser,
   });
 
-  // console.log("badgesData--->", badgesData);
+  console.log("badgesData--->", badgesData);
 
 
   const {
@@ -92,10 +92,24 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
   const mappedBadges = useMemo(() => {
     if (finalBadgesData?.data) {
       const data = finalBadgesData.data;
-      const list: { id: string; badgeText: string, currentBadgeImageUrl?: string }[] = [];
+
+      // If history exists, map all badges from history
+      if (data.badgeHistory && Array.isArray(data.badgeHistory) && data.badgeHistory.length > 0) {
+        return data.badgeHistory.map((item: any) => ({
+          id: item.id,
+          badgeText: item.badgeName,
+          currentBadgeImageUrl: item.badgeImageUrl,
+        }));
+      }
+
+      const list: { id: string; badgeText: string; currentBadgeImageUrl?: string }[] = [];
 
       if (data.currentBadgeName) {
-        list.push({ id: 'current', badgeText: data.currentBadgeName, currentBadgeImageUrl: data.currentBadgeImageUrl });
+        list.push({
+          id: 'current',
+          badgeText: data.currentBadgeName,
+          currentBadgeImageUrl: data.currentBadgeImageUrl,
+        });
       }
 
       return list;
@@ -133,7 +147,6 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
     { skip: !category }
   );
 
-  console.log("weeklyChallengeData------>", weeklyChallengeData);
 
 
   return (

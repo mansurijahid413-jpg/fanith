@@ -88,7 +88,7 @@ const createStyle = (themeColor: themeType) =>
             width: '100%',
             borderWidth: 1,
             borderColor: 'rgba(218, 218, 218, 0.5)',
-            backgroundColor: themeColor.primary,
+            backgroundColor: themeColor.primaryLight,
             borderRadius: 16
         },
         question: {
@@ -112,7 +112,7 @@ const createStyle = (themeColor: themeType) =>
         optionsContainer: {
             width: '100%',
             paddingHorizontal: 15,
-            backgroundColor: themeColor.primary,
+            backgroundColor: themeColor.primaryLight,
             marginTop: 10
         },
         footer: {

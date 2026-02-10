@@ -126,5 +126,10 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 14,
       color: themeColor.text,
       fontFamily: fontFamily.normalfont,
+      padding: 5,
+      paddingHorizontal: 10,
+      borderWidth: 2,
+      borderColor: themeColor.secondery,
+      borderRadius: 20,
     },
   });

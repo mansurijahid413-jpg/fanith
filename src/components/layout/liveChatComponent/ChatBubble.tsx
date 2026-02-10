@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Pressable } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -13,6 +13,7 @@ import { BackIcon } from '@/assets/svg/MainSvg';
 import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
+import ImageView from "react-native-image-viewing";
 import MessageInlineActions from '@/components/layout/chatComponent/MessageInlineActions';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -68,12 +69,23 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     message.messageType === 'media_post' ||
     !!message.mediaPost;
 
-  const [lastTap, setLastTap] = React.useState<number>(0);
+  const [isViewerVisible, setIsViewerVisible] = useState(false);
+  const [lastTap, setLastTap] = useState<number>(0);
 
   const handlePress = () => {
     if (showReplyMenu) {
       onShowReplyMenu?.(null);
       return;
+    }
+
+    if (isMediaPost || isSticker) {
+      const mediaPost = message.mediaPost;
+      const mediaUrl = mediaPost?.mediaUrl || message.mediaUrl || message.stickerUrl || (message as any).sticker?.imageUrl;
+      const mediaType = isSticker ? 'IMAGE' : (mediaPost?.mediaType || (message.contentType?.includes('video') ? 'VIDEO' : 'IMAGE'));
+      if (mediaType === 'IMAGE' || !mediaType) {
+        setIsViewerVisible(true);
+        return;
+      }
     }
 
     if (isOwnMessage) return;
@@ -384,7 +396,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                         ? '#1E5AA8'
                         : '#9E1D1D'
                       : 'transparent',
-                    borderRadius: 12,
+                    borderRadius: 20,
                     marginBottom: 4,
                     padding: 8,
                     maxWidth: 200,
@@ -398,7 +410,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       styles.replyBubblePreview,
                       {
                         backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
-                        borderRadius: 12,
+                        borderRadius: 20,
                         marginBottom: 4,
                         maxWidth: 200,
                         alignSelf: 'flex-start',
@@ -453,7 +465,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       styles.replyBubblePreview,
                       {
                         backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
-                        borderRadius: 12,
+                        borderRadius: 20,
                         marginBottom: 4,
                         maxWidth: 200,
                         alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
@@ -461,7 +473,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     ]}
                   >
                     <Text style={styles.replyUserName}>
-                      {message.replyTo.userName || message.replyTo.user?.username}
+                      {message.replyTo.userName || (message.replyTo as any).user?.username}
                     </Text>
                     <Text style={styles.replyContentText} numberOfLines={1}>
                       {message.replyTo.content}
@@ -530,7 +542,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     {/* LEFT: Username + Content (COLUMN) */}
                     <View style={styles.replyTextColumn}>
                       <Text style={styles.replyUserName}>
-                        {message.replyTo?.userName || message.replyTo?.user?.username}
+                        {message.replyTo?.userName || (message.replyTo as any)?.user?.username}
                       </Text>
 
                       <Text
@@ -597,6 +609,12 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
             </View>
           )}
         </Animated.View>
+        <ImageView
+          images={[{ uri: (message.mediaPost?.mediaUrl || message.mediaUrl || message.stickerUrl || (message as any).sticker?.imageUrl) }]}
+          imageIndex={0}
+          visible={isViewerVisible}
+          onRequestClose={() => setIsViewerVisible(false)}
+        />
       </Animated.View>
     </GestureDetector>
   );
@@ -653,7 +671,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     },
 
     bubble: {
-      borderRadius: 12,
+      borderRadius: 20,
       paddingHorizontal: 10,
       paddingVertical: 6,
       shadowColor: '#000',
@@ -665,13 +683,15 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
 
     ownBubble: {
       backgroundColor: '#1E5AA8',
-      borderBottomRightRadius: 4,
+      borderBottomRightRadius: 20,
+      borderTopRightRadius: 0,
       marginRight: 6,
     },
 
     otherBubble: {
       backgroundColor: '#9E1D1D',
-      borderBottomLeftRadius: 4,
+      borderBottomLeftRadius: 20,
+      borderTopLeftRadius: 0,
       marginLeft: 6,
     },
 
@@ -742,7 +762,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     },
     messageRow: {
       flexDirection: 'row',
-      alignItems: 'flex-end',
+      alignItems: 'flex-start',
       width: '100%',
       justifyContent: isOwnTeam ? 'flex-end' : 'flex-start',
     },
@@ -790,10 +810,10 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       width: 120,
       height: 120,
       marginVertical: 4,
-      borderRadius: 12,
+      borderRadius: 20,
     },
     whatsappMediaContainer: {
-      borderRadius: 12,
+      borderRadius: 20,
       overflow: 'hidden',
       // backgroundColor: 'rgba(0,0,0,0.1)',
     },
@@ -808,7 +828,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: themeColor.primaryLight || 'rgba(0,0,0,0.6)',
-      borderRadius: 12,
+      borderRadius: 20,
       paddingHorizontal: 6,
       paddingVertical: 4,
       borderWidth: 1,
@@ -841,6 +861,9 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       width: 30,
       height: 35,
       borderRadius: 2,
-      verticalAlign: 'top'
+      // verticalAlign: 'top' // removing if not valid or use textAlignVertical if needed for text
+    },
+    replyTextColumn: {
+      flex: 1,
     },
   });

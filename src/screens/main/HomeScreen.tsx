@@ -100,9 +100,9 @@ const HomeScreen = () => {
   const handleGuestAction = useCallback(() => {
     guestAuthSheetRef.current?.expand();
   }, []);
-   
-  console.log("mergedMatches---c-->",liveData);
-  
+
+  console.log("mergedMatches---c-->", liveData);
+
 
   return (
     <SafeAreaWrapper

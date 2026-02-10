@@ -114,6 +114,11 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       color: themeColor.text,
       fontSize: fontSizes.FONT14,
       fontWeight: '600',
+      padding: 5,
+      paddingHorizontal: 6,
+      borderWidth: 2,
+      borderColor: themeColor.secondery,
+      borderRadius: 20,
     },
     teamNameText: {
       color: themeColor.text,

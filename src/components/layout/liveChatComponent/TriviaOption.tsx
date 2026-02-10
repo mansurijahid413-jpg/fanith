@@ -66,13 +66,13 @@ const TriviaOption: React.FC<TriviaOptionProps> = ({
 
     // Determine background color based on answer state
     const getBackgroundColor = () => {
-        if (!revealed) return themeColor.primaryLight;
+        if (!revealed) return themeColor.primary;
 
         if (isCorrect) return '#4CAF50';
 
         if (isUserAnswer && !isCorrect) return themeColor.secondery;
 
-        return themeColor.primaryLight;
+        return themeColor.primary;
     };
 
     const getIcon = () => {
@@ -86,49 +86,24 @@ const TriviaOption: React.FC<TriviaOptionProps> = ({
         <TouchableOpacity
             style={[
                 styles.container,
-                { backgroundColor: getBackgroundColor() }
+                { backgroundColor: themeColor.primary }
             ]}
             onPress={onPress}
             activeOpacity={0.8}
             disabled={revealed}
         >
-            {/* Animated progress background overlay */}
-            {/* {revealed && (
-                <Animated.View
-                    style={[
-                        styles.progress,
-                        {
-                            width: widthAnimation,
-                            backgroundColor: isCorrect
-                                ? 'rgba(76, 175, 80, 0.3)'
-                                : isUserAnswer
-                                    ? 'rgba(244, 67, 54, 0.3)'
-                                    : themeColor.secondery + '40'
-                        }
-                    ]}
-                />
-            )} */}
-
-            {/* Content */}
             <View style={styles.contentWrapper}>
                 <Text style={[styles.label, revealed && styles.revealedText]}>
                     {label}
                 </Text>
 
                 {revealed && (
-                    <View style={styles.rightContent}>
-                        {/* <Text style={[styles.percentText, styles.revealedText]}>
-                            ({percent.toFixed(0)}%)
-                        </Text> */}
+                    <View style={[styles.rightContent, { backgroundColor: getBackgroundColor(), padding: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 25 }]}>
+
                         {getIcon() && (
-                            <Animated.Text
-                                style={[
-                                    styles.icon,
-                                    { opacity: animOpacity }
-                                ]}
-                            >
+                            <>
                                 {getIcon()}
-                            </Animated.Text>
+                            </>
                         )}
                     </View>
                 )}
@@ -164,9 +139,9 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
         },
         rightContent: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
+            // flexDirection: 'row',
+            // alignItems: 'center',
+            // gap: 8,
         },
         percentText: {
             color: themeColor.lightBlack,
@@ -177,9 +152,11 @@ const createStyle = (themeColor: themeType) =>
             color: '#FFFFFF',
         },
         icon: {
-            color: '#FFFFFF',
-            fontSize: 20,
-            fontFamily: fontFamily.boldfont,
+            // color: '#FFFFFF',
+            // fontSize: 20,
+            // fontFamily: fontFamily.boldfont,
+            // textAlign: 'center',
+            // textAlignVertical: 'center'
         },
         progress: {
             position: 'absolute',

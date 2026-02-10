@@ -423,7 +423,7 @@ export default PostCard;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      backgroundColor: themeColor.primaryLight,
+      backgroundColor: themeColor.primary,
       borderBottomWidth: 1,
       borderBottomColor: themeColor.borderColor,
       paddingVertical: 12,

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { InteractionManager } from 'react-native';
+import { InteractionManager, AppState } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { TRootStack } from '../interface/navigation.type';
@@ -21,7 +21,6 @@ import { updateUser } from '@/store/AuthSlice';
 import { processPendingNotification } from '@/utils/notificationSrevice';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
-const globalAny: any = global;
 
 export default function Application() {
   const dispatch = useDispatch();
@@ -54,7 +53,7 @@ export default function Application() {
     const handleNavigation = async () => {
       // If a deep link is being handled by App.tsx, skip the default navigation
       // to avoid resetting the stack to the home screen.
-      if (globalAny.__isDeepLinkHandling) {
+      if ((global as any).__isDeepLinkHandling) {
         console.log('📍 Deep link handling detected, skipping default navigation');
         navigationHandledRef.current = true;
         return;
@@ -119,23 +118,27 @@ export default function Application() {
         navigateAndSimpleReset('MainStack');
       }
     };
-
-    // Only attempt navigation if not already handled and conditions are met
-    // This useEffect will re-run when user, isLoadingUser, isGuest, or reduxToken changes.
-    // The internal handleNavigation function will decide if actual navigation is needed.
     if (!navigationHandledRef.current || lastOnboardingStepRef.current !== user?.onboardingStep || lastTokenRef.current !== reduxToken) {
       handleNavigation();
     }
   }, [user, isLoadingUser, isGuest, reduxToken, navReady]);
 
-  // Process pending notifications after navigation is ready
+  // Process pending notifications after navigation is ready or app returns to foreground
   useEffect(() => {
-    const timer = setTimeout(() => {
+    if (navReady) {
       processPendingNotification();
-    }, 1000); // Small delay to ensure navigation is fully ready
+    }
 
-    return () => clearTimeout(timer);
-  }, []);
+    const subscription = AppState.addEventListener('change', (nextAppState) => {
+      if (nextAppState === 'active' && navReady) {
+        processPendingNotification();
+      }
+    });
+
+    return () => {
+      subscription.remove();
+    };
+  }, [navReady]);
 
 
   return (

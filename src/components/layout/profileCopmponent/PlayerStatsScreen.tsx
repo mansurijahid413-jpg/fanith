@@ -30,7 +30,7 @@ const PlayerStatsScreen: React.FC<PlayerStatsScreenProps> = ({ playerData, stats
             { key: 'ODI', label: 'ODI', color: '#E67E22', gradient: '#F39C12' },
             { key: 'T20I', label: 'T20I', color: '#2ECC71', gradient: '#58D68D' },
             { key: 'Test/5day', label: 'Test/5day', color: '#2ECC71', gradient: '#58D68D' },
-            { key: 'T20', label: 'T20', color: '#3498DB', gradient: '#5DADE2' }, // Assuming T20 maps to Leagues/IPL
+            { key: 'T20', label: 'T20', color: '#3498DB', gradient: '#5DADE2' },
         ];
 
         const aggregated = categories.map(cat => {

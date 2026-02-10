@@ -14,7 +14,7 @@ interface MyBadgesProps {
 const MyBadges = ({ badges }: MyBadgesProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
-  console.log("badges", badges);
+  // console.log("badges", badges);
 
 
   const renderBadgeItem = ({ item }: { item: BadgeItem }) => (

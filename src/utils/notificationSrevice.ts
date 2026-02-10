@@ -88,68 +88,46 @@ export async function getFCMToken(): Promise<string | null> {
     }
 }
 
+let lastNotificationId: string | null = null;
+
 // Display notification
 
 export async function onMessageReceived(remoteMessage: any) {
-    console.log('Received notification/message:', JSON.stringify(remoteMessage, null, 2));
+    console.log('Received notification/message:', remoteMessage);
 
-    // Ensure channels exist
-    if (Platform.OS === 'android') {
-        await createChannels();
+    // Prevent duplicate notifications
+    const messageId = remoteMessage.messageId || remoteMessage.data?.messageId;
+    if (messageId && messageId === lastNotificationId) {
+        return;
+    }
+    if (messageId) {
+        lastNotificationId = messageId;
     }
 
     try {
         const { notification, data = {} } = remoteMessage;
+        const title = notification?.title || data?.title || 'New Message';
+        const body = notification?.body || data?.body || '';
 
-        // Use content from notification or data
-        const title = notification?.title || data?.title;
-        const body = notification?.body || data?.body;
+        if (!title && !body) return;
 
-        // If there's no content to show, don't show a notification
-        // This prevents the "New Notification" empty bubbles
-        if (!title && !body) {
-            console.log('ℹ️ Skipping notification display: No title or body found');
-            return;
+        // Ensure channels exist for Android
+        if (Platform.OS === 'android') {
+            await createChannels();
         }
-
-        // Handle images
-        const imageUrl = data?.image || data?.imageUrl || notification?.android?.imageUrl || data?.senderPhoto;
-        const avatarUrl = data?.avatar || data?.senderAvatar || data?.senderPhoto;
-        const finalImageUrl = typeof imageUrl === 'string' && imageUrl.length > 0 ? imageUrl : undefined;
-        let finalAvatarUrl = typeof avatarUrl === 'string' && avatarUrl.length > 0 ? avatarUrl : undefined;
-
-        if (!finalAvatarUrl && !data?.type && finalImageUrl) {
-            finalAvatarUrl = finalImageUrl;
-        }
-
-        const notificationType = data?.type || 'default';
-        let channelId = 'default';
-        if (notificationType === 'common') channelId = 'common';
-        else if (notificationType === 'signed_in') channelId = 'signed_in';
 
         await notifee.displayNotification({
-            title: title || 'New Message', // Better default than 'New Notification'
-            body: body || '',
-            data: data,
+            title,
+            body,
+            data,
             android: {
-                channelId,
+                channelId: data?.type === 'signed_in' ? 'signed_in' : (data?.type === 'common' ? 'common' : 'default'),
                 smallIcon: 'ic_launcher',
-                ...(finalAvatarUrl ? { largeIcon: finalAvatarUrl } : {}),
-                badgeIconType: 2,
-                importance: AndroidImportance.HIGH,
-                color: '#19A7CE',
                 pressAction: {
                     id: PRESS_ID,
                     launchActivity: 'default',
                 },
-                ...(finalImageUrl
-                    ? {
-                        style: {
-                            type: AndroidStyle.BIGPICTURE,
-                            picture: finalImageUrl,
-                        },
-                    }
-                    : {}),
+                importance: AndroidImportance.HIGH,
             },
             ios: {
                 foregroundPresentationOptions: {
@@ -157,7 +135,6 @@ export async function onMessageReceived(remoteMessage: any) {
                     badge: true,
                     sound: true,
                 },
-                attachments: finalImageUrl ? [{ url: finalImageUrl }] : [],
             },
         });
     } catch (error) {

@@ -1,20 +1,20 @@
 import React, { useEffect } from 'react'
 import { View, Text, StyleSheet, Dimensions } from 'react-native'
 import Svg, {
-   Path,
-   G,
-   Text as SvgText,
-   Defs,
-   LinearGradient,
-   Stop,
-   Filter,
-   FeDropShadow,
+    Path,
+    G,
+    Text as SvgText,
+    Defs,
+    LinearGradient,
+    Stop,
+    Filter,
+    FeDropShadow,
 } from 'react-native-svg'
 import Animated, {
-   useSharedValue,
-   withTiming,
-   useAnimatedStyle,
-   Easing,
+    useSharedValue,
+    withTiming,
+    useAnimatedStyle,
+    Easing,
 } from 'react-native-reanimated'
 
 const { width } = Dimensions.get('window')
@@ -27,56 +27,80 @@ const MIN_RADIUS = 95
 const MAX_RADIUS = 175
 
 type CategoryPoint = {
-   category: string
-   lifetimePoints: number
+    category: string
+    lifetimePoints: number
 }
 
 interface Props {
-   totalLifetimePoints: number
-   categoryPoints: CategoryPoint[]
-   onSegmentPress?: (category: string) => void
+    totalLifetimePoints: number
+    categoryPoints: CategoryPoint[]
+    onSegmentPress?: (category: string) => void
 }
 
-// Richer, more saturated colors that pop on black + highlight for depth
-const COLORS = ['#FFE04A', '#FFB03B', '#FF6B2C', '#C41E1E']
-const COLORS_HIGHLIGHT = ['#FFF4B8', '#FFD080', '#FF8F5C', '#E63939']
-const COLORS_DARK = ['#E5C230', '#E09828', '#D94A10', '#9A1818']
+// const COLORS = ['#FFE04A', '#FFB03B', '#FF6B2C', '#C41E1E']
+// const COLORS_HIGHLIGHT = ['#FFF4B8', '#FFD080', '#FF8F5C', '#E63939']
+// const COLORS_DARK = ['#E5C230', '#E09828', '#D94A10', '#9A1818']
+
+// Base (normal)
+const COLORS = [
+    '#58B2B2',
+    '#FDA154',
+    '#8BD98D',
+    '#3A7FC2',
+];
+
+// Highlight / lighter (optional soft shade)
+const COLORS_HIGHLIGHT = [
+    '#7CCBCB',
+    '#FDB77A',
+    '#A6E6A6',
+    '#5B9FE0',
+];
+
+// Dark / gradient end
+const COLORS_DARK = [
+    '#264C4C',
+    '#D9793C',
+    '#4A734B',
+    '#2E5691',
+];
+
 
 const formatCategory = (cat: string) => {
-   if (!cat) return ''
-   return cat
-       .split('_')
-       .map(word => {
-           if (word.toLowerCase() === 'fan') return 'Fan'
-           return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-       })
-       .join(' ')
+    if (!cat) return ''
+    return cat
+        .split('_')
+        .map(word => {
+            if (word.toLowerCase() === 'fan') return 'Fan'
+            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        })
+        .join(' ')
 }
 
 const polarToCartesian = (cx: number, cy: number, r: number, angle: number) => {
-   const rad = ((angle - 90) * Math.PI) / 180
-   return {
-       x: cx + r * Math.cos(rad),
-       y: cy + r * Math.sin(rad),
-   }
+    const rad = ((angle - 90) * Math.PI) / 180
+    return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad),
+    }
 }
 
 const describeSector = (
-   cx: number,
-   cy: number,
-   innerRadius: number,
-   outerRadius: number,
-   startAngle: number,
-   endAngle: number,
+    cx: number,
+    cy: number,
+    innerRadius: number,
+    outerRadius: number,
+    startAngle: number,
+    endAngle: number,
 ) => {
-   const startOuter = polarToCartesian(cx, cy, outerRadius, endAngle)
-   const endOuter = polarToCartesian(cx, cy, outerRadius, startAngle)
-   const startInner = polarToCartesian(cx, cy, innerRadius, endAngle)
-   const endInner = polarToCartesian(cx, cy, innerRadius, startAngle)
+    const startOuter = polarToCartesian(cx, cy, outerRadius, endAngle)
+    const endOuter = polarToCartesian(cx, cy, outerRadius, startAngle)
+    const startInner = polarToCartesian(cx, cy, innerRadius, endAngle)
+    const endInner = polarToCartesian(cx, cy, innerRadius, startAngle)
 
-   const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1'
+    const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1'
 
-   return `
+    return `
        M ${startOuter.x} ${startOuter.y}
        A ${outerRadius} ${outerRadius} 0 ${largeArcFlag} 0 ${endOuter.x} ${endOuter.y}
        L ${endInner.x} ${endInner.y}
@@ -86,209 +110,209 @@ const describeSector = (
 }
 
 const FanPointsGauge: React.FC<Props> = ({
-   totalLifetimePoints,
-   categoryPoints,
-   onSegmentPress,
+    totalLifetimePoints,
+    categoryPoints,
+    onSegmentPress,
 }) => {
-   const rotation = useSharedValue(90)
-   const opacity = useSharedValue(0)
+    const rotation = useSharedValue(90)
+    const opacity = useSharedValue(0)
 
-   useEffect(() => {
-       rotation.value = withTiming(0, {
-           duration: 1000,
-           easing: Easing.out(Easing.cubic),
-       })
-       opacity.value = withTiming(1, { duration: 800 })
-   }, [])
+    useEffect(() => {
+        rotation.value = withTiming(0, {
+            duration: 1000,
+            easing: Easing.out(Easing.cubic),
+        })
+        opacity.value = withTiming(1, { duration: 800 })
+    }, [])
 
-   const animatedStyle = useAnimatedStyle(() => ({
-       transform: [{ rotateZ: `${rotation.value}deg` }],
-       opacity: opacity.value,
-   }))
+    const animatedStyle = useAnimatedStyle(() => ({
+        transform: [{ rotateZ: `${rotation.value}deg` }],
+        opacity: opacity.value,
+    }))
 
-   const maxPoints = Math.max(...categoryPoints.map(i => i.lifetimePoints), 1)
-   const totalAngle = 180
-   const MIN_ANGLE = Math.min(22, totalAngle / (categoryPoints.length || 1))
+    const maxPoints = Math.max(...categoryPoints.map(i => i.lifetimePoints), 1)
+    const totalAngle = 180
+    const MIN_ANGLE = Math.min(22, totalAngle / (categoryPoints.length || 1))
 
-   // 1. Calculate raw angles
-   const rawAngles = categoryPoints.map(item =>
-       (item.lifetimePoints / (totalLifetimePoints || 1)) * totalAngle
-   )
+    // 1. Calculate raw angles
+    const rawAngles = categoryPoints.map(item =>
+        (item.lifetimePoints / (totalLifetimePoints || 1)) * totalAngle
+    )
 
-   // 2. Adjust for MIN_ANGLE and normalize
-   const adjustedAngles = rawAngles.map(angle => Math.max(angle, MIN_ANGLE))
-   const sumAdjusted = adjustedAngles.reduce((acc, curr) => acc + curr, 0)
-   const normalizedAngles = adjustedAngles.map(
-       angle => (angle / sumAdjusted) * totalAngle,
-   )
+    // 2. Adjust for MIN_ANGLE and normalize
+    const adjustedAngles = rawAngles.map(angle => Math.max(angle, MIN_ANGLE))
+    const sumAdjusted = adjustedAngles.reduce((acc, curr) => acc + curr, 0)
+    const normalizedAngles = adjustedAngles.map(
+        angle => (angle / sumAdjusted) * totalAngle,
+    )
 
-   let currentAngle = -90 // Start from Left
+    let currentAngle = -90 // Start from Left
 
-   const arcs = categoryPoints.map((item, index) => {
-       const angle = normalizedAngles[index]
+    const arcs = categoryPoints.map((item, index) => {
+        const angle = normalizedAngles[index]
 
-       // Ensure even 1 point has a visible "height" above the base
-       const radiusPercent = Math.max(0.12, item.lifetimePoints / maxPoints)
-       const radius = MIN_RADIUS + radiusPercent * (MAX_RADIUS - MIN_RADIUS)
+        // Ensure even 1 point has a visible "height" above the base
+        const radiusPercent = Math.max(0.12, item.lifetimePoints / maxPoints)
+        const radius = MIN_RADIUS + radiusPercent * (MAX_RADIUS - MIN_RADIUS)
 
-       const startAngle = currentAngle
-       const endAngle = currentAngle + angle
-       currentAngle += angle
+        const startAngle = currentAngle
+        const endAngle = currentAngle + angle
+        currentAngle += angle
 
-       return {
-           ...item,
-           radius,
-           startAngle,
-           endAngle,
-           color: COLORS[index % COLORS.length],
-           colorHighlight: COLORS_HIGHLIGHT[index % COLORS_HIGHLIGHT.length],
-           colorDark: COLORS_DARK[index % COLORS_DARK.length],
-       }
-   })
+        return {
+            ...item,
+            radius,
+            startAngle,
+            endAngle,
+            color: COLORS[index % COLORS.length],
+            colorHighlight: COLORS_HIGHLIGHT[index % COLORS_HIGHLIGHT.length],
+            colorDark: COLORS_DARK[index % COLORS_DARK.length],
+        }
+    })
 
-   return (
-       <View style={styles.container}>
-           <View style={styles.header}>
-               <Text style={styles.title}>YOU EARNED</Text>
-               <Text style={styles.points}>{totalLifetimePoints} Pts</Text>
-           </View>
+    return (
+        <View style={styles.container}>
+            <View style={styles.header}>
+                <Text style={styles.title}>YOU EARNED</Text>
+                <Text style={styles.points}>{totalLifetimePoints} Pts</Text>
+            </View>
 
-           <Animated.View style={{ alignItems: 'center', justifyContent: 'center' }}>
-               <Svg width={width} height={SIZE / 2 + 20}>
-                   <Defs>
-                       {/* Drop shadow for depth on every segment (rich on black) */}
-                       <Filter id="segmentShadow" x="-25%" y="-25%" width="150%" height="150%">
-                           <FeDropShadow
-                               dx={4}
-                               dy={5}
-                               stdDeviation={6}
-                               floodColor="#000000"
-                               floodOpacity={0.5}
-                           />
-                       </Filter>
-                       {arcs.map((arc, idx) => (
-                           <LinearGradient
-                               key={`grad-${idx}`}
-                               id={`grad-${idx}`}
-                               x1="0%"
-                               y1="0%"
-                               x2="0%"
-                               y2="100%"
-                           >
-                               <Stop offset="0%" stopColor={arc.colorHighlight} stopOpacity="1" />
-                               <Stop offset="45%" stopColor={arc.color} stopOpacity="1" />
-                               <Stop offset="100%" stopColor={arc.colorDark} stopOpacity="1" />
-                           </LinearGradient>
-                       ))}
-                   </Defs>
-                   <G y={0}>
-                       {/* Inner ring — slightly warmer for black bg */}
-                       <Path
-                           d={describeSector(
-                               CENTER,
-                               CENTER,
-                               INNER_WHITE_RADIUS_MIN,
-                               INNER_WHITE_RADIUS_MAX,
-                               -90,
-                               90,
-                           )}
-                           fill="#E8ECF0"
-                       />
+            <Animated.View style={{ alignItems: 'center', justifyContent: 'center' }}>
+                <Svg width={width} height={SIZE / 2 + 20}>
+                    <Defs>
+                        {/* Drop shadow for depth on every segment (rich on black) */}
+                        <Filter id="segmentShadow" x="-25%" y="-25%" width="150%" height="150%">
+                            <FeDropShadow
+                                dx={4}
+                                dy={5}
+                                stdDeviation={6}
+                                floodColor="#000000"
+                                floodOpacity={0.5}
+                            />
+                        </Filter>
+                        {arcs.map((arc, idx) => (
+                            <LinearGradient
+                                key={`grad-${idx}`}
+                                id={`grad-${idx}`}
+                                x1="0%"
+                                y1="0%"
+                                x2="0%"
+                                y2="100%"
+                            >
+                                <Stop offset="0%" stopColor={arc.colorHighlight} stopOpacity="1" />
+                                <Stop offset="45%" stopColor={arc.color} stopOpacity="1" />
+                                <Stop offset="100%" stopColor={arc.colorDark} stopOpacity="1" />
+                            </LinearGradient>
+                        ))}
+                    </Defs>
+                    <G y={0}>
+                        {/* Inner ring — slightly warmer for black bg */}
+                        <Path
+                            d={describeSector(
+                                CENTER,
+                                CENTER,
+                                INNER_WHITE_RADIUS_MIN,
+                                INNER_WHITE_RADIUS_MAX,
+                                -90,
+                                90,
+                            )}
+                            fill="#E8ECF0"
+                        />
 
-                       {arcs.map((arc, idx) => {
-                           const midAngle = (arc.startAngle + arc.endAngle) / 2
-                           const { x: px, y: py } = polarToCartesian(
-                               CENTER,
-                               CENTER,
-                               (SEGMENT_INNER_RADIUS + arc.radius) / 2,
-                               midAngle,
-                           )
-                           const { x: lx, y: ly } = polarToCartesian(
-                               CENTER,
-                               CENTER,
-                               arc.radius + 25,
-                               midAngle,
-                           )
+                        {arcs.map((arc, idx) => {
+                            const midAngle = (arc.startAngle + arc.endAngle) / 2
+                            const { x: px, y: py } = polarToCartesian(
+                                CENTER,
+                                CENTER,
+                                (SEGMENT_INNER_RADIUS + arc.radius) / 2,
+                                midAngle,
+                            )
+                            const { x: lx, y: ly } = polarToCartesian(
+                                CENTER,
+                                CENTER,
+                                arc.radius + 25,
+                                midAngle,
+                            )
 
-                           return (
-                               <React.Fragment key={idx}>
-                                   {/* Filled Segment — shadow on all for depth */}
-                                   <Path
-                                       d={describeSector(
-                                           CENTER,
-                                           CENTER,
-                                           SEGMENT_INNER_RADIUS,
-                                           arc.radius,
-                                           arc.startAngle,
-                                           arc.endAngle,
-                                       )}
-                                       fill={`url(#grad-${idx})`}
-                                       filter="url(#segmentShadow)"
-                                       onPress={() => onSegmentPress?.(arc.category)}
-                                   />
+                            return (
+                                <React.Fragment key={idx}>
+                                    {/* Filled Segment — shadow on all for depth */}
+                                    <Path
+                                        d={describeSector(
+                                            CENTER,
+                                            CENTER,
+                                            SEGMENT_INNER_RADIUS,
+                                            arc.radius,
+                                            arc.startAngle,
+                                            arc.endAngle,
+                                        )}
+                                        fill={`url(#grad-${idx})`}
+                                        filter="url(#segmentShadow)"
+                                        onPress={() => onSegmentPress?.(arc.category)}
+                                    />
 
-                                   {/* Points Text inside segment */}
-                                   <SvgText
-                                       fill="#fff"
-                                       fontSize="14"
-                                       fontWeight="700"
-                                       x={px}
-                                       y={py}
-                                       textAnchor="middle"
-                                       alignmentBaseline="middle"
-                                       onPress={() => onSegmentPress?.(arc.category)}
-                                   >
-                                       {arc.lifetimePoints} pts
-                                   </SvgText>
+                                    {/* Points Text inside segment */}
+                                    <SvgText
+                                        fill="#fff"
+                                        fontSize="14"
+                                        fontWeight="700"
+                                        x={px}
+                                        y={py}
+                                        textAnchor="middle"
+                                        alignmentBaseline="middle"
+                                        onPress={() => onSegmentPress?.(arc.category)}
+                                    >
+                                        {arc.lifetimePoints} pts
+                                    </SvgText>
 
-                                   {/* Category Label following the arc */}
-                                   <SvgText
-                                       fill="#B0B8C0"
-                                       fontSize="13"
-                                       fontWeight="500"
-                                       x={lx}
-                                       y={ly}
-                                       textAnchor="middle"
-                                       transform={`rotate(${midAngle}, ${lx}, ${ly})`}
-                                       onPress={() => onSegmentPress?.(arc.category)}
-                                   >
-                                       {formatCategory(arc.category)}
-                                   </SvgText>
-                               </React.Fragment>
-                           )
-                       })}
-                   </G>
-               </Svg>
-           </Animated.View>
-       </View>
-   )
+                                    {/* Category Label following the arc */}
+                                    <SvgText
+                                        fill="#B0B8C0"
+                                        fontSize="13"
+                                        fontWeight="500"
+                                        x={lx}
+                                        y={ly}
+                                        textAnchor="middle"
+                                        transform={`rotate(${midAngle}, ${lx}, ${ly})`}
+                                        onPress={() => onSegmentPress?.(arc.category)}
+                                    >
+                                        {formatCategory(arc.category)}
+                                    </SvgText>
+                                </React.Fragment>
+                            )
+                        })}
+                    </G>
+                </Svg>
+            </Animated.View>
+        </View>
+    )
 }
 
 export default FanPointsGauge
 
 const styles = StyleSheet.create({
-   container: {
-       flexGrow: 1,
-       alignItems: 'center',
-       justifyContent: 'center',
-   },
-   header: {
-       alignItems: 'center',
-       marginBottom: 20,
-   },
-   title: {
-       color: '#B0B8C0',
-       fontSize: 12,
-       letterSpacing: 1.5,
-       fontWeight: '600',
-   },
-   points: {
-       color: '#FFFFFF',
-       fontSize: 32,
-       fontWeight: '800',
-       textShadowColor: 'rgba(0,0,0,0.4)',
-       textShadowOffset: { width: 0, height: 2 },
-       textShadowRadius: 4,
-   },
+    container: {
+        flexGrow: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    header: {
+        alignItems: 'center',
+        marginBottom: 20,
+    },
+    title: {
+        color: '#B0B8C0',
+        fontSize: 12,
+        letterSpacing: 1.5,
+        fontWeight: '600',
+    },
+    points: {
+        color: '#FFFFFF',
+        fontSize: 32,
+        fontWeight: '800',
+        textShadowColor: 'rgba(0,0,0,0.4)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
+    },
 })
 

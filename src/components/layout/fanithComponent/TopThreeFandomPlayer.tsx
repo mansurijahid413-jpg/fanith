@@ -116,11 +116,16 @@ const createStyle = (themeColor: themeType) =>
       textAlign: 'center',
     },
     pointsText: {
-      color: themeColor.tertiary,
+      color: themeColor.text,
       fontSize: fontSizes.FONT12,
       fontWeight: '400',
       textAlign: 'center',
       marginTop: 2,
+      padding: 5,
+      paddingHorizontal: 6,
+      borderWidth: 2,
+      borderColor: themeColor.secondery,
+      borderRadius: 20,
     },
     medalWrapper: {
       position: 'absolute',

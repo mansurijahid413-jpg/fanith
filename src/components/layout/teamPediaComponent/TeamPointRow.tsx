@@ -96,10 +96,16 @@ const createStyle = (themeColor: themeType, isSelected: boolean) =>
       fontFamily: fontFamily.normalfont,
     },
     pts: {
-      flex: 1,
+      flex: 0.4,
       textAlign: 'center',
       color: themeColor.text,
       fontSize: 14,
       fontFamily: fontFamily.normalfont,
+      borderWidth: 2,
+      borderColor: themeColor.secondery,
+      borderRadius: 20,
+      marginLeft: 4,
+      paddingVertical: 3,
+      backgroundColor: themeColor.primary,
     },
   });
