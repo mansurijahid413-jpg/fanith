@@ -615,7 +615,7 @@ const PostDetailScreen = () => {
             <KeyboardAvoidingView
                 style={styles.keyboardView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
-                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 180}
+                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 1}
             >
                 <FlatList
                     ref={flatListRef}

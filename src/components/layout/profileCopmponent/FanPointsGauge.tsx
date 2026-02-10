@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { View, Text, StyleSheet, Dimensions } from 'react-native'
 import Svg, {
     Path,
@@ -16,6 +16,9 @@ import Animated, {
     useAnimatedStyle,
     Easing,
 } from 'react-native-reanimated'
+import { useSelector } from 'react-redux'
+import { RootState } from '@/store'
+import { themeType } from '@/interface/theme.type'
 
 const { width } = Dimensions.get('window')
 const SIZE = width * 0.95
@@ -116,6 +119,8 @@ const FanPointsGauge: React.FC<Props> = ({
 }) => {
     const rotation = useSharedValue(90)
     const opacity = useSharedValue(0)
+    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     useEffect(() => {
         rotation.value = withTiming(0, {
@@ -290,29 +295,31 @@ const FanPointsGauge: React.FC<Props> = ({
 
 export default FanPointsGauge
 
-const styles = StyleSheet.create({
-    container: {
-        flexGrow: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    header: {
-        alignItems: 'center',
-        marginBottom: 20,
-    },
-    title: {
-        color: '#B0B8C0',
-        fontSize: 12,
-        letterSpacing: 1.5,
-        fontWeight: '600',
-    },
-    points: {
-        color: '#FFFFFF',
-        fontSize: 32,
-        fontWeight: '800',
-        textShadowColor: 'rgba(0,0,0,0.4)',
-        textShadowOffset: { width: 0, height: 2 },
-        textShadowRadius: 4,
-    },
-})
+
+const createStyle = (themeColor: themeType) =>
+    StyleSheet.create({
+        container: {
+            flexGrow: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        header: {
+            alignItems: 'center',
+            marginBottom: 20,
+        },
+        title: {
+            color: themeColor.text,
+            fontSize: 12,
+            letterSpacing: 1.5,
+            fontWeight: '600',
+        },
+        points: {
+            color: themeColor.text,
+            fontSize: 30,
+            fontWeight: '700',
+            // textShadowColor: 'rgba(0,0,0,0.4)',
+            // textShadowOffset: { width: 0, height: 2 },
+            // textShadowRadius: 4,
+        },
+    })
 

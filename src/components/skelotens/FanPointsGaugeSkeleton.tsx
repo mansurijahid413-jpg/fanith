@@ -35,6 +35,7 @@ export default FanPointsGaugeSkeleton;
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
+    top: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },

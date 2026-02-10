@@ -42,6 +42,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
             postType?: 'REGULAR' | 'MEME' | 'POLL' | string;
             feedType?: 'TRENDING' | string;
             beforeId?: string;
+            eventTag?: string;
         }>({
             query: (params) => ({
                 url: ENDPOINTS.feedUpload.GET_FEED,
@@ -247,6 +248,13 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 { type: 'Comments', id: `LIST_${postId}` }
             ],
         }),
+        getEventTags: builder.query<any, { search?: string; page?: number; limit?: number }>({
+            query: (params) => ({
+                url: 'posts/event-tags/search',
+                method: 'GET',
+                params,
+            }),
+        }),
     }),
 });
 
@@ -277,4 +285,5 @@ export const {
     useUploadCommentMediaMutation,
     useUpdateCommentMutation,
     useDeleteCommentMutation,
+    useGetEventTagsQuery,
 } = feedEndpoints;

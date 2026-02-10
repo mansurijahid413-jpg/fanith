@@ -117,7 +117,7 @@ const createStyle = (themeColor: themeType) =>
             marginBottom: 15,
         },
         card: {
-            backgroundColor: '#2C2E33',
+            backgroundColor: themeColor.primaryLight,
             borderRadius: 20,
             padding: 20,
             marginBottom: 15,
@@ -131,19 +131,19 @@ const createStyle = (themeColor: themeType) =>
         challengeName: {
             fontSize: 18,
             fontFamily: fontFamily.semifont,
-            color: '#FFF',
+            color: themeColor.text,
             flex: 1,
             marginRight: 10,
         },
         completionText: {
             fontSize: 14,
             fontFamily: fontFamily.mediumfont,
-            color: '#CBD5E1',
+            color: themeColor.text,
         },
         description: {
             fontSize: 14,
             fontFamily: fontFamily.normalfont,
-            color: '#94A3B8',
+            color: themeColor.text,
             marginBottom: 20,
         },
         barWrapper: {
@@ -153,7 +153,7 @@ const createStyle = (themeColor: themeType) =>
         },
         barContainer: {
             height: 12,
-            backgroundColor: '#101215',
+            backgroundColor: themeColor.primary,
             borderRadius: 6,
             overflow: 'hidden',
         },

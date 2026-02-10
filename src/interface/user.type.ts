@@ -24,4 +24,7 @@ export interface User {
   referrals?: any[];
   unreadNotificationCount?: number;
   unreadDmCountByPeople?: number;
+  overallBadgeImageUrl?: string;
+  leaderboardPosition?: number;
+  currentStreak?: number;
 }

@@ -70,9 +70,9 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
       alignItems: 'center',
       justifyContent: 'center',
     }}>
-      {/* {(isUninitialized || isLoading || isFetching || !apiData) && (
+      {(isUninitialized || isLoading || isFetching || !apiData) && (
         <FanPointsGaugeSkeleton />
-      )} */}
+      )}
       {/* <View style={styles.chartContainer}>
         <PieChart
           data={pieData}

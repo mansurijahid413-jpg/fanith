@@ -27,11 +27,6 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const [imageViewerVisible, setImageViewerVisible] = useState(false);
   const [imageViewerIndex, setImageViewerIndex] = useState(0);
-
-
-  console.log("user------->", user);
-
-
   const images = [
     { uri: user?.profilePhoto || '' },
     { uri: user?.coverPhoto || '' },
@@ -63,8 +58,8 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
         >
           {/* Header Icons Overlay */}
           <View style={styles.headerOverlay}>
-            <TouchableOpacity onPress={() => navigateBack()} style={styles.headerIconCircle}>
-              <HeaderNavBackIcon fill={themeColor.white} width={24} height={24} />
+            <TouchableOpacity onPress={() => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.white }]}>
+              <HeaderNavBackIcon fill={themeColor.white} width={18} height={18} />
             </TouchableOpacity>
 
             <View style={styles.rightHeaderIcons}>
@@ -77,10 +72,9 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
                 ) : null}
               </TouchableOpacity>
 
-              <TouchableOpacity onPress={() => { }} style={styles.headerIconCircle}>
+              {/* <TouchableOpacity onPress={() => { }} style={styles.headerIconCircle}>
                 <BellIcon fill={themeColor.white} width={22} height={22} />
-                {/* Notification count logic if needed */}
-              </TouchableOpacity>
+              </TouchableOpacity> */}
 
               <TouchableOpacity onPress={() => navigate('SettingScreen')} style={styles.headerIconCircle}>
                 <SettingIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
@@ -190,7 +184,7 @@ const createStyle = (themeColor: themeType) =>
     },
     bannerImage: {
       width: '100%',
-      height: 200,
+      height: 130,
     },
     headerOverlay: {
       flexDirection: 'row',
@@ -244,8 +238,8 @@ const createStyle = (themeColor: themeType) =>
       alignItems: 'flex-end',
     },
     profileImageWrapper: {
-      width: 100,
-      height: 100,
+      width: 95,
+      height: 95,
       borderRadius: 50,
       borderWidth: 2,
       borderColor: themeColor.white,
@@ -269,8 +263,8 @@ const createStyle = (themeColor: themeType) =>
       position: 'absolute',
     },
     profileImageInsideBadge: {
-      width: 100,
-      height: 100,
+      width: 95,
+      height: 95,
       borderRadius: 50,
     },
     profileImage: {
@@ -282,6 +276,7 @@ const createStyle = (themeColor: themeType) =>
     nameWrapper: {
       marginLeft: 10,
       marginBottom: 10,
+      bottom: 15
     },
     nameRow: {
       flexDirection: 'row',

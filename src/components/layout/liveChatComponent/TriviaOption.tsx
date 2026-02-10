@@ -149,7 +149,7 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.normalfont,
         },
         revealedText: {
-            color: '#FFFFFF',
+            color: themeColor.text,
         },
         icon: {
             // color: '#FFFFFF',

@@ -205,7 +205,7 @@ const createStyle = (themeColor: themeType) =>
 
     card: {
       flexDirection: 'row',
-      backgroundColor: '#2C2E33',
+      backgroundColor: themeColor.primaryLight,
       borderRadius: 20,
       padding: 18,
       alignItems: 'center',
@@ -245,13 +245,13 @@ const createStyle = (themeColor: themeType) =>
     },
 
     username: {
-      fontSize: 22,
+      fontSize: 18,
       fontFamily: fontFamily.semifont,
-      color: '#FFF',
+      color: themeColor.text,
     },
 
     levelText: {
-      color: '#CBD5E1',
+      color: themeColor.text,
       marginTop: 2,
       marginBottom: 14,
     },
@@ -263,7 +263,7 @@ const createStyle = (themeColor: themeType) =>
 
     barContainer: {
       height: 18,
-      backgroundColor: '#101215',
+      backgroundColor: themeColor.primary,
       borderRadius: 12,
       overflow: 'hidden',
     },
@@ -297,7 +297,7 @@ const createStyle = (themeColor: themeType) =>
     pointsText: {
       marginTop: 10,
       fontSize: 16,
-      color: '#E2E8F0',
+      color: themeColor.text,
       fontFamily: fontFamily.mediumfont,
     },
   });

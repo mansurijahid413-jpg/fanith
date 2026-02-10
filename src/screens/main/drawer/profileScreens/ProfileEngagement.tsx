@@ -41,8 +41,6 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
 
   const isOtherUser = Boolean(userId) && user?.id !== userId;
 
-  // console.log("isOtherUser---->", isOtherUser);
-
 
   // -------------------- BADGES API --------------------
   const {

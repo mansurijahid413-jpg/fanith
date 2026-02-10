@@ -37,8 +37,8 @@ const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 const StickyHeader = memo(
-  ({ themeColor, navigation, staticUserdata, styles, user, unreadMessagesCount }: any) => (
-    <Animated.View style={styles.stickyHeader}>
+  ({ themeColor, navigation, staticUserdata, styles, user, unreadMessagesCount, opacity }: any) => (
+    <Animated.View style={[styles.stickyHeader, { opacity }]}>
       <View style={styles.stickyHeaderContent}>
         <View style={styles.stickyLeftSection}>
           <TouchableOpacity
@@ -48,20 +48,44 @@ const StickyHeader = memo(
           >
             <BackArrow fill={themeColor.text} />
           </TouchableOpacity>
-          <View style={styles.stickyProfileImageWrapper}>
-            <Image
-              source={user?.profilePhoto ? { uri: user.profilePhoto } : staticUserdata.teamLogo}
-              style={styles.stickyProfileImage}
-              resizeMode="cover"
-            />
+          <View style={(user as any)?.overallBadgeImageUrl ? styles.stickyBadgeWrapper : styles.stickyProfileImageWrapper}>
+            {(user as any)?.overallBadgeImageUrl ? (
+              <View style={styles.stickyBadgeContainer}>
+                <Image
+                  source={{ uri: (user as any).overallBadgeImageUrl }}
+                  style={styles.stickyBadgeFrame}
+                />
+                <Image
+                  source={user?.profilePhoto ? { uri: user.profilePhoto } : staticUserdata.teamLogo}
+                  style={styles.stickyProfileImageInsideBadge}
+                  resizeMode="cover"
+                />
+              </View>
+            ) : (
+              <Image
+                source={user?.profilePhoto ? { uri: user.profilePhoto } : staticUserdata.teamLogo}
+                style={styles.stickyProfileImage}
+                resizeMode="cover"
+              />
+            )}
           </View>
           <View style={styles.stickyNameWrapper}>
-            <Text style={styles.stickyNameText} numberOfLines={1}>
-              {user?.fullName || user?.username || staticUserdata.teamName}
-            </Text>
-            <Text style={styles.stickyUsernameText} numberOfLines={1}>
-              {user?.followersCount || 0} Fans
-            </Text>
+            <View style={styles.stickyNameRow}>
+              {(user as any)?.overallBadgeImageUrl && (
+                <Image
+                  source={{ uri: (user as any).overallBadgeImageUrl }}
+                  style={styles.stickyNameBadge}
+                />
+              )}
+              <View>
+                <Text style={styles.stickyNameText} numberOfLines={1}>
+                  {user?.fullName || user?.username || staticUserdata.teamName}
+                </Text>
+                <Text style={styles.stickyUsernameText} numberOfLines={1}>
+                  {user?.followersCount || 0} Fans
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
         <CustomButton
@@ -79,8 +103,8 @@ StickyHeader.displayName = 'StickyHeader';
 
 // Memoized Sticky Tabs Component
 const StickyTabs = memo(
-  ({ activeTab, setActiveTab, tabsArray, styles }: any) => (
-    <Animated.View style={styles.stickyTabs}>
+  ({ activeTab, setActiveTab, tabsArray, styles, opacity }: any) => (
+    <Animated.View style={[styles.stickyTabs, { opacity }]}>
       <CustomTopTabs
         tabs={tabsArray}
         activeIndex={activeTab}
@@ -116,6 +140,7 @@ const ProfileDetailScreen = ({
   );
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const stickyHeaderOpacity = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
   const { user, isGuest, token } = useSelector((state: RootState) => state.AuthManager);
   const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
@@ -157,7 +182,7 @@ const ProfileDetailScreen = ({
     setActiveTab(index);
   }, []);
 
-  // Optimized scroll handler
+  // Optimized scroll handler with smooth animation
   const handleScroll = Animated.event(
     [{ nativeEvent: { contentOffset: { y: scrollY } } }],
     {
@@ -168,6 +193,13 @@ const ProfileDetailScreen = ({
 
         if (shouldShowSticky !== showStickyHeader) {
           setShowStickyHeader(shouldShowSticky);
+
+          // Animate opacity for smooth transition
+          Animated.timing(stickyHeaderOpacity, {
+            toValue: shouldShowSticky ? 1 : 0,
+            duration: 200,
+            useNativeDriver: true,
+          }).start();
         }
       },
     },
@@ -219,6 +251,7 @@ const ProfileDetailScreen = ({
           styles={styles}
           unreadMessagesCount={unreadMessagesCount}
           user={user}
+          opacity={stickyHeaderOpacity}
         />
       )}
 
@@ -229,6 +262,7 @@ const ProfileDetailScreen = ({
           setActiveTab={handleTabChange}
           tabsArray={tabsArray}
           styles={styles}
+          opacity={stickyHeaderOpacity}
         />
       )}
 
@@ -338,6 +372,29 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       backgroundColor: themeColor.primary,
       marginRight: 12,
     },
+    stickyBadgeWrapper: {
+      width: 60,
+      height: 60,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: 8,
+    },
+    stickyBadgeContainer: {
+      width: 60,
+      height: 60,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    stickyBadgeFrame: {
+      width: 60,
+      height: 60,
+      position: 'absolute',
+    },
+    stickyProfileImageInsideBadge: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+    },
     stickyProfileImage: {
       width: '100%',
       height: '100%',
@@ -345,6 +402,15 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
     stickyNameWrapper: {
       flex: 1,
       marginRight: 10,
+    },
+    stickyNameRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    stickyNameBadge: {
+      width: 24,
+      height: 24,
     },
     stickyNameText: {
       fontSize: 16,

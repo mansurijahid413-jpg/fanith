@@ -141,10 +141,12 @@ const PostHeader = memo(({
                 <Text style={styles.handle}>{moment(createdAt).fromNow()}</Text>
             </Pressable>
             <View style={styles.headerRight}>
-                <View style={styles.typeBadge}>
-                    <Icon width={14} height={14} fill={themeColor.text} />
-                    <Text style={styles.typeText}>{item.postType || 'POST'}</Text>
-                </View>
+                {item.postType !== 'REGULAR' && (
+                    <View style={styles.typeBadge}>
+                        <Icon width={14} height={14} fill={themeColor.text} />
+                        <Text style={styles.typeText}>{item.postType || 'POST'}</Text>
+                    </View>
+                )}
                 <View style={{ position: 'relative' }}>
                     <TouchableOpacity
                         activeOpacity={0.7}

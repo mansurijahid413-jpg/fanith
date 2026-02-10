@@ -26,19 +26,18 @@ import moment from 'moment';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { fontSizes, width } from '@/utils/helper.utils';
+import FeedFilterButtons from '@/components/layout/feedComponent/FeedFilterButtons';
+import { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
+
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const { isGuest } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const insets = useSafeAreaInsets();
-
-
-
-    // const [score, setScore] = useState(
-    //     'IND 165/5 (18.2) | AUS 160/7 (20) | Target 180 • WICKET! Warner Out (Bumrah) '
-    // );
     const [availableHeight, setAvailableHeight] = useState(0);
+    const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<PostTypeFilter>('All Post');
+    const [selectedEventTag, setSelectedEventTag] = useState<string | undefined>(undefined);
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
     const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
@@ -57,7 +56,8 @@ const FeedScreen = () => {
     const { data: feedDataApi, isLoading, isFetching, refetch } = useGetFeedQuery({
         postType: selectedPostType,
         feedType: selectedFeedType,
-        beforeId
+        beforeId,
+        eventTag: selectedEventTag && selectedEventTag !== 'All Tag' ? selectedEventTag : undefined,
     });
 
     const { data: ongoingMatches } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
@@ -166,26 +166,36 @@ const FeedScreen = () => {
         flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
     }, [refetch, refetchUser]);
 
-    const handleCategoryChange = (category: { id: string; label: string }) => {
+    const handlePostTypeFilterChange = (type: PostTypeFilter) => {
         setBeforeId(undefined);
         flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-        if (category.label === 'All') {
+        setSelectedPostTypeFilter(type);
+
+        if (type === 'All Post') {
             setSelectedPostType(undefined);
             setSelectedFeedType(undefined);
-
-        } else if (category.label === 'Memes') {
+        } else if (type === 'Memes') {
             setSelectedPostType('MEME');
             setSelectedFeedType('HOT');
-        } else if (category.label === 'Polls') {
+        } else if (type === 'Polls') {
             setSelectedPostType('POLL');
-        } else if (category.label === 'Trivia') {
-            setSelectedPostType('TRIVIA');
-        } else if (category.label === 'Trending') {
-            setSelectedFeedType('TRENDING');
-        } else {
-            // Handle other categories if necessary
+            setSelectedFeedType(undefined);
+        } else if (type === 'Moments') {
+            setSelectedPostType('REGULAR');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Trending') {
             setSelectedPostType(undefined);
+            setSelectedFeedType('TRENDING');
+        } else if (type === 'Stats') {
+            setSelectedPostType('STATS');
+            setSelectedFeedType(undefined);
         }
+    };
+
+    const handleEventTagChange = (tag: string) => {
+        setBeforeId(undefined);
+        flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+        setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
     };
 
     const loadMore = () => {
@@ -277,7 +287,13 @@ const FeedScreen = () => {
                 isLocked={activeMatchData?.type !== 'LIVE'}
             />
 
-            <FeedHeaderComponent onCategoryChange={handleCategoryChange} handleGuestAction={handleGuestAction} />
+            <FeedFilterButtons
+                selectedPostType={selectedPostTypeFilter}
+                selectedEventTag={selectedEventTag}
+                onPostTypeChange={handlePostTypeFilterChange}
+                onEventTagChange={handleEventTagChange}
+                handleGuestAction={handleGuestAction}
+            />
 
             <View style={{ flex: 1 }} onLayout={onLayout}>
                 {isLoading ? (

@@ -54,6 +54,9 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   const { data: unreadData } = useGetUnreadCountQuery();
   const unreadCount = unreadData?.data?.count || 0;
 
+  console.log("user----->", user);
+
+
   // Use the query to subscribe to User tag updates
   useGetUserQuery(undefined, { skip: isGuest });
 
@@ -93,24 +96,35 @@ const MainHeader: React.FC<MainHeaderProps> = ({
             )}
           </Pressable>
 
-          <View style={styles.textContainer}>
+          <View style={styles.contentColumn}>
             {isGuest ? (
-              <Text style={styles.greetingText} numberOfLines={1}>
-                Guest User
-              </Text>
+              <View>
+                <Text style={styles.guestTitle}>Guest User</Text>
+                <Text style={styles.guestSubText}>Login to earn points</Text>
+              </View>
             ) : (
-              <Text style={styles.greetingText} numberOfLines={1}>
-                {user?.totalPoints} Pts
-              </Text>
-            )}
-            {isGuest ? (
-              <Text style={styles.subText} numberOfLines={1}>
-                Login to earn points
-              </Text>
-            ) : (
-              <Text style={styles.subText} numberOfLines={1}>
-                {user?.followersCount ?? 0} {user?.followersCount === 1 ? 'Fan' : 'Fans'}
-              </Text>
+              <View>
+                <View style={styles.pointsPill}>
+                  {user?.overallBadgeImageUrl && (
+                    <FastImage
+                      source={{ uri: user.overallBadgeImageUrl }}
+                      style={styles.badgeIcon}
+                      resizeMode="contain"
+                    />
+                  )}
+                  <Text style={styles.pointsText}>
+                    {user?.totalPoints || 0} <Text style={styles.ptsLabel}>Pts</Text>
+                  </Text>
+                </View>
+
+                <View style={styles.statsRow}>
+                  <Text style={styles.statsText}>
+                    🔥 Rank <Text style={styles.statsValue}>#{user?.leaderboardPosition || '0'}</Text>
+                    {' • '}
+                    <Text style={styles.statsValue}>{user?.currentStreak || 0}-day streak</Text>
+                  </Text>
+                </View>
+              </View>
             )}
           </View>
         </View>
@@ -154,7 +168,6 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 
 export default memo(MainHeader);
 
-
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
@@ -163,7 +176,7 @@ const createStyle = (themeColor: themeType) =>
       justifyContent: 'space-between',
       paddingHorizontal: 16,
       paddingTop: 12,
-      paddingBottom: 0,
+      paddingBottom: 8,
     },
     leftSection: {
       flexDirection: 'row',
@@ -171,36 +184,77 @@ const createStyle = (themeColor: themeType) =>
       flex: 1,
     },
     avatarContainer: {
-      marginRight: 12,
+      borderWidth: 1.5,
+      borderColor: '#FFFFFF',
+      borderRadius: 100,
+      padding: 2,
     },
     avatar: {
-      width: 40,
-      height: 40,
+      width: 50,
+      height: 50,
       borderRadius: 25,
       backgroundColor: themeColor.primaryLight,
     },
     defaultAvatarWrapper: {
-      width: 40,
-      height: 40,
+      width: 50,
+      height: 50,
       borderRadius: 25,
       backgroundColor: themeColor.primaryLight,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    textContainer: {
-      flex: 1,
+    contentColumn: {
+      marginLeft: 12,
+      justifyContent: 'center',
     },
-    greetingText: {
-      fontSize: 19,
-      color: themeColor.text,
-      fontFamily: fontFamily.semifont,
-      marginBottom: 2,
-      lineHeight: 32,
+    pointsPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: themeColor.secondery,
+      paddingHorizontal: 2,
+      paddingRight: 4,
+      borderRadius: 20,
+      alignSelf: 'flex-start',
     },
-    subText: {
+    badgeIcon: {
+      width: 30,
+      height: 30,
+      marginRight: 6,
+    },
+    pointsText: {
+      color: themeColor.white,
+      fontSize: 16,
+      fontFamily: fontFamily.boldfont,
+    },
+    ptsLabel: {
       fontSize: 14,
       fontFamily: fontFamily.normalfont,
+      fontStyle: 'italic',
+      fontWeight: 'normal',
+    },
+    statsRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 4,
+    },
+    statsText: {
       color: themeColor.text,
+      fontSize: 13,
+      fontFamily: fontFamily.normalfont,
+    },
+    statsValue: {
+      fontFamily: fontFamily.boldfont,
+      color: themeColor.text,
+    },
+    guestTitle: {
+      fontSize: 18,
+      color: themeColor.text,
+      fontFamily: fontFamily.boldfont,
+    },
+    guestSubText: {
+      fontSize: 12,
+      color: themeColor.lightBlack,
+      fontFamily: fontFamily.normalfont,
     },
     centerTitleContainer: {
       flex: 1,
@@ -212,33 +266,32 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.boldfont,
       color: themeColor.text,
     },
-
     rightSection: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 16,
+      gap: 12,
     },
     iconButton: {
-      width: 40,
-      height: 40,
+      width: 36,
+      height: 36,
       alignItems: 'center',
       justifyContent: 'center',
     },
     badge: {
       position: 'absolute',
-      top: 0,
-      right: 0,
+      top: -2,
+      right: -2,
       backgroundColor: '#FF3B30',
       borderRadius: 10,
-      minWidth: 18,
-      height: 18,
+      minWidth: 16,
+      height: 16,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 4,
+      paddingHorizontal: 2,
     },
     badgeText: {
       color: '#FFFFFF',
-      fontSize: 10,
+      fontSize: 9,
       fontFamily: fontFamily.boldfont,
       textAlign: 'center',
     },
