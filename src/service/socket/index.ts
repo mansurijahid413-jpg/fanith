@@ -6,5 +6,6 @@ export type {
     PollData,
     PollOption,
     TeamCounts,
-    MatchScore
+    MatchScore,
+    FinalLeaderboard
 } from './socketService';

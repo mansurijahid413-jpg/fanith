@@ -9,6 +9,34 @@ export interface RoomInfo {
     teamBCount: number;
     participants: Participant[];
     chatEnabled: boolean;
+    status: string;
+    statusReason: string;
+    homeTeam?: {
+        id: string;
+        name: string;
+        shortName: string;
+        logoUrl: string;
+        score?: string;
+        wickets?: number;
+    };
+    awayTeam?: {
+        id: string;
+        name: string;
+        shortName: string;
+        logoUrl: string;
+        score?: string;
+        wickets?: number;
+    };
+    finalLeaderboard?: {
+        leaderboard: {
+            rank: number;
+            userId: string;
+            username: string;
+            profilePhoto?: string;
+            points: number;
+        }[];
+        capturedAt: string;
+    };
 }
 
 export interface Participant {

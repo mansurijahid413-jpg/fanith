@@ -120,6 +120,18 @@ export interface MatchScore {
     status: string;
 }
 
+export interface FinalLeaderboard {
+    roomId?: string;
+    leaderboard: {
+        rank: number;
+        userId: string;
+        username: string;
+        profilePhoto?: string;
+        points: number;
+    }[];
+    capturedAt: string;
+}
+
 /* ===================== STATE ===================== */
 
 let socket: Socket | null = null;
@@ -338,6 +350,10 @@ export const roomJoined = (cb: (data: any) => void) => {
 
 export const errorEvent = (cb: (data: any) => void) => {
     socket?.on('error', cb);
+};
+
+export const onFinalLeaderboard = (cb: (data: FinalLeaderboard) => void) => {
+    socket?.on('room:leaderboard:final', cb);
 };
 /* ===================== CLEANUP ===================== */
 

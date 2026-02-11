@@ -57,7 +57,7 @@ const HotFeedComponent = ({
           mode="parallax"
           modeConfig={{
             parallaxScrollingScale: 0.89,
-            parallaxScrollingOffset: 110,
+            parallaxScrollingOffset: 100,
             // parallaxAdjacentItemScale: 0.,
           }}
           vertical={false}

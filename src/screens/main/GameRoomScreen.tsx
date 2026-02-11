@@ -1,5 +1,5 @@
-import { ScrollView, StyleSheet, Text, View, FlatList } from 'react-native';
-import React, { useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, Text, View, FlatList, ActivityIndicator } from 'react-native';
+import React, { useMemo, useState, useEffect } from 'react';
 import moment from 'moment';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
@@ -22,6 +22,8 @@ export default function GameRoomScreen() {
     );
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [selectedTab, setSelectedTab] = useState('ONGOING');
+    const [page, setPage] = useState(1);
+    const limit = 10;
 
     const matchStatus = useMemo(() => {
         if (selectedTab === 'ONGOING') return MatchStatusFilter.ONGOING;
@@ -30,9 +32,35 @@ export default function GameRoomScreen() {
         return MatchStatusFilter.ONGOING;
     }, [selectedTab]);
 
-    const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery({ matchStatus });
+    const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery({
+        matchStatus,
+        page,
+        limit
+    });
 
-    const isDataLoading = isAllLoading || isAllFetching;
+    const isDataLoading = isAllLoading || (isAllFetching && page === 1);
+
+    const handleTabChange = (tab: string) => {
+        if (tab !== selectedTab) {
+            setSelectedTab(tab);
+            setPage(1);
+        }
+    };
+
+    const loadMore = () => {
+        if (!isAllFetching && allData && allData.length >= page * limit) {
+            setPage(prev => prev + 1);
+        }
+    };
+
+    const renderFooter = () => {
+        if (!isAllFetching || page === 1) return null;
+        return (
+            <View style={styles.footerLoader}>
+                <ActivityIndicator size="small" color={themeColor.secondery} />
+            </View>
+        );
+    };
 
 
 
@@ -97,11 +125,11 @@ export default function GameRoomScreen() {
                 <GameRoomTab
                     tabs={['PREVIOUS', 'ONGOING', 'UPCOMING']}
                     selectedTab={selectedTab}
-                    onSelectTab={setSelectedTab}
+                    onSelectTab={handleTabChange}
                 />
             </View>
 
-            {isDataLoading && filteredData.length === 0 ? (
+            {isDataLoading && (!allData || allData.length === 0) ? (
                 <View style={{ flex: 1 }}>
                     <GameRoomSkeleton />
                 </View>
@@ -112,6 +140,9 @@ export default function GameRoomScreen() {
                     keyExtractor={item => item.id.toString()}
                     contentContainerStyle={styles.listContent}
                     showsVerticalScrollIndicator={false}
+                    onEndReached={loadMore}
+                    onEndReachedThreshold={0.5}
+                    ListFooterComponent={renderFooter}
                     ListEmptyComponent={
                         !isDataLoading ? (
                             <View style={styles.emptyContainer}>
@@ -165,6 +196,11 @@ const createStyle = (themeColor: themeType) =>
             textAlign: 'center',
             fontFamily: fontFamily.mediumfont,
             marginBottom: 20,
+        },
+        footerLoader: {
+            paddingVertical: 20,
+            alignItems: 'center',
+            justifyContent: 'center',
         },
         feedButton: {
             backgroundColor: themeColor.secondery,

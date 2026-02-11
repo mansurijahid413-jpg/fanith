@@ -267,7 +267,7 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
         },
         optionItemSelected: {
-            backgroundColor: themeColor.primary,
+            backgroundColor: themeColor.primaryLight,
         },
         optionText: {
             fontSize: 14,
@@ -277,6 +277,7 @@ const createStyle = (themeColor: themeType) =>
         optionTextSelected: {
             fontWeight: '600',
             color: themeColor.text,
+            fontSize: 16,
         },
         loadingContainer: {
             paddingVertical: 20,

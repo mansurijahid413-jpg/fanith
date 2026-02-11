@@ -57,7 +57,6 @@ const FandomLeaderBoard = ({ style, data, onRefresh, refreshing }: FandomLeaderB
           data={list}
           renderItem={renderItem}
           keyExtractor={item => item.userId}
-          showsVerticalScrollIndicator={false}
           bounces={false}
           refreshControl={
             <RefreshControl
@@ -97,6 +96,7 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primaryLight,
       borderTopRightRadius: 32,
       borderTopLeftRadius: 32,
+      marginBottom: 44
     },
     divider: {
       marginVertical: 18,

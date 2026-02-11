@@ -317,7 +317,7 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
         },
         uploadOptionText: {
-            color: themeColor.text,
+            color: themeColor.white,
             fontSize: 14,
             fontWeight: '500',
         },

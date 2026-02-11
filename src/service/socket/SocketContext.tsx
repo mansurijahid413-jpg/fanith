@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import * as socketService from './socketService';
-import { Message, TeamCounts, PollData, MatchScore } from './socketService';
+import { Message, TeamCounts, PollData, MatchScore, FinalLeaderboard } from './socketService';
 
 interface SocketContextType {
     isConnected: boolean;
@@ -53,6 +53,7 @@ interface SocketContextType {
     onTeamCounts: (callback: (counts: TeamCounts) => void) => void;
     onMatchScoreUpdate: (callback: (score: MatchScore) => void) => void;
     onScoreUpdated: (callback: (data: any) => void) => void;
+    onFinalLeaderboard: (callback: (data: FinalLeaderboard) => void) => void;
     onRoomJoined: (callback: (data: any) => void) => void;
     onErrorEvent: (callback: (data: any) => void) => void;
     offEvent: (event: string, callback?: (...args: any[]) => void) => void;
@@ -263,6 +264,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     const onScoreUpdated = useCallback((callback: (data: any) => void) => {
         socketService.onScoreUpdated(callback);
     }, []);
+    const onFinalLeaderboard = useCallback((callback: (data: FinalLeaderboard) => void) => {
+        socketService.onFinalLeaderboard(callback);
+    }, []);
 
     /**
      * Register callback for room joined
@@ -318,6 +322,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         onTeamCounts,
         onMatchScoreUpdate,
         onScoreUpdated,
+        onFinalLeaderboard,
         offEvent,
         onRoomJoined,
         onErrorEvent,

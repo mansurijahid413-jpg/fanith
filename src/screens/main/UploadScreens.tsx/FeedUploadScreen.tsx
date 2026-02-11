@@ -690,7 +690,7 @@ const FeedUploadScreen = () => {
 
     const renderPostContent = () => (
         <View style={styles.contentContainer}>
-            <Text style={styles.sectionLabel}>Caption</Text>
+            {/* <Text style={styles.sectionLabel}>Caption</Text> */}
             <View style={styles.inputWrapper}>
                 <TextInput
                     style={styles.textInput}
@@ -712,7 +712,7 @@ const FeedUploadScreen = () => {
 
     const renderPollContent = () => (
         <View style={styles.contentContainer}>
-            <Text style={styles.sectionLabel}>Caption</Text>
+            {/* <Text style={styles.sectionLabel}>Caption</Text> */}
             <View style={styles.inputWrapper}>
                 <TextInput
                     style={styles.textInput}
@@ -777,7 +777,7 @@ const FeedUploadScreen = () => {
 
     const renderTriviaContent = () => (
         <View style={styles.contentContainer}>
-            <Text style={styles.sectionLabel}>Caption</Text>
+            {/* <Text style={styles.sectionLabel}>Caption</Text> */}
             <View style={styles.inputWrapper}>
                 <TextInput
                     style={styles.textInput}

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -27,13 +27,16 @@ import {
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { Message } from '@/service/socket/socketService';
 import { Platform } from 'react-native';
-import { TeamCounts, PollData } from '@/service/socket';
+import { TeamCounts, PollData, FinalLeaderboard } from '@/service/socket';
 import LiveScoreHeader from '@/components/headers/LiveScoreHeader';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { PollIcon } from '@/assets/svg/LiveChatSVg';
 import { KeyboardAvoidingView, KeyboardBackgroundView } from 'react-native-keyboard-controller';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
+import TopThreeFandomPlayer from '@/components/layout/fanithComponent/TopThreeFandomPlayer';
+import { fontSizes } from '@/utils/helper.utils';
+import { CloseIcon } from '@/assets/svg/UploadSvg';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -70,6 +73,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const contentHeight = useRef(0);
   const layoutHeight = useRef(0);
   const pendingScrollRef = useRef(false);
+  const [finalLeaderboard, setFinalLeaderboard] = useState<FinalLeaderboard | null>(null);
+  const [showFinalLeaderboard, setShowFinalLeaderboard] = useState(false);
 
   const { data: roomStickers } = useGetGameRoomStickersQuery();
   // API hooks
@@ -101,6 +106,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     reactToMessage,
     unreactFromMessage,
     onReactionUpdated,
+    onFinalLeaderboard,
   } = useSocket();
 
   // Memoized message transformation function
@@ -164,6 +170,30 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           home: roomInfoResult.teamACount,
           away: roomInfoResult.teamBCount,
         });
+
+        // Initialize score from room info if available
+        if (roomInfoResult.homeTeam || roomInfoResult.awayTeam) {
+          setMatchScore({
+            homeTeam: {
+              code: roomInfoResult.homeTeam?.shortName,
+              score: roomInfoResult.homeTeam?.score || '0',
+              wickets: roomInfoResult.homeTeam?.wickets || 0,
+            },
+            awayTeam: {
+              code: roomInfoResult.awayTeam?.shortName,
+              score: roomInfoResult.awayTeam?.score || '0',
+              wickets: roomInfoResult.awayTeam?.wickets || 0,
+            },
+            status: roomInfoResult.statusReason || roomInfoResult.status,
+            note: roomInfoResult.statusReason || roomInfoResult.status,
+            matchStatus: roomInfoResult.status,
+          });
+        }
+
+        if (roomInfoResult.finalLeaderboard) {
+          setFinalLeaderboard(roomInfoResult.finalLeaderboard);
+          setShowFinalLeaderboard(true);
+        }
 
         const roomId = roomInfoResult.id;
 
@@ -348,7 +378,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     // Listen for score updates
     const handleScoreUpdated = (data: any) => {
       if (!mountedRef.current) return;
-      setMatchScore(data);
+      // Only update if the matchId matches our current match
+      if (data && String(data.matchId) === String(matchId)) {
+        setMatchScore(data);
+      }
     };
 
     // Listen for reaction updates
@@ -372,6 +405,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       );
     };
 
+    // Listen for final leaderboard
+    const handleFinalLeaderboard = (data: FinalLeaderboard) => {
+      if (!mountedRef.current) return;
+      console.log('📩 Final Leaderboard:', data);
+      setFinalLeaderboard(data);
+      setShowFinalLeaderboard(true);
+    };
+
     // Register listeners
     onNewMessage(handleNewMessage);
     onPollUpdated(handlePollUpdated);
@@ -379,6 +420,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onTeamCounts(handleTeamCounts);
     onScoreUpdated(handleScoreUpdated);
     onReactionUpdated(handleReactionUpdated);
+    onFinalLeaderboard(handleFinalLeaderboard);
 
     // Cleanup listeners on unmount
     return () => {
@@ -388,6 +430,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       offEvent('team:counts', handleTeamCounts);
       offEvent('score:updated', handleScoreUpdated);
       offEvent('message:reaction:updated', handleReactionUpdated);
+      offEvent('room:leaderboard:final', handleFinalLeaderboard);
     };
   }, [isConnected, roomInfo?.id, showScrollToBottom, transformMessage, scrollToEnd]);
 
@@ -783,6 +826,55 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     );
   };
 
+  const renderFinalLeaderboardModal = () => {
+    if (!finalLeaderboard) return null;
+
+    const mappedLeaderboard = finalLeaderboard.leaderboard.map((player: any) => ({
+      userId: player.userId,
+      username: player.username,
+      points: player.points,
+      rank: player.rank,
+      profileImage: player.profilePhoto || '',
+    }));
+
+    return (
+      <Modal
+        visible={showFinalLeaderboard}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowFinalLeaderboard(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.leaderboardModalContent}>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => setShowFinalLeaderboard(false)}
+            >
+              <CloseIcon color={themeColor.text} />
+            </TouchableOpacity>
+
+            <Text style={styles.leaderboardTitle}>MATCH FINISHED!</Text>
+            <Text style={styles.leaderboardSubtitle}>Final Leaderboard</Text>
+
+            <View style={styles.leaderboardWrapper}>
+              <TopThreeFandomPlayer data={mappedLeaderboard} />
+            </View>
+
+            <TouchableOpacity
+              style={styles.viewFullLeaderboardButton}
+              onPress={() => {
+                setShowFinalLeaderboard(false);
+                setActiveTab(1); // Switch to FANITH POINT tab
+              }}
+            >
+              <Text style={styles.viewFullLeaderboardText}>View Full Leaderboard</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    );
+  };
+
   return (
     <SafeAreaWrapper
       useSafeArea
@@ -829,6 +921,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       <GuestAuthBottomSheet
         ref={guestAuthSheetRef}
       />
+      {renderFinalLeaderboardModal()}
     </SafeAreaWrapper>
   );
 };
@@ -933,5 +1026,56 @@ const createStyle = (themeColor: themeType) =>
       shadowOpacity: 0.25,
       shadowRadius: 3.84,
       zIndex: 10,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.7)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+    },
+    leaderboardModalContent: {
+      width: '100%',
+      backgroundColor: themeColor.primary,
+      borderRadius: 24,
+      padding: 24,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: themeColor.secondery + '40',
+    },
+    closeButton: {
+      position: 'absolute',
+      right: 16,
+      top: 16,
+      zIndex: 1,
+    },
+    leaderboardTitle: {
+      color: themeColor.secondery,
+      fontSize: fontSizes.FONT20,
+      fontFamily: fontFamily.boldfont,
+      marginBottom: 4,
+    },
+    leaderboardSubtitle: {
+      color: themeColor.text,
+      fontSize: fontSizes.FONT16,
+      fontFamily: fontFamily.semifont,
+      marginBottom: 20,
+    },
+    leaderboardWrapper: {
+      width: '100%',
+      marginBottom: 20,
+    },
+    viewFullLeaderboardButton: {
+      backgroundColor: themeColor.secondery,
+      paddingHorizontal: 24,
+      paddingVertical: 12,
+      borderRadius: 12,
+      width: '100%',
+      alignItems: 'center',
+    },
+    viewFullLeaderboardText: {
+      color: themeColor.white,
+      fontSize: fontSizes.FONT14,
+      fontFamily: fontFamily.boldfont,
     },
   });

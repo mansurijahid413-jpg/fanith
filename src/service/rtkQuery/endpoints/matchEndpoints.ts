@@ -27,12 +27,25 @@ export const matchEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getAllMatches: builder.query<any, { matchStatus?: MatchStatusFilter }>({
+        getAllMatches: builder.query<any, { matchStatus?: MatchStatusFilter; page?: number; limit?: number }>({
             query: (params) => ({
                 url: `${ENDPOINTS.matches.ALL_MATCHES}`,
                 method: 'GET',
                 params
             }),
+            serializeQueryArgs: ({ endpointName, queryArgs }) => {
+                const { page, ...rest } = queryArgs;
+                return `${endpointName}-${JSON.stringify(rest)}`;
+            },
+            merge: (currentCache, newItems, { arg }) => {
+                if (arg.page && arg.page > 1) {
+                    return [...(currentCache || []), ...(newItems || [])];
+                }
+                return newItems;
+            },
+            forceRefetch({ currentArg, previousArg }) {
+                return currentArg !== previousArg;
+            },
         }),
     }),
 });

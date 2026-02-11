@@ -264,7 +264,7 @@ const TeamPediaDetailScreen = ({
         statusBarColor={themeColor.primary}
       >
         <StackHeader
-          title="Team Pedia"
+          title={playerId ? "Player Pedia" : "Team Pedia"}
           titleStyle={{ textAlign: 'left' }}
           style={{ height: 45 }}
           titleColor={themeColor.text}
@@ -282,7 +282,7 @@ const TeamPediaDetailScreen = ({
       statusBarColor={themeColor.primary}
     >
       <StackHeader
-        title="Team Pedia"
+        title={playerId ? "Player Pedia" : "Team Pedia"}
         titleStyle={{ textAlign: 'left' }}
         style={{ height: 45 }}
         onBackPress={() => {

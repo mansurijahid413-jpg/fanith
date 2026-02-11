@@ -15,6 +15,7 @@ import PollOption from '../liveChatComponent/PollOption';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { FlagReason } from '@Interface/feed.type';
+import { useSharePost } from '@/utils/helper.utils';
 
 interface PostCardProps {
   post: ProfilePost;
@@ -29,6 +30,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { toggleLike } = useFeedActions();
+  const { sharePost } = useSharePost();
 
   const formatNumber = (num: number): string => {
     if (!num) return '0';
@@ -166,9 +168,11 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
         <Image source={profilePhoto} style={styles.avatar} />
         <View style={styles.userInfo}>
           <View style={styles.nameRow}>
-            <Text style={styles.userName}>{author?.fullName || author?.name}</Text>
+            {/* <Text style={styles.userName}>{author?.fullName || author?.name}</Text> */}
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={styles.username}>@{author?.username}</Text>
+              {/* <Text style={styles.username}>@{author?.username}</Text> */}
+              <Text style={styles.userName}>{author?.fullName || author?.name}</Text>
+
               <Text style={styles.timestamp}>· {moment(createdAt).fromNow()}</Text>
             </View>
           </View>
@@ -324,9 +328,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
             if (isGuest) {
               onGuestAction?.();
             } else {
-              // handle share logic if any
-              // For now just show guest modal if they click share
-              onGuestAction?.();
+              sharePost(post.id, post.caption || post.poll?.question || post.trivia?.question || '');
             }
           }}
         >

@@ -28,7 +28,7 @@ const SetPasswordScreen = ({
   const [confirmPassword, setConfirmPassword] = useState('');
   const dispatch = useDispatch();
   const { user } = useSelector((state: RootState) => state.AuthManager);
-  const { showError, showSuccess, showInfo } = useToastMessage();
+  const { showError, showSuccess, showInfo, showToast } = useToastMessage();
 
 
 
@@ -41,7 +41,11 @@ const SetPasswordScreen = ({
       confirmPassword: confirmPassword || '',
     };
     if (password !== confirmPassword) {
-      showError('Password does not match');
+      showToast('Password does not match', {
+        type: 'danger',
+        placement: 'top',
+        animationType: 'zoom-in'
+      });
       return;
     }
     try {

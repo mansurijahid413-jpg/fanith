@@ -28,7 +28,6 @@ const FanithScreen = () => {
   });
 
 
-  console.log("finalLeaderboardData----------------", data);
 
   const finalLeaderboardData = useMemo(() => {
     const topUsers = data?.data?.topUsers || [];

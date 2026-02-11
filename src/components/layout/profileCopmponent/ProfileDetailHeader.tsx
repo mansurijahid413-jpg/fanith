@@ -180,7 +180,9 @@ const createStyle = (themeColor: themeType) =>
     container: {
       width: '100%',
       backgroundColor: themeColor.primary,
-      paddingBottom: 20,
+      paddingBottom: 10,
+      borderBottomWidth: 1,
+      borderColor: themeColor.secondery,
     },
     bannerImage: {
       width: '100%',

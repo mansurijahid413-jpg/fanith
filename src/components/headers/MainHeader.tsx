@@ -54,8 +54,6 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   const { data: unreadData } = useGetUnreadCountQuery();
   const unreadCount = unreadData?.data?.count || 0;
 
-  console.log("user----->", user);
-
 
   // Use the query to subscribe to User tag updates
   useGetUserQuery(undefined, { skip: isGuest });

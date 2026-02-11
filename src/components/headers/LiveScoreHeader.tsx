@@ -40,7 +40,17 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
 
     const renderScoreContent = () => {
         if (data) {
-            const { homeTeam, awayTeam, status, note, isLive } = data;
+            const { homeTeam, awayTeam, status, note, isLive, matchStatus } = data;
+            const isCompleted = matchStatus === 'COMPLETED' || status === 'COMPLETED' || (typeof status === 'string' && status.toLowerCase() === 'completed');
+
+            if (isCompleted) {
+                return (
+                    <Text style={styles.targetText} numberOfLines={1}>
+                        {note || status || ''}
+                    </Text>
+                );
+            }
+
             return (
                 <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 10 }}>
                     {/* {isLive && <View style={styles.liveDot} />} */}
@@ -142,6 +152,7 @@ const createStyle = (themeColor: themeType) =>
         targetText: {
             fontSize: 13,
             fontWeight: '400',
+            color: themeColor.text,
         },
 
         liveDot: {
