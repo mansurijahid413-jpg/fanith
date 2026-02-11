@@ -81,6 +81,7 @@ export type TMainStack = {
   ThemeScreen: undefined;
   ChangePasswordScreen: undefined;
   PostDetailScreen: { postId: string, isHome?: boolean };
+  CmsScreen: { type: 'TERMS_AND_CONDITIONS' | 'PRIVACY_POLICY' };
 };
 
 export type TAuthStack = {
@@ -178,4 +179,5 @@ export type TSearchStackProps = StackScreenProps<TMainStack, 'SearchScreen'>;
 export type TOtherUserProfileDetailStackProps = StackScreenProps<TMainStack, 'OtherUserProfileDetail'>
 export type TFollowListStackProps = StackScreenProps<TMainStack, 'FollowList'>
 export type TNotificationScreenStackProps = StackScreenProps<TMainStack, 'NotificationScreen'>
+export type TCmsScreenStackProps = StackScreenProps<TMainStack, 'CmsScreen'>
 

@@ -31,6 +31,7 @@ import notifee, { EventType } from '@notifee/react-native';
 import { onMessageReceived, handleNotificationPress } from '@/utils/notificationSrevice';
 import { useDispatch } from 'react-redux';
 import { setHasNotifications } from '@/store/ConfigSlice';
+import CmsScreen from '@/screens/main/CmsScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -134,6 +135,7 @@ export default function MainStack() {
       <MainNavigator.Screen component={ThemeScreen} name="ThemeScreen" />
       <MainNavigator.Screen component={ChangePasswordScreen} name="ChangePasswordScreen" />
       <MainNavigator.Screen component={PostDetailScreen} name="PostDetailScreen" />
+      <MainNavigator.Screen component={CmsScreen} name="CmsScreen" />
     </MainNavigator.Navigator>
   );
 }

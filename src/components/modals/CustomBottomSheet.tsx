@@ -14,12 +14,13 @@ interface CustomBottomSheetProps {
     snapPoints?: string[];
     enablePanDownToClose?: boolean;
     onClose?: () => void;
+    onChange?: (index: number) => void;
     title?: string;
     enableDynamicSizing?: boolean;
 }
 
 const CustomBottomSheet = forwardRef<BottomSheet, CustomBottomSheetProps>(
-    ({ children, snapPoints, enablePanDownToClose = true, onClose, title, enableDynamicSizing = false }, ref) => {
+    ({ children, snapPoints, enablePanDownToClose = true, onClose, onChange, title, enableDynamicSizing = false }, ref) => {
         const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
         const styles = useMemo(() => createStyles(themeColor), [themeColor]);
 
@@ -50,6 +51,7 @@ const CustomBottomSheet = forwardRef<BottomSheet, CustomBottomSheetProps>(
                 backgroundStyle={styles.background}
                 handleIndicatorStyle={styles.indicator}
                 onClose={onClose}
+                onChange={onChange}
                 keyboardBlurBehavior="restore"
                 android_keyboardInputMode="adjustResize"
             >

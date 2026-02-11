@@ -5,6 +5,7 @@ import { Message, TeamCounts, PollData, MatchScore, FinalLeaderboard } from './s
 interface SocketContextType {
     isConnected: boolean;
     currentRoomId: string | null;
+    flashUpdates: any[];
 
     // Actions
     connectSocket: () => Promise<void>;
@@ -57,6 +58,7 @@ interface SocketContextType {
     onRoomJoined: (callback: (data: any) => void) => void;
     onErrorEvent: (callback: (data: any) => void) => void;
     offEvent: (event: string, callback?: (...args: any[]) => void) => void;
+    connectFlashSocket: () => Promise<void>;
 }
 
 const SocketContext = createContext<SocketContextType | undefined>(undefined);
@@ -68,6 +70,7 @@ interface SocketProviderProps {
 export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     const [isConnected, setIsConnected] = useState(false);
     const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
+    const [flashUpdates, setFlashUpdates] = useState<any[]>([]);
 
     /**
      * Listen for connection changes
@@ -106,6 +109,57 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         } catch (err: any) {
             console.error('❌ Failed to connect:', err);
             setIsConnected(false);
+        }
+    }, []);
+
+    /**
+     * Connect to flash socket
+     */
+    const connectFlashSocket = useCallback(async () => {
+        try {
+            await socketService.connectFlashSocket();
+
+            socketService.onFlashInitial((data) => {
+                console.log('Received initial flash updates:', data);
+                let normalizedUpdates: any[] = [];
+                if (Array.isArray(data)) {
+                    normalizedUpdates = data.flatMap(item => {
+                        if (item && typeof item === 'object' && Array.isArray(item.updates)) {
+                            return item.updates;
+                        }
+                        return [item];
+                    });
+                } else if (data?.updates) {
+                    normalizedUpdates = Array.isArray(data.updates) ? data.updates : [data.updates];
+                } else {
+                    normalizedUpdates = [data];
+                }
+                // Filter valid updates and verify structure
+                const validUpdates = normalizedUpdates.filter(u => u && (typeof u === 'string' || u.message || u.text));
+                setFlashUpdates(validUpdates.slice(0, 10));
+            });
+
+            socketService.onFlashUpdate((data) => {
+                console.log('New flash update:', data);
+                let newUpdates: any[] = [];
+                if (Array.isArray(data)) {
+                    newUpdates = data.flatMap(item => {
+                        if (item && typeof item === 'object' && Array.isArray(item.updates)) {
+                            return item.updates;
+                        }
+                        return [item];
+                    });
+                } else if (data?.updates) {
+                    newUpdates = Array.isArray(data.updates) ? data.updates : [data.updates];
+                } else {
+                    newUpdates = [data];
+                }
+
+                const validNewUpdates = newUpdates.filter(u => u && (typeof u === 'string' || u.message || u.text));
+                setFlashUpdates(prev => [...validNewUpdates, ...prev].slice(0, 10));
+            });
+        } catch (err: any) {
+            console.error('❌ Failed to connect flash socket:', err);
         }
     }, []);
 
@@ -326,6 +380,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         offEvent,
         onRoomJoined,
         onErrorEvent,
+        flashUpdates,
+        connectFlashSocket,
     };
 
     return (

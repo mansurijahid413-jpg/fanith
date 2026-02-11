@@ -66,6 +66,12 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     if (item?.id === 'change-password') {
       navigation.navigate('ChangePasswordScreen');
     }
+    if (item?.id === 'terms-service') {
+      navigation.navigate('CmsScreen', { type: 'TERMS_AND_CONDITIONS' });
+    }
+    if (item?.id === 'privacy-policy') {
+      navigation.navigate('CmsScreen', { type: 'PRIVACY_POLICY' });
+    }
   };
 
   const renderSectionHeader = ({ section }: { section: SettingSection }) => (

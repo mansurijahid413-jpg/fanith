@@ -154,6 +154,18 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getTermsAndConditions: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.common.TERMS_AND_CONDITIONS,
+                method: 'GET',
+            }),
+        }),
+        getPrivacyPolicy: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.common.PRIVACY_POLICY,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -177,4 +189,6 @@ export const {
     useLazySearchTaggingQuery,
     useGetPlayerStatesQuery,
     useGetInternationalTeamsRankingQuery,
+    useGetTermsAndConditionsQuery,
+    useGetPrivacyPolicyQuery,
 } = commonEndpoints;

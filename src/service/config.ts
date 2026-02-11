@@ -133,6 +133,8 @@ export const ENDPOINTS = {
     SEARCH_TAGGING: 'posts/tagging/search',
     GET_PLAYERS_STATES: (playerId: string) => `players/${playerId}/career-stats`,
     GET_INTERNATIONAL_TEAMS_RANKING: 'sports/rankings',
+    TERMS_AND_CONDITIONS: 'public/policies/terms',
+    PRIVACY_POLICY: 'public/policies/privacy',
   },
   points: {
     GET_POINT_LEADERBOARD: 'points/leaderboard',

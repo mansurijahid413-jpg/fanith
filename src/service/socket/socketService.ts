@@ -135,7 +135,9 @@ export interface FinalLeaderboard {
 /* ===================== STATE ===================== */
 
 let socket: Socket | null = null;
+let flashSocket: Socket | null = null;
 let isConnecting = false;
+let isFlashConnecting = false;
 
 const MAX_RECONNECT_ATTEMPTS = 5;
 const RECONNECT_DELAY = 1000;
@@ -194,6 +196,70 @@ export const connectSocket = async (): Promise<Socket> => {
         socket?.once('connect_error', error => {
             clearTimeout(timeout);
             isConnecting = false;
+            reject(error);
+        });
+    });
+};
+
+/* ===================== CONNECT FLASH SOCKET ===================== */
+
+export const connectFlashSocket = async (): Promise<Socket> => {
+    if (flashSocket?.connected) return flashSocket;
+
+    if (isFlashConnecting) {
+        return new Promise((resolve, reject) => {
+            const timer = setInterval(() => {
+                if (flashSocket?.connected) {
+                    clearInterval(timer);
+                    resolve(flashSocket);
+                }
+            }, 100);
+
+            setTimeout(() => {
+                clearInterval(timer);
+                reject(new Error('Flash socket connection timeout'));
+            }, 10000);
+        });
+    }
+
+    isFlashConnecting = true;
+
+    const socketUrl = BASE_URL.replace('/api/v1/', '');
+    const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
+
+    flashSocket = io(`${socketUrl}/flash-updates`, {
+        auth: { token: token },
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        reconnectionAttempts: MAX_RECONNECT_ATTEMPTS,
+        reconnectionDelay: RECONNECT_DELAY,
+        timeout: 10000,
+    });
+
+    flashSocket.on('disconnect', reason => {
+        console.log('🔌 Flash Disconnected:', reason);
+    });
+
+    flashSocket.on('connect_error', err => {
+        console.error('❌ Flash Socket error:', err.message);
+    });
+
+    return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => {
+            isFlashConnecting = false;
+            reject(new Error('Flash connection timeout'));
+        }, 10000);
+
+        flashSocket?.once('connect', () => {
+            clearTimeout(timeout);
+            isFlashConnecting = false;
+            console.log('✅ Flash Socket connected:', flashSocket?.id);
+            resolve(flashSocket!);
+        });
+
+        flashSocket?.once('connect_error', error => {
+            clearTimeout(timeout);
+            isFlashConnecting = false;
             reject(error);
         });
     });
@@ -355,6 +421,16 @@ export const errorEvent = (cb: (data: any) => void) => {
 export const onFinalLeaderboard = (cb: (data: FinalLeaderboard) => void) => {
     socket?.on('room:leaderboard:final', cb);
 };
+
+/* ===================== FLASH LISTENERS ===================== */
+
+export const onFlashInitial = (cb: (data: { updates: any[] }) => void) => {
+    flashSocket?.on('flash:initial', cb);
+};
+
+export const onFlashUpdate = (cb: (update: any) => void) => {
+    flashSocket?.on('flash:update', cb);
+};
 /* ===================== CLEANUP ===================== */
 
 export const offEvent = (event: string, cb?: (...args: any[]) => void) => {
@@ -362,10 +438,16 @@ export const offEvent = (event: string, cb?: (...args: any[]) => void) => {
 };
 
 export const disconnectSocket = () => {
-    if (!socket) return;
-    socket.removeAllListeners();
-    socket.disconnect();
-    socket = null;
+    if (socket) {
+        socket.removeAllListeners();
+        socket.disconnect();
+        socket = null;
+    }
+    if (flashSocket) {
+        flashSocket.removeAllListeners();
+        flashSocket.disconnect();
+        flashSocket = null;
+    }
 };
 
 /* ===================== HELPERS ===================== */

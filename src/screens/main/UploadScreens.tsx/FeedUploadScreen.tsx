@@ -65,8 +65,10 @@ const FeedUploadScreen = () => {
     const [pollDuration, setPollDuration] = useState('1 hour');
     const [correctAnswer, setCorrectAnswer] = useState<number>(1);
     const tagsSheetRef = useRef<BottomSheet>(null);
+    const tagsInputRef = useRef<TextInput>(null);
     const durationSheetRef = useRef<BottomSheet>(null);
     const mentionSheetRef = useRef<BottomSheet>(null);
+    const mentionInputRef = useRef<TextInput>(null);
     const [tagSearch, setTagSearch] = useState('');
     const [mentionSearch, setMentionSearch] = useState('');
     const dispatch = useDispatch()
@@ -940,6 +942,11 @@ const FeedUploadScreen = () => {
             ref={tagsSheetRef}
             snapPoints={snapPoints}
             title="Tags"
+            onChange={(index) => {
+                if (index >= 0) {
+                    setTimeout(() => tagsInputRef.current?.focus(), 100);
+                }
+            }}
         >
             <BottomSheetScrollView
                 contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
@@ -958,6 +965,7 @@ const FeedUploadScreen = () => {
                 }}>
                     <SearchIcon color={themeColor.text} size={20} />
                     <TextInput
+                        ref={tagsInputRef}
                         style={{
                             flex: 1,
                             marginLeft: 10,
@@ -1049,6 +1057,11 @@ const FeedUploadScreen = () => {
             ref={mentionSheetRef}
             snapPoints={snapPoints}
             title="Mentions"
+            onChange={(index) => {
+                if (index >= 0) {
+                    setTimeout(() => mentionInputRef.current?.focus(), 100);
+                }
+            }}
         >
             <BottomSheetScrollView
                 contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
@@ -1067,6 +1080,7 @@ const FeedUploadScreen = () => {
                 }}>
                     <SearchIcon color={themeColor.text} size={20} />
                     <TextInput
+                        ref={mentionInputRef}
                         style={{
                             flex: 1,
                             marginLeft: 10,

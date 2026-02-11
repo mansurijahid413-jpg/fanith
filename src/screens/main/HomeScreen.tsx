@@ -101,7 +101,6 @@ const HomeScreen = () => {
     guestAuthSheetRef.current?.expand();
   }, []);
 
-  console.log("mergedMatches---c-->", liveData);
 
 
   return (

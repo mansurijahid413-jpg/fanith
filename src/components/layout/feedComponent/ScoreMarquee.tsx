@@ -26,7 +26,6 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
     const translateX = useRef(new Animated.Value(0)).current;
     const [textWidth, setTextWidth] = useState(0);
 
-    console.log("scoreText---->", scoreText);
 
 
     const { themeColor } = useSelector(

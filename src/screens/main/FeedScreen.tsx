@@ -14,6 +14,7 @@ import FeedHeaderComponent from '@/components/layout/feedComponent/FeedHeaderCom
 import ScoreMarquee from '@/components/layout/feedComponent/ScoreMarquee';
 import { navigate } from '@/utils/navigation.utils';
 import FeedPostComponent, { getFeedListProps } from '@/components/layout/feedComponent/FeedPostComponent';
+import FlashUpdateMarquee from '@/components/layout/feedComponent/FlashUpdateMarquee';
 import { useGetFeedQuery, useGetPostByIdQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { skipToken } from '@reduxjs/toolkit/query/react';
@@ -266,7 +267,6 @@ const FeedScreen = () => {
         }, [isCommentSheetOpen])
     );
 
-    console.log("mergedFeedData----->", mergedFeedData);
 
     return (
         <SafeAreaWrapper
@@ -286,7 +286,7 @@ const FeedScreen = () => {
                 onPressGameRoom={handleGameRoomPress}
                 isLocked={activeMatchData?.type !== 'LIVE'}
             />
-
+            <FlashUpdateMarquee />
             <FeedFilterButtons
                 selectedPostType={selectedPostTypeFilter}
                 selectedEventTag={selectedEventTag}
