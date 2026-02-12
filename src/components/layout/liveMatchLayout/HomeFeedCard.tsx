@@ -20,7 +20,7 @@ export interface FeedItem {
   id: string;
   caption: string;
   mediaUrl?: string;
-  mediaType?: 'IMAGE' | 'VIDEO' | 'POLL';
+  mediaType?: 'IMAGE' | 'VIDEO' | 'POLL' | 'GIF';
   createdAt: string;
   author: {
     fullName: string;
@@ -50,6 +50,13 @@ const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
 
           {/* IMAGE */}
           {item.mediaUrl && item.mediaType === 'IMAGE' && (
+            <FastImage
+              source={{ uri: item.mediaUrl }}
+              style={styles.mainImage}
+              resizeMode={FastImage.resizeMode.cover}
+            />
+          )}
+          {item.mediaUrl && item.mediaType === 'GIF' && (
             <FastImage
               source={{ uri: item.mediaUrl }}
               style={styles.mainImage}

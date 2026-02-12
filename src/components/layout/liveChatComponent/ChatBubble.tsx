@@ -579,7 +579,9 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      columnGap: 14
+                      columnGap: 14,
+                      height: 45,
+                      minWidth: 90
                     }]}
                   >
 

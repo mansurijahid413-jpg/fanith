@@ -15,7 +15,8 @@ import { FollowIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import CustomButton from '../buttons/CustomButton';
 import { IMAGES } from '@/assets';
-import { navigate } from '@/utils/navigation.utils';
+import { navigate, navigateBack } from '@/utils/navigation.utils';
+import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 import ImageViewing from 'react-native-image-viewing';
 
 const { width } = Dimensions.get('window');
@@ -80,7 +81,13 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                     source={userData?.coverPhoto ? { uri: userData.coverPhoto } : IMAGES.teamBackgroundImg}
                     style={styles.bannerImage}
                     resizeMode="cover"
-                />
+                >
+                    <View style={styles.headerOverlay}>
+                        <TouchableOpacity onPress={() => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.white }]}>
+                            <HeaderNavBackIcon fill={themeColor.white} width={18} height={18} />
+                        </TouchableOpacity>
+                    </View>
+                </ImageBackground>
             </TouchableOpacity>
 
             <View style={userData?.overallBadgeImageUrl ? styles.badgeWrapper : styles.logoContainer}>
@@ -176,6 +183,22 @@ const createStyle = (themeColor: themeType) =>
             width: width,
             height: 120,
             backgroundColor: themeColor.primaryLight,
+        },
+        headerOverlay: {
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingHorizontal: 15,
+            paddingTop: 15,
+        },
+        headerIconCircle: {
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            position: 'relative',
         },
         logoContainer: {
             alignItems: 'center',

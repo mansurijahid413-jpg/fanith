@@ -746,9 +746,8 @@ const FeedUploadScreen = () => {
                     multiline
                     maxLength={280}
                     onChangeText={handleTextChange}
-                >
-                    {renderRichText(text)}
-                </TextInput>
+                    value={text}
+                />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280
                 </Text>
@@ -768,9 +767,8 @@ const FeedUploadScreen = () => {
                     multiline
                     maxLength={280}
                     onChangeText={handleTextChange}
-                >
-                    {renderRichText(text)}
-                </TextInput>
+                    value={text}
+                />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280
                 </Text>
@@ -833,9 +831,8 @@ const FeedUploadScreen = () => {
                     multiline
                     maxLength={280}
                     onChangeText={handleTextChange}
-                >
-                    {renderRichText(text)}
-                </TextInput>
+                    value={text}
+                />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280
                 </Text>
@@ -931,9 +928,8 @@ const FeedUploadScreen = () => {
                     multiline
                     maxLength={280}
                     onChangeText={handleTextChange}
-                >
-                    {renderRichText(text)}
-                </TextInput>
+                    value={text}
+                />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280
                 </Text>

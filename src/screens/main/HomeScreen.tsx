@@ -102,6 +102,10 @@ const HomeScreen = () => {
   }, []);
 
 
+  console.log("userPostsData----v->", userPostsData);
+
+
+
 
   return (
     <SafeAreaWrapper

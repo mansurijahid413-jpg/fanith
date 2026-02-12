@@ -208,7 +208,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
           style={styles.headerContainer}
           onPress={() => setIsSearchVisible(true)}
         >
-          <Text style={styles.title}>Choose your Team</Text>
+          {/* <Text style={styles.title}>Choose your Team</Text> */}
           <SearchIcon width={24} height={24} fill={themeColor.text} />
         </TouchableOpacity>
       )}
@@ -304,9 +304,10 @@ const createStyle = (themeColor: themeType) =>
     headerContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
+      justifyContent: 'flex-end',
       columnGap: 10,
       marginVertical: 15,
+      marginRight: 20,
     },
     searchHeaderContainer: {
       flexDirection: 'row',
