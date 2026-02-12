@@ -64,11 +64,8 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
   }, [apiData?.categoryPoints]);
 
   return (
-    <View style={{
-      flexGrow: 1,
-      height: '60%',
-      alignItems: 'center',
-      justifyContent: 'center',
+    <ScrollView style={{
+      flex: 1
     }}>
       {(isUninitialized || isLoading || isFetching || !apiData) && (
         <FanPointsGaugeSkeleton />
@@ -110,7 +107,7 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
           onSegmentPress={onSegmentPress}
         />
       )}
-    </View>
+    </ScrollView>
   );
 };
 

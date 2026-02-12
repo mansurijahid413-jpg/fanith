@@ -37,6 +37,7 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import TopThreeFandomPlayer from '@/components/layout/fanithComponent/TopThreeFandomPlayer';
 import { fontSizes } from '@/utils/helper.utils';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
+import { navigate } from '@/utils/navigation.utils';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -161,6 +162,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         // Step 2: Get room info from API
         const roomInfoResult = await getRoomInfo(matchId).unwrap();
 
+        console.log("roomInfoResult------>", roomInfoResult);
+
+
         if (!mountedRef.current) return;
 
         setRoomInfo(roomInfoResult);
@@ -214,7 +218,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
         // Step 4: Get message history from API
         const messagesResult = await getMessages(roomId).unwrap();
-
 
 
         if (!mountedRef.current) return;
@@ -726,6 +729,31 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }, 250);
   }, [scrollToEnd]);
 
+  const handleProfilePress = (userId: string) => {
+    if (user?.id === userId) {
+      navigate('ProfileDetailScreen');
+    } else {
+      navigate('OtherUserProfileDetail', { userId: userId });
+    }
+  };
+
+  const handleScrollToMessage = useCallback((messageId: string) => {
+    const messageIndex = messages.findIndex(msg => msg.id === messageId);
+
+    if (messageIndex !== -1) {
+      // Close any open reply menu
+      setActiveReplyId(null);
+
+      // Scroll to the message
+      flatListRef.current?.scrollToIndex({
+        index: messageIndex,
+        animated: true,
+        viewPosition: 0.5, // Center the message in the view
+      });
+    }
+  }, [messages]);
+
+
   // Memoized render item
   const renderChatBubble = useCallback(({ item }: { item: Message }) => (
     <ChatBubble
@@ -738,8 +766,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       onShowReplyMenu={setActiveReplyId}
       onReact={handleReact}
       onUnreact={handleUnreact}
+      onProfilePress={handleProfilePress}
+      onReplyPress={handleScrollToMessage}
     />
-  ), [supportedTeamId, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact]);
+  ), [supportedTeamId, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact, handleScrollToMessage]);
 
   const keyExtractor = useCallback((item: Message, index: number) =>
     item.id || index.toString(),
@@ -796,6 +826,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             </View>
           }
           onScrollBeginDrag={() => setActiveReplyId(null)}
+          onScrollToIndexFailed={(info) => {
+            // Fallback: scroll to offset instead
+            const wait = new Promise<void>(resolve => setTimeout(resolve, 500));
+            wait.then(() => {
+              flatListRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.5 });
+            });
+          }}
         />
 
         {showScrollToBottom && (

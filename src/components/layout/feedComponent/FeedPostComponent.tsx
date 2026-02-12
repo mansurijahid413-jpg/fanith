@@ -188,7 +188,9 @@ const PostHeader = memo(({
 
 PostHeader.displayName = 'PostHeader';
 
-const PostContent = memo(({ contentText, styles, isExpanded, setIsExpanded, hasMedia, isDetailView, onReadMore }: any) => {
+const PostContent = memo(({ contentText, styles, isExpanded, setIsExpanded, hasMedia, isDetailView, onReadMore, postType }: any) => {
+    if (postType === 'TRIVIA') return null;
+
     if (isDetailView) {
         return <Text style={[styles.content, { marginBottom: 10 }]}>{contentText}</Text>;
     }
@@ -213,7 +215,7 @@ const PostContent = memo(({ contentText, styles, isExpanded, setIsExpanded, hasM
             </View>
         );
     }
-    return <Text style={styles.content}>{contentText}</Text>;
+    return <Text style={[styles.content, { marginBottom: 10 }]}>{contentText}</Text>;
 });
 
 PostContent.displayName = 'PostContent';
@@ -697,6 +699,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                         hasMedia={hasMedia}
                         isDetailView={isDetailView}
                         onReadMore={handlePostPress}
+                        postType={item.postType}
                     />
                 </View>
 

@@ -35,6 +35,8 @@ interface ChatBubbleProps {
   onShowReplyMenu?: (messageId: string | null) => void;
   onReact?: (messageId: string, emoji: string) => void;
   onUnreact?: (messageId: string) => void;
+  onProfilePress?: (userId: string) => void;
+  onReplyPress?: (messageId: string) => void;
 }
 
 const ChatBubble: React.FC<ChatBubbleProps> = ({
@@ -47,6 +49,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
   onShowReplyMenu,
   onReact,
   onUnreact,
+  onProfilePress,
+  onReplyPress,
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -357,18 +361,18 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         >
           {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
           {!isOwnTeam && !isPoll && !isTrivia && (
-            <View style={styles.avatarContainer}>
+            <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
               {userAvatar && (
                 <Image source={{ uri: userAvatar }} style={styles.avatar} />
               )}
               <Text
                 style={styles.userNameBelow}
-                numberOfLines={1}
+                numberOfLines={2}
                 ellipsizeMode="tail"
               >
                 {userName}
               </Text>
-            </View>
+            </TouchableOpacity>
           )}
 
           {/* MESSAGE BUBBLE */}
@@ -405,7 +409,9 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                 ]}
               >
                 {message.replyTo && (message as any).type !== 'poll' && (
-                  <View
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
                     style={[
                       styles.replyBubblePreview,
                       {
@@ -414,16 +420,28 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                         marginBottom: 4,
                         maxWidth: 200,
                         alignSelf: 'flex-start',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        columnGap: 8
                       },
                     ]}
                   >
-                    <Text style={styles.replyUserName}>
-                      {message.replyTo.userName}
-                    </Text>
-                    <Text style={styles.replyContentText} numberOfLines={1}>
-                      {message.replyTo.content}
-                    </Text>
-                  </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.replyUserName}>
+                        {message.replyTo.userName || (message.replyTo as any)?.user?.username}
+                      </Text>
+                      <Text style={styles.replyContentText} numberOfLines={1}>
+                        {message.replyTo.content}
+                      </Text>
+                    </View>
+                    {message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl && (
+                      <Image
+                        source={{ uri: (message.replyTo as any).sticker.imageUrl }}
+                        style={styles.replyMedia}
+                      />
+                    )}
+                  </TouchableOpacity>
                 )}
                 {renderSticker()}
                 {renderAggregatedReactions()}
@@ -460,7 +478,9 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                 style={styles.bubbleWrapper}
               >
                 {message.replyTo && (message as any).type !== 'poll' && (
-                  <View
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
                     style={[
                       styles.replyBubblePreview,
                       {
@@ -469,16 +489,34 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                         marginBottom: 4,
                         maxWidth: 200,
                         alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        columnGap: 8
                       },
                     ]}
                   >
-                    <Text style={styles.replyUserName}>
-                      {message.replyTo.userName || (message.replyTo as any).user?.username}
-                    </Text>
-                    <Text style={styles.replyContentText} numberOfLines={1}>
-                      {message.replyTo.content}
-                    </Text>
-                  </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.replyUserName}>
+                        {message.replyTo.userName || (message.replyTo as any).user?.username}
+                      </Text>
+                      <Text style={styles.replyContentText} numberOfLines={1}>
+                        {message.replyTo.content}
+                      </Text>
+                    </View>
+                    {message.replyTo?.mediaPost?.mediaUrl && (
+                      <Image
+                        source={{ uri: message.replyTo.mediaPost.mediaUrl }}
+                        style={styles.replyMedia}
+                      />
+                    )}
+                    {message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl && (
+                      <Image
+                        source={{ uri: (message.replyTo as any).sticker.imageUrl }}
+                        style={styles.replyMedia}
+                      />
+                    )}
+                  </TouchableOpacity>
                 )}
                 <View
                   style={[
@@ -532,12 +570,16 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     },
                   ]}
                 >{message.replyTo && (message as any).type !== 'poll' && (
-                  <View style={[styles.replyBubblePreview, {
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    columnGap: 14
-                  }]}>
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
+                    style={[styles.replyBubblePreview, {
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      columnGap: 14
+                    }]}
+                  >
 
                     {/* LEFT: Username + Content (COLUMN) */}
                     <View style={styles.replyTextColumn}>
@@ -553,15 +595,21 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       </Text>
                     </View>
 
-                    {/* RIGHT: Image */}
+                    {/* RIGHT: Image or Sticker */}
                     {message.replyTo?.mediaPost?.mediaUrl && (
                       <Image
                         source={{ uri: message.replyTo.mediaPost.mediaUrl }}
                         style={styles.replyMedia}
                       />
                     )}
+                    {message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl && (
+                      <Image
+                        source={{ uri: (message.replyTo as any).sticker.imageUrl }}
+                        style={styles.replyMedia}
+                      />
+                    )}
 
-                  </View>
+                  </TouchableOpacity>
                 )}
 
                   <Text style={styles.messageText}>{message.content}</Text>
@@ -595,7 +643,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
 
           {/* OWN TEAM AVATAR - Hide for polls and trivia */}
           {isOwnTeam && !isPoll && !isTrivia && (
-            <View style={styles.avatarContainer}>
+            <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
               {userAvatar && (
                 <Image source={{ uri: userAvatar }} style={styles.avatar} />
               )}
@@ -606,7 +654,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
               >
                 {userName}
               </Text>
-            </View>
+            </TouchableOpacity>
           )}
         </Animated.View>
         <ImageView
@@ -706,7 +754,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       fontSize: 10,
       fontFamily: fontFamily.normalfont,
       marginTop: 2,
-      maxWidth: 44, // ⬅️ keeps name compact
+      maxWidth: 44,
       textAlign: 'center',
     },
 

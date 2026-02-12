@@ -13,7 +13,7 @@ interface LivePollProps {
     themeColor: themeType;
 }
 
-const LivePoll: React.FC<LivePollProps> = ({ poll, messageId, onVote, themeColor }) => {
+const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, themeColor }) => {
     const [timeLeft, setTimeLeft] = useState<number>(0);
 
     useEffect(() => {
@@ -83,7 +83,12 @@ const LivePoll: React.FC<LivePollProps> = ({ poll, messageId, onVote, themeColor
             </View>
 
             <View style={styles.footer}>
-                <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}</Text>
+                <View style={{ flexDirection: 'row', columnGap: 10, alignItems: 'center' }}>
+                    <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}</Text>
+                    <Text style={styles.pollCreator}>
+                        Created by: {poll?.creator?.username}
+                    </Text>
+                </View>
                 {timeLeft > 0 && !poll.isClosed && (
                     <View style={styles.timerBadge}>
                         <Text style={styles.timerText}>
@@ -150,6 +155,13 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 12,
             fontFamily: fontFamily.normalfont,
         },
+        pollCreator: {
+            color: '#FFFFFF',
+            fontSize: 12,
+            fontFamily: fontFamily.normalfont,
+            opacity: 0.7,
+        },
+
     });
 
 export default LivePoll;

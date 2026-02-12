@@ -17,6 +17,7 @@ import { GalleryIcon, GifIcon, CloseIcon } from '@/assets/svg/UploadSvg';
 import ImagePicker from 'react-native-image-crop-picker';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import FastImage from '@d11/react-native-fast-image';
+import { navigate } from '@/utils/navigation.utils';
 
 dayjs.extend(relativeTime);
 
@@ -31,26 +32,29 @@ const CommentItem = memo(({
     onReply,
     onEdit,
     onDelete,
+    onDeleteSuccess,
     level = 0,
     user,
     themeColor,
-    styles
+    styles,
+    onProfilePress
 }: {
     item: any;
     isReply?: boolean;
-    onReply: (comment: any) => void;
+    onReply: (comment: any, onSuccess?: (newComment: any) => void) => void;
     onEdit: (comment: any) => void;
-    onDelete: (commentId: string) => void;
+    onDelete: (commentId: string, onSuccess?: () => void) => void;
+    onDeleteSuccess?: (commentId: string) => void;
     level?: number;
     user: any;
     themeColor: themeType;
     styles: any;
+    onProfilePress?: (userId: string) => void;
 }) => {
     const [extraReplies, setExtraReplies] = useState<any[]>([]);
     const [getReplies, { isLoading: isFetchingReplies }] = useLazyGetCommentRepliesQuery();
     const [hasLoadedExtra, setHasLoadedExtra] = useState(false);
     const [showReplies, setShowReplies] = useState(false);
-
     const allReplies = useMemo(() => {
         if (!showReplies) return [];
         return [...(item.replies || []), ...extraReplies];
@@ -80,12 +84,31 @@ const CommentItem = memo(({
         }
     };
 
+    const handleDeleteReply = useCallback((commentId: string) => {
+        // Remove from extraReplies if it exists there
+        setExtraReplies(prev => prev.filter(reply => reply.id !== commentId));
+        // Also update the item's replies if needed (for first-level replies)
+        if (item.replies) {
+            item.replies = item.replies.filter((reply: any) => reply.id !== commentId);
+        }
+    }, [item]);
+
+    const handleDeleteClick = useCallback((commentId: string) => {
+        // Call onDelete with a success callback
+        onDelete(commentId, () => {
+            // After successful deletion, update parent's state
+            onDeleteSuccess?.(commentId);
+        });
+    }, [onDelete, onDeleteSuccess]);
+
     return (
-        <View style={[styles.commentItem, isReply && styles.replyCommentItem]}>
-            <Image
-                source={item.author?.profilePhoto ? { uri: item.author.profilePhoto } : IMAGES.normalUser}
-                style={isReply ? styles.replyAvatar : styles.commentAvatar}
-            />
+        <View style={[styles.commentItem, isReply && styles.replyCommentItem]} >
+            <TouchableOpacity activeOpacity={0.8} onPress={() => onProfilePress?.(item.author?.id)}>
+                <FastImage
+                    source={item.author?.profilePhoto ? { uri: item.author.profilePhoto } : IMAGES.normalUser}
+                    style={isReply ? styles.replyAvatar : styles.commentAvatar}
+                />
+            </TouchableOpacity>
             <View style={styles.commentContentContainer}>
                 <View style={styles.commentHeader}>
                     <Text style={styles.commentfullName}>{item.author?.fullName || 'User'}</Text>
@@ -103,7 +126,10 @@ const CommentItem = memo(({
                     {level < 2 && (
                         <TouchableOpacity
                             style={styles.replyButton}
-                            onPress={() => onReply(item)}
+                            onPress={() => onReply(item, (newComment: any) => {
+                                setExtraReplies(prev => [newComment, ...prev]);
+                                setShowReplies(true);
+                            })}
                         >
                             <Text style={styles.replyText}>Reply</Text>
                         </TouchableOpacity>
@@ -118,7 +144,7 @@ const CommentItem = memo(({
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={styles.replyButton}
-                                onPress={() => onDelete(item.id)}
+                                onPress={() => handleDeleteClick(item.id)}
                             >
                                 <Text style={[styles.replyText, { color: '#C51A1A' }]}>Delete</Text>
                             </TouchableOpacity>
@@ -136,10 +162,12 @@ const CommentItem = memo(({
                                 onReply={onReply}
                                 onEdit={onEdit}
                                 onDelete={onDelete}
+                                onDeleteSuccess={handleDeleteReply}
                                 level={level + 1}
                                 user={user}
                                 themeColor={themeColor}
                                 styles={styles}
+                                onProfilePress={onProfilePress}
                             />
                         ))}
                     </View>
@@ -253,6 +281,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 return;
             }
 
+            let result;
             if (selectedMedia) {
                 setIsS3Uploading(true);
                 try {
@@ -261,7 +290,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                         getPresignedUrl: (data) => getPresignedUrl({ postId, ...data }).unwrap()
                     });
 
-                    await uploadCommentMedia({
+                    result = await uploadCommentMedia({
                         postId,
                         uploadKey: s3Result.uploadKey,
                         contentType: selectedMedia.type,
@@ -272,11 +301,15 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                     setIsS3Uploading(false);
                 }
             } else {
-                await sendComment({
+                result = await sendComment({
                     postId,
                     content: trimmedText,
                     parentCommentId: replyingTo?.id
                 }).unwrap();
+            }
+
+            if (replyingTo?.onSuccess && result) {
+                replyingTo.onSuccess(result);
             }
 
             setCommentText('');
@@ -302,7 +335,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
         setCommentText('');
     }, []);
 
-    const handleDelete = useCallback((commentId: string) => {
+    const handleDelete = useCallback((commentId: string, onSuccess?: () => void) => {
         Alert.alert(
             'Delete Comment',
             'Are you sure you want to delete this comment?',
@@ -315,6 +348,8 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                         try {
                             await deleteComment({ commentId, postId }).unwrap();
                             showSuccess('Comment deleted');
+                            // Call the onSuccess callback if provided
+                            onSuccess?.();
                         } catch (error) {
                             showError('Failed to delete comment');
                         }
@@ -324,13 +359,21 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
         );
     }, [deleteComment, postId, showSuccess, showError]);
 
-    const handleReply = useCallback((comment: any) => {
-        setReplyingTo(comment);
+    const handleReply = useCallback((comment: any, onSuccess?: (newComment: any) => void) => {
+        setReplyingTo({ ...comment, onSuccess });
     }, []);
 
     const cancelReply = useCallback(() => {
         setReplyingTo(null);
     }, []);
+
+    const handleProfilePress = useCallback((userId: string) => {
+        if (user?.id === userId) {
+            navigate('ProfileDetailScreen');
+        } else {
+            navigate('OtherUserProfileDetail', { userId: userId });
+        }
+    }, [user?.id]);
 
     const renderBackdrop = useCallback(
         (props: any) => (
@@ -355,8 +398,9 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
             user={user}
             themeColor={themeColor}
             styles={styles}
+            onProfilePress={handleProfilePress}
         />
-    ), [handleReply, handleEdit, handleDelete, user, themeColor, styles]);
+    ), [handleReply, handleEdit, handleDelete, user, themeColor, styles, handleProfilePress]);
 
     return (
         <BottomSheet

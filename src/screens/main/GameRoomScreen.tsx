@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View, FlatList, ActivityIndicator } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import React, { useMemo, useState, useEffect } from 'react';
 import moment from 'moment';
 import { useSelector } from 'react-redux';
@@ -143,6 +143,16 @@ export default function GameRoomScreen() {
                     onEndReached={loadMore}
                     onEndReachedThreshold={0.5}
                     ListFooterComponent={renderFooter}
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={isAllFetching && page === 1}
+                            onRefresh={() => {
+                                setPage(1);
+                            }}
+                            colors={[themeColor.secondery]}
+                            tintColor={themeColor.secondery}
+                        />
+                    }
                     ListEmptyComponent={
                         !isDataLoading ? (
                             <View style={styles.emptyContainer}>

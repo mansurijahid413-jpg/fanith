@@ -35,6 +35,8 @@ const CommentItem = memo(({
     onReply,
     onEdit,
     onDelete,
+    onDeleteSuccess,
+    onProfilePress,
     level = 0,
     themeColor,
     styles,
@@ -42,9 +44,11 @@ const CommentItem = memo(({
 }: {
     item: any;
     isReply?: boolean;
-    onReply: (comment: any) => void;
+    onReply: (comment: any, onSuccess?: (newComment: any) => void) => void;
     onEdit: (comment: any) => void;
-    onDelete: (commentId: string) => void;
+    onDelete: (commentId: string, onSuccess?: () => void) => void;
+    onDeleteSuccess?: (commentId: string) => void;
+    onProfilePress?: (userId: string) => void;
     level?: number;
     themeColor: themeType;
     styles: any;
@@ -86,20 +90,42 @@ const CommentItem = memo(({
         }
     }, [allReplies, getReplies, item.id, isFetchingReplies]);
 
+    const handleDeleteReply = useCallback((commentId: string) => {
+        // Remove from extraReplies if it exists there
+        setExtraReplies(prev => prev.filter(reply => reply.id !== commentId));
+        // Also update the item's replies if needed (for first-level replies)
+        if (item.replies) {
+            item.replies = item.replies.filter((reply: any) => reply.id !== commentId);
+        }
+    }, [item]);
+
+    const handleDeleteClick = useCallback((commentId: string) => {
+        // Call onDelete with a success callback
+        onDelete(commentId, () => {
+            // After successful deletion, update parent's state
+            onDeleteSuccess?.(commentId);
+        });
+    }, [onDelete, onDeleteSuccess]);
+
     const toggleReplies = useCallback(() => {
         setShowReplies(prev => !prev);
     }, []);
 
     const handleReplyPress = useCallback(() => {
-        onReply(item);
+        onReply(item, (newComment: any) => {
+            setExtraReplies(prev => [newComment, ...prev]);
+            setShowReplies(true);
+        });
     }, [item, onReply]);
 
     return (
         <View style={[styles.commentItem, isReply && styles.replyCommentItem]}>
-            <Image
-                source={item.author?.profilePhoto ? { uri: item.author.profilePhoto } : IMAGES.normalUser}
-                style={isReply ? styles.replyAvatar : styles.commentAvatar}
-            />
+            <TouchableOpacity activeOpacity={0.8} onPress={() => onProfilePress?.(item.author?.id)}>
+                <FastImage
+                    source={item.author?.profilePhoto ? { uri: item.author.profilePhoto, priority: FastImage.priority.high } : IMAGES.normalUser}
+                    style={isReply ? styles.replyAvatar : styles.commentAvatar}
+                />
+            </TouchableOpacity>
             <View style={styles.commentContentContainer}>
                 <View style={styles.commentHeader}>
                     <Text style={styles.commentfullName} numberOfLines={1}>
@@ -136,7 +162,7 @@ const CommentItem = memo(({
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={styles.replyButton}
-                                onPress={() => onDelete(item.id)}
+                                onPress={() => handleDeleteClick(item.id)}
                             >
                                 <Text style={[styles.replyText, { color: '#C51A1A' }]}>Delete</Text>
                             </TouchableOpacity>
@@ -159,6 +185,8 @@ const CommentItem = memo(({
                                 userId={userId}
                                 onEdit={onEdit}
                                 onDelete={onDelete}
+                                onDeleteSuccess={handleDeleteReply}
+                                onProfilePress={onProfilePress}
                             />
                         ))}
                     </View>
@@ -453,8 +481,9 @@ const PostDetailScreen = () => {
         }
 
         try {
+            let result;
             if (isEditing) {
-                await updateComment({
+                result = await updateComment({
                     commentId: editingComment.id,
                     content: trimmedText,
                     postId
@@ -474,7 +503,7 @@ const PostDetailScreen = () => {
                         getPresignedUrl: (data) => getPresignedUrl({ postId, ...data }).unwrap()
                     });
 
-                    await uploadCommentMedia({
+                    result = await uploadCommentMedia({
                         postId,
                         uploadKey: s3Result.uploadKey,
                         contentType: selectedMedia.type,
@@ -485,11 +514,16 @@ const PostDetailScreen = () => {
                     setIsS3Uploading(false);
                 }
             } else {
-                await sendComment({
+                result = await sendComment({
                     postId,
                     content: trimmedText,
                     parentCommentId: replyingTo?.id
                 }).unwrap();
+            }
+
+            // If it's a reply, call the success callback for instant display
+            if (replyingTo?.onSuccess && result) {
+                replyingTo.onSuccess(result);
             }
 
             setCommentText('');
@@ -515,7 +549,7 @@ const PostDetailScreen = () => {
         setCommentText('');
     }, []);
 
-    const handleDelete = useCallback((commentId: string) => {
+    const handleDelete = useCallback((commentId: string, onSuccess?: () => void) => {
         Alert.alert(
             'Delete Comment',
             'Are you sure you want to delete this comment?',
@@ -528,6 +562,8 @@ const PostDetailScreen = () => {
                         try {
                             await deleteComment({ commentId, postId }).unwrap();
                             showSuccess('Comment deleted');
+                            // Call the onSuccess callback if provided
+                            onSuccess?.();
                         } catch (error) {
                             showError('Failed to delete comment');
                         }
@@ -537,12 +573,12 @@ const PostDetailScreen = () => {
         );
     }, [deleteComment, postId, showSuccess, showError]);
 
-    const handleReply = useCallback((comment: any) => {
+    const handleReply = useCallback((comment: any, onSuccess?: (newComment: any) => void) => {
         if (isGuest) {
             guestAuthSheetRef.current?.expand();
             return;
         }
-        setReplyingTo(comment);
+        setReplyingTo({ ...comment, onSuccess });
     }, [isGuest]);
 
     const cancelReply = useCallback(() => {
@@ -553,6 +589,14 @@ const PostDetailScreen = () => {
         guestAuthSheetRef.current?.expand();
     }, []);
 
+    const handleProfilePress = useCallback((userId: string) => {
+        if (user?.id === userId) {
+            navigate('ProfileDetailScreen');
+        } else {
+            navigate('OtherUserProfileDetail', { userId: userId });
+        }
+    }, [user?.id]);
+
     const renderComment = useCallback(({ item }: { item: any }) => (
         <CommentItem
             item={item}
@@ -562,8 +606,9 @@ const PostDetailScreen = () => {
             themeColor={themeColor}
             styles={styles}
             userId={user?.id}
+            onProfilePress={handleProfilePress}
         />
-    ), [handleReply, handleEdit, handleDelete, themeColor, styles, user?.id]);
+    ), [handleReply, handleEdit, handleDelete, themeColor, styles, user?.id, handleProfilePress]);
 
     const renderHeader = useCallback(() => (
         <PostHeader
