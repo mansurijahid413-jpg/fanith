@@ -18,6 +18,7 @@ export interface RoomInfo {
         logoUrl: string;
         score?: string;
         wickets?: number;
+        colorCode?: string;
     };
     awayTeam?: {
         id: string;
@@ -26,6 +27,7 @@ export interface RoomInfo {
         logoUrl: string;
         score?: string;
         wickets?: number;
+        colorCode?: string;
     };
     finalLeaderboard?: {
         leaderboard: {
@@ -36,6 +38,13 @@ export interface RoomInfo {
             points: number;
         }[];
         capturedAt: string;
+    };
+    activeDoublePointsHour?: {
+        id: string;
+        startTime: string;
+        endTime: string;
+        remainingMinutes: number;
+        multiplier: number;
     };
 }
 

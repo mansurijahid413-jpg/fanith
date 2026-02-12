@@ -39,6 +39,21 @@ import { hideLoading, showLoading } from '@/store/ConfigSlice';
 
 const { width } = Dimensions.get('window');
 
+const IMAGE_URL_REGEX = /https?:\/\/\S+\.(?:png|jpg|jpeg|gif|webp|svg|bmp|ico|tiff)(?:\?\S*)?/i;
+
+const getUrlContentType = (url: string) => {
+    const ext = url.split('.').pop()?.split(/[?#]/)[0].toLowerCase();
+    switch (ext) {
+        case 'png': return 'image/png';
+        case 'jpg':
+        case 'jpeg': return 'image/jpeg';
+        case 'gif': return 'image/gif';
+        case 'webp': return 'image/webp';
+        case 'svg': return 'image/svg+xml';
+        default: return 'image/gif';
+    }
+};
+
 type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
 
 const FeedUploadScreen = () => {
@@ -60,6 +75,7 @@ const FeedUploadScreen = () => {
     const { uploadType = 'General Post', isLiveChat = false, roomId, replyToId } = route.params || {};
     const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
     const [text, setText] = useState('');
+    const [mediaUrl, setMediaUrl] = useState<string | null>(null);
     const [statValue, setStatValue] = useState('');
     const [pollOptions, setPollOptions] = useState(['', '']);
     const [pollDuration, setPollDuration] = useState('1 hour');
@@ -113,8 +129,23 @@ const FeedUploadScreen = () => {
     };
 
     const handleTextChange = (val: string) => {
+        const match = val.match(IMAGE_URL_REGEX);
+
+        if (match) {
+            const detectedUrl = match[0];
+
+            clearMedia();
+            setMediaUrl(detectedUrl);
+
+            // Remove full matched URL using regex
+            const cleanedText = val.replace(IMAGE_URL_REGEX, '').trim();
+            setText(cleanedText);
+
+            return;
+        }
+
         setText(val);
-        // Trigger mention sheet if @ is typed when not in live chat
+
         if (!isLiveChat && val.endsWith('@')) {
             mentionSheetRef.current?.expand();
         }
@@ -368,28 +399,30 @@ const FeedUploadScreen = () => {
 
         // If it's a live chat post or meme
         if (isLiveChat && (uploadType === 'Post' || uploadType === 'Meme' || uploadType === 'Memes')) {
-            if (!selectedMedia) {
+            if (!selectedMedia && !mediaUrl) {
                 showError('Please select media to upload');
                 return;
             }
 
             try {
                 dispatch(showLoading());
-                // 1. Upload to S3
-                const s3Result = await uploadFileToS3({
-                    file: {
-                        uri: selectedMedia.uri,
-                        type: selectedMedia.type || 'image/jpeg',
-                        name: selectedMedia.name,
-                        size: selectedMedia.size || 0
-                    },
-                    getPresignedUrl: getPresignedUrl
-                });
+                // 1. Upload to S3 if not a direct URL
+                let uploadKey;
+                if (!mediaUrl && selectedMedia) {
+                    const s3Result = await uploadFileToS3({
+                        file: {
+                            uri: selectedMedia.uri,
+                            type: selectedMedia.type || 'image/jpeg',
+                            name: selectedMedia.name,
+                            size: selectedMedia.size || 0
+                        },
+                        getPresignedUrl: getPresignedUrl
+                    });
 
-                const uploadKey = s3Result?.uploadKey;
-                if (!uploadKey) {
-                    throw new Error('Failed to get upload key from S3');
-                    dispatch(hideLoading());
+                    uploadKey = s3Result?.uploadKey;
+                    if (!uploadKey) {
+                        throw new Error('Failed to get upload key from S3');
+                    }
                 }
 
                 // 2. Emit via socket
@@ -397,7 +430,8 @@ const FeedUploadScreen = () => {
                     roomId: roomId!,
                     postType: (uploadType === 'Meme' || uploadType === 'Memes') ? 'MEME' : 'REGULAR',
                     uploadKey,
-                    contentType: selectedMedia.type || 'image/jpeg',
+                    mediaUrl: mediaUrl || undefined,
+                    contentType: mediaUrl ? getUrlContentType(mediaUrl) : (selectedMedia?.type || 'image/jpeg'),
                     caption: text.trim() || undefined,
                     replyToId: replyToId,
                 });
@@ -451,27 +485,31 @@ const FeedUploadScreen = () => {
                     }
 
                     dispatch(showLoading());
-                    const s3Result = await uploadFileToS3({
-                        file: {
-                            uri: selectedMedia.uri,
-                            type: selectedMedia.type || 'image/jpeg',
-                            name: selectedMedia.name,
-                            size: selectedMedia.size || 0
-                        },
-                        getPresignedUrl: getPresignedUrl
-                    });
+                    let uploadKey;
+                    if (!mediaUrl && selectedMedia) {
+                        const s3Result = await uploadFileToS3({
+                            file: {
+                                uri: selectedMedia.uri,
+                                type: selectedMedia.type || 'image/jpeg',
+                                name: selectedMedia.name,
+                                size: selectedMedia.size || 0
+                            },
+                            getPresignedUrl: getPresignedUrl
+                        });
 
-                    const uploadKey = s3Result?.uploadKey;
-                    if (!uploadKey) {
-                        throw new Error('Failed to get upload key from S3');
+                        uploadKey = s3Result?.uploadKey;
+                        if (!uploadKey) {
+                            throw new Error('Failed to get upload key from S3');
+                        }
                     }
 
                     await createPost({
                         uploadKey,
+                        mediaUrl: mediaUrl || undefined,
                         postType: 'STATS',
                         statValue: parsedStat,
                         caption: text.trim(),
-                        contentType: selectedMedia.type || 'image/jpeg',
+                        contentType: mediaUrl ? getUrlContentType(mediaUrl) : (selectedMedia?.type || 'image/jpeg'),
                     }).unwrap();
                     showSuccess('Stats post created successfully');
                     dispatch(hideLoading());
@@ -488,8 +526,8 @@ const FeedUploadScreen = () => {
                 const postType = uploadType === 'Memes' ? 'MEME' : 'REGULAR';
 
                 try {
-                    // If NO media is selected
-                    if (!selectedMedia) {
+                    // If NO media is selected and NO sticker URL
+                    if (!selectedMedia && !mediaUrl) {
                         if (postType === 'MEME') {
                             showError('Please select an image or video for your meme');
                             return;
@@ -511,25 +549,27 @@ const FeedUploadScreen = () => {
                         return;
                     }
 
-                    // If media IS selected, proceed with S3 upload
-                    // 1. Upload to S3
+                    // If media IS selected or a direct URL is present, proceed
+                    // 1. Upload to S3 if not a direct URL
                     dispatch(showLoading());
-                    const s3Result = await uploadFileToS3({
-                        file: {
-                            uri: selectedMedia.uri,
-                            type: selectedMedia.type || 'image/jpeg',
-                            name: selectedMedia.name,
-                            size: selectedMedia.size || 0
-                        },
-                        getPresignedUrl: getPresignedUrl
-                    });
-                    console.log('S3 Upload Result:------->', s3Result);
+                    let uploadKey;
+                    if (!mediaUrl && selectedMedia) {
+                        const s3Result = await uploadFileToS3({
+                            file: {
+                                uri: selectedMedia.uri,
+                                type: selectedMedia.type || 'image/jpeg',
+                                name: selectedMedia.name,
+                                size: selectedMedia.size || 0
+                            },
+                            getPresignedUrl: getPresignedUrl
+                        });
+                        console.log('S3 Upload Result:------->', s3Result);
 
-                    const uploadKey = s3Result?.uploadKey; // Adjust based on your actual S3 response
-                    console.log('Upload Key:------->', uploadKey);
-                    if (!uploadKey) {
-                        console.error("S3 Result does not contain key:", s3Result);
-                        throw new Error('Failed to get upload key from S3');
+                        uploadKey = s3Result?.uploadKey;
+                        if (!uploadKey) {
+                            console.error("S3 Result does not contain key:", s3Result);
+                            throw new Error('Failed to get upload key from S3');
+                        }
                     }
 
                     // 2. Create Post
@@ -537,9 +577,10 @@ const FeedUploadScreen = () => {
 
                     const result = await createPost({
                         uploadKey,
+                        mediaUrl: mediaUrl || undefined,
                         postType,
                         caption: text,
-                        contentType: selectedMedia.type || 'image/jpeg', // Fallback or ensure type exists
+                        contentType: mediaUrl ? getUrlContentType(mediaUrl) : (selectedMedia?.type || 'image/jpeg'),
                     }).unwrap();
                     dispatch(hideLoading());
                     console.log('Post Creation Result:', result);
@@ -622,26 +663,30 @@ const FeedUploadScreen = () => {
     );
 
     const renderMediaPreview = () => {
-        if (!selectedMedia) {
+        if (!selectedMedia && !mediaUrl) {
             return (
-                // <View style={styles.previewContainer}>
-                //     <Text style={styles.previewText}>Preview</Text>
-                // </View>
                 <></>
             );
         }
 
-        const isVideo = selectedMedia.type?.includes('video');
+        const isVideo = selectedMedia?.type?.includes('video');
+        const displayUri = mediaUrl || selectedMedia?.uri;
 
         return (
             <View style={styles.mediaPreviewWrapper}>
-                <TouchableOpacity style={styles.removeMediaButton} onPress={clearMedia}>
+                <TouchableOpacity
+                    style={styles.removeMediaButton}
+                    onPress={() => {
+                        clearMedia();
+                        setMediaUrl(null);
+                    }}
+                >
                     <CloseIcon color="white" />
                 </TouchableOpacity>
 
                 {isVideo ? (
                     <Video
-                        source={{ uri: selectedMedia.uri }}
+                        source={{ uri: displayUri }}
                         style={styles.mediaContent}
                         resizeMode="contain"
                         controls={true}
@@ -649,7 +694,7 @@ const FeedUploadScreen = () => {
                     />
                 ) : (
                     <FastImage
-                        source={{ uri: selectedMedia.uri, priority: FastImage.priority.high }}
+                        source={{ uri: displayUri, priority: FastImage.priority.high }}
                         style={styles.mediaContent}
                         resizeMode={FastImage.resizeMode.contain}
                     />

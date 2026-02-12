@@ -65,7 +65,8 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
 
   return (
     <ScrollView style={{
-      flex: 1
+      flex: 1,
+      marginTop: 20
     }}>
       {(isUninitialized || isLoading || isFetching || !apiData) && (
         <FanPointsGaugeSkeleton />
@@ -120,6 +121,7 @@ const createStyle = (themeColor: themeType) =>
       justifyContent: 'center',
       marginBottom: 32,
       paddingVertical: 20,
+      backgroundColor: "red"
     },
     centerLabel: {
       alignItems: 'center',

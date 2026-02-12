@@ -116,6 +116,8 @@ const StickyTabs = memo(
 
 StickyTabs.displayName = 'StickyTabs';
 
+
+
 // Memoized Tab Content Component
 const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;

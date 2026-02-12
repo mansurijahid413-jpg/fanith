@@ -347,7 +347,8 @@ export const voteTrivia = (
 export const createMediaPost = (payload: {
     roomId: string;
     postType: 'REGULAR' | 'MEME';
-    uploadKey: string;
+    uploadKey?: string;
+    mediaUrl?: string;
     contentType: string;
     caption?: string;
     replyToId?: string;
@@ -420,6 +421,14 @@ export const errorEvent = (cb: (data: any) => void) => {
 
 export const onFinalLeaderboard = (cb: (data: FinalLeaderboard) => void) => {
     socket?.on('room:leaderboard:final', cb);
+};
+
+export const onDoublePointsHourStarted = (cb: (data: any) => void) => {
+    socket?.on('double_points_hour:started', cb);
+};
+
+export const onDoublePointsHourEnded = (cb: (data: any) => void) => {
+    socket?.on('double_points_hour:ended', cb);
 };
 
 /* ===================== FLASH LISTENERS ===================== */

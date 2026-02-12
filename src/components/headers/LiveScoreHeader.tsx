@@ -34,10 +34,6 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
     );
 
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-
-    console.log("data live", data);
-
-
     const renderScoreContent = () => {
         if (data) {
             const { homeTeam, awayTeam, status, note, isLive, matchStatus } = data;

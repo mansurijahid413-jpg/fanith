@@ -1168,7 +1168,7 @@ export interface ProfilePost {
   postType?: string;
   caption?: string;
   mediaUrl?: string | null;
-  mediaType?: 'VIDEO' | 'IMAGE' | null;
+  mediaType?: 'VIDEO' | 'IMAGE' | 'GIF' | null;
   poll?: {
     question: string;
     option1: string;

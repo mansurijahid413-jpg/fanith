@@ -38,7 +38,8 @@ interface SocketContextType {
     createMediaPost: (payload: {
         roomId: string;
         postType: 'REGULAR' | 'MEME';
-        uploadKey: string;
+        uploadKey?: string;
+        mediaUrl?: string;
         contentType: string;
         caption?: string;
         replyToId?: string;
@@ -55,6 +56,8 @@ interface SocketContextType {
     onMatchScoreUpdate: (callback: (score: MatchScore) => void) => void;
     onScoreUpdated: (callback: (data: any) => void) => void;
     onFinalLeaderboard: (callback: (data: FinalLeaderboard) => void) => void;
+    onDoublePointsHourStarted: (callback: (data: any) => void) => void;
+    onDoublePointsHourEnded: (callback: (data: any) => void) => void;
     onRoomJoined: (callback: (data: any) => void) => void;
     onErrorEvent: (callback: (data: any) => void) => void;
     offEvent: (event: string, callback?: (...args: any[]) => void) => void;
@@ -257,7 +260,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     const createMediaPost = useCallback((payload: {
         roomId: string;
         postType: 'REGULAR' | 'MEME';
-        uploadKey: string;
+        uploadKey?: string;
+        mediaUrl?: string;
         contentType: string;
         caption?: string;
         replyToId?: string;
@@ -321,6 +325,12 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     const onFinalLeaderboard = useCallback((callback: (data: FinalLeaderboard) => void) => {
         socketService.onFinalLeaderboard(callback);
     }, []);
+    const onDoublePointsHourStarted = useCallback((callback: (data: any) => void) => {
+        socketService.onDoublePointsHourStarted(callback);
+    }, []);
+    const onDoublePointsHourEnded = useCallback((callback: (data: any) => void) => {
+        socketService.onDoublePointsHourEnded(callback);
+    }, []);
 
     /**
      * Register callback for room joined
@@ -377,6 +387,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         onMatchScoreUpdate,
         onScoreUpdated,
         onFinalLeaderboard,
+        onDoublePointsHourStarted,
+        onDoublePointsHourEnded,
         offEvent,
         onRoomJoined,
         onErrorEvent,

@@ -13,7 +13,8 @@ export const feedEndpoints = baseApi.injectEndpoints({
             }),
         }),
         createPost: builder.mutation<any, {
-            uploadKey: string;
+            uploadKey?: string;
+            mediaUrl?: string;
             postType: 'REGULAR' | 'MEME' | 'STATS';
             caption?: string;
             contentType: string;

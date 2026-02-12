@@ -1,6 +1,6 @@
 import { RootState } from "@/store";
 import * as React from "react";
-import Svg, { SvgProps, Path, Mask, G, Line, Defs, LinearGradient, Stop, Rect, Text as SvgText } from "react-native-svg";
+import Svg, { SvgProps, Path, Mask, G, Line, Defs, LinearGradient, Stop, Rect, Text as SvgText, Circle } from "react-native-svg";
 import { useSelector } from "react-redux";
 
 interface GameRoomCardSvgProps extends SvgProps {
@@ -297,5 +297,25 @@ export const TimerIcon = (props: SvgProps) => (
         <G transform="translate(14, 14)">
 
         </G>
+    </Svg>
+);
+
+
+export const LightningIcon = (props: SvgProps) => (
+    <Svg
+        width={24}
+        height={39}
+        viewBox="0 0 24 39"
+        fill="none"
+        {...props}
+    >
+        <Path
+            d="M23.9481 0H11.0481L2.69168 17.016H8.91258L0 38.9985L20.6364 12.1271H14.4155L23.9481 0Z"
+            fill="#FFE000"
+        />
+        <Path
+            d="M23.9481 0H21.4209L12.1848 13.2443H17.7797L0 38.9985L20.6364 12.1271H14.4155L23.9481 0Z"
+            fill="#FFB600"
+        />
     </Svg>
 );

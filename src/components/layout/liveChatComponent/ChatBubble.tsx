@@ -37,6 +37,7 @@ interface ChatBubbleProps {
   onUnreact?: (messageId: string) => void;
   onProfilePress?: (userId: string) => void;
   onReplyPress?: (messageId: string) => void;
+  senderTeamColor?: string;
 }
 
 const ChatBubble: React.FC<ChatBubbleProps> = ({
@@ -51,6 +52,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
   onUnreact,
   onProfilePress,
   onReplyPress,
+  senderTeamColor,
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -396,9 +398,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   styles.bubbleWrapper,
                   {
                     backgroundColor: message.replyTo?.content
-                      ? isOwnTeam
-                        ? '#1E5AA8'
-                        : '#9E1D1D'
+                      ? senderTeamColor || (isOwnTeam ? '#1E5AA8' : '#9E1D1D')
                       : 'transparent',
                     borderRadius: 20,
                     marginBottom: 4,
@@ -415,7 +415,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     style={[
                       styles.replyBubblePreview,
                       {
-                        backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
+                        backgroundColor: senderTeamColor || (isOwnTeam ? '#1E5AA8' : '#9E1D1D'),
                         borderRadius: 20,
                         marginBottom: 4,
                         maxWidth: 200,
@@ -484,7 +484,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     style={[
                       styles.replyBubblePreview,
                       {
-                        backgroundColor: isOwnTeam ? '#1E5AA8' : '#9E1D1D',
+                        backgroundColor: senderTeamColor || (isOwnTeam ? '#1E5AA8' : '#9E1D1D'),
                         borderRadius: 20,
                         marginBottom: 4,
                         maxWidth: 200,
@@ -523,6 +523,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     styles.bubble,
                     isOwnTeam ? styles.ownBubble : styles.otherBubble,
                     { padding: 4, paddingHorizontal: 3, paddingVertical: 3 },
+                    senderTeamColor ? { backgroundColor: senderTeamColor } : {},
                   ]}
                 >
                   {renderMediaPost()}
@@ -564,6 +565,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   style={[
                     styles.bubble,
                     isOwnTeam ? styles.ownBubble : styles.otherBubble,
+                    senderTeamColor ? { backgroundColor: senderTeamColor } : {},
                     {
                       // paddingVertical: 5,
                       // paddingHorizontal: 10

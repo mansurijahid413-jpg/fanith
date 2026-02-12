@@ -258,10 +258,10 @@ const FanPointsGauge: React.FC<Props> = ({
 
                                     {/* Points Text inside segment */}
                                     <SvgText
-                                        fill="#fff"
-                                        fontSize="14"
+                                        fill={themeColor.secondery}
+                                        fontSize="12"
                                         fontWeight="700"
-                                        x={px}
+                                        x={px + -10}
                                         y={py}
                                         textAnchor="middle"
                                         alignmentBaseline="middle"

@@ -53,7 +53,7 @@ export default function StackHeader({
           style={styles.backButton}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          <HeaderNavBackIcon fill={themeColor.text} height={18} width={18} />
+          <HeaderNavBackIcon fill={themeColor.text} height={14} width={14} />
         </TouchableOpacity>
       )}
 
@@ -96,14 +96,15 @@ const createStyle = (themeColor: themeType) =>
       alignItems: 'center',
       height: 56,
       paddingHorizontal: 8,
+      columnGap: 8,
       backgroundColor: themeColor.primary,
     },
 
     backButton: {
       justifyContent: 'center',
       alignItems: 'flex-start',
-      marginRight: 6,
-      padding: 6,
+      marginRight: 8,
+      padding: 8,
       borderWidth: 1,
       borderRadius: 50,
       borderColor: themeColor.secondery,

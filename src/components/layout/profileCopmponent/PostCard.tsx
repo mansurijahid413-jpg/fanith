@@ -16,6 +16,7 @@ import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { FlagReason } from '@Interface/feed.type';
 import { useSharePost } from '@/utils/helper.utils';
+import FastImage from '@d11/react-native-fast-image';
 
 interface PostCardProps {
   post: ProfilePost;
@@ -231,6 +232,13 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
       {/* Media Content */}
       {mediaType === 'IMAGE' && mediaUrl && (
         <Image
+          source={typeof mediaUrl === 'string' ? { uri: mediaUrl } : mediaUrl}
+          style={styles.postImage}
+          resizeMode="cover"
+        />
+      )}
+      {mediaType === 'GIF' && mediaUrl && (
+        <FastImage
           source={typeof mediaUrl === 'string' ? { uri: mediaUrl } : mediaUrl}
           style={styles.postImage}
           resizeMode="cover"

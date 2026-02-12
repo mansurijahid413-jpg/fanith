@@ -38,6 +38,7 @@ import TopThreeFandomPlayer from '@/components/layout/fanithComponent/TopThreeFa
 import { fontSizes } from '@/utils/helper.utils';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { navigate } from '@/utils/navigation.utils';
+import DoublePointsBanner, { DoublePointsHourData } from '@/components/layout/liveChatComponent/DoublePointsBanner';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -76,6 +77,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const pendingScrollRef = useRef(false);
   const [finalLeaderboard, setFinalLeaderboard] = useState<FinalLeaderboard | null>(null);
   const [showFinalLeaderboard, setShowFinalLeaderboard] = useState(false);
+  const [activeDoublePointsHour, setActiveDoublePointsHour] = useState<DoublePointsHourData | null>(null);
 
   const { data: roomStickers } = useGetGameRoomStickersQuery();
   // API hooks
@@ -108,6 +110,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     unreactFromMessage,
     onReactionUpdated,
     onFinalLeaderboard,
+    onDoublePointsHourStarted,
+    onDoublePointsHourEnded,
   } = useSocket();
 
   // Memoized message transformation function
@@ -197,6 +201,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         if (roomInfoResult.finalLeaderboard) {
           setFinalLeaderboard(roomInfoResult.finalLeaderboard);
           setShowFinalLeaderboard(true);
+        }
+
+        if (roomInfoResult.activeDoublePointsHour) {
+          setActiveDoublePointsHour(roomInfoResult.activeDoublePointsHour);
         }
 
         const roomId = roomInfoResult.id;
@@ -416,6 +424,19 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       setShowFinalLeaderboard(true);
     };
 
+    // Listen for double points hour
+    const handleDoublePointsStarted = (data: DoublePointsHourData) => {
+      if (!mountedRef.current) return;
+      console.log('📩 Double Points Hour Started:', data);
+      setActiveDoublePointsHour(data?.doublePointsHour);
+    };
+
+    const handleDoublePointsEnded = () => {
+      if (!mountedRef.current) return;
+      console.log('📩 Double Points Hour Ended');
+      setActiveDoublePointsHour(null);
+    };
+
     // Register listeners
     onNewMessage(handleNewMessage);
     onPollUpdated(handlePollUpdated);
@@ -424,6 +445,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onScoreUpdated(handleScoreUpdated);
     onReactionUpdated(handleReactionUpdated);
     onFinalLeaderboard(handleFinalLeaderboard);
+    onDoublePointsHourStarted(handleDoublePointsStarted);
+    onDoublePointsHourEnded(handleDoublePointsEnded);
 
     // Cleanup listeners on unmount
     return () => {
@@ -434,6 +457,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       offEvent('score:updated', handleScoreUpdated);
       offEvent('message:reaction:updated', handleReactionUpdated);
       offEvent('room:leaderboard:final', handleFinalLeaderboard);
+      offEvent('double_points_hour:started', handleDoublePointsStarted);
+      offEvent('double_points_hour:ended', handleDoublePointsEnded);
     };
   }, [isConnected, roomInfo?.id, showScrollToBottom, transformMessage, scrollToEnd]);
 
@@ -755,21 +780,33 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
 
   // Memoized render item
-  const renderChatBubble = useCallback(({ item }: { item: Message }) => (
-    <ChatBubble
-      message={item}
-      isOwnTeam={item.supportedTeamId === supportedTeamId}
-      onVotePoll={handleVotePoll}
-      onVoteTrivia={handleVoteTrivia}
-      onReply={handleReply}
-      activeReplyId={activeReplyId}
-      onShowReplyMenu={setActiveReplyId}
-      onReact={handleReact}
-      onUnreact={handleUnreact}
-      onProfilePress={handleProfilePress}
-      onReplyPress={handleScrollToMessage}
-    />
-  ), [supportedTeamId, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact, handleScrollToMessage]);
+  const renderChatBubble = useCallback(({ item }: { item: Message }) => {
+    let senderTeamColor = undefined;
+    if (roomInfo) {
+      if (String(item.supportedTeamId) === String(roomInfo.homeTeam?.id)) {
+        senderTeamColor = roomInfo.homeTeam?.colorCode;
+      } else if (String(item.supportedTeamId) === String(roomInfo.awayTeam?.id)) {
+        senderTeamColor = roomInfo.awayTeam?.colorCode;
+      }
+    }
+
+    return (
+      <ChatBubble
+        message={item}
+        isOwnTeam={item.supportedTeamId === supportedTeamId}
+        onVotePoll={handleVotePoll}
+        onVoteTrivia={handleVoteTrivia}
+        onReply={handleReply}
+        activeReplyId={activeReplyId}
+        onShowReplyMenu={setActiveReplyId}
+        onReact={handleReact}
+        onUnreact={handleUnreact}
+        onProfilePress={handleProfilePress}
+        onReplyPress={handleScrollToMessage}
+        senderTeamColor={senderTeamColor}
+      />
+    );
+  }, [supportedTeamId, roomInfo, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact, handleScrollToMessage, handleProfilePress]);
 
   const keyExtractor = useCallback((item: Message, index: number) =>
     item.id || index.toString(),
@@ -859,6 +896,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           onCancelReply={handleCancelReply}
           isChatEnabled={roomInfo?.chatEnabled || false}
         />
+
+        {activeDoublePointsHour && (
+          <DoublePointsBanner
+            data={activeDoublePointsHour}
+            onRemove={() => setActiveDoublePointsHour(null)}
+          />
+        )}
       </KeyboardAvoidingView>
     );
   };

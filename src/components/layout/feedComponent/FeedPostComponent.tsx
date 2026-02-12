@@ -442,7 +442,7 @@ const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight }
                     <FastImage
                         source={item.mediaUrl ? { uri: item.mediaUrl, priority: FastImage.priority.normal } : (item as any).image}
                         style={styles.postImage}
-                        resizeMode="cover"
+                        resizeMode='contain'
                     />
                 </TouchableOpacity>
             )}
