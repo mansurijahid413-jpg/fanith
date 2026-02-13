@@ -8,6 +8,7 @@ import {
     Dimensions,
     Modal,
     ScrollView,
+    BackHandler,
 } from 'react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import Video from 'react-native-video';
@@ -62,6 +63,18 @@ const TeamSelectionScreen = ({ navigation }: any) => {
     const { data: internationalTeamsData } = useGetInternationalTeamsQuery({});
     const [selectTeam, { isLoading: isUpdating }] = useSelectTeamMutation();
     const { data: selectedTeamData } = useGetSelectedTeamQuery(user?.id, { skip: !user?.id });
+
+    useEffect(() => {
+        const backHandler = BackHandler.addEventListener(
+            'hardwareBackPress',
+            () => {
+                navigation.navigate('UpdateProfilePhotoScreen');
+                return true;
+            },
+        );
+
+        return () => backHandler.remove();
+    }, []);
 
 
 
@@ -212,8 +225,8 @@ const TeamSelectionScreen = ({ navigation }: any) => {
         <AuthWrapper
             title="Support your Tribe"
             subtitle=""
-            onBack={() => navigation.goBack()}
-            showBack={true}
+            onBack={() => navigation.navigate('UpdateProfilePhotoScreen')}
+            // showBack={true}
             topSectionStyle={{ marginTop: 0 }}
         >
             <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>

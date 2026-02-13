@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity, Image, BackHandler } from 'react-native';
 import { themeType } from '../../interface/theme.type';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
@@ -47,6 +47,15 @@ const UpdateProfilePhotoScreen = ({
       : null,
   );
   const [isUploading, setIsUploading] = useState(false);
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => true, // Return true to prevent back navigation
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const handleUploadPhoto = async () => {
     const result = await openGallery({
@@ -141,7 +150,7 @@ const UpdateProfilePhotoScreen = ({
     <AuthWrapper
       title="Add Profile Photo"
       subtitle="This helps players recognize you."
-      onBack={() => navigation.goBack()}
+      onBack={() => { }}
       showSkip={!selectedImage ? false : true}
       onSkip={handleSkip}
     >

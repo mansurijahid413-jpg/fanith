@@ -1074,6 +1074,11 @@ export const settingsData: SettingSection[] = [
         title: 'Privacy Policy',
         icon: SING_SCREEN_SVG.privacyPolicyIcon,
       },
+      {
+        id: 'delete-account',
+        title: 'Delete Account',
+        icon: SING_SCREEN_SVG.DeleteAccountIcon,
+      },
     ],
   },
 ];

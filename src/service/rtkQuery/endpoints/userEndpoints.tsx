@@ -245,6 +245,12 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'DELETE',
             }),
         }),
+        deleteAccount: builder.mutation<any, void>({
+            query: () => ({
+                url: ENDPOINTS.auth.ME,
+                method: 'DELETE',
+            }),
+        }),
     }),
 });
 
@@ -284,6 +290,7 @@ export const {
     useGetUnreadCountQuery,
     useMarkAllAsReadMutation,
     useLazyGetAllConversationsQuery,
-    useDeleteDMMessageMutation
+    useDeleteDMMessageMutation,
+    useDeleteAccountMutation
 } = userEndpoints;
 

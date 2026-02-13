@@ -12,5 +12,6 @@ export const IMAGES = {
   viratKohliImg: require('../assets/images/viratKohliImg.png'),
   viratKohliImg2: require('../assets/images/viratKohliImg2.png'),
   teamBackgroundImg: require('../assets/images/teamBackgroundImg.png'),
-  liveMatch: require('../assets/images/liveMatch.png')
+  liveMatch: require('../assets/images/liveMatch.png'),
+  ShoutOut: require('../assets/images/ShoutOut.png')
 };

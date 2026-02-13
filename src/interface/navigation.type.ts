@@ -87,7 +87,7 @@ export type TMainStack = {
 export type TAuthStack = {
   InitialAuthScreen: undefined;
   MainAuthScreen: undefined;
-  SignUpScreen: undefined;
+  SignUpScreen: { referralCode?: string } | undefined;
   VerifyOtpSCreen: { identifier?: string; type: string };
   SetPasswordScreen: { userId?: string; isForgot?: boolean };
   LoginScreen: undefined;

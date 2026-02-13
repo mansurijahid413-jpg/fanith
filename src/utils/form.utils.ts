@@ -26,24 +26,24 @@ export const signUpValidationSchema = Yup.object().shape(
 
     countryCode: Yup.string().default('+91'),
 
-    dateOfBirth: Yup.string()
-      .required('Date of birth is required')
-      .test('is-valid-date', 'Please enter a valid date', value => {
-        if (!value) return false;
-        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
-        return dateRegex.test(value);
-      })
-      .test('is-old-enough', 'You must be at least 13 years old', value => {
-        if (!value) return false;
-        const dob = new Date(value);
-        const today = new Date();
-        const minDate = new Date(
-          today.getFullYear() - 13,
-          today.getMonth(),
-          today.getDate(),
-        );
-        return dob <= minDate;
-      }),
+    // dateOfBirth: Yup.string()
+    //   .required('Date of birth is required')
+    //   .test('is-valid-date', 'Please enter a valid date', value => {
+    //     if (!value) return false;
+    //     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+    //     return dateRegex.test(value);
+    //   })
+    //   .test('is-old-enough', 'You must be at least 13 years old', value => {
+    //     if (!value) return false;
+    //     const dob = new Date(value);
+    //     const today = new Date();
+    //     const minDate = new Date(
+    //       today.getFullYear() - 13,
+    //       today.getMonth(),
+    //       today.getDate(),
+    //     );
+    //     return dob <= minDate;
+    //   }),
 
     userName: Yup.string()
       .trim()

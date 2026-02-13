@@ -34,10 +34,10 @@ import { useRegisterMutation } from '../../service/rtkQuery/endpoints/authEndpoi
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useToastMessage } from '@/hooks/useToastMessage';
 
-const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
+const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const [useEmail, setUseEmail] = useState(true);
+  const [useEmail, setUseEmail] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [tempDob, setTempDob] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -45,6 +45,13 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
   const [register, { isLoading }] = useRegisterMutation();
   const [apiError, setApiError] = useState<string>('');
   const { showError, showSuccess, showInfo } = useToastMessage();
+
+  const referralCodeFromLink = route.params?.referralCode;
+
+  const initialValues = useMemo(() => ({
+    ...signUpInitialValues,
+    referralCode: referralCodeFromLink || '',
+  }), [referralCodeFromLink]);
 
 
   const handleSubmit = async (
@@ -57,7 +64,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
       username: values.userName.toLowerCase(),
       referralCode: values.referralCode?.trim(),
       fullName: values.fullName,
-      dateOfBirth: values.dateOfBirth,
+      // dateOfBirth: values.dateOfBirth,
     };
 
     let identifier = '';
@@ -111,7 +118,8 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
     >
       <View style={styles.container}>
         <Formik
-          initialValues={signUpInitialValues}
+          initialValues={initialValues}
+          enableReinitialize={true}
           validationSchema={signUpValidationSchema}
           onSubmit={(values, helpers) => handleSubmit(values, helpers)}
         >
@@ -188,7 +196,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
               )}
 
               {/* Date of Birth */}
-              <CustomTextInput
+              {/* <CustomTextInput
                 label="Date of Birth"
                 placeholder="Date of Birth"
                 value={values.dateOfBirth}
@@ -206,7 +214,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                 errorMsg={touched.dateOfBirth ? errors.dateOfBirth : ''}
                 isRequired
                 style={styles.inputWrapper}
-              />
+              /> */}
 
               {/* Username */}
               <CustomTextInput
@@ -227,6 +235,7 @@ const SignUpScreen = ({ navigation }: TSignUpScreenStackProps) => {
                 onChangeText={handleChange('referralCode')}
                 errorMsg={touched.referralCode ? errors.referralCode : ''}
                 style={styles.inputWrapper}
+                isEditable={!referralCodeFromLink}
                 maxLength={20}
               />
 

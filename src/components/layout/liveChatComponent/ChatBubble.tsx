@@ -88,7 +88,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
       const mediaPost = message.mediaPost;
       const mediaUrl = mediaPost?.mediaUrl || message.mediaUrl || message.stickerUrl || (message as any).sticker?.imageUrl;
       const mediaType = isSticker ? 'IMAGE' : (mediaPost?.mediaType || (message.contentType?.includes('video') ? 'VIDEO' : 'IMAGE'));
-      if (mediaType === 'IMAGE' || !mediaType) {
+      if (mediaType === 'IMAGE' || !mediaType || 'GIF') {
         setIsViewerVisible(true);
         return;
       }

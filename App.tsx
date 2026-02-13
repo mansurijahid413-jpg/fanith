@@ -46,21 +46,27 @@ function ThemeInitializer() {
     console.log('Deep link received:', url);
 
     let postId: string | undefined;
+    let referralCode: string | undefined;
 
     const customSchemePostMatch = url.match(/fanithapp:\/\/post\/([^/]+)/);
     if (customSchemePostMatch) {
       postId = customSchemePostMatch[1];
     }
 
+    const customSchemeReferralMatch = url.match(/referral\?code=([^&]+)/);
+    if (customSchemeReferralMatch) {
+      referralCode = customSchemeReferralMatch[1];
+    }
+
     // Handle HTTP/HTTPS URLs: /post/{postId}
-    if (!postId) {
+    if (!postId && !referralCode) {
       const linkPostMatch = url.match(/\/post\/([^/]+)/);
       if (linkPostMatch && linkPostMatch[1]) {
         postId = linkPostMatch[1];
       }
     }
 
-    if (postId) {
+    if (postId || referralCode) {
       if (typeof global !== 'undefined') {
         (global as any).__isDeepLinkHandling = true;
       }
@@ -73,19 +79,32 @@ function ThemeInitializer() {
         const state = store.getState();
         const token = state.AuthManager.token;
 
-        if (!token) {
-          navigationRef.navigate('AuthStack' as any);
+        if (referralCode) {
+          if (token) {
+            console.log('User already logged in, ignoring referral code');
+            return;
+          }
+          navigationRef.navigate('AuthStack' as any, {
+            screen: 'SignUpScreen',
+            params: {
+              referralCode: referralCode
+            }
+          });
           return;
         }
 
-        // Navigate to PostDetailScreen with postId
-        // Navigation path: MainStack -> PostDetailScreen
-        navigationRef.navigate('MainStack' as any, {
-          screen: 'PostDetailScreen',
-          params: {
-            postId: postId
+        if (postId) {
+          if (!token) {
+            navigationRef.navigate('AuthStack' as any);
+            return;
           }
-        });
+          navigationRef.navigate('MainStack' as any, {
+            screen: 'PostDetailScreen',
+            params: {
+              postId: postId
+            }
+          });
+        }
       };
 
       navigateToDestination();
@@ -94,7 +113,6 @@ function ThemeInitializer() {
 
 
   useEffect(() => {
-    // Handle deep link when app is opened via deep link (cold start)
     const initDeepLink = async () => {
       const initialUrl = await Linking.getInitialURL();
       console.log('initialUrl : ', initialUrl);

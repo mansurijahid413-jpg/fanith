@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Text, View, Image } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
     useAnimatedStyle,
     withRepeat,
@@ -8,19 +8,17 @@ import Animated, {
     SlideInRight,
     SlideOutLeft,
 } from 'react-native-reanimated';
+import FastImage from '@d11/react-native-fast-image';
+
 import { fontSizes, width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import FastImage from '@d11/react-native-fast-image';
-import Svg, { Path, G, Circle } from 'react-native-svg';
+import { IMAGES } from '@/assets';
 
 export interface FirstShoutUser {
     id: string;
     username: string;
     profilePhoto: string;
     fullName: string;
-    isVerifiedPlayer?: boolean;
-    role?: string;
-    teamName?: string;
 }
 
 export interface FirstShoutData {
@@ -36,26 +34,8 @@ interface FirstShoutBannerProps {
     onRemove: () => void;
 }
 
-const MegaphoneSVG = () => (
-    <Svg width="60" height="60" viewBox="0 0 24 24" fill="none">
-        {/* Sparks/Lightning like in the image */}
-        <Path d="M4 6L6 4" stroke="#FFD700" strokeWidth="2" strokeLinecap="round" />
-        <Path d="M3 10L1 9" stroke="#FFD700" strokeWidth="2" strokeLinecap="round" />
-        <Path d="M5 14L3 16" stroke="#FFD700" strokeWidth="2" strokeLinecap="round" />
-
-        {/* Megaphone Body */}
-        <G transform="rotate(-15 12 12)">
-            <Path d="M7 11L15 6V18L7 13H5C4.44772 13 4 12.5523 4 12V12C4 11.4477 4.44772 11 5 11H7Z" fill="white" stroke="#333" strokeWidth="0.5" />
-            <Path d="M15 6L18 5C19.1046 5 20 5.89543 20 7V17C20 18.1046 19.1046 19 18 19L15 18V6Z" fill="#F8F8F8" stroke="#333" strokeWidth="0.5" />
-            {/* Yellow/Gold nozzle */}
-            <Circle cx="20" cy="12" r="2.5" fill="#FFD700" />
-            {/* Handle */}
-            <Path d="M9 13V16C9 16.5523 8.55228 17 8 17H7.5" stroke="white" strokeWidth="2" strokeLinecap="round" />
-        </G>
-    </Svg>
-);
-
 const FirstShoutBanner = ({ data, onRemove }: FirstShoutBannerProps) => {
+    /* ---------------- Auto remove after 5s ---------------- */
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -64,12 +44,13 @@ const FirstShoutBanner = ({ data, onRemove }: FirstShoutBannerProps) => {
         return () => clearTimeout(timer);
     }, [data, onRemove]);
 
+    /* ---------------- Glow animation ---------------- */
     const glowStyle = useAnimatedStyle(() => {
         return {
             shadowOpacity: withRepeat(
                 withSequence(
-                    withTiming(0.8, { duration: 1000 }),
-                    withTiming(0.4, { duration: 1000 })
+                    withTiming(0.9, { duration: 900 }),
+                    withTiming(0.4, { duration: 900 })
                 ),
                 -1,
                 true
@@ -79,27 +60,37 @@ const FirstShoutBanner = ({ data, onRemove }: FirstShoutBannerProps) => {
 
     return (
         <Animated.View
-            entering={SlideInRight.duration(600)}
-            exiting={SlideOutLeft.duration(600)}
+            entering={SlideInRight.duration(500)}
+            exiting={SlideOutLeft.duration(500)}
             style={[styles.container, glowStyle]}
         >
             <View style={styles.content}>
-                <View style={styles.megaphoneContainer}>
-                    <MegaphoneSVG />
-                </View>
+                {/* Megaphone Icon */}
+                <FastImage
+                    source={IMAGES.ShoutOut}
+                    style={styles.megaphone}
+                    resizeMode={FastImage.resizeMode.contain}
+                />
 
+                {/* User Avatar */}
                 <View style={styles.avatarContainer}>
                     <FastImage
-                        source={{ uri: data.user.profilePhoto || 'https://via.placeholder.com/150' }}
-                        style={styles.avatar}
-                        resizeMode={FastImage.resizeMode.cover}
+                        source={
+                            data.user.profilePhoto
+                                ? {
+                                    uri: data.user.profilePhoto,
+                                }
+                                : IMAGES.normalUser
+                        }
+                        style={styles.userAvatar}
                     />
                 </View>
 
+                {/* Text */}
                 <View style={styles.textContainer}>
                     <Text style={styles.shoutText}>
                         <Text style={styles.username}>@{data.user.username}</Text>
-                        {' just won\n'}
+                        {' just won '}
                         <Text style={styles.highlight}>'First Shout'</Text>
                         {' points!'}
                     </Text>
@@ -109,61 +100,82 @@ const FirstShoutBanner = ({ data, onRemove }: FirstShoutBannerProps) => {
     );
 };
 
+export default FirstShoutBanner;
+
+/* ===================================================== */
+/* ====================== STYLES ======================== */
+/* ===================================================== */
+
 const styles = StyleSheet.create({
     container: {
         position: 'absolute',
-        top: 100,
+        top: 0,
         alignSelf: 'center',
-        width: width * 0.9,
-        backgroundColor: '#000',
-        borderRadius: 100,
+        width: width * 0.85,
+
+        backgroundColor: '#111',
+        borderRadius: 60,
         borderWidth: 2,
         borderColor: '#FF3B30',
-        zIndex: 2000,
+
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+
         shadowColor: '#FF3B30',
         shadowOffset: { width: 0, height: 0 },
-        shadowRadius: 10,
-        elevation: 10,
-        paddingVertical: 5,
-        paddingHorizontal: 15,
+        shadowRadius: 12,
+        elevation: 12,
+
+        zIndex: 9999,
     },
+
     content: {
         flexDirection: 'row',
         alignItems: 'center',
     },
-    megaphoneContainer: {
-        marginRight: -10,
-        zIndex: 2,
+
+    /* Megaphone */
+    megaphone: {
+        width: 50,
+        height: 50,
+        marginRight: 10,
+        position: 'absolute',
+        bottom: -10,
+        left: -40,
     },
+
+    /* Avatar */
     avatarContainer: {
         borderWidth: 2,
         borderColor: '#FFF',
-        borderRadius: 30,
+        borderRadius: 25,
         overflow: 'hidden',
         marginRight: 10,
     },
-    avatar: {
-        width: 50,
-        height: 50,
+
+    userAvatar: {
+        width: 45,
+        height: 45,
     },
+
+    /* Text */
     textContainer: {
         flex: 1,
-        justifyContent: 'center',
     },
+
     shoutText: {
         color: '#FFF',
         fontSize: fontSizes.FONT16,
         fontFamily: fontFamily.mediumfont,
-        lineHeight: 22,
     },
+
     username: {
         fontFamily: fontFamily.boldfont,
         fontSize: fontSizes.FONT18,
     },
+
     highlight: {
         fontFamily: fontFamily.boldfont,
         color: '#FFF',
     },
 });
-
-export default FirstShoutBanner;
