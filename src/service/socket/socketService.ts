@@ -431,6 +431,10 @@ export const onDoublePointsHourEnded = (cb: (data: any) => void) => {
     socket?.on('double_points_hour:ended', cb);
 };
 
+export const onFirstShoutEarned = (cb: (data: any) => void) => {
+    socket?.on('first_shout:earned', cb);
+};
+
 /* ===================== FLASH LISTENERS ===================== */
 
 export const onFlashInitial = (cb: (data: { updates: any[] }) => void) => {

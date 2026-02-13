@@ -102,6 +102,7 @@ export const ENDPOINTS = {
     GET_LEADERBOARD_BY_CATEGORY: (category: string) => `stats/leaderboard/${category}`,
     GET_STREAK_INFO: '/streaks',
     RECOVER_LOST_STREAKS: '/streaks/recover',
+    RECOVER_POST_STREAKS: '/streaks/post/recover',
     GET_POINTS_BREAKDOWN: (userId?: string) => `stats/fanith-points?userId=${userId}`,
     GET_TEAM_LEADERBOARD: 'stats/teams/leaderboard',
     GET_PLAYER_LEADERBOARD: 'players/leaderboard',

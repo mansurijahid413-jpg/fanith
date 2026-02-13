@@ -39,6 +39,7 @@ import { fontSizes } from '@/utils/helper.utils';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { navigate } from '@/utils/navigation.utils';
 import DoublePointsBanner, { DoublePointsHourData } from '@/components/layout/liveChatComponent/DoublePointsBanner';
+import FirstShoutBanner, { FirstShoutData } from '@/components/layout/liveChatComponent/FirstShoutBanner';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -78,6 +79,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [finalLeaderboard, setFinalLeaderboard] = useState<FinalLeaderboard | null>(null);
   const [showFinalLeaderboard, setShowFinalLeaderboard] = useState(false);
   const [activeDoublePointsHour, setActiveDoublePointsHour] = useState<DoublePointsHourData | null>(null);
+  const [activeFirstShout, setActiveFirstShout] = useState<FirstShoutData | null>(null);
 
   const { data: roomStickers } = useGetGameRoomStickersQuery();
   // API hooks
@@ -112,6 +114,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onFinalLeaderboard,
     onDoublePointsHourStarted,
     onDoublePointsHourEnded,
+    onFirstShoutEarned,
   } = useSocket();
 
   // Memoized message transformation function
@@ -437,6 +440,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       setActiveDoublePointsHour(null);
     };
 
+    const handleFirstShoutEarned = (data: FirstShoutData) => {
+      if (!mountedRef.current) return;
+      console.log('📩 First Shout Earned:', data);
+      setActiveFirstShout(data);
+    };
+
     // Register listeners
     onNewMessage(handleNewMessage);
     onPollUpdated(handlePollUpdated);
@@ -447,6 +456,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onFinalLeaderboard(handleFinalLeaderboard);
     onDoublePointsHourStarted(handleDoublePointsStarted);
     onDoublePointsHourEnded(handleDoublePointsEnded);
+    onFirstShoutEarned(handleFirstShoutEarned);
 
     // Cleanup listeners on unmount
     return () => {
@@ -459,6 +469,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       offEvent('room:leaderboard:final', handleFinalLeaderboard);
       offEvent('double_points_hour:started', handleDoublePointsStarted);
       offEvent('double_points_hour:ended', handleDoublePointsEnded);
+      offEvent('first_shout:earned', handleFirstShoutEarned);
     };
   }, [isConnected, roomInfo?.id, showScrollToBottom, transformMessage, scrollToEnd]);
 
@@ -985,6 +996,18 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       />
 
       <View style={{ flex: 1 }}>
+        {activeFirstShout && (
+          <FirstShoutBanner
+            data={activeFirstShout}
+            onRemove={() => setActiveFirstShout(null)}
+          />
+        )}
+        {activeDoublePointsHour && (
+          <DoublePointsBanner
+            data={activeDoublePointsHour}
+            onRemove={() => setActiveDoublePointsHour(null)}
+          />
+        )}
         {activeTab === 0 && renderLiveFeed()}
         {activeTab === 1 && (
           <FandomLeaderBoard data={(leaderboardData?.data as any)?.topUsers || leaderboardData?.data || []} style={{ backgroundColor: themeColor.primary }} />

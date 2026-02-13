@@ -186,6 +186,12 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
             }),
         }),
+        recoverPostStreaks: builder.mutation<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.RECOVER_POST_STREAKS,
+                method: 'POST',
+            }),
+        }),
         getPointsBreakdown: builder.query<any, string>({
             query: (userId) => ({
                 url: ENDPOINTS.user.GET_POINTS_BREAKDOWN(userId),
@@ -270,6 +276,7 @@ export const {
     useGetLeaderboardByCategoryQuery,
     useGetStreakInfoQuery,
     useRecoverLostStreaksMutation,
+    useRecoverPostStreaksMutation,
     useGetPointsBreakdownQuery,
     useGetTeamLeaderboardQuery,
     useGetPlayerLeaderboardQuery,

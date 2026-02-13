@@ -22,6 +22,7 @@ import {
   useGetLeaderboardByCategoryQuery,
   useGetStreakInfoQuery,
   useRecoverLostStreaksMutation,
+  useRecoverPostStreaksMutation,
   useGetOtherUserBadgesQuery,
 } from '@/service/rtkQuery/endpoints/userEndpoints';
 import StreakComponent from '@/components/layout/profileCopmponent/StreakComponent';
@@ -72,6 +73,9 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
 
   const { data: streakInfoData } = useGetStreakInfoQuery();
 
+  console.log("streakInfoData---->", streakInfoData);
+
+
 
   const {
     data: otherUserStreakInfoData,
@@ -85,6 +89,9 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
 
   const [recoverStreaks, { isLoading: isRecovering }] =
     useRecoverLostStreaksMutation();
+
+  const [recoverPostStreaks, { isLoading: isRecoveringPost }] =
+    useRecoverPostStreaksMutation();
 
   // -------------------- MAPPED BADGES --------------------
   const mappedBadges = useMemo(() => {
@@ -182,29 +189,56 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
 
 
         {category?.toUpperCase() === 'STREAKS' && (
-          <StreakComponent
-            streakData={finalStreakData}
-            isLoading={isRecovering}
-            onAction={async () => {
-              try {
-                const res = await recoverStreaks().unwrap();
-                if (res?.success) {
-                  toast.show(res?.message || 'Streak recovered successfully!', {
-                    type: 'success',
-                  });
-                } else {
-                  toast.show(res?.message || 'Failed to recover streak', {
-                    type: 'danger',
-                  });
+          <>
+            <StreakComponent
+              title="Daily Check In Streak"
+              streakData={finalStreakData?.data?.checkInStreak}
+              isLoading={isRecovering}
+              onAction={async () => {
+                try {
+                  const res = await recoverStreaks().unwrap();
+                  if (res?.success) {
+                    toast.show(res?.message || 'Streak recovered successfully!', {
+                      type: 'success',
+                    });
+                  } else {
+                    toast.show(res?.message || 'Failed to recover streak', {
+                      type: 'danger',
+                    });
+                  }
+                } catch (error: any) {
+                  toast.show(
+                    error?.data?.message || 'Something went wrong',
+                    { type: 'danger' },
+                  );
                 }
-              } catch (error: any) {
-                toast.show(
-                  error?.data?.message || 'Something went wrong',
-                  { type: 'danger' },
-                );
-              }
-            }}
-          />
+              }}
+            />
+            <StreakComponent
+              title="Post Streak"
+              streakData={finalStreakData?.data?.postStreak}
+              isLoading={isRecoveringPost}
+              onAction={async () => {
+                try {
+                  const res = await recoverPostStreaks().unwrap();
+                  if (res?.success) {
+                    toast.show(res?.message || 'Post streak recovered successfully!', {
+                      type: 'success',
+                    });
+                  } else {
+                    toast.show(res?.message || 'Failed to recover post streak', {
+                      type: 'danger',
+                    });
+                  }
+                } catch (error: any) {
+                  toast.show(
+                    error?.data?.message || 'Something went wrong',
+                    { type: 'danger' },
+                  );
+                }
+              }}
+            />
+          </>
         )}
 
         <PointsBreakdown points={pointsBreakdown} />

@@ -58,6 +58,7 @@ interface SocketContextType {
     onFinalLeaderboard: (callback: (data: FinalLeaderboard) => void) => void;
     onDoublePointsHourStarted: (callback: (data: any) => void) => void;
     onDoublePointsHourEnded: (callback: (data: any) => void) => void;
+    onFirstShoutEarned: (callback: (data: any) => void) => void;
     onRoomJoined: (callback: (data: any) => void) => void;
     onErrorEvent: (callback: (data: any) => void) => void;
     offEvent: (event: string, callback?: (...args: any[]) => void) => void;
@@ -331,6 +332,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     const onDoublePointsHourEnded = useCallback((callback: (data: any) => void) => {
         socketService.onDoublePointsHourEnded(callback);
     }, []);
+    const onFirstShoutEarned = useCallback((callback: (data: any) => void) => {
+        socketService.onFirstShoutEarned(callback);
+    }, []);
 
     /**
      * Register callback for room joined
@@ -389,6 +393,7 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         onFinalLeaderboard,
         onDoublePointsHourStarted,
         onDoublePointsHourEnded,
+        onFirstShoutEarned,
         offEvent,
         onRoomJoined,
         onErrorEvent,

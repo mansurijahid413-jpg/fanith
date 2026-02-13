@@ -222,10 +222,10 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getEventTags: builder.query<{ data: any[] }, { q?: string; limit?: number }>({
-            query: ({ q, limit }) => {
+        getEventTags: builder.query<{ data: any[] }, { search?: string; limit?: number }>({
+            query: ({ search, limit }) => {
                 const params = new URLSearchParams();
-                if (q) params.append('q', q);
+                if (search) params.append('search', search);
                 if (limit) params.append('limit', String(limit));
                 const queryString = params.toString();
                 return {

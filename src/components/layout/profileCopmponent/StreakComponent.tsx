@@ -13,16 +13,17 @@ interface StreakComponentProps {
     onAction?: () => void;
     isLoading?: boolean;
     hideAction?: boolean;
+    title?: string;
 }
 
-const StreakComponent = ({ streakData, onAction, isLoading, hideAction }: StreakComponentProps) => {
+const StreakComponent = ({ streakData, onAction, isLoading, hideAction, title }: StreakComponentProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const currentDayIndex = (moment().isoWeekday() - 1); // 0-6 (Mon-Sun)
 
-    const streakInfo = streakData?.data || {};
+    const streakInfo = streakData || {};
     const currentStreak = streakInfo.currentStreakCount || 0;
     const hasCheckedInToday = streakInfo.hasCheckedInToday;
     const canRecover = streakInfo.recoveryStatus?.canRecover;
@@ -59,7 +60,7 @@ const StreakComponent = ({ streakData, onAction, isLoading, hideAction }: Streak
                         <FEEDICONS.FireIcon fill="#EAB308" stroke="#EAB308" width={32} height={32} />
                     </View>
                     <View style={styles.headerText}>
-                        <Text style={styles.title}>Daily Check In Streak</Text>
+                        <Text style={styles.title}>{title || 'Daily Check In Streak'}</Text>
                         {/* <Text style={styles.subtitle}>
                             You've posted for {currentStreak} days in a row!
                         </Text> */}

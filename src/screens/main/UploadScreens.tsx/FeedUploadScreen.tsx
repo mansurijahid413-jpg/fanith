@@ -88,7 +88,7 @@ const FeedUploadScreen = () => {
     const [tagSearch, setTagSearch] = useState('');
     const [mentionSearch, setMentionSearch] = useState('');
     const dispatch = useDispatch()
-    const { data: tagsData, isLoading: isTagsLoading } = useGetEventTagsQuery({ q: tagSearch, limit: 10 });
+    const { data: tagsData, isLoading: isTagsLoading } = useGetEventTagsQuery({ search: tagSearch, limit: 10 });
     const { data: mentionsData, isLoading: isMentionsLoading } = useSearchTaggingQuery({ query: mentionSearch });
     console.log("tagsData", tagsData);
     console.log("mentionsData", mentionsData);
