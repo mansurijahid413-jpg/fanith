@@ -29,16 +29,29 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 params: { page, limit, beforeId },
             }),
         }),
-        searchPlayers: builder.query<any, { query: string; limit?: number; leagueId?: string }>({
-            query: ({ query, limit = 10, leagueId }) => ({
+        searchPlayers: builder.query<any, { query?: string; limit?: number; leagueId?: string; page?: number }>({
+            query: ({ query, limit = 10, leagueId, page = 1 }) => ({
                 url: `${ENDPOINTS.common.SEARCH_PLAYERS}`,
                 method: 'GET',
                 params: {
                     query,
                     limit,
                     leagueId: leagueId || undefined,
+                    page,
                 },
             }),
+            serializeQueryArgs: ({ endpointName, queryArgs }) => {
+                const { page, ...others } = queryArgs;
+                return `${endpointName}-${JSON.stringify(others)}`;
+            },
+            merge: (currentCache, newItems) => {
+                if (currentCache && newItems && Array.isArray(currentCache) && Array.isArray(newItems)) {
+                    currentCache.push(...newItems);
+                }
+            },
+            forceRefetch({ currentArg, previousArg }) {
+                return currentArg?.page !== previousArg?.page || currentArg?.query !== previousArg?.query;
+            },
         }),
         getTeamDetail: builder.query<any, string>({
             query: (teamId) => ({

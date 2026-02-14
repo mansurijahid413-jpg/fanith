@@ -63,7 +63,6 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       alignItems: 'center',
-      marginRight: 20,
     },
     imageContainer: {
       position: 'relative',

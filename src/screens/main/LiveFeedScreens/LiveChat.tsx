@@ -40,6 +40,7 @@ import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { navigate } from '@/utils/navigation.utils';
 import DoublePointsBanner, { DoublePointsHourData } from '@/components/layout/liveChatComponent/DoublePointsBanner';
 import FirstShoutBanner, { FirstShoutData } from '@/components/layout/liveChatComponent/FirstShoutBanner';
+import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -789,6 +790,48 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }
   }, [messages]);
 
+
+  const renderChatHeader = () => {
+    if (!teamCounts) return null;
+
+    const leftTeamStats = {
+      id: '1',
+      name: teamAData?.shortName || 'Team A',
+      color: '#1E5AA8',
+      totalSupporters: teamCounts.home,
+      activeSupporters: teamCounts.home,
+    };
+
+    const rightTeamStats = {
+      id: '2',
+      name: teamBData?.shortName || 'Team B',
+      color: '#9E1D1D',
+      totalSupporters: teamCounts.away,
+      activeSupporters: teamCounts.away,
+    };
+
+    return (
+      <View style={styles.chatHeader}>
+        {/* <View style={styles.teamCountContainer}>
+          <View style={styles.teamCountBadge}>
+            <Text style={styles.teamCountText}>
+              {teamAData?.shortName || 'Team A'}: {teamCounts.home}
+            </Text>
+          </View>
+          <View style={styles.teamCountBadge}>
+            <Text style={styles.teamCountText}>
+              {teamBData?.shortName || 'Team B'}: {teamCounts.away}
+            </Text>
+          </View>
+        </View> */}
+
+        <TugOfWarChatSpeed
+          leftTeam={leftTeamStats}
+          rightTeam={rightTeamStats}
+        />
+      </View>
+    );
+  };
 
   // Memoized render item
   const renderChatBubble = useCallback(({ item }: { item: Message }) => {

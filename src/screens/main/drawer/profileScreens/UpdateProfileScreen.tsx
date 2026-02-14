@@ -50,9 +50,10 @@ import { useNavigation } from '@react-navigation/native';
 
 const updateProfileValidationSchema = Yup.object().shape({
   fullName: Yup.string().required('Full name is required').min(3, 'Too short'),
+  username: Yup.string().required('Username is required').min(3, 'Too short'),
   email: Yup.string().email('Invalid email'),
   mobile: Yup.string(),
-  dob: Yup.string().required('Date of birth is required'),
+  dob: Yup.string(),
 });
 
 const UpdateProfileScreen = () => {
@@ -62,7 +63,6 @@ const UpdateProfileScreen = () => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { user } = useSelector((state: RootState) => state.AuthManager);
-  console.log("userrrrrrrrrr", user);
 
   const dispatch = useDispatch();
   const { showSuccess, showError, showInfo } = useToastMessage();
@@ -106,9 +106,16 @@ const UpdateProfileScreen = () => {
     return `${day}/${month}/${year}`;
   };
 
+  const formatDateDDMMYYYY = (date: Date) => {
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  };
+
   const initialValues = {
     fullName: user?.fullName || '',
-    username: user?.username || '',
+    username: user?.username?.toLowerCase() || '',
     email: user?.email || '',
     mobile: user?.mobile || '',
     dob: user?.dob ? formatDate(user.dob) : '',
@@ -136,7 +143,11 @@ const UpdateProfileScreen = () => {
     setShowPickerModal({ visible: false, type: null });
   };
 
-  const handleSendOtp = async (contactValue: string, contactType: 'email' | 'phone') => {
+  const handleSendOtp = async (
+    contactValue: string,
+    contactType: 'email' | 'phone',
+    setFieldError?: (field: string, message: string) => void
+  ) => {
     if (!contactValue) return;
     try {
       setIsVerifying(true);
@@ -144,9 +155,16 @@ const UpdateProfileScreen = () => {
       if (res.success) {
         setOtpModal({ visible: true, contactValue, contactType });
         showSuccess('OTP sent successfully');
+        if (setFieldError) {
+          setFieldError(contactType === 'email' ? 'email' : 'mobile', '');
+        }
       }
     } catch (error: any) {
-      showError(error?.data?.message || 'Failed to send OTP');
+      const msg = error?.data?.message || 'Failed to send OTP';
+      showError(msg);
+      if (setFieldError) {
+        setFieldError(contactType === 'email' ? 'email' : 'mobile', msg);
+      }
     } finally {
       setIsVerifying(false);
     }
@@ -177,7 +195,7 @@ const UpdateProfileScreen = () => {
     }
   };
 
-  const handleSubmit = async (values: typeof initialValues) => {
+  const handleSubmit = async (values: typeof initialValues, { setErrors }: any) => {
     setIsUpdating(true);
     try {
       const userId = user?.id || '';
@@ -227,13 +245,21 @@ const UpdateProfileScreen = () => {
       // 3. Update Profile Data
       const updateData: any = {
         fullName: values.fullName,
+        username: values.username,
         isPublic: user?.isPublic ?? true,
       };
 
+      if (values.dob) {
+        const [day, month, year] = values.dob.split('/');
+        if (day && month && year) {
+          updateData.dob = `${year}-${month}-${day}`;
+        }
+      }
+
+      if (values.email !== user?.email) updateData.email = values.email;
+      if (values.mobile !== user?.mobile) updateData.mobile = values.mobile;
+
       const res = await updateProfile({ userId, body: updateData }).unwrap();
-      console.log(
-        "res", res
-      );
 
       if (res.success) {
         dispatch(updateUser(res.data));
@@ -241,7 +267,19 @@ const UpdateProfileScreen = () => {
         navigation.goBack();
       }
     } catch (error: any) {
-      showError(error?.data?.message || 'Failed to update profile');
+      const msg = error?.data?.message || 'Failed to update profile';
+      showError(msg);
+      if (error?.data?.errors) {
+        if (Array.isArray(error.data.errors)) {
+          const formattedErrors: any = {};
+          error.data.errors.forEach((err: any) => {
+            if (err.param) formattedErrors[err.param] = err.msg;
+          });
+          setErrors(formattedErrors);
+        } else {
+          setErrors(error.data.errors);
+        }
+      }
     } finally {
       setIsUpdating(false);
     }
@@ -271,10 +309,12 @@ const UpdateProfileScreen = () => {
           errors,
           touched,
           setFieldValue,
+          setFieldError,
+          submitForm,
           dirty
         }) => {
-          const isEmailAdded = !user?.email && values.email.length > 0;
-          const isMobileAdded = !user?.mobile && values.mobile.length > 0;
+          const isEmailAdded = values.email !== user?.email && values.email.length > 0;
+          const isMobileAdded = values.mobile !== user?.mobile && values.mobile.length > 0;
 
           const isSaveDisabled =
             (isEmailAdded && !isVerified) ||
@@ -334,22 +374,34 @@ const UpdateProfileScreen = () => {
                   style={styles.inputWrapper}
                 />
 
+                <CustomTextInput
+                  label="Username"
+                  placeholder="Enter username"
+                  value={values.username}
+                  onChangeText={handleChange('username')}
+                  errorMsg={touched.username ? errors.username : ''}
+                  style={styles.inputWrapper}
+                />
+
                 <View style={styles.rowInput}>
                   <View style={{ flex: 1 }}>
                     <CustomTextInput
                       label="Email"
                       placeholder="johndeo@gmail.com"
                       value={values.email}
-                      onChangeText={handleChange('email')}
+                      onChangeText={(text) => {
+                        setFieldValue('email', text);
+                        if (isVerified) setIsVerified(false);
+                      }}
                       errorMsg={touched.email ? errors.email : ''}
-                      isEditable={!user?.email && !isVerified}
+                      isEditable={true}
                       keyboardType="email-address"
                     />
                   </View>
-                  {!user?.email && values.email.length > 5 && !isVerified && (
+                  {values.email !== user?.email && values.email.length > 5 && !isVerified && (
                     <TouchableOpacity
                       style={styles.verifyBtn}
-                      onPress={() => handleSendOtp(values.email, 'email')}
+                      onPress={() => handleSendOtp(values.email, 'email', setFieldError)}
                       disabled={isVerifying}
                     >
                       <Text style={styles.verifyBtnText}>{isVerifying ? '...' : 'Verify'}</Text>
@@ -368,16 +420,19 @@ const UpdateProfileScreen = () => {
                       label="Phone number"
                       placeholder="Enter mobile number"
                       value={values.mobile}
-                      onChangeText={handleChange('mobile')}
+                      onChangeText={(text) => {
+                        setFieldValue('mobile', text);
+                        if (isVerified) setIsVerified(false);
+                      }}
                       errorMsg={touched.mobile ? errors.mobile : ''}
-                      isEditable={!user?.mobile && !isVerified}
+                      isEditable={true}
                       keyboardType="phone-pad"
                     />
                   </View>
-                  {!user?.mobile && values.mobile.length > 9 && !isVerified && (
+                  {values.mobile !== user?.mobile && values.mobile.length > 9 && !isVerified && (
                     <TouchableOpacity
                       style={styles.verifyBtn}
-                      onPress={() => handleSendOtp(values.mobile, 'phone')}
+                      onPress={() => handleSendOtp(values.mobile, 'phone', setFieldError)}
                       disabled={isVerifying}
                     >
                       <Text style={styles.verifyBtnText}>{isVerifying ? '...' : 'Verify'}</Text>
@@ -397,11 +452,16 @@ const UpdateProfileScreen = () => {
                   onChangeText={() => { }}
                   isEditable={false}
                   onRightPress={() => {
-                    setPickerDate(
-                      values.dob
-                        ? new Date(convertToCalendarFormat(values.dob))
-                        : new Date()
-                    );
+                    if (values.dob) {
+                      const parts = values.dob.split('/');
+                      if (parts.length === 3) {
+                        setPickerDate(new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0])));
+                      } else {
+                        setPickerDate(new Date());
+                      }
+                    } else {
+                      setPickerDate(new Date());
+                    }
                     setShowDatePicker(true);
                   }}
                   errorMsg={touched.dob ? errors.dob : ''}
@@ -419,7 +479,7 @@ const UpdateProfileScreen = () => {
 
                 <CustomButton
                   title="Save"
-                  onPress={() => handleSubmit(values)}
+                  onPress={submitForm}
                   loading={isUpdating}
                   disable={isSaveDisabled}
                   mainStyle={{
@@ -442,7 +502,7 @@ const UpdateProfileScreen = () => {
                   onChange={(event, selectedDate) => {
                     setShowDatePicker(false);
                     if (event.type !== 'dismissed' && selectedDate) {
-                      setFieldValue('dob', formatDateToDDMMYYYY(selectedDate));
+                      setFieldValue('dob', formatDateDDMMYYYY(selectedDate));
                     }
                   }}
                 />

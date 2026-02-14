@@ -11,7 +11,7 @@ import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
 import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import InterNaltionalTeamLeaderBoard from './TeamPideaAcreens/InterNaltionalTeamLeaderBoard';
 
-const tabsArray = ['FANTEIBE', 'LEAGUES', "TEAMS"];
+const tabsArray = ['FANTRIBE', 'LEAGUES', "TEAMS"];
 
 
 const TeamPediaScreen = () => {

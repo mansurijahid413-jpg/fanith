@@ -39,14 +39,13 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
       {isLoading ? (
         <TopFanithSkeleton />
       ) : (
-        <FlatList
-          data={data?.slice(0, 5)}
-          renderItem={({ item }) => <FanithUserCard item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} />}
-          keyExtractor={item => item.userId}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-        />
+        <View style={styles.listContainer}>
+          {data?.slice(0, 3).map((item) => (
+            <View key={item.userId} style={styles.cardWrapper}>
+              <FanithUserCard item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} />
+            </View>
+          ))}
+        </View>
       )}
     </View>
   );
@@ -86,7 +85,14 @@ const createStyle = (themeColor: themeType) =>
       fontSize: ms(12),
       fontFamily: fontFamily.semifont,
     },
-    listContent: {
+    listContainer: {
+      width: '100%',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingHorizontal: s(16),
+    },
+    cardWrapper: {
+      alignItems: 'center',
     },
   });
 

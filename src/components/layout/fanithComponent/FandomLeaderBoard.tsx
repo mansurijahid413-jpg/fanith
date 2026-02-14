@@ -45,7 +45,7 @@ const FandomLeaderBoard = ({ style, data, onRefresh, refreshing }: FandomLeaderB
   }, [onRefresh]);
 
   const renderItem = ({ item }: { item: any }) => {
-    return <UserRowItem item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} />;
+    return <UserRowItem item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} bgColr={themeColor.primaryLight} />;
   };
 
   return (
@@ -69,7 +69,7 @@ const FandomLeaderBoard = ({ style, data, onRefresh, refreshing }: FandomLeaderB
           ListFooterComponent={
             currentUser ? (
               <View style={{ marginBottom: 90 }}>
-                <UserRowItem item={{ ...currentUser, badgeUrl: currentUser.overallBadgeImageUrl }} isCurrentUser />
+                <UserRowItem item={{ ...currentUser, badgeUrl: currentUser.overallBadgeImageUrl, }} isCurrentUser bgColr={themeColor.primaryLight} />
               </View>
             ) : null
           }
@@ -91,12 +91,12 @@ const createStyle = (themeColor: themeType) =>
 
     listContainer: {
       flex: 1,
-      paddingHorizontal: 28,
+      paddingHorizontal: 2,
       paddingTop: 15,
-      backgroundColor: themeColor.primaryLight,
+      backgroundColor: themeColor.primary,
       borderTopRightRadius: 32,
       borderTopLeftRadius: 32,
-      marginBottom: 44
+      marginBottom: 60
     },
     divider: {
       marginVertical: 18,

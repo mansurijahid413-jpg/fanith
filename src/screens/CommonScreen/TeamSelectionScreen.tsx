@@ -82,8 +82,17 @@ const TeamSelectionScreen = ({ navigation }: any) => {
 
     const leagues = leaguesData?.data?.leagues || [];
     const leagueTeams = leagueTeamsData?.data?.teams || [];
-    const internationalTeams = internationalTeamsData?.data?.teams || [];
-    console.log("leaguesData----->", leagueTeamsData);
+    const internationalTeams = useMemo(() => {
+        const teams = internationalTeamsData?.data?.teams;
+        if (!teams) return [];
+        const teamsCopy = [...teams];
+        const index = teamsCopy.findIndex((t: any) => t.name === 'India');
+        if (index > -1) {
+            const [item] = teamsCopy.splice(index, 1);
+            teamsCopy.unshift(item);
+        }
+        return teamsCopy;
+    }, [internationalTeamsData]);
 
 
     useEffect(() => {
@@ -237,6 +246,15 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                     </Pressable>
                     {/* <SearchIcon width={24} height={24} color={themeColor.white} /> */}
                 </View>
+
+                {/* Selected Count */}
+                {selectedTeams.length > 0 && (
+                    <View style={styles.selectedCountContainer}>
+                        <Text style={styles.selectedCountText}>
+                            {selectedTeams.length} team{selectedTeams.length !== 1 ? 's' : ''} selected
+                        </Text>
+                    </View>
+                )}
 
                 {/* Leagues Section */}
                 <View style={[styles.sectionHeader, { marginBottom: 20 }]}>
@@ -443,6 +461,19 @@ const createStyle = (theme: themeType) =>
             fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
             textDecorationLine: 'underline',
+        },
+        selectedCountContainer: {
+            paddingVertical: vs(8),
+            paddingHorizontal: s(12),
+            backgroundColor: theme.secondery + '20',
+            borderRadius: s(8),
+            alignSelf: 'flex-start',
+            marginBottom: vs(12),
+        },
+        selectedCountText: {
+            color: theme.secondery,
+            fontSize: ms(14),
+            fontFamily: fontFamily.mediumfont, // Using mediumfont as in this file
         },
         sectionHeader: {
             flexDirection: 'row',

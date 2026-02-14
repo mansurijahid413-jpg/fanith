@@ -24,6 +24,7 @@ import Animated, {
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated';
+import { IMAGES } from '@/assets';
 
 interface ChatBubbleProps {
   message: Message;
@@ -364,8 +365,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
           {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
           {!isOwnTeam && !isPoll && !isTrivia && (
             <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
-              {userAvatar && (
-                <Image source={{ uri: userAvatar }} style={styles.avatar} />
+              {userAvatar ? (
+                <FastImage source={{ uri: userAvatar }} style={styles.avatar} />
+              ) : (
+                <FastImage source={IMAGES.normalUser} style={styles.avatar} />
               )}
               <Text
                 style={styles.userNameBelow}

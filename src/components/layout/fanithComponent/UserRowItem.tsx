@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, ViewStyle } from 'react-native';
 import React, { useCallback, useMemo } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
@@ -23,12 +23,12 @@ interface UserRowItemProps {
   };
   isCurrentUser?: boolean;
   isPlayer?: boolean;
+  bgColr?: string
 }
 
-const UserRowItem = ({ item, isCurrentUser, isPlayer }: UserRowItemProps) => {
+const UserRowItem = ({ item, isCurrentUser, isPlayer, bgColr }: UserRowItemProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
-  console.log("itemmmmmm----->", item);
 
 
 
@@ -50,7 +50,7 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer }: UserRowItemProps) => {
   }, [user?.id, item.userId]);
 
   return (
-    <TouchableOpacity style={styles.container} onPress={handleProfilePress}>
+    <TouchableOpacity style={[styles.container, { backgroundColor: bgColr }]} onPress={handleProfilePress}>
       <View style={styles.leftSection}>
         <Text style={styles.rankText}>
           {isCurrentUser ? `#${item.rank}` : item.rank}
@@ -110,7 +110,7 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       alignItems: 'center',
       justifyContent: 'space-between',
       backgroundColor: themeColor.primary,
-      paddingVertical: 10,
+      paddingVertical: 5,
       paddingHorizontal: 16,
       borderRadius: 12,
       marginBottom: 10,
@@ -135,6 +135,7 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       color: themeColor.text,
       fontSize: fontSizes.FONT14,
       fontWeight: '400',
+      width: '90%'
     },
     pointsText: {
       color: themeColor.text,

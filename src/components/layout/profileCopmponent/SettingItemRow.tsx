@@ -7,6 +7,7 @@ import { fontSizes } from '@/utils/helper.utils';
 import { SettingItem } from '@/utils/content.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { RafferarlIcon, RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
+import { vs } from '@/utils/responsive.utils';
 
 interface SettingItemRowProps {
   item: SettingItem;
@@ -63,7 +64,7 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: 12,
+      paddingVertical: vs(10),
       paddingLeft: 8,
       paddingRight: 16,
       backgroundColor: themeColor.primary,

@@ -7,6 +7,8 @@ import { fontSizes, width } from '@/utils/helper.utils';
 import { BronzeMedal, GoldMedal, SilverMedal } from '@/assets/svg/FanithSvg';
 import { navigate } from '@/utils/navigation.utils';
 import { IMAGES } from '@/assets';
+import { ms, s, vs } from '@/utils/responsive.utils';
+
 
 interface PlayerProps {
   userId: string;
@@ -35,16 +37,16 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
   }, [user?.id]);
 
   const renderPlayer = (item: PlayerProps, rank: number) => {
-    let size = 70;
-    let badgeSize = 100;
-    let avatarInsideBadgeSize = 70;
+    let size = s(70);
+    let badgeSize = s(100);
+    let avatarInsideBadgeSize = s(70);
     let MedalIcon = BronzeMedal;
 
     if (rank === 1) {
       MedalIcon = GoldMedal;
-      size = 90;
-      badgeSize = 130;
-      avatarInsideBadgeSize = 90;
+      size = s(90);
+      badgeSize = s(130);
+      avatarInsideBadgeSize = s(90);
     } else if (rank === 2) {
       MedalIcon = SilverMedal;
     }
@@ -87,7 +89,7 @@ const TopThreeFandomPlayer = ({ data }: TopThreeProps) => {
             />
           )}
 
-          <View style={[styles.medalWrapper, item.currentBadgeImageUrl && { bottom: -10 }]}>
+          <View style={[styles.medalWrapper, item.currentBadgeImageUrl && { bottom: vs(-20) }]}>
             <MedalIcon width={32} height={32} />
           </View>
         </View>
@@ -121,7 +123,7 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       justifyContent: 'space-around',
       alignItems: 'flex-end',
-      paddingVertical: 20,
+      paddingVertical: vs(20),
       paddingHorizontal: 10,
     },
     playerContainer: {

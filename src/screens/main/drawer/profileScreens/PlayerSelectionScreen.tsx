@@ -43,6 +43,7 @@ const PlayerSelectionScreen = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedPlayerIds, setSelectedPlayerIds] = useState<string[]>([]);
     const [debouncedQuery, setDebouncedQuery] = useState('');
+    const [page, setPage] = useState(1);
 
     // Fetch selected players on mount
     const { data: selectedPlayersData } = useGetSelectedPlayersQuery(user?.id || '', {
@@ -53,12 +54,9 @@ const PlayerSelectionScreen = () => {
 
 
     // Search players
-    const { data: searchData, isLoading: isSearching } = useSearchPlayersQuery(
-        { query: debouncedQuery, limit: 20 },
-        { skip: debouncedQuery.length < 2 }
+    const { data: searchData, isLoading: isSearching, isFetching } = useSearchPlayersQuery(
+        { query: debouncedQuery || undefined, limit: 20, page },
     );
-
-    console.log("searchData", searchData);
 
 
     // console.log("selectedPlayersData--d-", selectedPlayersData);
@@ -76,6 +74,7 @@ const PlayerSelectionScreen = () => {
     useEffect(() => {
         const timer = setTimeout(() => {
             setDebouncedQuery(searchQuery);
+            setPage(1);
         }, 500);
 
         return () => clearTimeout(timer);
@@ -160,8 +159,7 @@ const PlayerSelectionScreen = () => {
 
     // Combine search results and selected players
     const players = useMemo(() => {
-        if (debouncedQuery.length >= 2) {
-            // Show search results
+        if (searchData) {
             return searchData || [];
         } else {
             // Show selected players when not searching
@@ -179,6 +177,23 @@ const PlayerSelectionScreen = () => {
             return [];
         }
     }, [debouncedQuery, searchData, selectedPlayersData]);
+
+    const loadMore = useCallback(() => {
+        if (searchData && !isFetching && searchData.length >= page * 20) {
+            setPage(prev => prev + 1);
+        }
+    }, [isFetching, searchData, page]);
+
+    const renderFooter = useCallback(() => {
+        if (isFetching && !isSearching) {
+            return (
+                <View style={{ paddingVertical: 20 }}>
+                    <ActivityIndicator size="small" color={themeColor.secondery} />
+                </View>
+            );
+        }
+        return null;
+    }, [isFetching, isSearching, themeColor]);
 
     return (
         <SafeAreaWrapper
@@ -227,6 +242,9 @@ const PlayerSelectionScreen = () => {
                         keyExtractor={(item) => item.id}
                         contentContainerStyle={styles.listContent}
                         showsVerticalScrollIndicator={false}
+                        onEndReached={loadMore}
+                        onEndReachedThreshold={0.5}
+                        ListFooterComponent={renderFooter}
                     />
                 ) : searchQuery.length >= 2 ? (
                     <View style={styles.emptyContainer}>

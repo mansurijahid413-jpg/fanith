@@ -103,12 +103,6 @@ const HomeScreen = () => {
     guestAuthSheetRef.current?.expand();
   }, []);
 
-
-  console.log("userPostsData----v->", userPostsData);
-
-
-
-
   return (
     <SafeAreaWrapper
       useSafeArea

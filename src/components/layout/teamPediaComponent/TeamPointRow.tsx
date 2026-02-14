@@ -97,7 +97,7 @@ const createStyle = (themeColor: themeType, isSelected: boolean) =>
       fontFamily: fontFamily.normalfont,
     },
     pts: {
-      flex: 0.4,
+      flex: 1.4,
       textAlign: 'center',
       color: themeColor.text,
       fontSize: ms(14),
