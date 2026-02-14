@@ -11,6 +11,7 @@ import {
     TouchableOpacity,
 } from 'react-native';
 import { useSelector } from 'react-redux';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface LiveScoreTickerProps {
     scoreText: string;
@@ -108,14 +109,15 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: themeColor.primaryLight,
-            borderRadius: 10,
-            height: 52,
+            borderRadius: s(10),
+            height: vs(52),
             overflow: 'hidden',
-            marginHorizontal: 4,
+            marginHorizontal: s(4),
         },
 
         leftIcon: {
-            marginRight: 6,
+            marginRight: s(6),
+            paddingLeft: s(8),
         },
 
         marqueeContainer: {
@@ -131,23 +133,23 @@ const createStyle = (themeColor: themeType) =>
 
         scoreText: {
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
             fontWeight: '600',
-            paddingRight: 40, // gap between loops
+            paddingRight: s(40), // gap between loops
         },
 
         gameRoomBtn: {
             backgroundColor: themeColor.secondery,
             height: '100%',
-            paddingHorizontal: 14,
+            paddingHorizontal: s(14),
             justifyContent: 'center',
-            borderTopLeftRadius: 10,
-            borderBottomLeftRadius: 10,
+            borderTopLeftRadius: s(10),
+            borderBottomLeftRadius: s(10),
         },
 
         gameRoomText: {
             color: themeColor.white,
-            fontSize: 15,
+            fontSize: ms(15),
             fontWeight: '700',
         },
         gameRoomBtnLocked: {
@@ -155,3 +157,4 @@ const createStyle = (themeColor: themeType) =>
             opacity: 0.7
         },
     });
+

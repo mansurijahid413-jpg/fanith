@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface Props {
   item: any;
@@ -57,34 +58,34 @@ const createStyle = (themeColor: themeType, isSelected: boolean) =>
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingVertical: 14,
-      paddingHorizontal: 12,
-      borderRadius: 12,
-      marginBottom: 10,
+      paddingVertical: vs(14),
+      paddingHorizontal: s(12),
+      borderRadius: s(12),
+      marginBottom: vs(10),
       backgroundColor: isSelected
         ? themeColor.secondery
         : themeColor.primaryLight,
     },
     sr: {
-      width: 28,
+      width: s(28),
       textAlign: 'center',
       color: themeColor.text,
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
     },
     teamContainer: {
       flex: 1.6,
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 8,
+      gap: s(8),
     },
     logo: {
-      width: 30,
-      height: 30,
+      width: s(30),
+      height: s(30),
       resizeMode: 'contain',
     },
     teamShort: {
-      fontSize: 14,
+      fontSize: ms(14),
       color: themeColor.text,
       fontFamily: fontFamily.normalfont,
     },
@@ -92,20 +93,21 @@ const createStyle = (themeColor: themeType, isSelected: boolean) =>
       flex: 1,
       textAlign: 'center',
       color: themeColor.text,
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
     },
     pts: {
       flex: 0.4,
       textAlign: 'center',
       color: themeColor.text,
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
       borderWidth: 2,
       borderColor: themeColor.secondery,
-      borderRadius: 20,
-      marginLeft: 4,
-      paddingVertical: 3,
+      borderRadius: s(20),
+      marginLeft: s(4),
+      paddingVertical: vs(3),
       backgroundColor: themeColor.primary,
     },
   });
+

@@ -23,6 +23,7 @@ import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import FastImage from '@d11/react-native-fast-image';
 import { IMAGES } from '@/assets';
 import ImageViewing from 'react-native-image-viewing';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface MainHeaderProps {
   userName?: string | null;
@@ -172,9 +173,9 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 16,
-      paddingTop: 12,
-      paddingBottom: 8,
+      paddingHorizontal: s(16),
+      paddingTop: vs(12),
+      paddingBottom: vs(8),
     },
     leftSection: {
       flexDirection: 'row',
@@ -184,48 +185,48 @@ const createStyle = (themeColor: themeType) =>
     avatarContainer: {
       borderWidth: 1.5,
       borderColor: '#FFFFFF',
-      borderRadius: 100,
-      padding: 2,
+      borderRadius: s(100),
+      padding: s(2),
     },
     avatar: {
-      width: 50,
-      height: 50,
-      borderRadius: 25,
+      width: s(50),
+      height: s(50),
+      borderRadius: s(25),
       backgroundColor: themeColor.primaryLight,
     },
     defaultAvatarWrapper: {
-      width: 50,
-      height: 50,
-      borderRadius: 25,
+      width: s(50),
+      height: s(50),
+      borderRadius: s(25),
       backgroundColor: themeColor.primaryLight,
       alignItems: 'center',
       justifyContent: 'center',
     },
     contentColumn: {
-      marginLeft: 12,
+      marginLeft: s(12),
       justifyContent: 'center',
     },
     pointsPill: {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: themeColor.secondery,
-      paddingHorizontal: 2,
-      paddingRight: 4,
-      borderRadius: 20,
+      paddingHorizontal: s(2),
+      paddingRight: s(4),
+      borderRadius: s(20),
       alignSelf: 'flex-start',
     },
     badgeIcon: {
-      width: 30,
-      height: 30,
-      marginRight: 6,
+      width: s(30),
+      height: s(30),
+      marginRight: s(6),
     },
     pointsText: {
       color: themeColor.white,
-      fontSize: 16,
+      fontSize: ms(16),
       fontFamily: fontFamily.boldfont,
     },
     ptsLabel: {
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
       fontStyle: 'italic',
       fontWeight: 'normal',
@@ -233,11 +234,11 @@ const createStyle = (themeColor: themeType) =>
     statsRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginTop: 4,
+      marginTop: vs(4),
     },
     statsText: {
       color: themeColor.text,
-      fontSize: 13,
+      fontSize: ms(13),
       fontFamily: fontFamily.normalfont,
     },
     statsValue: {
@@ -245,12 +246,12 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.text,
     },
     guestTitle: {
-      fontSize: 18,
+      fontSize: ms(18),
       color: themeColor.text,
       fontFamily: fontFamily.boldfont,
     },
     guestSubText: {
-      fontSize: 12,
+      fontSize: ms(12),
       color: themeColor.lightBlack,
       fontFamily: fontFamily.normalfont,
     },
@@ -260,38 +261,39 @@ const createStyle = (themeColor: themeType) =>
       justifyContent: 'center',
     },
     centerTitle: {
-      fontSize: fontSizes.FONT20,
+      fontSize: ms(20),
       fontFamily: fontFamily.boldfont,
       color: themeColor.text,
     },
     rightSection: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 12,
+      gap: s(12),
     },
     iconButton: {
-      width: 36,
-      height: 36,
+      width: s(36),
+      height: s(36),
       alignItems: 'center',
       justifyContent: 'center',
     },
     badge: {
       position: 'absolute',
-      top: -2,
-      right: -2,
+      top: -vs(2),
+      right: -s(2),
       backgroundColor: '#FF3B30',
-      borderRadius: 10,
-      minWidth: 16,
-      height: 16,
+      borderRadius: s(10),
+      minWidth: s(16),
+      height: s(16),
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 2,
+      paddingHorizontal: s(2),
     },
     badgeText: {
       color: '#FFFFFF',
-      fontSize: 9,
+      fontSize: ms(9),
       fontFamily: fontFamily.boldfont,
       textAlign: 'center',
     },
   });
+
 

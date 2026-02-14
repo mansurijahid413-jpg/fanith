@@ -6,7 +6,8 @@ import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { width } from '@/utils/helper.utils';
+import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+
 import { navigate } from '@/utils/navigation.utils';
 import TeamSelectionModal from '../../modals/TeamSelectionModal';
 
@@ -165,7 +166,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         decelerationRate="fast"
         onScroll={e => {
           const index = Math.round(
-            e.nativeEvent.contentOffset.x / (width - 50 + 20),
+            e.nativeEvent.contentOffset.x / (SCREEN_WIDTH - s(50) + s(20)),
           );
           setActiveIndex(index);
         }}
@@ -174,7 +175,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         showsHorizontalScrollIndicator={false}
         renderItem={renderMatchItem}
         keyExtractor={item => item.id.toString()}
-        snapToInterval={width - 50 + 20}
+        snapToInterval={SCREEN_WIDTH - s(50) + s(20)}
       />
       {/* {data && data.length > 1 && (
         <View style={styles.dotContainer}>
@@ -216,42 +217,42 @@ const createStyle = (themeColor: themeType) =>
     headerRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginBottom: 12,
-      paddingHorizontal: 16,
+      marginBottom: vs(12),
+      paddingHorizontal: s(16),
     },
     title: {
-      fontSize: 16,
+      fontSize: ms(16),
       color: themeColor.text,
       fontFamily: fontFamily.semifont,
     },
     seeAll: {
       color: themeColor.secondery,
       fontFamily: fontFamily.semifont,
-      fontSize: 12,
+      fontSize: ms(12),
     },
     upcomingText: {
       color: themeColor.secondery,
       fontFamily: fontFamily.semifont,
-      fontSize: 12,
+      fontSize: ms(12),
     },
     dotContainer: {
       flexDirection: 'row',
       alignSelf: 'center',
-      marginTop: 10,
-      marginBottom: 5,
+      marginTop: vs(10),
+      marginBottom: vs(5),
     },
     dot: {
-      width: 8,
-      height: 8,
-      borderRadius: 10,
+      width: s(8),
+      height: s(8),
+      borderRadius: s(10),
       backgroundColor: '#D1D8DD',
-      marginHorizontal: 4,
+      marginHorizontal: s(4),
       opacity: 0.5,
     },
     activeDot: {
-      width: 18,
-      height: 8,
-      borderRadius: 6,
+      width: s(18),
+      height: s(8),
+      borderRadius: s(6),
       backgroundColor: themeColor.secondery,
       opacity: 1,
     },

@@ -14,12 +14,14 @@ export const matchEndpoints = baseApi.injectEndpoints({
                 url: `${ENDPOINTS.matches.LIVE_MATCHES}`,
                 method: 'GET',
             }),
+            providesTags: ['Matches'],
         }),
         getUpcomingMatches: builder.query<any, string>({
             query: (id) => ({
                 url: ENDPOINTS.matches.UPCOMING_MATCHES(id),
                 method: 'GET',
             }),
+            providesTags: ['Matches'],
         }),
         getTeamPediaStandings: builder.query<any, string | undefined>({
             query: (seasonId) => ({
@@ -33,6 +35,7 @@ export const matchEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
                 params
             }),
+            providesTags: ['Matches'],
             serializeQueryArgs: ({ endpointName, queryArgs }) => {
                 const { page, ...rest } = queryArgs;
                 return `${endpointName}-${JSON.stringify(rest)}`;

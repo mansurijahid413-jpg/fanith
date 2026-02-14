@@ -22,6 +22,9 @@ const TeamPediaScreen = () => {
   const [activeTab, setActiveTab] = useState(0);
   const { data: teamLeaderboardData, isLoading: isTeamLeaderboardLoading, isFetching: isTeamLeaderboardFetching } = useGetTeamLeaderboardQuery();
 
+  console.log("teamLeaderboardData--->", teamLeaderboardData);
+
+
   return (
     <SafeAreaWrapper
       useSafeArea
@@ -41,7 +44,7 @@ const TeamPediaScreen = () => {
         <>
           {activeTab === 0 && <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />}
           {activeTab === 1 && <TeamPediaPointTableScreen />}
-          {activeTab === 2 && <InterNaltionalTeamLeaderBoard data={[]} />}
+          {activeTab === 2 && <InterNaltionalTeamLeaderBoard />}
         </>
       </View>
     </SafeAreaWrapper>

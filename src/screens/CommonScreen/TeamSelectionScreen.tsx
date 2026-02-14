@@ -5,7 +5,7 @@ import {
     StyleSheet,
     Text,
     View,
-    Dimensions,
+    Platform,
     Modal,
     ScrollView,
     BackHandler,
@@ -35,10 +35,11 @@ import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import { AfterSelectedBorder, BeforeSelectedBorder, SearchIcon } from '@/assets/svg/MainSvg';
 import { Extrapolate, interpolate } from 'react-native-reanimated';
 
-const { width } = Dimensions.get('window');
-const CAROUSEL_WIDTH = width;
-const ITEM_WIDTH = width * 0.45;
-const ITEM_HEIGHT = 200;
+import { ms, wp, hp, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+
+const ITEM_WIDTH = wp(45);
+const ITEM_HEIGHT = vs(180);
+
 
 const hapticOptions = {
     enableVibrateFallback: true,
@@ -260,7 +261,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                 <View style={styles.carouselContainer}>
                     <Carousel
                         loop
-                        width={width}
+                        width={SCREEN_WIDTH}
                         height={ITEM_HEIGHT}
                         style={{}}
                         data={leagueTeams}
@@ -275,7 +276,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                         customAnimation={(value) => {
                             'worklet';
 
-                            const translateX = value * width * 0.35;
+                            const translateX = value * SCREEN_WIDTH * 0.35;
 
                             const rotateY = interpolate(
                                 value,
@@ -323,7 +324,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
 
                     <Carousel
                         loop
-                        width={width}
+                        width={SCREEN_WIDTH}
                         height={ITEM_HEIGHT}
                         data={internationalTeams}
                         renderItem={renderTeamItem}
@@ -337,7 +338,7 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                         customAnimation={(value) => {
                             'worklet';
 
-                            const translateX = value * width * 0.38;
+                            const translateX = value * SCREEN_WIDTH * 0.38;
 
 
                             const rotateY = interpolate(
@@ -428,18 +429,18 @@ const createStyle = (theme: themeType) =>
     StyleSheet.create({
         container: {
             flex: 1,
-            paddingHorizontal: 15,
+            paddingHorizontal: ms(15),
         },
         headerRow: {
             flexDirection: 'row',
             justifyContent: 'center',
             alignItems: 'center',
-            marginBottom: 5,
+            marginBottom: vs(5),
             position: 'relative',
         },
         watchFanTribeText: {
             color: theme.secondery,
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
             textDecorationLine: 'underline',
         },
@@ -451,24 +452,24 @@ const createStyle = (theme: themeType) =>
         },
         sectionTitle: {
             color: theme.white,
-            fontSize: 20,
+            fontSize: ms(20),
             fontFamily: fontFamily.boldfont,
         },
         selectAllRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 8,
+            gap: s(8),
         },
         selectAllText: {
             color: theme.white,
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
             opacity: 0.8,
         },
         checkbox: {
-            width: 20,
-            height: 20,
-            borderRadius: 4,
+            width: s(20),
+            height: s(20),
+            borderRadius: s(4),
             borderWidth: 1,
             borderColor: theme.secondery,
             alignItems: 'center',
@@ -479,24 +480,24 @@ const createStyle = (theme: themeType) =>
         },
         checkmarkIcon: {
             color: theme.white,
-            fontSize: 12,
+            fontSize: ms(12),
             fontWeight: 'bold',
         },
         leagueList: {
         },
         leagueTab: {
-            paddingHorizontal: 16,
-            paddingVertical: 8,
-            borderRadius: 20,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(8),
+            borderRadius: s(20),
             backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            marginRight: 10,
+            marginRight: s(10),
         },
         selectedLeagueTab: {
             backgroundColor: theme.secondery,
         },
         leagueTabText: {
             color: theme.white,
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
         },
         selectedLeagueTabText: {
@@ -505,7 +506,7 @@ const createStyle = (theme: themeType) =>
         carouselContainer: {
             height: ITEM_HEIGHT,
             alignItems: 'center',
-            marginHorizontal: -15,
+            marginHorizontal: -ms(15),
         },
         teamCardWrapper: {
             width: ITEM_WIDTH,
@@ -515,33 +516,33 @@ const createStyle = (theme: themeType) =>
             alignSelf: 'center'
         },
         teamCard: {
-            width: ITEM_WIDTH - 20,
-            height: ITEM_HEIGHT - 20,
-            borderRadius: 16,
+            width: ITEM_WIDTH - s(20),
+            height: ITEM_HEIGHT - vs(20),
+            borderRadius: s(16),
             borderWidth: 2,
             borderColor: 'transparent',
             backgroundColor: 'rgba(255, 255, 255, 0.05)',
             justifyContent: 'center',
             alignItems: 'center',
-            padding: 10,
+            padding: s(10),
         },
         teamCardSelected: {
             borderColor: theme.secondery,
             shadowColor: theme.secondery,
             shadowOffset: { width: 0, height: 0 },
             shadowOpacity: 0.8,
-            shadowRadius: 10,
+            shadowRadius: s(10),
             elevation: 5,
         },
         jerseyImage: {
             width: '50%',
             height: '50%',
             resizeMode: 'contain',
-            marginBottom: 10,
+            marginBottom: vs(10),
         },
         teamName: {
             color: theme.white,
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.mediumfont,
             textAlign: 'center',
         },
@@ -549,22 +550,22 @@ const createStyle = (theme: themeType) =>
             fontFamily: fontFamily.boldfont,
         },
         footer: {
-            marginBottom: 50,
-            gap: 10,
+            marginBottom: vs(50),
+            gap: vs(10),
             alignItems: 'center',
         },
         continueButton: {
             width: '100%',
             backgroundColor: '#960018',
-            borderRadius: 20,
-            height: 50
+            borderRadius: s(20),
+            height: vs(50)
         },
         disabledButton: {
             opacity: 0.5,
         },
         skipText: {
             color: theme.secondery,
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.mediumfont,
             textDecorationLine: 'underline',
         },
@@ -578,21 +579,21 @@ const createStyle = (theme: themeType) =>
             width: '90%',
             height: '60%',
             backgroundColor: '#000',
-            borderRadius: 20,
+            borderRadius: s(20),
             overflow: 'hidden',
         },
         closeButton: {
             position: 'absolute',
-            top: 15,
-            right: 15,
+            top: vs(15),
+            right: s(15),
             zIndex: 10,
             backgroundColor: 'rgba(0,0,0,0.5)',
-            padding: 8,
-            borderRadius: 20,
+            padding: s(8),
+            borderRadius: s(20),
         },
         closeButtonText: {
             color: '#fff',
-            fontSize: 18,
+            fontSize: ms(18),
         },
         videoPressArea: {
             flex: 1,
@@ -607,16 +608,16 @@ const createStyle = (theme: themeType) =>
             backgroundColor: 'rgba(0,0,0,0.3)',
         },
         playIconContainer: {
-            width: 60,
-            height: 60,
-            borderRadius: 30,
+            width: s(60),
+            height: s(60),
+            borderRadius: s(30),
             backgroundColor: 'rgba(255,255,255,0.3)',
             justifyContent: 'center',
             alignItems: 'center',
         },
         playIcon: {
             color: '#fff',
-            fontSize: 30,
+            fontSize: ms(30),
         },
         teamCardContainer: {
             width: ITEM_WIDTH,
@@ -634,10 +635,11 @@ const createStyle = (theme: themeType) =>
             alignItems: 'center',
         },
         teamCardContent: {
-            width: ITEM_WIDTH - 20,
-            height: ITEM_HEIGHT - 20,
+            width: ITEM_WIDTH - s(20),
+            height: ITEM_HEIGHT - vs(20),
             justifyContent: 'center',
             alignItems: 'center',
-            padding: 10,
+            padding: s(10),
         },
+
     });

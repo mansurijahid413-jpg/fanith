@@ -186,7 +186,7 @@ const createStyle = (themeColor: themeType) =>
     },
     bannerImage: {
       width: '100%',
-      height: 130,
+      height: 120,
     },
     headerOverlay: {
       flexDirection: 'row',

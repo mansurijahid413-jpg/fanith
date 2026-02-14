@@ -42,6 +42,7 @@ import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const STICKY_HEADER_THRESHOLD = 260;
@@ -54,10 +55,10 @@ const StickyHeader = memo(({ themeColor, navigation, styles, playerData, onFollo
       <View style={styles.stickyLeftSection}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          style={{ marginRight: 10 }}
+          style={{ marginRight: s(10) }}
           activeOpacity={0.7}
         >
-          <BackArrow fill={themeColor.text} />
+          <BackArrow fill={themeColor.text} width={s(24)} height={s(24)} />
         </TouchableOpacity>
 
         <View style={styles.stickyProfileImageWrapper}>
@@ -377,8 +378,8 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       backgroundColor: themeColor.primary,
     },
     contentContainer: {
-      paddingTop: 16,
-      paddingBottom: 20,
+      paddingTop: vs(16),
+      paddingBottom: vs(20),
     },
     contentContainerWithSticky: {
       paddingTop: 0,
@@ -390,16 +391,11 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       right: 0,
       zIndex: 1000,
       backgroundColor: themeColor.primary,
-      paddingVertical: 12,
-      // elevation: 4,
-      // shadowColor: '#000',
-      // shadowOffset: { width: 0, height: 2 },
-      // shadowOpacity: 0.1,
-      // shadowRadius: 3,
+      paddingVertical: vs(12),
     },
     stickyTabs: {
       position: 'absolute',
-      top: safeAreaTop + 70,
+      top: safeAreaTop + vs(70),
       left: 0,
       right: 0,
       zIndex: 999,
@@ -408,14 +404,14 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.08,
-      shadowRadius: 2,
+      shadowRadius: s(2),
     },
     stickyHeaderContent: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 15,
-      paddingVertical: 5
+      paddingHorizontal: s(15),
+      paddingVertical: vs(5)
     },
     stickyLeftSection: {
       flexDirection: 'row',
@@ -423,13 +419,13 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       flex: 1,
     },
     stickyProfileImageWrapper: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
+      width: s(44),
+      height: s(44),
+      borderRadius: s(22),
       overflow: 'hidden',
       borderWidth: 2,
       borderColor: themeColor.text,
-      marginRight: 10,
+      marginRight: s(10),
     },
     stickyProfileImage: {
       width: '100%',
@@ -437,28 +433,29 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
     },
     stickyNameWrapper: {
       flex: 1,
-      marginRight: 10,
+      marginRight: s(10),
     },
     stickyNameText: {
-      fontSize: 15,
+      fontSize: ms(15),
       fontFamily: fontFamily.mediumfont,
       color: themeColor.text,
     },
     stickyUsernameText: {
-      fontSize: 12,
+      fontSize: ms(12),
       fontFamily: fontFamily.normalfont,
       color: themeColor.lightBlack,
     },
     stickyFollowButton: {
-      height: 38,
-      borderRadius: 10,
-      paddingHorizontal: 18,
+      height: vs(38),
+      borderRadius: s(10),
+      paddingHorizontal: s(18),
       backgroundColor: themeColor.secondery,
       marginTop: 0
     },
     stickyFollowButtonText: {
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.mediumfont,
       color: themeColor.white,
     },
   });
+

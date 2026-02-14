@@ -7,7 +7,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import StackHeader from '@/components/headers/StackHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
-import { height, width } from '@/utils/helper.utils';
+import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
 import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
 import { useSocket } from '@/service/socket/SocketContext';
 import ChatBubble from '@/components/layout/liveChatComponent/ChatBubble';
@@ -988,11 +988,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         tabs={tabsArray}
         onTabChange={setActiveTab}
         style={{
-          width: width * 0.7,
+          width: SCREEN_WIDTH * 0.7,
           alignSelf: 'center',
           borderBottomWidth: 0,
         }}
-        deviceWidth={width * 0.7}
+        deviceWidth={SCREEN_WIDTH * 0.7}
       />
 
       <View style={{ flex: 1 }}>
@@ -1037,78 +1037,78 @@ const createStyle = (themeColor: themeType) =>
     mainContainer: {
       flex: 1,
       backgroundColor: themeColor.primary,
-      rowGap: 10,
+      rowGap: vs(10),
     },
     chatContainer: {
       flex: 1,
     },
     chatHeader: {
-      paddingHorizontal: 16,
-      paddingVertical: 12,
+      paddingHorizontal: s(16),
+      paddingVertical: vs(12),
       borderBottomWidth: 1,
       borderBottomColor: themeColor.lightBlack + '30',
     },
     teamCountContainer: {
       flexDirection: 'row',
       justifyContent: 'space-around',
-      marginBottom: 12,
+      marginBottom: vs(12),
     },
     teamCountBadge: {
       backgroundColor: themeColor.secondery + '30',
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      borderRadius: 20,
+      paddingHorizontal: s(16),
+      paddingVertical: vs(8),
+      borderRadius: s(20),
     },
     teamCountText: {
       color: themeColor.text,
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.semifont,
     },
     messagesList: {
-      paddingVertical: 12,
+      paddingVertical: vs(12),
       flexGrow: 1,
     },
     centerContainer: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      paddingHorizontal: 32,
+      paddingHorizontal: s(32),
     },
     loadingText: {
       color: themeColor.text,
-      fontSize: 16,
+      fontSize: ms(16),
       fontFamily: fontFamily.normalfont,
-      marginTop: 16,
+      marginTop: vs(16),
     },
     errorText: {
       color: themeColor.text,
-      fontSize: 18,
+      fontSize: ms(18),
       fontFamily: fontFamily.boldfont,
       textAlign: 'center',
     },
     errorSubText: {
       color: themeColor.lightBlack,
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
-      marginTop: 8,
+      marginTop: vs(8),
       textAlign: 'center',
     },
     emptyContainer: {
       flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-      paddingVertical: 60,
+      paddingVertical: vs(60),
     },
     emptyText: {
       color: themeColor.text,
-      fontSize: 18,
+      fontSize: ms(18),
       fontFamily: fontFamily.semifont,
     },
     emptySubText: {
       color: themeColor.lightBlack,
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
-      marginTop: 8,
+      marginTop: vs(8),
     },
     scrollContainer: {
       // paddingBottom: 30,
@@ -1116,19 +1116,19 @@ const createStyle = (themeColor: themeType) =>
     },
     scrollToBottomButton: {
       position: 'absolute',
-      bottom: 80,
-      right: 20,
-      width: 40,
-      height: 40,
-      borderRadius: 20,
+      bottom: vs(80),
+      right: s(20),
+      width: s(40),
+      height: s(40),
+      borderRadius: s(20),
       backgroundColor: themeColor.secondery,
       justifyContent: 'center',
       alignItems: 'center',
       elevation: 5,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
+      shadowOffset: { width: 0, height: vs(2) },
       shadowOpacity: 0.25,
-      shadowRadius: 3.84,
+      shadowRadius: s(3.84),
       zIndex: 10,
     },
     modalOverlay: {
@@ -1136,50 +1136,50 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: 'rgba(0,0,0,0.7)',
       justifyContent: 'center',
       alignItems: 'center',
-      paddingHorizontal: 20,
+      paddingHorizontal: s(20),
     },
     leaderboardModalContent: {
       width: '100%',
       backgroundColor: themeColor.primary,
-      borderRadius: 24,
-      padding: 24,
+      borderRadius: s(24),
+      padding: s(24),
       alignItems: 'center',
       borderWidth: 1,
       borderColor: themeColor.secondery + '40',
     },
     closeButton: {
       position: 'absolute',
-      right: 16,
-      top: 16,
+      right: s(16),
+      top: vs(16),
       zIndex: 1,
     },
     leaderboardTitle: {
       color: themeColor.secondery,
-      fontSize: fontSizes.FONT20,
+      fontSize: ms(20),
       fontFamily: fontFamily.boldfont,
-      marginBottom: 4,
+      marginBottom: vs(4),
     },
     leaderboardSubtitle: {
       color: themeColor.text,
-      fontSize: fontSizes.FONT16,
+      fontSize: ms(16),
       fontFamily: fontFamily.semifont,
-      marginBottom: 20,
+      marginBottom: vs(20),
     },
     leaderboardWrapper: {
       width: '100%',
-      marginBottom: 20,
+      marginBottom: vs(20),
     },
     viewFullLeaderboardButton: {
       backgroundColor: themeColor.secondery,
-      paddingHorizontal: 24,
-      paddingVertical: 12,
-      borderRadius: 12,
+      paddingHorizontal: s(24),
+      paddingVertical: vs(12),
+      borderRadius: s(12),
       width: '100%',
       alignItems: 'center',
     },
     viewFullLeaderboardText: {
       color: themeColor.white,
-      fontSize: fontSizes.FONT14,
+      fontSize: ms(16),
       fontFamily: fontFamily.boldfont,
     },
   });

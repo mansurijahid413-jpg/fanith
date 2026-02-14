@@ -7,6 +7,7 @@ import { trendingPlayerData } from '@/utils/content.utils';
 import TrendingPlayerCard from './TrendingPlayerCard';
 
 import TrendingPlayerSkeleton from '@/components/skelotens/TrendingPlayerSkeleton';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 const TrendingPlayerComponent = ({ playerLeaderboardData, isLoading }: { playerLeaderboardData: any, isLoading?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -37,18 +38,19 @@ export default TrendingPlayerComponent;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      marginTop: 5,
-      marginBottom: 30,
+      marginTop: vs(5),
+      marginBottom: vs(30),
       width: '100%',
     },
     title: {
-      fontSize: 18,
+      fontSize: ms(18),
       fontWeight: 'bold',
       color: themeColor.text,
-      marginBottom: 12,
-      paddingHorizontal: 16,
+      marginBottom: vs(12),
+      paddingHorizontal: s(16),
     },
     listContent: {
-      paddingHorizontal: 16,
+      paddingHorizontal: s(16),
     },
   });
+

@@ -3,6 +3,7 @@ import { View, Text, Image, StyleSheet } from 'react-native';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface Team {
   id: string;
@@ -43,7 +44,7 @@ const TopThreeLeaderboard = ({ data }: Props) => {
         <View
           style={[
             styles.cardSmall,
-            { backgroundColor: withOpacity(baseColor, 0.75) },
+            { backgroundColor: second?.colorCode || withOpacity(baseColor, 0.75) },
           ]}
         >
           <Text style={styles.points}>
@@ -58,7 +59,7 @@ const TopThreeLeaderboard = ({ data }: Props) => {
         <View
           style={[
             styles.cardLarge,
-            { backgroundColor: baseColor },
+            { backgroundColor: first?.colorCode || baseColor },
           ]}
         >
           <Text style={styles.points}>
@@ -73,7 +74,7 @@ const TopThreeLeaderboard = ({ data }: Props) => {
         <View
           style={[
             styles.cardMedium,
-            { backgroundColor: withOpacity(baseColor, 0.55) },
+            { backgroundColor: third?.colorCode || withOpacity(baseColor, 0.55) },
           ]}
         >
           <Text style={styles.points}>
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-end',
-    marginBottom: 12,
+    marginBottom: vs(12),
   },
   column: {
     alignItems: 'center',
@@ -101,53 +102,54 @@ const styles = StyleSheet.create({
 
   /* 🥇 FIRST */
   cardLarge: {
-    width: 100,
-    height: 120,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    width: s(100),
+    height: vs(120),
+    borderTopLeftRadius: s(12),
+    borderTopRightRadius: s(12),
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingTop: 10,
+    paddingTop: vs(10),
   },
   logoLarge: {
-    width: 70,
-    height: 70,
+    width: s(70),
+    height: s(70),
     resizeMode: 'contain',
-    marginBottom: 2,
+    marginBottom: vs(2),
   },
 
   /* 🥈 SECOND */
   cardSmall: {
-    width: 90,
-    height: 90,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    width: s(90),
+    height: vs(90),
+    borderTopLeftRadius: s(12),
+    borderTopRightRadius: s(12),
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingTop: 10,
+    paddingTop: vs(10),
   },
 
   /* 🥉 THIRD */
   cardMedium: {
-    width: 90,
-    height: 70,
-    borderTopLeftRadius: 12,
-    borderTopRightRadius: 12,
+    width: s(90),
+    height: vs(70),
+    borderTopLeftRadius: s(12),
+    borderTopRightRadius: s(12),
     justifyContent: 'flex-start',
     alignItems: 'center',
-    paddingTop: 10,
+    paddingTop: vs(10),
   },
   logoSmall: {
-    width: 50,
-    height: 50,
+    width: s(50),
+    height: s(50),
     resizeMode: 'contain',
-    marginBottom: 2,
+    marginBottom: vs(2),
   },
 
   points: {
     color: '#fff',
-    fontSize: 14,
+    fontSize: ms(14),
     fontFamily: fontFamily.boldfont,
-    marginTop: 4,
+    marginTop: vs(4),
   },
 });
+

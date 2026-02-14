@@ -8,6 +8,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 
 import FanTribeLeaderBoardSkeleton from '@/components/skelotens/FanTribeLeaderBoardSkeleton';
 import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 const FanTribeLeaderBoardComponent = ({ data, isLoading, onSeeAll }: { data: any, isLoading?: boolean, onSeeAll?: () => void }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -46,50 +47,49 @@ export default FanTribeLeaderBoardComponent;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      marginTop: 5,
+      marginTop: vs(10),
     },
     headerRow: {
-      paddingHorizontal: 16,
+      paddingHorizontal: s(16),
       // marginBottom: 5,
     },
     title: {
-      fontSize: 20,
+      fontSize: ms(18),
       color: themeColor.text,
       fontFamily: fontFamily.semifont,
-      fontWeight: '600',
     },
     listContainer: {
       width: '100%',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingHorizontal: 16,
+      paddingHorizontal: s(16),
     },
     cardWrapper: {
       alignItems: 'center',
     },
     listContent: {
-      paddingHorizontal: 16,
+      paddingHorizontal: s(16),
     },
     header: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      paddingHorizontal: 16,
-      marginBottom: 15,
+      paddingHorizontal: s(16),
     },
     seeAllContainer: {
-      paddingHorizontal: 10,
-      paddingVertical: 5,
+      paddingHorizontal: s(10),
+      paddingVertical: vs(5),
       borderWidth: 1,
       borderColor: themeColor.text,
-      borderRadius: 20,
+      borderRadius: s(20),
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 5,
+      gap: s(5),
     },
     seeAll: {
       color: themeColor.secondery,
-      fontSize: 12,
+      fontSize: ms(12),
       fontFamily: fontFamily.semifont,
     },
   });
+

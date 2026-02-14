@@ -17,6 +17,7 @@ import { useGetInternationalTeamsRankingQuery } from '@/service/rtkQuery/endpoin
 import FastImage from '@d11/react-native-fast-image';
 import { fontSizes } from '@/utils/helper.utils';
 import { navigate } from '@/utils/navigation.utils';
+import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
 
 const { width } = Dimensions.get('window');
 
@@ -161,42 +162,42 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
         },
         tabsContainer: {
-            paddingVertical: 15,
+            paddingVertical: vs(15),
         },
         tabsList: {
-            paddingHorizontal: 16,
-            columnGap: 20,
+            paddingHorizontal: s(16),
+            columnGap: s(20),
         },
         formatItem: {
             alignItems: 'center',
-            width: 85,
+            width: s(85),
         },
         formatLogoWrapper: {
-            width: 75,
-            height: 75,
-            borderRadius: 40,
+            width: s(75),
+            height: s(75),
+            borderRadius: s(40),
             backgroundColor: themeColor.text,
             justifyContent: 'center',
             alignItems: 'center',
             borderWidth: 2,
             borderColor: 'transparent',
-            marginBottom: 8,
+            marginBottom: vs(8),
         },
         activeFormatLogoWrapper: {
             borderColor: themeColor.secondery,
             shadowColor: themeColor.secondery,
             shadowOffset: { width: 0, height: 0 },
             shadowOpacity: 0.1,
-            shadowRadius: 10,
+            shadowRadius: s(10),
             elevation: 10,
         },
         formatLogo: {
-            width: 45,
-            height: 45,
+            width: s(45),
+            height: s(45),
         },
         formatName: {
             color: themeColor.lightBlack,
-            fontSize: 12,
+            fontSize: ms(12),
             fontFamily: fontFamily.mediumfont,
             textAlign: 'center',
         },
@@ -206,42 +207,42 @@ const createStyle = (themeColor: themeType) =>
         },
         rankingsContainer: {
             flex: 1,
-            paddingHorizontal: 16,
+            paddingHorizontal: s(16),
         },
         headerRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            paddingVertical: 12,
-            paddingHorizontal: 10,
+            paddingVertical: vs(12),
+            paddingHorizontal: s(10),
             borderBottomWidth: 1,
             borderBottomColor: 'rgba(255,255,255,0.1)',
-            marginBottom: 10,
+            marginBottom: vs(10),
         },
         headerText: {
             flex: 0.8,
             color: themeColor.lightBlack,
-            fontSize: 13,
+            fontSize: ms(13),
             fontFamily: fontFamily.mediumfont,
             textAlign: 'center',
         },
         rankingList: {
-            paddingBottom: 20,
+            paddingBottom: vs(20),
         },
         rankingRow: {
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: themeColor.primaryLight,
-            paddingVertical: 12,
-            paddingHorizontal: 10,
-            borderRadius: 15,
-            marginBottom: 10,
+            paddingVertical: vs(12),
+            paddingHorizontal: s(10),
+            borderRadius: s(15),
+            marginBottom: vs(10),
             borderWidth: 1,
             borderColor: 'rgba(255,255,255,0.05)',
         },
         rankText: {
             flex: 0.8,
             color: themeColor.text,
-            fontSize: 15,
+            fontSize: ms(15),
             fontFamily: fontFamily.boldfont,
             textAlign: 'center',
         },
@@ -249,45 +250,46 @@ const createStyle = (themeColor: themeType) =>
             flex: 1.5,
             flexDirection: 'row',
             alignItems: 'center',
-            columnGap: 10,
+            columnGap: s(10),
         },
         teamLogo: {
-            width: 32,
-            height: 32,
+            width: s(32),
+            height: s(32),
         },
         teamShortName: {
             color: themeColor.text,
-            fontSize: 15,
+            fontSize: ms(15),
             fontFamily: fontFamily.boldfont,
         },
         dataText: {
             flex: 0.8,
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
             textAlign: 'center',
         },
         ptsText: {
             flex: 0.8,
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.boldfont,
             textAlign: 'center',
             backgroundColor: themeColor.primary,
-            paddingVertical: 4,
-            borderRadius: 12,
+            paddingVertical: vs(4),
+            borderRadius: s(12),
             borderWidth: 1,
             borderColor: themeColor.secondery,
         },
         emptyContainer: {
-            padding: 40,
+            padding: s(40),
             alignItems: 'center',
         },
         emptyText: {
             color: themeColor.lightBlack,
-            fontSize: 15,
+            fontSize: ms(15),
             fontFamily: fontFamily.mediumfont,
         },
     });
+
 
 export default InterNaltionalTeamLeaderBoard;

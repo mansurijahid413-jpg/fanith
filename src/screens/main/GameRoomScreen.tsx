@@ -15,6 +15,7 @@ import { TouchableOpacity } from 'react-native';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
 import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
+import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
 
 export default function GameRoomScreen() {
     const { themeColor, isDarkTheme } = useSelector(
@@ -188,45 +189,46 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
         },
         tabContainer: {
-            paddingHorizontal: 20,
+            paddingHorizontal: s(20),
         },
         listContent: {
-            paddingBottom: 60,
+            paddingBottom: vs(60),
         },
         emptyContainer: {
             flex: 1,
             justifyContent: 'center',
             alignItems: 'center',
-            marginTop: 100,
-            paddingHorizontal: 40,
+            marginTop: vs(100),
+            paddingHorizontal: s(40),
         },
         emptyText: {
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
             textAlign: 'center',
             fontFamily: fontFamily.mediumfont,
-            marginBottom: 20,
+            marginBottom: vs(20),
         },
         footerLoader: {
-            paddingVertical: 20,
+            paddingVertical: vs(20),
             alignItems: 'center',
             justifyContent: 'center',
         },
         feedButton: {
             backgroundColor: themeColor.secondery,
-            paddingHorizontal: 20,
-            paddingVertical: 12,
-            borderRadius: 25,
+            paddingHorizontal: s(20),
+            paddingVertical: vs(12),
+            borderRadius: s(25),
             shadowColor: themeColor.secondery,
-            shadowOffset: { width: 0, height: 4 },
+            shadowOffset: { width: 0, height: vs(4) },
             shadowOpacity: 0.3,
-            shadowRadius: 5,
+            shadowRadius: s(5),
             elevation: 5,
         },
         feedButtonText: {
             color: '#FFFFFF',
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.boldfont,
             textAlign: 'center',
         },
     });
+

@@ -381,7 +381,6 @@ const createStyle = (themeColor: themeType) =>
         mainContainer: {
             flex: 1,
             backgroundColor: themeColor.primary,
-            rowGap: 10,
         },
         feedListContent: {
             paddingBottom: 20,

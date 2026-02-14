@@ -9,6 +9,7 @@ import {
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface LiveScoreHeaderProps {
     scoreText?: string;
@@ -104,13 +105,13 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: themeColor.primary,
-            borderRadius: 14,
-            marginTop: Platform.OS === 'ios' ? 10 : 6,
+            borderRadius: s(14),
+            marginTop: Platform.OS === 'ios' ? vs(10) : vs(6),
         },
 
         iconWrapper: {
-            width: 40,
-            height: 40,
+            width: s(40),
+            height: s(40),
             alignItems: 'center',
             justifyContent: 'center',
         },
@@ -119,10 +120,10 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
             justifyContent: 'center',
             alignItems: 'center',
-            paddingHorizontal: 8,
+            paddingHorizontal: s(8),
             backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            borderRadius: 14,
-            height: 40,
+            borderRadius: s(14),
+            height: s(40),
             borderWidth: 1,
             borderColor: themeColor.gray + '40',
             overflow: 'hidden',
@@ -130,33 +131,34 @@ const createStyle = (themeColor: themeType) =>
 
         scoreText: {
             color: themeColor.text,
-            fontSize: 13,
+            fontSize: ms(13),
             fontWeight: '400',
             textAlign: 'center',
         },
 
         teamCode: {
             fontWeight: '800',
-            fontSize: 14,
+            fontSize: ms(14),
         },
 
         separator: {
             opacity: 0.6,
-            marginHorizontal: 8,
+            marginHorizontal: s(8),
         },
 
         targetText: {
-            fontSize: 13,
+            fontSize: ms(13),
             fontWeight: '400',
             color: themeColor.text,
         },
 
         liveDot: {
-            width: 8,
-            height: 8,
-            borderRadius: 4,
+            width: s(8),
+            height: s(8),
+            borderRadius: s(4),
             backgroundColor: 'red', // Explicit red as per image
-            marginRight: 8,
+            marginRight: s(8),
         },
     });
+
 

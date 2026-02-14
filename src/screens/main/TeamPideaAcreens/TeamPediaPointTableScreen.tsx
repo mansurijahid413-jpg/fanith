@@ -15,6 +15,7 @@ import { useGetLeaguesQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import TeamPediaSkeleton from '@/components/skelotens/TeamPediaSkeleton';
 import FastImage from '@d11/react-native-fast-image';
+import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
 
 
 const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | any) => {
@@ -194,7 +195,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
       {isSearchVisible ? (
         <View style={styles.searchHeaderContainer}>
           <TouchableOpacity onPress={() => setIsSearchVisible(false)} style={styles.backButton}>
-            <BackArrow fill={themeColor.text} width={20} height={20} />
+            <BackArrow fill={themeColor.text} width={s(20)} height={s(20)} />
           </TouchableOpacity>
           <CustomTextInput
             placeholder="Search Team"
@@ -209,7 +210,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
           onPress={() => setIsSearchVisible(true)}
         >
           {/* <Text style={styles.title}>Choose your Team</Text> */}
-          <SearchIcon width={24} height={24} fill={themeColor.text} />
+          <SearchIcon width={s(24)} height={s(24)} fill={themeColor.text} />
         </TouchableOpacity>
       )}
       {renderContent()}
@@ -223,59 +224,59 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     main: {
       flex: 1,
-      paddingHorizontal: 16,
-      gap: 12,
+      paddingHorizontal: s(16),
+      gap: vs(12),
     },
     leagueTabsWrapper: {
-      marginTop: 8,
-      marginBottom: 12,
+      marginTop: vs(8),
+      marginBottom: vs(12),
     },
     leagueListContainer: {
-      paddingVertical: 4,
-      paddingLeft: 10,
-      columnGap: 18,
+      paddingVertical: vs(4),
+      paddingLeft: s(10),
+      columnGap: s(18),
     },
     leagueItem: {
       alignItems: 'center',
       justifyContent: 'center',
-      width: 70,
+      width: s(70),
     },
     activeLeagueItem: {},
     leagueLogoWrapper: {
-      width: 80,
-      height: 80,
-      borderRadius: 80,
+      width: s(80),
+      height: s(80),
+      borderRadius: s(40),
       borderWidth: 2,
       borderColor: themeColor.lightBlack + '40',
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: themeColor.white,
-      marginBottom: 6,
+      marginBottom: vs(6),
     },
     activeLeagueLogoWrapper: {
       borderColor: themeColor.secondery,
-      width: 82,
-      height: 82,
-      borderRadius: 80,
+      width: s(82),
+      height: s(82),
+      borderRadius: s(41),
       shadowColor: themeColor.secondery,
       shadowOffset: { width: 0, height: 0 },
       shadowOpacity: 1,
-      shadowRadius: 6,
+      shadowRadius: s(6),
       elevation: 4,
     },
     leagueLogo: {
-      width: 45,
-      height: 45,
+      width: s(45),
+      height: s(45),
       resizeMode: 'contain',
     },
     leagueLogoFallback: {
       color: themeColor.text,
       fontFamily: fontFamily.boldfont,
-      fontSize: 18,
+      fontSize: ms(18),
     },
     leagueName: {
       color: themeColor.lightBlack,
-      fontSize: 11,
+      fontSize: ms(11),
       textAlign: 'center',
       fontFamily: fontFamily.normalfont,
     },
@@ -285,46 +286,46 @@ const createStyle = (themeColor: themeType) =>
     },
     headerRow: {
       flexDirection: 'row',
-      paddingVertical: 10,
-      paddingHorizontal: 4,
+      paddingVertical: vs(10),
+      paddingHorizontal: s(4),
       backgroundColor: themeColor.primary,
     },
     headerText: {
       flex: 1,
       color: themeColor.text,
-      fontSize: 13,
+      fontSize: ms(13),
       fontWeight: '600',
       textAlign: 'center',
     },
     title: {
       color: themeColor.text,
-      fontSize: 20,
+      fontSize: ms(20),
       fontFamily: fontFamily.boldfont,
     },
     headerContainer: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'flex-end',
-      columnGap: 10,
-      marginVertical: 15,
-      marginRight: 20,
+      columnGap: s(10),
+      marginVertical: vs(15),
+      marginRight: s(20),
     },
     searchHeaderContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      columnGap: 10,
-      marginVertical: 10,
+      columnGap: s(10),
+      marginVertical: vs(10),
     },
     backButton: {
-      padding: 5,
+      padding: s(5),
     },
     loaderContainer: {
-      padding: 20,
+      padding: s(20),
       alignItems: 'center',
     },
     searchResultItem: {
-      paddingVertical: 15,
-      paddingHorizontal: 10,
+      paddingVertical: vs(15),
+      paddingHorizontal: s(10),
       borderBottomWidth: 1,
       borderBottomColor: themeColor.lightBlack + '10',
       flexDirection: 'row',
@@ -332,22 +333,23 @@ const createStyle = (themeColor: themeType) =>
       alignItems: 'center',
     },
     searchResultText: {
-      fontSize: 16,
+      fontSize: ms(16),
       color: themeColor.text,
       fontFamily: fontFamily.mediumfont,
     },
     searchResultSubText: {
-      fontSize: 14,
+      fontSize: ms(14),
       color: themeColor.lightBlack,
       fontFamily: fontFamily.normalfont,
     },
     emptyContainer: {
-      padding: 20,
+      padding: s(20),
       alignItems: 'center',
     },
     emptyText: {
       color: themeColor.lightBlack,
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
     },
   });
+

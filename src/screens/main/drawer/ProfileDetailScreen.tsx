@@ -319,8 +319,8 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       backgroundColor: themeColor.primary,
     },
     contentContainer: {
-      paddingVertical: 16,
-      paddingTop: 20,
+      // paddingVertical: 16,
+      // paddingTop: 20,
     },
     contentContainerWithSticky: {
       paddingTop: 0,

@@ -1,5 +1,7 @@
 import { ScrollView, StyleSheet, RefreshControl } from 'react-native'
 import React, { useMemo, useCallback, useRef } from 'react'
+import { ms, s, vs } from '@/utils/responsive.utils';
+
 import { navigate } from '@/utils/navigation.utils';
 import { themeType } from '../../interface/theme.type'
 import { useSelector } from 'react-redux';
@@ -162,10 +164,10 @@ const createStyle = (themeColor: themeType) =>
     mainContainer: {
       flex: 1,
       backgroundColor: themeColor.primary,
-      rowGap: 10,
+      rowGap: vs(5),
     },
     scrollView: {
       flex: 1,
-      marginBottom: 60,
+      marginBottom: vs(60),
     },
   })

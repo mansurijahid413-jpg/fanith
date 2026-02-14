@@ -1,7 +1,8 @@
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { width } from '@/utils/helper.utils';
+import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+
 import React, { useMemo, useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
@@ -44,7 +45,7 @@ const HotFeedComponent = ({
       <View style={{ alignItems: 'center' }}>
         <Carousel
           loop
-          width={width}
+          width={SCREEN_WIDTH}
           height={150}
           autoPlay
           autoPlayInterval={2500}
@@ -57,7 +58,7 @@ const HotFeedComponent = ({
           mode="parallax"
           modeConfig={{
             parallaxScrollingScale: 0.89,
-            parallaxScrollingOffset: 100,
+            parallaxScrollingOffset: ms(90),
             // parallaxAdjacentItemScale: 0.,
           }}
           vertical={false}
@@ -77,14 +78,14 @@ export default HotFeedComponent;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      marginTop: 15,
-      width: width,
+      marginTop: vs(10),
+      width: SCREEN_WIDTH,
     },
     title: {
-      fontSize: 18,
-      fontFamily: fontFamily.boldfont,
+      fontSize: ms(16),
+      fontFamily: fontFamily.semifont,
       color: themeColor.text,
-      marginBottom: 5,
-      paddingHorizontal: 20,
+      marginBottom: vs(5),
+      paddingHorizontal: s(20),
     },
   });

@@ -21,6 +21,7 @@ import { useDispatch } from 'react-redux';
 import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { SocialIcon } from '@/assets/svg/DrawerIcon';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { baseApi } from '@/service/rtkQuery/baseApi';
 
@@ -28,7 +29,7 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
-  const { user } = useSelector((state: RootState) => state.AuthManager)
+  const { user, isGuest } = useSelector((state: RootState) => state.AuthManager)
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { shareReferral } = useShareReferral();
   const dispatch = useDispatch();
@@ -89,6 +90,21 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     }
   };
 
+  const handleLogout = async () => {
+    dispatch(resetUser());
+    try {
+      await GoogleSignin.revokeAccess();
+      await GoogleSignin.signOut();
+    } catch (error) {
+      console.log('Google Sign-In logout error:', error);
+    }
+    await setAsyncStorage(
+      ASYNC_KEYS.ACCESS_TOKEN,
+      '',
+    );
+    navigateAndSimpleReset('AuthStack')
+  };
+
   const handleConfirmDelete = async () => {
     try {
       await deleteAccount().unwrap();
@@ -122,6 +138,19 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     <SettingItemRow item={item} onPress={() => handleItemPress(item)} />
   );
 
+  const renderFooter = () => (
+    <View style={{ marginTop: 20 }}>
+      <SettingItemRow
+        item={{
+          id: 'logout',
+          title: isGuest ? 'Login / Sign Up' : 'Logout',
+          icon: SocialIcon,
+        }}
+        onPress={handleLogout}
+      />
+    </View>
+  );
+
   return (
     <SafeAreaWrapper
       useSafeArea
@@ -139,6 +168,7 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
         stickySectionHeadersEnabled={false}
+        ListFooterComponent={renderFooter}
       />
 
       <Modal

@@ -51,7 +51,7 @@ const FanithUserCard: React.FC<FanithUserCardProps> = ({ item }) => {
           <Image source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser} style={styles.image} />
         )}
       </View>
-      <Text style={styles.name}>{item.username}</Text>
+      <Text style={styles.name} numberOfLines={1}>{item.username}</Text>
       <Text style={styles.points}>{item.points} pts</Text>
     </TouchableOpacity>
   );

@@ -3,6 +3,7 @@ import { View, StyleSheet, ScrollView } from 'react-native';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 const TeamPediaSkeleton = () => {
     const { isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -66,77 +67,78 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     paddingContainer: {
-        paddingHorizontal: 16,
+        paddingHorizontal: s(16),
     },
     headerContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        marginVertical: 15,
-        gap: 10,
+        marginVertical: vs(15),
+        gap: s(10),
     },
     titlePlaceholder: {
-        width: 180,
-        height: 24,
-        borderRadius: 4,
+        width: s(180),
+        height: vs(24),
+        borderRadius: s(4),
     },
     iconPlaceholder: {
-        width: 24,
-        height: 24,
-        borderRadius: 12,
+        width: s(24),
+        height: s(24),
+        borderRadius: s(12),
     },
     tableHeaderRow: {
         flexDirection: 'row',
-        paddingVertical: 10,
-        paddingHorizontal: 4,
-        marginBottom: 10,
+        paddingVertical: vs(10),
+        paddingHorizontal: s(4),
+        marginBottom: vs(10),
     },
     headerCol: {
         flex: 1,
-        height: 14,
-        marginHorizontal: 4,
-        borderRadius: 3,
+        height: vs(14),
+        marginHorizontal: s(4),
+        borderRadius: s(3),
     },
     rowContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 16,
-        paddingHorizontal: 12,
-        borderRadius: 12,
-        marginBottom: 12,
-        height: 62,
+        paddingVertical: vs(16),
+        paddingHorizontal: s(12),
+        borderRadius: s(12),
+        marginBottom: vs(12),
+        height: vs(62),
     },
     srCol: {
-        width: 28,
-        height: 14,
-        borderRadius: 3,
+        width: s(28),
+        height: vs(14),
+        borderRadius: s(3),
     },
     teamCol: {
         flex: 1.6,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 8,
+        gap: s(8),
     },
     logoCircle: {
-        width: 30,
-        height: 30,
-        borderRadius: 15,
+        width: s(30),
+        height: s(30),
+        borderRadius: s(15),
     },
     teamNameCode: {
-        width: 40,
-        height: 14,
-        borderRadius: 3,
+        width: s(40),
+        height: vs(14),
+        borderRadius: s(3),
     },
     statCol: {
         flex: 1,
-        height: 14,
-        marginHorizontal: 4,
-        borderRadius: 3,
+        height: vs(14),
+        marginHorizontal: s(4),
+        borderRadius: s(3),
     },
     ptsCol: {
         flex: 1,
-        height: 14,
-        marginHorizontal: 4,
-        borderRadius: 3,
+        height: vs(14),
+        marginHorizontal: s(4),
+        borderRadius: s(3),
     },
 });
+

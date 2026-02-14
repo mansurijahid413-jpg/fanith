@@ -6,6 +6,7 @@ import { themeType } from '@/interface/theme.type';
 import TopThreeLeaderboard from '@/components/layout/teamPediaComponent/TopThreeLeaderboard';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface Team {
   id: string;
@@ -87,10 +88,10 @@ const createStyle = (themeColor: themeType) =>
     listContainer: {
       flex: 1,
       backgroundColor: themeColor.primary,
-      borderTopLeftRadius: 32,
-      borderTopRightRadius: 32,
-      paddingHorizontal: 16,
-      paddingTop: 20,
+      borderTopLeftRadius: s(32),
+      borderTopRightRadius: s(32),
+      paddingHorizontal: s(16),
+      paddingTop: vs(20),
       borderWidth: 0.5,
       borderColor: themeColor.primaryLight,
     },
@@ -98,38 +99,39 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: themeColor.primaryLight,
-      borderRadius: 12,
-      paddingVertical: 14,
-      paddingHorizontal: 16,
-      marginBottom: 12,
+      borderRadius: s(12),
+      paddingVertical: vs(14),
+      paddingHorizontal: s(16),
+      marginBottom: vs(12),
     },
     rank: {
-      width: 24,
-      fontSize: 14,
+      width: s(24),
+      fontSize: ms(14),
       color: themeColor.text,
       fontFamily: fontFamily.normalfont,
     },
     logo: {
-      width: 32,
-      height: 32,
+      width: s(32),
+      height: s(32),
       resizeMode: 'contain',
-      marginRight: 12,
+      marginRight: s(12),
     },
     teamName: {
       flex: 1,
-      fontSize: 14,
+      fontSize: ms(14),
       color: themeColor.text,
       fontFamily: fontFamily.normalfont,
-      marginRight: 8,
+      marginRight: s(8),
     },
     points: {
-      fontSize: 14,
+      fontSize: ms(14),
       color: themeColor.text,
       fontFamily: fontFamily.normalfont,
-      padding: 5,
-      paddingHorizontal: 10,
+      padding: s(5),
+      paddingHorizontal: s(10),
       borderWidth: 2,
       borderColor: themeColor.secondery,
-      borderRadius: 20,
+      borderRadius: s(20),
     },
   });
+

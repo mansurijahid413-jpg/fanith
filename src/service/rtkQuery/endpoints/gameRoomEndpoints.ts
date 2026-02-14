@@ -46,6 +46,10 @@ export interface RoomInfo {
         remainingMinutes: number;
         multiplier: number;
     };
+    myParticipation?: {
+        supportedTeamId: string;
+        joinedAt: string;
+    };
 }
 
 export interface Participant {
@@ -165,6 +169,7 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body: { supportedTeam },
             }),
+            invalidatesTags: ['Matches'],
         }),
 
         // Get message history

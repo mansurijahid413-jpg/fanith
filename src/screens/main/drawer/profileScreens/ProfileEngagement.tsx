@@ -13,7 +13,6 @@ import {
   engagementBadgesData,
   engagementProgressData,
   engagementPointsBreakdownData,
-  PointBreakdownItem,
 } from '@/utils/content.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -135,15 +134,6 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
   );
 
 
-  const pointsBreakdown: PointBreakdownItem[] = useMemo(() => {
-    if (!pointBreakdownData?.data?.actionBreakdown) return [];
-
-    return pointBreakdownData.data.actionBreakdown.map((item: any) => ({
-      id: item.actionKey,
-      title: item.actionDisplayName,
-      points: item.totalPoints,
-    }));
-  }, [pointBreakdownData]);
 
   // ------------- WEEKLY CHALLENGE -------------
 
@@ -241,7 +231,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
           </>
         )}
 
-        <PointsBreakdown points={pointsBreakdown} />
+        <PointsBreakdown data={pointBreakdownData?.data} />
 
         {!isOtherUser && (
           <YourRanking rankings={leaderboardData?.data?.users} />
