@@ -25,6 +25,7 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated';
 import { IMAGES } from '@/assets';
+import FirstShoutBanner from './FirstShoutBanner';
 
 interface ChatBubbleProps {
   message: Message;
@@ -75,6 +76,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     message.type === 'media_post' ||
     message.messageType === 'media_post' ||
     !!message.mediaPost;
+  const isFirstShout =
+    message.type === 'first_shout' || message.messageType === 'first_shout';
 
   const [isViewerVisible, setIsViewerVisible] = useState(false);
   const [lastTap, setLastTap] = useState<number>(0);
@@ -147,7 +150,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
       isReplyTriggered.value = false;
     })
     .activeOffsetX([-10, 10])
-    .enabled(!isPoll && !isTrivia);
+    .enabled(!isPoll && !isTrivia && !isFirstShout);
 
   const animatedBubbleStyle = useAnimatedStyle(() => {
     return {
@@ -333,13 +336,24 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     (message as any).user?.name ||
     'User';
 
+  const renderFirstShout = (item?: any) => {
+    return (
+      <FirstShoutBanner
+        isBubble
+        username={userName}
+        userAvatar={userAvatar}
+        data={item || {}}
+      />
+    );
+  };
+
   // For polls and trivia, always center them
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View
         style={[
           styles.container,
-          isPoll || isTrivia
+          isPoll || isTrivia || isFirstShout
             ? styles.centerPoll
             : isOwnTeam
               ? styles.ownTeam
@@ -347,7 +361,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         ]}
       >
         {/* Reply Icon Background (reveals during swipe) */}
-        {!isPoll && !isTrivia && (
+        {!isPoll && !isTrivia && !isFirstShout && (
           <Animated.View style={[styles.swipeReplyIconContainer, animatedReplyIconStyle]}>
             <View style={styles.swipeReplyIconCircle}>
               <BackIcon width={16} height={16} fill={themeColor.text} style={{ transform: [{ scaleX: -1 }] }} />
@@ -359,11 +373,11 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
           style={[
             styles.messageRow,
             animatedBubbleStyle,
-            (isPoll || isTrivia) && { justifyContent: 'center' },
+            (isPoll || isTrivia || isFirstShout) && { justifyContent: 'center' },
           ]}
         >
           {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
-          {!isOwnTeam && !isPoll && !isTrivia && (
+          {!isOwnTeam && !isPoll && !isTrivia && !isFirstShout && (
             <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
               {userAvatar ? (
                 <FastImage source={{ uri: userAvatar }} style={styles.avatar} />
@@ -390,6 +404,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
             /* Trivia move outside the bubble wrapper to take full device width */
             <View style={[styles.pollBubble, styles.pollBubbleWrapper]}>
               {renderTrivia()}
+            </View>
+          ) : isFirstShout ? (
+            <View style={[styles.pollBubble, styles.pollBubbleWrapper, { backgroundColor: 'transparent', width: '90%' }]}>
+              {renderFirstShout(message)}
             </View>
           ) : isSticker ? (
             <View style={styles.bubbleCol}>
@@ -649,7 +667,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
           )}
 
           {/* OWN TEAM AVATAR - Hide for polls and trivia */}
-          {isOwnTeam && !isPoll && !isTrivia && (
+          {isOwnTeam && !isPoll && !isTrivia && !isFirstShout && (
             <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
               {userAvatar && (
                 <Image source={{ uri: userAvatar }} style={styles.avatar} />

@@ -444,7 +444,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 <KeyboardAvoidingView
                     style={styles.keyboardAvoidingView}
                     behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
-                    keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 180}
+                    keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 1}
                 >
                     <View style={[styles.inputContainer, { paddingBottom: bottom }]}>
                         {selectedMedia && (

@@ -22,7 +22,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  const [isSearchVisible, setIsSearchVisible] = useState(false);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [triggerSearch, { data: searchResults, isLoading: isSearching, error: searchError }] = useLazySearchTeamsQuery();
 
@@ -117,11 +117,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
   };
 
   const renderContent = () => {
-    if ((isLeaguesLoading || isLeaguesFetching || isStandingsLoading || isStandingsFetching) && !isSearchVisible) {
-      return <TeamPediaSkeleton />;
-    }
-
-    if (isSearchVisible) {
+    if (searchQuery.length > 2) {
       return (
         <View style={{ flex: 1 }}>
           {isSearching ? (
@@ -138,7 +134,6 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
                   style={styles.searchResultItem}
                   onPress={() => {
                     navigate('TeamPediaDetailScreen', { teamId: item.externalTeamId });
-                    setIsSearchVisible(false);
                     setSearchQuery('');
                   }}
                 >
@@ -147,7 +142,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
                 </TouchableOpacity>
               )}
               ListEmptyComponent={
-                searchQuery.length > 2 && !isSearching ? (
+                !isSearching ? (
                   <View style={styles.emptyContainer}>
                     <Text style={styles.emptyText}>No teams found</Text>
                   </View>
@@ -157,6 +152,10 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
           )}
         </View>
       );
+    }
+
+    if (isLeaguesLoading || isLeaguesFetching || isStandingsLoading || isStandingsFetching) {
+      return <TeamPediaSkeleton />;
     }
 
     return (
@@ -192,27 +191,14 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
   return (
     <View style={styles.main}>
       <View style={styles.leagueTabsWrapper}>{renderLeagueTabs()}</View>
-      {isSearchVisible ? (
-        <View style={styles.searchHeaderContainer}>
-          <TouchableOpacity onPress={() => setIsSearchVisible(false)} style={styles.backButton}>
-            <BackArrow fill={themeColor.text} width={s(20)} height={s(20)} />
-          </TouchableOpacity>
-          <CustomTextInput
-            placeholder="Search Team"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            style={{ flex: 1 }}
-          />
-        </View>
-      ) : (
-        <TouchableOpacity
-          style={styles.headerContainer}
-          onPress={() => setIsSearchVisible(true)}
-        >
-          {/* <Text style={styles.title}>Choose your Team</Text> */}
-          <SearchIcon width={s(24)} height={s(24)} fill={themeColor.text} />
-        </TouchableOpacity>
-      )}
+      <View style={styles.searchHeaderContainer}>
+        <CustomTextInput
+          placeholder="Search Team"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          style={{ flex: 1 }}
+        />
+      </View>
       {renderContent()}
     </View>
   );

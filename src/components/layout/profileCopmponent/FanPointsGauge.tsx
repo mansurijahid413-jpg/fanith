@@ -28,6 +28,7 @@ const INNER_WHITE_RADIUS_MAX = 55
 const SEGMENT_INNER_RADIUS = 55
 const MIN_RADIUS = 95
 const MAX_RADIUS = 175
+const VERTICAL_OFFSET = Math.max(0, MAX_RADIUS + 25 - CENTER)
 
 type CategoryPoint = {
     category: string
@@ -183,7 +184,7 @@ const FanPointsGauge: React.FC<Props> = ({
             </View>
 
             <Animated.View style={{ alignItems: 'center', justifyContent: 'center' }}>
-                <Svg width={width} height={SIZE / 2 + 20}>
+                <Svg width={width} height={SIZE / 2 + 20 + VERTICAL_OFFSET}>
                     <Defs>
                         {/* Drop shadow for depth on every segment (rich on black) */}
                         <Filter id="segmentShadow" x="-25%" y="-25%" width="150%" height="150%">
@@ -210,7 +211,7 @@ const FanPointsGauge: React.FC<Props> = ({
                             </LinearGradient>
                         ))}
                     </Defs>
-                    <G y={0}>
+                    <G y={VERTICAL_OFFSET}>
                         {/* Inner ring — slightly warmer for black bg */}
                         <Path
                             d={describeSector(
@@ -299,7 +300,7 @@ export default FanPointsGauge
 const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         container: {
-            flexGrow: 1,
+            flex: 1,
             alignItems: 'center',
             justifyContent: 'center',
         },

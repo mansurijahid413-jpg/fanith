@@ -71,7 +71,7 @@ export type TMainStack = {
     roomId?: string;
     replyToId?: string;
   };
-  TeamSelectionScreen: undefined;
+  TeamSelectionScreen: { isFromMain?: boolean, isFromPersonalization?: boolean };
   AllPollAndTrivia: { roomId?: string }
   SearchScreen: undefined
   OtherUserProfileDetail: { userId: string };
@@ -94,7 +94,7 @@ export type TAuthStack = {
   LoginWithOtp: undefined;
   UpdateProfilePhotoScreen: { userId?: string, profilePhoto?: string };
   ForgotPassOrUserNameScreen: { type: string };
-  TeamSelectionScreen: { userId?: string };
+  TeamSelectionScreen: { userId?: string, isFromMain?: boolean, isFromPersonalization?: boolean };
   SetUsernameScreen: undefined;
 };
 

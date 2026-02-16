@@ -14,8 +14,8 @@ export interface Message {
     team: 'teamA' | 'teamB';
     supportedTeamId?: string;
     timestamp: string;
-    type: 'text' | 'poll' | 'sticker' | 'trivia' | 'media_post';
-    messageType?: 'text' | 'poll' | 'sticker' | 'trivia' | 'media_post';
+    type: 'text' | 'poll' | 'sticker' | 'trivia' | 'media_post' | 'first_shout';
+    messageType?: 'text' | 'poll' | 'sticker' | 'trivia' | 'media_post' | 'first_shout';
     postType?: 'REGULAR' | 'MEME';
     mediaUrl?: string;
     contentType?: string;
@@ -30,6 +30,7 @@ export interface Message {
     pollData?: PollData;
     poll?: Poll; // New poll structure
     trivia?: Trivia; // New trivia structure
+    firstShoutPosition?: number; // Position for first shout messages
     replyToId?: string;
     replyTo?: Message;
     createdAt?: string;

@@ -30,7 +30,7 @@ import {
 } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { updateUser } from '@/store/AuthSlice';
-import Carousel from 'react-native-reanimated-carousel';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback';
 import { AfterSelectedBorder, BeforeSelectedBorder, SearchIcon } from '@/assets/svg/MainSvg';
 import { Extrapolate, interpolate } from 'react-native-reanimated';
@@ -46,7 +46,7 @@ const hapticOptions = {
     ignoreAndroidSystemSettings: false,
 };
 
-const TeamSelectionScreen = ({ navigation }: any) => {
+const TeamSelectionScreen = ({ navigation, route }: any) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -57,6 +57,10 @@ const TeamSelectionScreen = ({ navigation }: any) => {
     const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
     const [isVideoVisible, setIsVideoVisible] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
+    const isFromPersonalization = route?.params?.isFromPersonalization;
+
+    const leagueCarouselRef = React.useRef<ICarouselInstance>(null);
+    const internationalCarouselRef = React.useRef<ICarouselInstance>(null);
 
     // Queries
     const { data: leaguesData } = useGetLeaguesQuery({});
@@ -69,13 +73,17 @@ const TeamSelectionScreen = ({ navigation }: any) => {
         const backHandler = BackHandler.addEventListener(
             'hardwareBackPress',
             () => {
-                navigation.navigate('UpdateProfilePhotoScreen');
+                if (isFromPersonalization) {
+                    navigation.goBack();
+                } else {
+                    navigation.navigate('UpdateProfilePhotoScreen');
+                }
                 return true;
             },
         );
 
         return () => backHandler.remove();
-    }, []);
+    }, [isFromPersonalization]);
 
 
 
@@ -173,13 +181,16 @@ const TeamSelectionScreen = ({ navigation }: any) => {
         );
     };
 
-    const renderTeamItem = ({ item }: { item: any }) => {
+    const renderTeamItem = ({ item }: { item: any }, carouselRef: any) => {
         const isSelected = selectedTeams.includes(item.id);
 
         return (
             <Pressable
                 style={styles.teamCardWrapper}
-                onPress={() => handleTeamSelect(item.id)}
+                onPress={() => {
+                    handleTeamSelect(item.id)
+                    carouselRef?.current?.next();
+                }}
             >
                 <View style={styles.teamCardContainer}>
 
@@ -235,7 +246,13 @@ const TeamSelectionScreen = ({ navigation }: any) => {
         <AuthWrapper
             title="Support your Tribe"
             subtitle=""
-            onBack={() => navigation.navigate('UpdateProfilePhotoScreen')}
+            onBack={() => {
+                if (isFromPersonalization) {
+                    navigation.goBack();
+                } else {
+                    navigation.navigate('UpdateProfilePhotoScreen');
+                }
+            }}
             // showBack={true}
             topSectionStyle={{ marginTop: 0 }}
         >
@@ -278,12 +295,13 @@ const TeamSelectionScreen = ({ navigation }: any) => {
 
                 <View style={styles.carouselContainer}>
                     <Carousel
+                        ref={leagueCarouselRef}
                         loop
                         width={SCREEN_WIDTH}
                         height={ITEM_HEIGHT}
                         style={{}}
                         data={leagueTeams}
-                        renderItem={renderTeamItem}
+                        renderItem={(props) => renderTeamItem(props, leagueCarouselRef)}
                         onSnapToItem={onSnap}
                         mode="parallax"
                         modeConfig={{
@@ -341,11 +359,12 @@ const TeamSelectionScreen = ({ navigation }: any) => {
                 <View style={styles.carouselContainer}>
 
                     <Carousel
+                        ref={internationalCarouselRef}
                         loop
                         width={SCREEN_WIDTH}
                         height={ITEM_HEIGHT}
                         data={internationalTeams}
-                        renderItem={renderTeamItem}
+                        renderItem={(props) => renderTeamItem(props, internationalCarouselRef)}
                         onSnapToItem={onSnap}
                         mode="parallax"
                         modeConfig={{

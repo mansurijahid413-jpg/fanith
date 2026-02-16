@@ -306,15 +306,6 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                     </TouchableOpacity>
                   )}
 
-                  {/* <TouchableOpacity
-                    style={[
-                      styles.socialIconWrapper,
-                      { backgroundColor: themeColor.primaryLight },
-                    ]}
-                    onPress={() => {}}
-                  >
-                    <MicrosoftIcon />
-                  </TouchableOpacity> */}
                 </View>
               </View>
             </KeyboardAwareScrollView>

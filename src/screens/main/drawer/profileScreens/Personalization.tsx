@@ -23,7 +23,7 @@ const Personalization = ({ navigation }: TPersonalizationStackProps) => {
 
   const handleItemPress = (item: SettingItem) => {
     if (item.id === 'TeamSelectionScreen') {
-      navigation.navigate('TeamSelectionScreen');
+      navigation.navigate('TeamSelectionScreen', { isFromPersonalization: true });
     } else if (item.id === 'athletes') {
       navigation.navigate('PlayerSelectionScreen');
     } else if (item.id === 'theme') {

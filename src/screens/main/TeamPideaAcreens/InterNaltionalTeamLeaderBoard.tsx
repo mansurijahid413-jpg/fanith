@@ -104,7 +104,7 @@ const InterNaltionalTeamLeaderBoard = () => {
                 </View>
                 <Text style={styles.dataText}>{item.ranking?.matches || '0'}</Text>
                 <Text style={styles.dataText}>{item.ranking?.rating || '0'}</Text>
-                <Text style={styles.ptsText}>{item.ranking?.points || '0'}</Text>
+                {/* <Text style={styles.ptsText}>{item.ranking?.points || '0'}</Text> */}
             </TouchableOpacity>
         );
     };
@@ -130,7 +130,7 @@ const InterNaltionalTeamLeaderBoard = () => {
                     <Text style={[styles.headerText, { flex: 1.5, textAlign: 'left', paddingLeft: 45 }]}>Team</Text>
                     <Text style={styles.headerText}>M</Text>
                     <Text style={styles.headerText}>Rate</Text>
-                    <Text style={styles.headerText}>Pts</Text>
+                    {/* <Text style={styles.headerText}>Pts</Text> */}
                 </View>
                 <FlatList
                     data={selectedFormatData?.team || []}
