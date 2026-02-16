@@ -236,7 +236,7 @@ const FanPointsGauge: React.FC<Props> = ({
                             const { x: lx, y: ly } = polarToCartesian(
                                 CENTER,
                                 CENTER,
-                                arc.radius + 25,
+                                arc.radius + 8 * (idx + 1),
                                 midAngle,
                             )
 

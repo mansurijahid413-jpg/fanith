@@ -55,14 +55,30 @@ const CommentItem = memo(({
     userId?: string;
 }) => {
     const [extraReplies, setExtraReplies] = useState<any[]>([]);
+    const [deletedReplyIds, setDeletedReplyIds] = useState<Set<string>>(new Set());
     const [getReplies, { isLoading: isFetchingReplies }] = useLazyGetCommentRepliesQuery();
     const [hasLoadedExtra, setHasLoadedExtra] = useState(false);
     const [showReplies, setShowReplies] = useState(false);
 
     const allReplies = useMemo(() => {
         if (!showReplies) return [];
-        return [...(item.replies || []), ...extraReplies];
-    }, [showReplies, item.replies, extraReplies]);
+
+        // Filter out locally deleted IDs from both lists
+        const baseReplies = (item.replies || []).filter((r: any) => !deletedReplyIds.has(r.id));
+        const manualReplies = extraReplies.filter((r: any) => !deletedReplyIds.has(r.id));
+
+        const combined = [...manualReplies, ...baseReplies]; // Show manual/new replies first
+
+        // Ensure uniqueness by ID
+        const uniqueMap = new Map();
+        combined.forEach(reply => {
+            if (!uniqueMap.has(reply.id)) {
+                uniqueMap.set(reply.id, reply);
+            }
+        });
+
+        return Array.from(uniqueMap.values());
+    }, [showReplies, item.replies, extraReplies, deletedReplyIds]);
 
     const showViewReplies = !showReplies && item.replyCount > 0;
     const showLoadMore = showReplies && allReplies.length < item.replyCount && !hasLoadedExtra;
@@ -91,18 +107,16 @@ const CommentItem = memo(({
     }, [allReplies, getReplies, item.id, isFetchingReplies]);
 
     const handleDeleteReply = useCallback((commentId: string) => {
-        // Remove from extraReplies if it exists there
+        setDeletedReplyIds(prev => {
+            const next = new Set(prev);
+            next.add(commentId);
+            return next;
+        });
         setExtraReplies(prev => prev.filter(reply => reply.id !== commentId));
-        // Also update the item's replies if needed (for first-level replies)
-        if (item.replies) {
-            item.replies = item.replies.filter((reply: any) => reply.id !== commentId);
-        }
-    }, [item]);
+    }, []);
 
     const handleDeleteClick = useCallback((commentId: string) => {
-        // Call onDelete with a success callback
         onDelete(commentId, () => {
-            // After successful deletion, update parent's state
             onDeleteSuccess?.(commentId);
         });
     }, [onDelete, onDeleteSuccess]);
@@ -234,14 +248,6 @@ const CommentItem = memo(({
                 )}
             </View>
         </View>
-    );
-}, (prevProps, nextProps) => {
-    // Custom comparison for better memoization
-    return (
-        prevProps.item.id === nextProps.item.id &&
-        prevProps.item.replyCount === nextProps.item.replyCount &&
-        prevProps.isReply === nextProps.isReply &&
-        prevProps.level === nextProps.level
     );
 });
 

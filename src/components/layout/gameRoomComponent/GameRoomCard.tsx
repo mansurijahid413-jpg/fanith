@@ -7,15 +7,14 @@ import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import {
   GameRoomCardSvg,
-  GameRoomCardSvg2,
   RedDivider,
   VSIcon,
   TimerIcon,
 } from '@/assets/svg/GameRoomComponentSvg';
 import GameRoomButton from '@/components/buttons/GameRoomButton';
-import LinearGradient from 'react-native-linear-gradient';
 import { navigate } from '@/utils/navigation.utils';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
+import { s, vs } from '@/utils/responsive.utils';
 
 interface GameRoomCardProps {
   item: {
@@ -85,11 +84,9 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
   const handleEnterChatRoom = () => {
     if (item.status === 'UPCOMING') {
-      // Don't open modal for upcoming matches
       return;
     }
 
-    // If user already has a participation, navigate directly
     if (item.myParticipation?.supportedTeamId) {
       const team = item.myParticipation.supportedTeamId === item.teamA.id ? 'teamA' : 'teamB';
       navigate('LiveChat', {
@@ -163,9 +160,9 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
               <VSIcon
                 fill={isDarkTheme ? themeColor.white : themeColor.secondery}
               />
-              {(item.status === 'UPCOMING' || item.showTimer) && (
+              {(item.status === 'UPCOMING' || item.showTimer || item.status === 'PREVIOUS') && (
                 <Text style={styles.startTimeText}>
-                  {moment(item.timer).format('ddd, DD MMM - hh:mm A')}
+                  {moment(item.timer).format(item.status === 'PREVIOUS' ? 'ddd, DD MMM YYYY' : 'ddd, DD MMM - hh:mm A')}
                 </Text>
               )}
             </View>
@@ -198,7 +195,6 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
         </View>
       </View>
 
-      {/* Team Selection Modal */}
       <TeamSelectionModal
         visible={showTeamModal}
         onClose={() => setShowTeamModal(false)}
@@ -215,8 +211,8 @@ export default GameRoomCard;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      width: 323,
-      height: 248,
+      width: s(315),
+      height: vs(230),
       alignSelf: 'center',
       marginVertical: 10,
       justifyContent: 'center',
@@ -318,8 +314,8 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 14,
     },
     gradientBG: {
-      width: 323,
-      height: 248,
+      width: s(315),
+      height: vs(230),
       alignSelf: 'center',
       marginVertical: 10,
       justifyContent: 'center',

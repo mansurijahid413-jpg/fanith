@@ -62,16 +62,13 @@ const MatchCard = ({
         />
       </View>
 
-      {/* HEADER SECTION */}
       <View style={styles.header}>
         <Text style={styles.headerText}>
           {teamA.shortName} vs {teamB.shortName} - {leagueName}
         </Text>
       </View>
 
-      {/* MAIN CONTENT SECTION */}
       <View style={styles.contentRow}>
-        {/* TEAM A */}
         <View style={styles.teamSide}>
           <View style={styles.logoCircle}>
             {teamA.logo && teamA.logo.uri ? (
@@ -86,7 +83,6 @@ const MatchCard = ({
           <Text style={styles.oversText}>({teamA.oversPlayed})</Text>
         </View>
 
-        {/* MIDDLE SECTION */}
         <View style={styles.middleCol}>
           {isLive ? (
             <View style={styles.liveBadge}>
@@ -102,7 +98,6 @@ const MatchCard = ({
           </View>
         </View>
 
-        {/* TEAM B */}
         <View style={styles.teamSide}>
           <View style={styles.logoCircle}>
             {teamB.logo && teamB.logo.uri ? (
@@ -118,14 +113,12 @@ const MatchCard = ({
         </View>
       </View>
 
-      {/* STATUS MESSAGE */}
       <View style={styles.statusContainer}>
         <Text style={styles.statusText}>
           {isLive ? (status || ``) : (status || `Today at ${moment(startTime).format('h:mm a')}`)}
         </Text>
       </View>
 
-      {/* ACTION BUTTON */}
       <View style={styles.buttonWrapper}>
         <TouchableOpacity style={styles.actionButton} onPress={onPress} activeOpacity={0.8}>
           <Text style={styles.actionButtonText}>

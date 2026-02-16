@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Keyboard,
   Platform,
   Pressable,
   StyleSheet,
@@ -7,22 +8,28 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { TLoginScreenStackProps } from '../../interface/navigation.type';
 import { themeType } from '../../interface/theme.type';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import AuthWrapper from '../../components/layout/AuthWrapper';
 import CustomTextInput from '../../components/input/CustomTextInput';
+import CustomMobileNumberInput from '../../components/input/CustomMobileNumberInput';
 import CustomButton from '../../components/buttons/CustomButton';
 import { Formik } from 'formik';
+import * as Yup from 'yup';
 import {
-  loginValidationSchema,
   loginInitialValues,
 } from '../../utils/form.utils';
 import { fontFamily } from '../../utils/fontIcon.utils';
-import { AppleIcon, GoogleIcon, MicrosoftIcon } from '../../assets/svg/AuthSvg';
-import { useGoogleSignInMutation, useLoginMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+import { AppleIcon, GoogleIcon } from '../../assets/svg/AuthSvg';
+import {
+  useGoogleSignInMutation,
+  useLoginMutation,
+  useSendLoginOtpMutation,
+  useVerifyLoginOtpMutation,
+} from '../../service/rtkQuery/endpoints/authEndpoints';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { setGuest, setProfilePhotoSkipped, setUserData } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
@@ -32,6 +39,8 @@ import { hideLoading, showLoading } from '@/store/ConfigSlice';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { getFCMToken } from '@/utils/notificationSrevice';
+import { OtpInput } from 'react-native-otp-entry';
+import { vs } from '@/utils/responsive.utils';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -40,58 +49,135 @@ GoogleSignin.configure({
   offlineAccess: true,
 });
 
+type TLoginMode = 'selection' | 'password' | 'otp';
+
 const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const dispatch = useDispatch();
-  const [loginMutation, loginres] = useLoginMutation();
+
+  const [loginMode, setLoginMode] = useState<TLoginMode>('selection');
+  const [loginMutation] = useLoginMutation();
+  const [sendLoginOtp] = useSendLoginOtpMutation();
+  const [verifyLoginOtp] = useVerifyLoginOtpMutation();
   const [googleSignIn, googleSignInRes] = useGoogleSignInMutation();
   const { showError, showSuccess, showInfo } = useToastMessage();
 
-  const handleLogin = async (
-    values: typeof loginInitialValues,
-    { setFieldError }: any,
-  ) => {
-    const fcmToken = await getFCMToken();
-    const payload = {
-      identifier: /[a-zA-Z]/.test(values.identifier)
-        ? values.identifier.toLocaleLowerCase()
-        : values.identifier,
-      password: values.password,
-      fcmToken: fcmToken || '',
+  // OTP Timer State
+  const [timer, setTimer] = useState(30);
+  const [canResend, setCanResend] = useState(false);
+  const timerRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (loginMode === 'otp' && timer > 0) {
+      timerRef.current = setTimeout(() => {
+        setTimer(timer - 1);
+      }, 1000);
+    } else if (timer === 0) {
+      setCanResend(true);
+    }
+
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
     };
+  }, [timer, loginMode]);
+
+  const validationSchema = Yup.object().shape({
+    identifier: Yup.string()
+      .required('Username, phone or email is required')
+      .test('is-valid-identifier', 'Please enter a valid username, email or phone', value => {
+        if (!value) return false;
+        // Basic check: at least 3 chars for username, or email format, or 6+ digits for phone
+        return value.length >= 3;
+      }),
+    password: Yup.string().when('loginMode', {
+      is: 'password',
+      then: schema => schema.required('Password is required').min(6, 'Password must be at least 6 characters'),
+      otherwise: schema => schema.notRequired(),
+    }),
+    otp: Yup.string().when('loginMode', {
+      is: 'otp',
+      then: schema => schema.required('OTP is required').length(6, 'OTP must be 6 digits'),
+      otherwise: schema => schema.notRequired(),
+    }),
+  });
+
+  const handleLogin = async (values: any, { setFieldError }: any) => {
+    const fcmToken = await getFCMToken();
+    const identifier = values.identifier.trim();
 
     try {
       dispatch(showLoading());
-      const res = await loginMutation(payload).unwrap();
-      if (res?.success && res?.data) {
-        dispatch(setUserData(res?.data));
-        dispatch(setProfilePhotoSkipped(true));
-        await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
-        navigateAndSimpleReset('MainStack');
+      if (loginMode === 'password') {
+        const payload = {
+          identifier: /[a-zA-Z]/.test(identifier) ? identifier.toLowerCase() : identifier,
+          password: values.password,
+          fcmToken: fcmToken || '',
+        };
+
+        console.log("payload------>", payload);
+
+        const res = await loginMutation(payload).unwrap();
+        if (res?.success && res?.data) {
+          await handleLoginSuccess(res.data);
+        }
+      } else if (loginMode === 'otp') {
+        console.log("opt=====>", identifier);
+        const res = await verifyLoginOtp({
+          identifier: values.formattedPhoneNumber || identifier.toLowerCase(),
+          code: values.otp,
+        }).unwrap();
+        if (res?.success && res?.data) {
+          await handleLoginSuccess(res.data);
+        }
       }
     } catch (error: any) {
-      console.log('Login API error:', error);
-
-      const msg = error?.data?.message?.toLowerCase() || '';
-
-      if (
-        msg.includes('email') ||
-        msg.includes('username') ||
-        msg.includes('user') ||
-        msg.includes('account') ||
-        msg.includes('not found')
-      ) {
-        setFieldError('identifier', error?.data?.message);
-        return;
+      console.log('Login error:', error);
+      const msg = error?.data?.message || 'Login failed';
+      showError(msg);
+      if (msg.toLowerCase().includes('password')) {
+        setFieldError('password', msg);
+      } else if (msg.toLowerCase().includes('otp') || msg.toLowerCase().includes('code')) {
+        setFieldError('otp', msg);
+      } else {
+        setFieldError('identifier', msg);
       }
-      if (msg.includes('password') || msg.includes('incorrect')) {
-        setFieldError('password', error?.data?.message);
-        return;
-      }
+    } finally {
+      dispatch(hideLoading());
+    }
+  };
 
-      setFieldError('identifier', error?.data?.message || 'Login failed');
-      showError(error?.data?.message || 'Login failed');
+  const handleLoginSuccess = async (data: any) => {
+    dispatch(setUserData(data));
+    dispatch(setProfilePhotoSkipped(true));
+    await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, data?.accessToken);
+    navigateAndSimpleReset('MainStack');
+  };
+
+  const handleSendOtp = async (identifier: string, setFieldValue: any, formattedPhoneNumber?: string) => {
+    console.log(
+      "formattedPhoneNumber====>", formattedPhoneNumber
+    );
+    console.log(
+      "identifier====>", identifier
+    );
+    if (!identifier) return;
+    try {
+      dispatch(showLoading());
+      const res = await sendLoginOtp({ identifier: formattedPhoneNumber || identifier.toLowerCase() }).unwrap();
+      console.log("res---->", res);
+
+      if (res?.success) {
+        showSuccess('OTP sent successfully');
+        setLoginMode('otp');
+        setTimer(30);
+        setCanResend(false);
+      }
+    } catch (error: any) {
+      console.log("error---->", error);
+      showError(error?.data?.message || 'Failed to send OTP');
     } finally {
       dispatch(hideLoading());
     }
@@ -99,33 +185,16 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
 
   const handleGoogleLogin = async () => {
     try {
-      // Check if device supports Google Play services
       await GoogleSignin.hasPlayServices();
-
-      // Sign in with Google
       const userInfo = await GoogleSignin.signIn();
-      console.log('Google Sign-In user info:', userInfo);
-
-      // Get the ID token
       const idToken = userInfo.data?.idToken;
-
       if (!idToken) {
         showError('Failed to get authentication token');
         return;
       }
-
-      // Send the token to your backend
       const fcmToken = await getFCMToken();
-      const payload = {
-        token: idToken,
-        fcmToken: fcmToken || '',
-      };
-
-      console.log('Google Sign-In payload:', payload);
-
+      const payload = { token: idToken, fcmToken: fcmToken || '' };
       const res = await googleSignIn(payload).unwrap();
-
-      console.log('ress--------g', res);
 
       if (res?.success && res?.data) {
         dispatch(setUserData(res?.data));
@@ -133,183 +202,288 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         dispatch(setGuest(false));
         showSuccess(res?.message || 'Successfully signed in with Google');
 
-        // Check if username is null or empty
         if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
-          navigation.navigate('SetUsernameScreen');
-        } else if (
-          res?.data?.user?.isOnboarded === false &&
-          res?.data?.user?.onboardingStep === 0
-        ) {
-          navigation.navigate('UpdateProfilePhotoScreen', {
+          (navigation as any).navigate('SetUsernameScreen');
+        } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+          (navigation as any).navigate('UpdateProfilePhotoScreen', {
             userId: res?.data?.user?.id,
             profilePhoto: res?.data?.user?.profilePhoto,
           });
         } else if (res?.data?.user?.onboardingStep === 1) {
-          navigation.navigate('TeamSelectionScreen');
+          (navigation as any).navigate('TeamSelectionScreen');
         } else {
           navigateAndSimpleReset('MainStack');
         }
       }
     } catch (error: any) {
       console.log('Google Sign-In error:', error);
-
-      if (error.code === 'SIGN_IN_CANCELLED') {
-        showInfo('Sign in was cancelled');
-      } else if (error.code === 'IN_PROGRESS') {
-        showInfo('Sign in is already in progress');
-      } else if (error.code === 'PLAY_SERVICES_NOT_AVAILABLE') {
-        showError('Google Play Services not available');
-      } else {
-        showError(error?.data?.message || 'Failed to sign in with Google');
-      }
+      if (error.code === 'SIGN_IN_CANCELLED') showInfo('Sign in was cancelled');
+      else showError(error?.data?.message || 'Failed to sign in with Google');
     }
   };
 
-  const handleForgotPassword = () => {
-    console.log('Forgot Password Pressed');
+  const handleResendOtp = (identifier: string, formattedPhoneNumber?: string) => {
+    if (!canResend) return;
+    handleSendOtp(identifier, () => { }, formattedPhoneNumber);
   };
 
-  const handleSignUp = () => {
-    navigation.replace('SignUpScreen');
+  // Helper to determine if the identifier is a phone number
+  const isPhoneIdentifier = (identifier: string) => {
+    // Switch to phone input if it's between 8 and 10 digits
+    return identifier.length >= 10 && identifier.length <= 10 && /^\d+$/.test(identifier);
   };
-  const handleOtpLogin = () => {
-    navigation.navigate('LoginWithOtp');
+
+  const isEmailIdentifier = (identifier: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
   };
 
   return (
     <AuthWrapper
       title="Resume the Roar"
-      subtitle="Don't just watch. Get back in the conversation"
-      onBack={() => navigation.goBack()}
+      subtitle="Don't just watch. Get back in the conversation."
+      topSectionStyle={{ rowGap: 10 }}
+      onBack={() => {
+        if (loginMode !== 'selection') {
+          setLoginMode('selection');
+        } else {
+          navigation.goBack();
+        }
+      }}
     >
       <View style={styles.container}>
         <Formik
-          initialValues={loginInitialValues}
-          validationSchema={loginValidationSchema}
-          onSubmit={(values, helpers) => handleLogin(values, helpers)}
+          initialValues={{ ...loginInitialValues, otp: '', formattedPhoneNumber: '', loginMode: 'selection' }}
+          validationSchema={validationSchema}
+          onSubmit={handleLogin}
         >
-          {({ handleChange, handleSubmit, values, errors, touched }) => (
-            <KeyboardAwareScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={styles.scrollContainer}
-            >
-              <CustomTextInput
-                label="Email"
-                placeholder="Enter username, phone or email"
-                value={values.identifier}
-                onChangeText={text => handleChange('identifier')(text.trim())}
-                keyboardType="email-address"
-                errorMsg={touched.identifier ? errors.identifier : ''}
-                isRequired
-                style={styles.inputWrapper}
-              />
+          {({ handleChange, handleSubmit, values, errors, touched, setFieldValue, setFieldError }) => {
+            const isPhone = isPhoneIdentifier(values.identifier);
 
-              <CustomTextInput
-                label="Password"
-                placeholder="Enter your password"
-                value={values.password}
-                onChangeText={handleChange('password')}
-                mode="password"
-                errorMsg={touched.password ? errors.password : ''}
-                isRequired
-                style={styles.inputWrapper}
-              />
-
-              <View style={styles.forgotCredentialsContainer}>
-                <Pressable
-                  onPress={() =>
-                    navigation.navigate('ForgotPassOrUserNameScreen', {
-                      type: 'username',
-                    })
+            return (
+              <KeyboardAwareScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={styles.scrollContainer}
+                keyboardShouldPersistTaps="handled"
+              >
+                {/* Identifier Input */}
+                <View style={styles.inputSection}>
+                  {isPhone ? (
+                    <CustomMobileNumberInput
+                      label="Username, phone or email"
+                      placeholder="00000 00000"
+                      value={values.identifier}
+                      autoFocus
+                      onChangeText={text => {
+                        setFieldValue('identifier', text);
+                        if (!isPhoneIdentifier(text)) {
+                          setFieldValue('formattedPhoneNumber', '');
+                        }
+                      }}
+                      onChangeFormattedText={text => setFieldValue('formattedPhoneNumber', text)}
+                      errorMsg={touched.identifier ? (errors.identifier as string) : ''}
+                      isRequired
+                    />
+                  ) : (
+                    <CustomTextInput
+                      label="Username, phone or email"
+                      placeholder="Enter username, phone or email"
+                      value={values.identifier}
+                      autoFocus
+                      onChangeText={text => {
+                        const trimmed = text.trim();
+                        setFieldValue('identifier', trimmed);
+                        if (!isPhoneIdentifier(trimmed)) {
+                          setFieldValue('formattedPhoneNumber', '');
+                        }
+                      }}
+                      keyboardType="email-address"
+                      errorMsg={touched.identifier ? (errors.identifier as string) : ''}
+                      isRequired
+                    />
+                  )
                   }
-                  style={styles.forgotPasswordButton}
-                >
-                  <Text style={styles.forgotPasswordText}>
-                    Forgot Username?
-                  </Text>
-                </Pressable>
-                <Pressable
-                  onPress={() =>
-                    navigation.navigate('ForgotPassOrUserNameScreen', {
-                      type: 'password',
-                    })
-                  }
-                  style={styles.forgotPasswordButton}
-                >
-                  <Text style={styles.forgotPasswordText}>
-                    Forgot Password?
-                  </Text>
-                </Pressable>
-              </View>
-
-              <Pressable style={styles.otpButton} onPress={handleOtpLogin}>
-                <Text style={styles.otpButtonText}>or log in with OTP</Text>
-              </Pressable>
-
-              {/* Login Button */}
-              <CustomButton
-                title="Log In"
-                onPress={() => handleSubmit()}
-                mainStyle={{
-                  backgroundColor: themeColor.secondery,
-                  borderRadius: 20,
-                  marginTop: 10,
-                }}
-              // loading={loginres.isLoading}
-              />
-
-              {/* Sign Up Link */}
-              <View style={styles.signUpContainer}>
-                <Text style={styles.signUpText}>Don't have an account? </Text>
-                <Pressable onPress={handleSignUp}>
-                  <Text style={styles.signUpLink}>Sign Up</Text>
-                </Pressable>
-              </View>
-
-              {/* Divider */}
-              <View style={styles.dividerContainer}>
-                <View style={styles.dividerLine} />
-                <Text style={styles.dividerText}>Or continue with</Text>
-                <View style={styles.dividerLine} />
-              </View>
-
-              {/* Social Login Buttons */}
-              <View style={styles.socialLoginContainer}>
-                <View style={styles.socialIconsRow}>
-                  <TouchableOpacity
-                    style={[
-                      styles.socialIconWrapper,
-                      { backgroundColor: themeColor.primaryLight },
-                    ]}
-                    onPress={handleGoogleLogin}
-                    disabled={googleSignInRes.isLoading}
-                  >
-                    {googleSignInRes.isLoading ? (
-                      <ActivityIndicator
-                        size="small"
-                        color={themeColor.secondery}
-                      />
-                    ) : (
-                      <GoogleIcon />
-                    )}
-                  </TouchableOpacity>
-
-                  {Platform.OS === 'ios' && (
-                    <TouchableOpacity
-                      style={[
-                        styles.socialIconWrapper,
-                        { backgroundColor: themeColor.primaryLight },
-                      ]}
-                      onPress={() => { }}
+                  {loginMode !== 'otp' && (
+                    <Pressable
+                      onPress={() =>
+                        (navigation as any).navigate('ForgotPassOrUserNameScreen', {
+                          type: 'username',
+                        })
+                      }
+                      style={styles.forgotUsernameButton}
                     >
-                      <AppleIcon fill={themeColor.text} />
-                    </TouchableOpacity>
+                      <Text style={styles.forgotLinkText}>Forgot Username?</Text>
+                    </Pressable>
                   )}
-
                 </View>
-              </View>
-            </KeyboardAwareScrollView>
-          )}
+
+                {/* Password Mode UI */}
+                {loginMode === 'password' && (
+                  <View style={styles.modeTransitionContainer}>
+                    <CustomTextInput
+                      label="Password"
+                      placeholder="Enter your password"
+                      value={values.password}
+                      onChangeText={handleChange('password')}
+                      mode="password"
+                      errorMsg={touched.password ? (errors.password as string) : ''}
+                      isRequired
+                    />
+                    <Pressable
+                      onPress={() =>
+                        (navigation as any).navigate('ForgotPassOrUserNameScreen', {
+                          type: 'password',
+                        })
+                      }
+                      style={styles.forgotPasswordButton}
+                    >
+                      <Text style={styles.forgotLinkText}>Forgot Password?</Text>
+                    </Pressable>
+
+                    <CustomButton
+                      title="Log In"
+                      onPress={() => {
+                        setFieldValue('loginMode', 'password');
+                        handleSubmit();
+                      }}
+                      mainStyle={styles.mainActionButton}
+                    />
+                  </View>
+                )}
+
+                {/* OTP Mode UI */}
+                {loginMode === 'otp' && (
+                  <View style={styles.modeTransitionContainer}>
+                    <Text style={styles.otpLabel}>Enter 6-digit code</Text>
+                    <OtpInput
+                      numberOfDigits={6}
+                      focusColor={themeColor.secondery}
+                      focusStickBlinkingDuration={500}
+                      onTextChange={text => setFieldValue('otp', text)}
+                      theme={{
+                        containerStyle: styles.otpContainer,
+                        pinCodeContainerStyle: styles.pinCodeContainer,
+                        pinCodeTextStyle: styles.pinCodeText,
+                        focusStickStyle: styles.focusStick,
+                        focusedPinCodeContainerStyle: styles.focusedPinCodeContainer,
+                      }}
+                    />
+                    <View style={styles.otpFooter}>
+                      {/* <TouchableOpacity onPress={() => showError('Call feature coming soon')}>
+                        <Text style={styles.otpFooterLink}>Call me instead</Text>
+                      </TouchableOpacity> */}
+                      <TouchableOpacity
+                        onPress={() => handleResendOtp(values.identifier, values.formattedPhoneNumber)}
+                        disabled={!canResend}
+                      >
+                        <Text style={[styles.otpFooterLink, !canResend && styles.disabledText]}>
+                          Resend OTP {!canResend && `(${timer} s)`}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    <CustomButton
+                      title="Verify & Log In"
+                      onPress={() => {
+                        setFieldValue('loginMode', 'otp');
+                        handleSubmit();
+                      }}
+                      mainStyle={styles.mainActionButton}
+                    />
+                  </View>
+                )}
+
+                {/* Initial Selection Mode Buttons */}
+                {loginMode === 'selection' && (
+                  <View style={styles.selectionContainer}>
+                    <CustomButton
+                      title="Log In with OTP"
+                      onPress={() => {
+                        if (!values.identifier) {
+                          setFieldError('identifier', 'Please enter identifier first');
+                          return;
+                        }
+                        const isPhone = isPhoneIdentifier(values.identifier);
+                        const isEmail = isEmailIdentifier(values.identifier);
+
+                        if (!isPhone && !isEmail) {
+                          showInfo('Please use password login for username');
+                          return;
+                        }
+                        handleSendOtp(values.identifier, setFieldValue, values.formattedPhoneNumber);
+                      }}
+                      mainStyle={[
+                        styles.selectionButton,
+                        values.identifier.length > 0 &&
+                        !isPhoneIdentifier(values.identifier) &&
+                        !isEmailIdentifier(values.identifier) && {
+                          backgroundColor: themeColor.primaryLight,
+                          opacity: 0.6,
+                        },
+                      ]}
+                    />
+
+                    <View style={styles.orDivider}>
+                      <View style={styles.dividerLine} />
+                      <Text style={styles.orText}>OR</Text>
+                      <View style={styles.dividerLine} />
+                    </View>
+
+                    <CustomButton
+                      title="Log In with Password"
+                      onPress={() => {
+                        if (!values.identifier) {
+                          setFieldError('identifier', 'Please enter identifier first');
+                          return;
+                        }
+                        setLoginMode('password');
+                      }}
+                      mainStyle={styles.selectionButton}
+                    />
+                  </View>
+                )}
+
+                {/* Account Footer */}
+                <View style={styles.signUpContainer}>
+                  <Text style={styles.signUpText}>Don't have an account? </Text>
+                  <Pressable onPress={() => (navigation as any).replace('SignUpScreen')}>
+                    <Text style={styles.signUpLink}>Sign Up</Text>
+                  </Pressable>
+                </View>
+
+                {/* Social Login Section */}
+                <View style={styles.socialSection}>
+                  <View style={styles.dividerContainer}>
+                    <View style={styles.dividerLine} />
+                    <Text style={styles.dividerText}>or continue with</Text>
+                    <View style={styles.dividerLine} />
+                  </View>
+
+                  <View style={styles.socialIconsRow}>
+                    <TouchableOpacity
+                      style={[styles.socialIconWrapper, { backgroundColor: themeColor.primaryLight }]}
+                      onPress={handleGoogleLogin}
+                      disabled={googleSignInRes.isLoading}
+                    >
+                      {googleSignInRes.isLoading ? (
+                        <ActivityIndicator size="small" color={themeColor.secondery} />
+                      ) : (
+                        <GoogleIcon />
+                      )}
+                    </TouchableOpacity>
+
+                    {Platform.OS === 'ios' && (
+                      <TouchableOpacity
+                        style={[styles.socialIconWrapper, { backgroundColor: themeColor.primaryLight }]}
+                        onPress={() => { }}
+                      >
+                        <AppleIcon fill={themeColor.text} />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                </View>
+              </KeyboardAwareScrollView>
+            );
+          }}
         </Formik>
       </View>
     </AuthWrapper>
@@ -321,36 +495,113 @@ export default LoginScreen;
 const createStyle = (theme: themeType) =>
   StyleSheet.create({
     container: {
-      paddingHorizontal: 15,
+      paddingHorizontal: 20,
       flex: 1,
+      marginTop: vs(25)
     },
     scrollContainer: {
-      paddingBottom: 30,
+      paddingBottom: 40,
     },
-    inputWrapper: {
-      marginBottom: 16,
+    inputSection: {
+      marginBottom: 10,
+    },
+    forgotUsernameButton: {
+      alignSelf: 'flex-end',
+      marginTop: 8,
     },
     forgotPasswordButton: {
       alignSelf: 'flex-end',
-      marginBottom: 10,
-      marginTop: -10,
+      marginTop: 8,
+      marginBottom: 15,
     },
-    forgotPasswordText: {
+    forgotLinkText: {
       color: theme.secondery,
       fontFamily: fontFamily.semifont,
       fontSize: 13,
       textDecorationLine: 'underline',
     },
+    selectionContainer: {
+      marginTop: 20,
+    },
+    selectionButton: {
+      backgroundColor: theme.secondery,
+      borderRadius: 20,
+      height: vs(50),
+      marginTop: 0
+    },
+    orDivider: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginVertical: 10,
+    },
+    orText: {
+      marginHorizontal: 10,
+      color: theme.text,
+      fontFamily: fontFamily.boldfont,
+      fontSize: 14,
+    },
+    modeTransitionContainer: {
+      marginTop: 10,
+    },
+    mainActionButton: {
+      backgroundColor: theme.secondery,
+      borderRadius: 20,
+      marginTop: 20,
+      height: 56,
+    },
+    otpLabel: {
+      color: theme.text,
+      fontFamily: fontFamily.semifont,
+      fontSize: 14,
+      marginBottom: 15,
+      marginLeft: 5,
+    },
+    otpContainer: {
+      marginBottom: 10,
+      justifyContent: 'space-between',
+    },
+    pinCodeContainer: {
+      width: '14%',
+      height: 50,
+      borderRadius: 12,
+      borderWidth: 0,
+      backgroundColor: theme.primaryLight,
+    },
+    focusedPinCodeContainer: {
+      borderWidth: 1,
+      borderColor: theme.secondery,
+    },
+    pinCodeText: {
+      fontSize: 20,
+      fontFamily: fontFamily.boldfont,
+      color: theme.text,
+    },
+    focusStick: {
+      backgroundColor: theme.secondery,
+    },
+    otpFooter: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginTop: 10,
+    },
+    otpFooterLink: {
+      color: theme.secondery,
+      fontFamily: fontFamily.semifont,
+      fontSize: 13,
+      textDecorationLine: 'underline',
+    },
+    disabledText: {
+      color: theme.gray,
+    },
     dividerContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginTop: 25,
-      marginBottom: 20,
+      marginVertical: 25,
     },
     dividerLine: {
       flex: 1,
       height: 1,
-      backgroundColor: theme.borderColor || '#E0E0E0',
+      backgroundColor: theme.primaryLight,
     },
     dividerText: {
       marginHorizontal: 15,
@@ -358,61 +609,34 @@ const createStyle = (theme: themeType) =>
       fontFamily: fontFamily.normalfont,
       fontSize: 13,
     },
-    socialLoginContainer: {
-      marginBottom: 20,
+    socialSection: {
+      marginTop: 10,
+    },
+    socialIconsRow: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 20,
+    },
+    socialIconWrapper: {
+      width: 56,
+      height: 56,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     signUpContainer: {
       flexDirection: 'row',
       justifyContent: 'center',
-      alignItems: 'center',
-      marginTop: '15%',
+      marginTop: 30,
     },
     signUpText: {
       color: theme.text,
-      fontFamily: fontFamily.boldfont,
+      fontFamily: fontFamily.normalfont,
       fontSize: 14,
-      fontWeight: 'bold',
     },
     signUpLink: {
       color: theme.secondery,
-      fontFamily: fontFamily.semifont,
+      fontFamily: fontFamily.boldfont,
       fontSize: 14,
-      textDecorationLine: 'underline',
-    },
-    socialBtn: {
-      backgroundColor: theme.primaryLight,
-      marginTop: 15,
-      borderRadius: 20,
-    },
-    socialIconWrapper: {
-      width: 50,
-      height: 50,
-      borderRadius: 14,
-      alignItems: 'center',
-      justifyContent: 'center',
-      marginHorizontal: 10,
-    },
-    socialIconsRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-evenly',
-      marginTop: 20,
-    },
-    forgotCredentialsContainer: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 10,
-    },
-    otpButton: {
-      marginVertical: 15,
-    },
-    otpButtonText: {
-      color: theme.lightBlack,
-      fontFamily: fontFamily.semifont,
-      fontSize: 16,
-      textDecorationLine: 'underline',
-      textAlign: 'center',
-      fontWeight: 'bold',
     },
   });

@@ -89,7 +89,7 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer, bgColr }: UserRowItemProps
             />
           )}
         </View>
-        <View>
+        <View style={{ width: '60%', }}>
           <Text style={styles.nameText}>{item.username || item?.fullName}</Text>
           {item?.currentTeamName && (
             <Text style={styles.teamNameText}>{item.currentTeamName}</Text>
@@ -135,7 +135,7 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       color: themeColor.text,
       fontSize: fontSizes.FONT14,
       fontWeight: '400',
-      width: '90%'
+      width: '100%',
     },
     pointsText: {
       color: themeColor.text,

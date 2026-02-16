@@ -18,14 +18,13 @@ export const GameRoomCardSvg = ({
 }: GameRoomCardSvgProps) => (
     <Svg width={400} height={248} viewBox="0 0 330 248" fill="none" {...props}>
 
-        {/* MAIN SHAPE */}
         <Path
             d="M93.8506 11L102.712 21.9346L102.862 22.1201H222.668L222.817 21.9277L231.319 11H299.731L322.5 32.2617V236.167L311.262 247H0.5V21.832L11.7383 11H93.8506Z"
             stroke={props.stroke || "white"}
             fill={
                 isDarkTheme
-                    ? "url(#paint0_linear_1305_3441)" // show gradient in dark mode
-                    : "transparent" // or any solid color
+                    ? "url(#paint0_linear_1305_3441)"
+                    : "transparent"
             }
         />
 

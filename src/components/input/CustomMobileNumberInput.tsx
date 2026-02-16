@@ -17,6 +17,7 @@ type Props = {
   isRequired?: boolean;
   containerStyle?: object;
   style?: object;
+  autoFocus?: boolean;
 };
 
 export default function CustomMobileNumberInput({
@@ -29,6 +30,7 @@ export default function CustomMobileNumberInput({
   isRequired,
   containerStyle,
   style,
+  autoFocus = false,
 }: Props) {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -69,6 +71,7 @@ export default function CustomMobileNumberInput({
             maxLength: 10,
             onFocus: () => setIsFocused(true),
             onBlur: () => setIsFocused(false),
+            autoFocus,
           }}
           textInputStyle={styles.textInput}
           codeTextStyle={styles.codeText}

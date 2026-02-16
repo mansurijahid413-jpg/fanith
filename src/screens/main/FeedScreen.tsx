@@ -275,6 +275,9 @@ const FeedScreen = () => {
     );
 
 
+    console.log("mergedFeedData--->", mergedFeedData);
+
+
     return (
         <SafeAreaWrapper
             useSafeArea
