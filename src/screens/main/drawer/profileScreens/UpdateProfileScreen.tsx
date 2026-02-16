@@ -49,11 +49,18 @@ import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { useNavigation } from '@react-navigation/native';
 
 const updateProfileValidationSchema = Yup.object().shape({
-  fullName: Yup.string().required('Full name is required').min(3, 'Too short'),
-  username: Yup.string().required('Username is required').min(3, 'Too short'),
+  fullName: Yup.string()
+    .required('Full name is required')
+    .min(3, 'Too short')
+    .max(50, 'Full name cannot exceed 50 characters'),
+  username: Yup.string()
+    .required('Username is required')
+    .min(3, 'Too short')
+    .max(15, 'Username cannot exceed 15 characters'),
   email: Yup.string().email('Invalid email'),
   mobile: Yup.string(),
   dob: Yup.string(),
+  bio: Yup.string().max(180, 'Bio cannot exceed 180 characters'),
 });
 
 const UpdateProfileScreen = () => {
@@ -119,6 +126,7 @@ const UpdateProfileScreen = () => {
     email: user?.email || '',
     mobile: user?.mobile || '',
     dob: user?.dob ? formatDate(user.dob) : '',
+    bio: user?.bio || '',
     createdAt: user?.createdAt ? formatDate(user.createdAt) : '',
   };
 
@@ -246,6 +254,7 @@ const UpdateProfileScreen = () => {
       const updateData: any = {
         fullName: values.fullName,
         username: values.username,
+        bio: values.bio,
         isPublic: user?.isPublic ?? true,
       };
 
@@ -256,8 +265,11 @@ const UpdateProfileScreen = () => {
         }
       }
 
-      if (values.email !== user?.email) updateData.email = values.email;
-      if (values.mobile !== user?.mobile) updateData.mobile = values.mobile;
+      if (values.email !== user?.email && values.email) updateData.email = values.email;
+      if (values.mobile !== user?.mobile && values.mobile) updateData.mobile = values.mobile;
+
+      console.log("updateData--------->", updateData);
+
 
       const res = await updateProfile({ userId, body: updateData }).unwrap();
 
@@ -365,23 +377,44 @@ const UpdateProfileScreen = () => {
 
               {/* Form Fields */}
               <View style={styles.formContainer}>
-                <CustomTextInput
-                  label="Full name"
-                  placeholder="Enter full name"
-                  value={values.fullName}
-                  onChangeText={handleChange('fullName')}
-                  errorMsg={touched.fullName ? errors.fullName : ''}
-                  style={styles.inputWrapper}
-                />
+                <View style={styles.inputWrapper}>
+                  <CustomTextInput
+                    label="Full name"
+                    placeholder="Enter full name"
+                    value={values.fullName}
+                    onChangeText={handleChange('fullName')}
+                    errorMsg={touched.fullName ? errors.fullName : ''}
+                    maxLength={50}
+                  />
+                  <Text style={styles.charCounter}>{values.fullName.length}/50</Text>
+                </View>
 
-                <CustomTextInput
-                  label="Username"
-                  placeholder="Enter username"
-                  value={values.username}
-                  onChangeText={handleChange('username')}
-                  errorMsg={touched.username ? errors.username : ''}
-                  style={styles.inputWrapper}
-                />
+                <View style={styles.inputWrapper}>
+                  <CustomTextInput
+                    label="Username"
+                    placeholder="Enter username"
+                    value={values.username}
+                    onChangeText={handleChange('username')}
+                    errorMsg={touched.username ? errors.username : ''}
+                    maxLength={15}
+                  />
+                  <Text style={styles.charCounter}>{values.username.length}/15</Text>
+                </View>
+
+                <View style={styles.inputWrapper}>
+                  <CustomTextInput
+                    label="Bio"
+                    placeholder="Enter your bio"
+                    value={values.bio}
+                    onChangeText={handleChange('bio')}
+                    errorMsg={touched.bio ? errors.bio : ''}
+                    maxLength={180}
+                    multiline
+                    InputStyle={{ height: 100, textAlignVertical: 'top', paddingTop: 10 }}
+                    containerStyle={{ height: 120, alignItems: 'flex-start' }}
+                  />
+                  <Text style={styles.charCounter}>{values.bio.length}/180</Text>
+                </View>
 
                 <View style={styles.rowInput}>
                   <View style={{ flex: 1 }}>
@@ -634,7 +667,16 @@ const createStyle = (themeColor: themeType) =>
       marginTop: 20,
     },
     inputWrapper: {
-      marginBottom: 16,
+      marginBottom: 8,
+    },
+    charCounter: {
+      fontSize: 10,
+      color: themeColor.gray,
+      textAlign: 'right',
+      fontFamily: fontFamily.normalfont,
+      marginTop: 2,
+      marginRight: 10,
+      marginBottom: 10,
     },
     rowInput: {
       flexDirection: 'row',

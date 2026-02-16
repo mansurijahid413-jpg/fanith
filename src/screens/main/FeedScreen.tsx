@@ -61,8 +61,8 @@ const FeedScreen = () => {
         eventTag: selectedEventTag && selectedEventTag !== 'All Tag' ? selectedEventTag : undefined,
     });
 
-    const { data: ongoingMatches } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
-    const { data: upcomingMatches } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.SCHEDULED });
+    const { data: ongoingMatches, refetch: refetchOngoing } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
+    const { data: upcomingMatches, refetch: refetchUpcoming } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.SCHEDULED });
 
 
     const activeMatchData = useMemo(() => {
@@ -265,6 +265,13 @@ const FeedScreen = () => {
                 subscription.remove();
             };
         }, [isCommentSheetOpen])
+    );
+
+    useFocusEffect(
+        useCallback(() => {
+            refetchOngoing();
+            refetchUpcoming();
+        }, [refetchOngoing, refetchUpcoming])
     );
 
 

@@ -4,6 +4,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  TextInputProps,
   TextStyle,
   View,
   ViewStyle,
@@ -38,7 +39,7 @@ type params = {
   isRequired?: boolean;
   labelStyle?: TextStyle;
   maxLength?: number;
-};
+} & TextInputProps;
 
 export default function CustomTextInput({
   name,

@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
@@ -33,11 +34,17 @@ export default function GameRoomScreen() {
         return MatchStatusFilter.ONGOING;
     }, [selectedTab]);
 
-    const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching } = useGetAllMatchesQuery({
+    const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching, refetch } = useGetAllMatchesQuery({
         matchStatus,
         page,
         limit
     });
+
+    useFocusEffect(
+        useCallback(() => {
+            refetch();
+        }, [refetch])
+    );
 
     const isDataLoading = isAllLoading || (isAllFetching && page === 1);
 

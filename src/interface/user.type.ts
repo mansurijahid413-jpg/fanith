@@ -12,6 +12,7 @@ export interface User {
   coverPhoto?: string | null;
   mobile?: string;
   dob?: string;
+  bio?: string | null;
   onboardingStep?: number;
   totalPosts?: number;
   followersCount?: number;

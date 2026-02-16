@@ -140,11 +140,13 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
       </View>
 
       {/* Bio Section */}
-      {/* <View style={styles.bioContainer}>
-        <Text style={styles.bioText} numberOfLines={3}>
-          {(user as any)?.bio || 'lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ut enim ad'}
-        </Text>
-      </View> */}
+      {user?.bio && (
+        <View style={styles.bioContainer}>
+          <Text style={styles.bioText} numberOfLines={3}>
+            {(user as any)?.bio || ''}
+          </Text>
+        </View>
+      )}
 
       {/* Stats Container at Bottom */}
       <View style={styles.statsContainer}>
@@ -303,8 +305,7 @@ const createStyle = (themeColor: themeType) =>
     },
     bioContainer: {
       paddingHorizontal: 20,
-      marginTop: 20,
-      marginBottom: 20,
+      paddingBottom: 10
     },
     bioText: {
       color: themeColor.text,
