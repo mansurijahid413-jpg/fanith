@@ -185,7 +185,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         <LivePoll
           poll={message.poll}
           messageId={message.id}
-          onVote={(mid, optNum) => onVotePoll?.(mid, optNum)}
+          onVote={(mid: string, optNum: number) => onVotePoll?.(mid, optNum)}
           themeColor={themeColor}
         />
       );
@@ -378,20 +378,22 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         >
           {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
           {!isOwnTeam && !isPoll && !isTrivia && !isFirstShout && (
-            <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
-              {userAvatar ? (
-                <FastImage source={{ uri: userAvatar }} style={styles.avatar} />
-              ) : (
-                <FastImage source={IMAGES.normalUser} style={styles.avatar} />
-              )}
-              <Text
-                style={styles.userNameBelow}
-                numberOfLines={2}
+            <View style={styles.avatarWithNameContainer}>
+              <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
+                {userAvatar ? (
+                  <FastImage source={{ uri: userAvatar }} style={styles.avatar} />
+                ) : (
+                  <FastImage source={IMAGES.normalUser} style={styles.avatar} />
+                )}
+              </TouchableOpacity>
+              {/* <Text
+                style={styles.userNameSide}
+                numberOfLines={1}
                 ellipsizeMode="tail"
               >
                 {userName}
-              </Text>
-            </TouchableOpacity>
+              </Text> */}
+            </View>
           )}
 
           {/* MESSAGE BUBBLE */}
@@ -433,37 +435,27 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   <TouchableOpacity
                     activeOpacity={0.7}
                     onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
-                    style={[
-                      styles.replyBubblePreview,
-                      {
-                        backgroundColor: senderTeamColor || (isOwnTeam ? '#1E5AA8' : '#9E1D1D'),
-                        borderRadius: 20,
-                        marginBottom: 4,
-                        maxWidth: 200,
-                        alignSelf: 'flex-start',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        columnGap: 8
-                      },
-                    ]}
+                    style={styles.replyBubblePreview}
                   >
-                    <View style={{ flex: 1 }}>
+                    <View style={styles.replyHeader}>
                       <Text style={styles.replyUserName}>
-                        {message.replyTo.userName || (message.replyTo as any)?.user?.username}
-                      </Text>
-                      <Text style={styles.replyContentText} numberOfLines={1}>
-                        {message.replyTo.content}
+                        Replying to {message.replyTo.userName || (message.replyTo as any)?.user?.username}:
                       </Text>
                     </View>
-                    {message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl && (
-                      <Image
-                        source={{ uri: (message.replyTo as any).sticker.imageUrl }}
-                        style={styles.replyMedia}
-                      />
-                    )}
+                    <View style={styles.replyContentWrapper}>
+                      <Text style={styles.replyContentText} numberOfLines={2}>
+                        {message.replyTo.content}
+                      </Text>
+                      {message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl && (
+                        <Image
+                          source={{ uri: (message.replyTo as any).sticker.imageUrl }}
+                          style={styles.replyMedia}
+                        />
+                      )}
+                    </View>
                   </TouchableOpacity>
                 )}
+                <Text style={styles.senderNameInBubble}>{userName}</Text>
                 {renderSticker()}
                 {renderAggregatedReactions()}
               </TouchableOpacity>
@@ -502,41 +494,24 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   <TouchableOpacity
                     activeOpacity={0.7}
                     onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
-                    style={[
-                      styles.replyBubblePreview,
-                      {
-                        backgroundColor: senderTeamColor || (isOwnTeam ? '#1E5AA8' : '#9E1D1D'),
-                        borderRadius: 20,
-                        marginBottom: 4,
-                        maxWidth: 200,
-                        alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        columnGap: 8
-                      },
-                    ]}
+                    style={styles.replyBubblePreview}
                   >
-                    <View style={{ flex: 1 }}>
+                    <View style={styles.replyHeader}>
                       <Text style={styles.replyUserName}>
-                        {message.replyTo.userName || (message.replyTo as any).user?.username}
-                      </Text>
-                      <Text style={styles.replyContentText} numberOfLines={1}>
-                        {message.replyTo.content}
+                        Replying to {message.replyTo.userName || (message.replyTo as any).user?.username}:
                       </Text>
                     </View>
-                    {message.replyTo?.mediaPost?.mediaUrl && (
-                      <Image
-                        source={{ uri: message.replyTo.mediaPost.mediaUrl }}
-                        style={styles.replyMedia}
-                      />
-                    )}
-                    {message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl && (
-                      <Image
-                        source={{ uri: (message.replyTo as any).sticker.imageUrl }}
-                        style={styles.replyMedia}
-                      />
-                    )}
+                    <View style={styles.replyContentWrapper}>
+                      <Text style={styles.replyContentText} numberOfLines={2}>
+                        {message.replyTo.content}
+                      </Text>
+                      {(message.replyTo?.mediaPost?.mediaUrl || (message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl)) && (
+                        <Image
+                          source={{ uri: message.replyTo?.mediaPost?.mediaUrl || (message.replyTo as any)?.sticker?.imageUrl }}
+                          style={styles.replyMedia}
+                        />
+                      )}
+                    </View>
                   </TouchableOpacity>
                 )}
                 <View
@@ -547,6 +522,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                     senderTeamColor ? { backgroundColor: senderTeamColor } : {},
                   ]}
                 >
+                  <Text style={styles.senderNameInBubble}>{userName}</Text>
                   {renderMediaPost()}
                   {renderAggregatedReactions()}
                 </View>
@@ -592,51 +568,38 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                       // paddingHorizontal: 10
                     },
                   ]}
-                >{message.replyTo && (message as any).type !== 'poll' && (
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
-                    style={[styles.replyBubblePreview, {
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      columnGap: 14,
-                      height: 45,
-                      minWidth: 90
-                    }]}
-                  >
 
-                    {/* LEFT: Username + Content (COLUMN) */}
-                    <View style={styles.replyTextColumn}>
-                      <Text style={styles.replyUserName}>
-                        {message.replyTo?.userName || (message.replyTo as any)?.user?.username}
-                      </Text>
+                >
+                  <Text style={styles.senderNameInBubble}>{userName}</Text>
+                  {message.replyTo && (message as any).type !== 'poll' && (
+                    <TouchableOpacity
+                      activeOpacity={0.7}
+                      onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
+                      style={styles.replyBubblePreview}
+                    >
+                      <View style={styles.replyHeader}>
+                        <Text style={styles.replyUserName}>
+                          Replying to {message.replyTo?.userName || (message.replyTo as any)?.user?.username}:
+                        </Text>
+                      </View>
+                      <View style={styles.replyContentWrapper}>
+                        <Text
+                          style={styles.replyContentText}
+                          numberOfLines={2}
+                        >
+                          {message.replyTo?.content}
+                        </Text>
+                        {(message.replyTo?.mediaPost?.mediaUrl || (message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl)) && (
+                          <Image
+                            source={{ uri: message.replyTo?.mediaPost?.mediaUrl || (message.replyTo as any)?.sticker?.imageUrl }}
+                            style={styles.replyMedia}
+                          />
+                        )}
+                      </View>
+                    </TouchableOpacity>
+                  )}
 
-                      <Text
-                        style={[styles.replyContentText, { maxWidth: '80%' }]}
-                        numberOfLines={1}
-                      >
-                        {message.replyTo?.content}
-                      </Text>
-                    </View>
-
-                    {/* RIGHT: Image or Sticker */}
-                    {message.replyTo?.mediaPost?.mediaUrl && (
-                      <Image
-                        source={{ uri: message.replyTo.mediaPost.mediaUrl }}
-                        style={styles.replyMedia}
-                      />
-                    )}
-                    {message.replyTo?.messageType === 'sticker' && (message.replyTo as any)?.sticker?.imageUrl && (
-                      <Image
-                        source={{ uri: (message.replyTo as any).sticker.imageUrl }}
-                        style={styles.replyMedia}
-                      />
-                    )}
-
-                  </TouchableOpacity>
-                )}
-
+                  {/* <Text style={styles.senderNameInBubble}>{userName}</Text> */}
                   <Text style={styles.messageText}>{message.content}</Text>
                   {renderAggregatedReactions()}
                 </View>
@@ -668,18 +631,22 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
 
           {/* OWN TEAM AVATAR - Hide for polls and trivia */}
           {isOwnTeam && !isPoll && !isTrivia && !isFirstShout && (
-            <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
-              {userAvatar && (
-                <Image source={{ uri: userAvatar }} style={styles.avatar} />
-              )}
-              <Text
-                style={styles.userNameBelow}
+            <View style={styles.avatarWithNameContainer}>
+              {/* <Text
+                style={styles.userNameSide}
                 numberOfLines={1}
                 ellipsizeMode="tail"
               >
                 {userName}
-              </Text>
-            </TouchableOpacity>
+              </Text> */}
+              <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
+                {userAvatar ? (
+                  <FastImage source={{ uri: userAvatar }} style={styles.avatar} />
+                ) : (
+                  <FastImage source={IMAGES.normalUser} style={styles.avatar} />
+                )}
+              </TouchableOpacity>
+            </View>
           )}
         </Animated.View>
         <ImageView
@@ -716,17 +683,38 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       justifyContent: 'center',
     },
 
+    avatarWithNameContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginHorizontal: 4,
+      gap: 6,
+    },
+
     avatarContainer: {
       alignItems: 'center',
-      marginHorizontal: 2, // ⬅️ reduced gap
-      justifyContent: 'flex-end'
+      justifyContent: 'center',
     },
 
     avatar: {
       width: 32,
       height: 32,
       borderRadius: 16,
-      marginBottom: 2,
+    },
+
+    userNameSide: {
+      color: themeColor.text,
+      fontSize: 12,
+      fontFamily: fontFamily.semifont,
+      maxWidth: 80,
+    },
+
+    userNameBelow: {
+      color: themeColor.text,
+      fontSize: 10,
+      fontFamily: fontFamily.normalfont,
+      marginTop: 2,
+      maxWidth: 44,
+      textAlign: 'center',
     },
 
     bubbleWrapper: {
@@ -774,38 +762,42 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       width: '100%', // Take full width of wrapper
     },
 
-    userNameBelow: {
-      color: themeColor.text,
-      fontSize: 10,
-      fontFamily: fontFamily.normalfont,
-      marginTop: 2,
-      maxWidth: 44,
-      textAlign: 'center',
-    },
-
     messageText: {
       color: '#FFFFFF',
       fontSize: 15,
       fontFamily: fontFamily.normalfont,
       lineHeight: 20,
     },
+    senderNameInBubble: {
+      color: themeColor.lightBlack,
+      fontSize: 13,
+      fontFamily: fontFamily.semifont,
+      marginBottom: 4,
+      alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',
+    },
     replyBubblePreview: {
-      backgroundColor: 'rgba(0,0,0,0.1)',
-      padding: 8,
-      borderRadius: 8,
+      backgroundColor: 'rgba(0,0,0,0.15)',
+      padding: 10,
+      borderRadius: 12,
       borderLeftWidth: 3,
-      borderLeftColor: '#FFFFFF',
-      marginBottom: 6,
+      borderLeftColor: 'rgba(255,255,255,0.6)',
+      marginBottom: 8,
+    },
+    replyHeader: {
+      marginBottom: 4,
     },
     replyUserName: {
-      color: '#FFFFFF',
-      fontSize: 12,
-      fontFamily: fontFamily.boldfont,
+      color: 'rgba(255,255,255,0.9)',
+      fontSize: 11,
+      fontFamily: fontFamily.semifont,
+      fontStyle: 'italic',
     },
     replyContentText: {
-      color: 'rgba(255,255,255,0.7)',
-      fontSize: 12,
+      color: '#FFFFFF',
+      fontSize: 13,
       fontFamily: fontFamily.normalfont,
+      flex: 1,
+      lineHeight: 18,
     },
     pollContainer: {
       marginTop: 8,
@@ -927,14 +919,14 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     },
     replyContentWrapper: {
       flexDirection: 'row',
-      alignItems: 'flex-end',
-      justifyContent: 'space-between'
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8,
     },
     replyMedia: {
-      width: 30,
-      height: 35,
-      borderRadius: 2,
-      // verticalAlign: 'top' // removing if not valid or use textAlignVertical if needed for text
+      width: 40,
+      height: 40,
+      borderRadius: 4,
     },
     replyTextColumn: {
       flex: 1,

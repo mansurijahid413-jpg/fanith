@@ -30,7 +30,7 @@ import { Platform } from 'react-native';
 import { TeamCounts, PollData, FinalLeaderboard } from '@/service/socket';
 import LiveScoreHeader from '@/components/headers/LiveScoreHeader';
 import { BackArrow } from '@/assets/svg/AuthSvg';
-import { PollIcon } from '@/assets/svg/LiveChatSVg';
+import { InviteIcon, PollIcon } from '@/assets/svg/LiveChatSVg';
 import { KeyboardAvoidingView, KeyboardBackgroundView } from 'react-native-keyboard-controller';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
@@ -791,7 +791,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       flatListRef.current?.scrollToIndex({
         index: messageIndex,
         animated: true,
-        viewPosition: 0.5, // Center the message in the view
+        viewPosition: 0.3, // Center the message in the view
       });
     }
   }, [messages]);
@@ -927,7 +927,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             // Fallback: scroll to offset instead
             const wait = new Promise<void>(resolve => setTimeout(resolve, 500));
             wait.then(() => {
-              flatListRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.5 });
+              flatListRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.3 });
             });
           }}
         />
@@ -1028,7 +1028,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         data={matchScore}
         BackIcon={BackArrow}
         PollIcon={PollIcon}
-        InviteIcon={ShareIcon}
+        InviteIcon={InviteIcon}
         onBackPress={() => navigation.goBack()}
         onPollPress={() => {
           navigation.navigate('AllPollAndTrivia', { roomId: roomInfo?.id || '' })
@@ -1171,7 +1171,7 @@ const createStyle = (themeColor: themeType) =>
     },
     scrollToBottomButton: {
       position: 'absolute',
-      bottom: vs(80),
+      bottom: vs(130),
       right: s(20),
       width: s(40),
       height: s(40),

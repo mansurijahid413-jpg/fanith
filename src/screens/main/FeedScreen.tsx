@@ -181,8 +181,8 @@ const FeedScreen = () => {
         } else if (type === 'Polls') {
             setSelectedPostType('POLL');
             setSelectedFeedType(undefined);
-        } else if (type === 'Moments') {
-            setSelectedPostType('REGULAR');
+        } else if (type === 'Trivia') {
+            setSelectedPostType('TRIVIA');
             setSelectedFeedType(undefined);
         } else if (type === 'Trending') {
             setSelectedPostType(undefined);

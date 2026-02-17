@@ -104,7 +104,7 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
                 onPress={onInvitePress}
                 style={styles.iconWrapper}
             >
-                <InviteIcon width={25} height={25} fill={themeColor.text} />
+                <InviteIcon width={24} height={24} fill={themeColor.secondery} />
             </TouchableOpacity>
         </View>
     );

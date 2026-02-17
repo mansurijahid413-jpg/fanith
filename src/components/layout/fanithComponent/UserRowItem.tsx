@@ -89,7 +89,7 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer, bgColr }: UserRowItemProps
             />
           )}
         </View>
-        <View style={{ width: '60%', }}>
+        <View style={{ width: '50%', }}>
           <Text style={styles.nameText}>{item.username || item?.fullName}</Text>
           {item?.currentTeamName && (
             <Text style={styles.teamNameText}>{item.currentTeamName}</Text>
@@ -114,6 +114,7 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       paddingHorizontal: 16,
       borderRadius: 12,
       marginBottom: 10,
+      marginHorizontal: 5
     },
     leftSection: {
       flexDirection: 'row',

@@ -17,7 +17,7 @@ import { themeType } from '@/interface/theme.type';
 import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { SearchIcon } from '@/assets/svg/MainSvg';
 
-export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Moments';
+export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia';
 
 interface FeedFilterDropdownProps {
     visible: boolean;
@@ -36,7 +36,7 @@ const POST_TYPE_OPTIONS: PostTypeFilter[] = [
     'Stats',
     'Memes',
     'Polls',
-    'Moments',
+    'Trivia',
 ];
 
 const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({

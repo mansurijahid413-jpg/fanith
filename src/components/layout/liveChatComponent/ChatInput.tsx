@@ -34,7 +34,7 @@ interface ChatInputProps {
 
 const ChatInput: React.FC<ChatInputProps> = ({
   onSend,
-  placeholder = 'Commentate the moment...',
+  placeholder = 'Type...',
   disabled = false,
   onOpenBottomSheet,
   replyingTo,
