@@ -69,6 +69,9 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
     const [selectTeam, { isLoading: isUpdating }] = useSelectTeamMutation();
     const { data: selectedTeamData } = useGetSelectedTeamQuery(user?.id, { skip: !user?.id });
 
+    console.log("selectedTeamData---->", selectedTeamData);
+
+
     useEffect(() => {
         const backHandler = BackHandler.addEventListener(
             'hardwareBackPress',

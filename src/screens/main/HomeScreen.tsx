@@ -136,7 +136,12 @@ const HomeScreen = () => {
         }
       >
         <LiveMatches data={mergedMatches.slice(0, 5)} isLoading={isLiveLoading || upcomingMatchesLoading} />
-        <HotFeedComponent data={userPostsData?.data.slice(0, 5)} isLoading={userPostsLoading} isFetching={userPostsFetching} refetch={refetchUserPosts} />
+        <HotFeedComponent
+          data={userPostsData?.data?.filter((item: any) => item.postType !== 'POLL' && item.postType !== 'TRIVIA').slice(0, 5)}
+          isLoading={userPostsLoading}
+          isFetching={userPostsFetching}
+          refetch={refetchUserPosts}
+        />
         <TopFanithComponent
           data={leaderboardData?.data?.topUsers}
           isLoading={isLeaderboardLoading}
