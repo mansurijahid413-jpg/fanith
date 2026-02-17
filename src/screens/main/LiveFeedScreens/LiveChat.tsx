@@ -35,12 +35,13 @@ import { KeyboardAvoidingView, KeyboardBackgroundView } from 'react-native-keybo
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import TopThreeFandomPlayer from '@/components/layout/fanithComponent/TopThreeFandomPlayer';
-import { fontSizes } from '@/utils/helper.utils';
+import { fontSizes, useShareLiveChat } from '@/utils/helper.utils';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { navigate } from '@/utils/navigation.utils';
 import DoublePointsBanner, { DoublePointsHourData } from '@/components/layout/liveChatComponent/DoublePointsBanner';
 import FirstShoutBanner, { FirstShoutData } from '@/components/layout/liveChatComponent/FirstShoutBanner';
 import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
+import { ShareIcon } from '@/assets/svg/FeedSvg';
 
 const tabsArray = ['LIVE FEED', 'FANITH POINT'];
 
@@ -63,6 +64,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const teamAData = route?.params?.teamA;
   const teamBData = route?.params?.teamB;
   const supportedTeamId = route?.params?.supportedTeamId;
+
+  const { shareLiveChat } = useShareLiveChat();
 
   // Local state
   const [messages, setMessages] = useState<Message[]>([]);
@@ -1025,9 +1028,15 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         data={matchScore}
         BackIcon={BackArrow}
         PollIcon={PollIcon}
+        InviteIcon={ShareIcon}
         onBackPress={() => navigation.goBack()}
         onPollPress={() => {
           navigation.navigate('AllPollAndTrivia', { roomId: roomInfo?.id || '' })
+        }}
+        onInvitePress={() => {
+          if (matchId && selectedTeam && supportedTeamId) {
+            shareLiveChat(matchId, selectedTeam, supportedTeamId);
+          }
         }}
       />
       <CustomTopTabs

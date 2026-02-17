@@ -217,7 +217,7 @@ const ViewIcon = (props: SvgProps) => (
     </Svg>
 );
 
-const ShareIcon = (props: SvgProps) => (
+export const ShareIcon = (props: SvgProps) => (
     <Svg
         width={24}
         height={24}

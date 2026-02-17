@@ -47,8 +47,9 @@ function ThemeInitializer() {
 
     let postId: string | undefined;
     let referralCode: string | undefined;
+    let roomIdParams: { matchId: string; team: string; supportedTeamId: string } | undefined;
 
-    const customSchemePostMatch = url.match(/fanithapp:\/\/post\/([^/]+)/);
+    const customSchemePostMatch = url.match(/fanithapp:\/\/post\/([^/?]+)/);
     if (customSchemePostMatch) {
       postId = customSchemePostMatch[1];
     }
@@ -58,15 +59,24 @@ function ThemeInitializer() {
       referralCode = customSchemeReferralMatch[1];
     }
 
+    if (url.includes('room')) {
+      const matchId = url.match(/[?&]matchId=([^&]+)/)?.[1];
+      const team = url.match(/[?&]team=([^&]+)/)?.[1];
+      const supportedTeamId = url.match(/[?&]supportedTeamId=([^&]+)/)?.[1];
+      if (matchId && team && supportedTeamId) {
+        roomIdParams = { matchId, team, supportedTeamId };
+      }
+    }
+
     // Handle HTTP/HTTPS URLs: /post/{postId}
-    if (!postId && !referralCode) {
-      const linkPostMatch = url.match(/\/post\/([^/]+)/);
+    if (!postId && !referralCode && !roomIdParams) {
+      const linkPostMatch = url.match(/\/post\/([^/?]+)/);
       if (linkPostMatch && linkPostMatch[1]) {
         postId = linkPostMatch[1];
       }
     }
 
-    if (postId || referralCode) {
+    if (postId || referralCode || roomIdParams) {
       if (typeof global !== 'undefined') {
         (global as any).__isDeepLinkHandling = true;
       }
@@ -102,6 +112,24 @@ function ThemeInitializer() {
             screen: 'PostDetailScreen',
             params: {
               postId: postId
+            }
+          });
+          return;
+        }
+
+        if (roomIdParams) {
+          if (!token) {
+            navigationRef.navigate('AuthStack' as any);
+            return;
+          }
+          // The user said: "if in past it is not selected any tem them it will select theam otherwise enter in LiveChat"
+          // For now, navigating directly to LiveChat with the params from the link.
+          navigationRef.navigate('MainStack' as any, {
+            screen: 'LiveChat',
+            params: {
+              matchId: roomIdParams.matchId,
+              team: roomIdParams.team,
+              supportedTeamId: roomIdParams.supportedTeamId
             }
           });
         }

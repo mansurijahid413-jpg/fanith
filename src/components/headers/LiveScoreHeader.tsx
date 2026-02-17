@@ -17,8 +17,10 @@ interface LiveScoreHeaderProps {
     showLiveDot?: boolean;
     onBackPress?: () => void;
     onPollPress?: () => void;
+    onInvitePress?: () => void;
     BackIcon: React.FC<any>;
     PollIcon: React.FC<any>;
+    InviteIcon: React.FC<any>;
 }
 
 const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
@@ -27,8 +29,10 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
     showLiveDot = true,
     onBackPress,
     onPollPress,
+    onInvitePress,
     BackIcon,
     PollIcon,
+    InviteIcon,
 }) => {
     const { themeColor } = useSelector(
         (state: RootState) => state.ThemeManager
@@ -92,6 +96,15 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
                 style={styles.iconWrapper}
             >
                 <PollIcon width={30} height={30} />
+            </TouchableOpacity>
+
+            {/* ---------- INVITE BUTTON ---------- */}
+            <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={onInvitePress}
+                style={styles.iconWrapper}
+            >
+                <InviteIcon width={25} height={25} fill={themeColor.text} />
             </TouchableOpacity>
         </View>
     );

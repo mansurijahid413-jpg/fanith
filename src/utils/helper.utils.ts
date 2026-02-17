@@ -228,3 +228,24 @@ export const useShareReferral = () => {
   return { shareReferral };
 
 };
+
+export const useShareLiveChat = () => {
+  const shareLiveChat = async (matchId: string, team: string, supportedTeamId: string) => {
+    try {
+      const shareUrl = `${DEEP_LINK_URL}room?matchId=${matchId}&team=${team}&supportedTeamId=${supportedTeamId}`;
+      const message = `Join me in the live chat for this match!\n\nView it here: ${shareUrl}`;
+
+      const result = await ShareModal.open({
+        title: 'Share Live Chat',
+        message,
+        failOnCancel: false,
+      });
+    } catch (err: any) {
+      if (err?.message !== 'User did not share') {
+        console.log('Error sharing live chat ----->', err);
+      }
+    }
+  };
+
+  return { shareLiveChat };
+};
