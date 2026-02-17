@@ -38,6 +38,7 @@ type params = {
   onRightPress?: () => void;
   isRequired?: boolean;
   labelStyle?: TextStyle;
+  labelRight?: React.ReactNode;
   maxLength?: number;
 } & TextInputProps;
 
@@ -57,6 +58,7 @@ export default function CustomTextInput({
   onRightPress,
   isRequired = false,
   labelStyle,
+  labelRight,
   maxLength,
   ...props
 }: params) {
@@ -101,10 +103,13 @@ export default function CustomTextInput({
   return (
     <View style={[style]}>
       {label !== '' && (
-        <Text style={[styles.label, labelStyle]}>
-          {label}
-          {isRequired && <Text style={{ color: themeColor.red }}>*</Text>}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
+          <Text style={[styles.label, labelStyle, { marginBottom: 0 }]}>
+            {label}
+            {isRequired && <Text style={{ color: themeColor.red }}>*</Text>}
+          </Text>
+          {labelRight && <View>{labelRight}</View>}
+        </View>
       )}
 
       <View

@@ -17,6 +17,11 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
     const [timeLeft, setTimeLeft] = useState<number>(0);
 
     useEffect(() => {
+        if (!poll.expiresAt) {
+            setTimeLeft(0);
+            return;
+        }
+
         const calculateTimeLeft = () => {
             const now = new Date().getTime();
             const expires = new Date(poll.expiresAt).getTime();
@@ -38,7 +43,7 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
         return () => clearInterval(timer);
     }, [poll.expiresAt]);
 
-    const isExpired = timeLeft <= 0 || poll.isClosed;
+    const isExpired = poll.expiresAt ? timeLeft <= 0 || poll.isClosed : poll.isClosed;
 
     const options = useMemo(() => {
         return [
@@ -89,7 +94,7 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
                         Created by: {poll?.creator?.username}
                     </Text>
                 </View>
-                {timeLeft > 0 && !poll.isClosed && (
+                {poll.expiresAt && timeLeft > 0 && !poll.isClosed && (
                     <View style={styles.timerBadge}>
                         <Text style={styles.timerText}>
                             Ends in: {moment.utc(timeLeft * 1000).format(timeLeft >= 60 ? 'mm[m] ss[s]' : 's[s]')}

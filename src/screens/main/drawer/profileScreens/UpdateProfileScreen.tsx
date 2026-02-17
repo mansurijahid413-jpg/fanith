@@ -8,6 +8,7 @@ import {
   Pressable,
 } from 'react-native';
 import React, { useMemo, useState } from 'react';
+import Svg, { Path } from 'react-native-svg';
 import { themeType } from '@/interface/theme.type';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -102,6 +103,9 @@ const UpdateProfileScreen = () => {
   const [isVerified, setIsVerified] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
+
+  const [tooltipVisible, setTooltipVisible] = useState(false);
+  const [tooltipText, setTooltipText] = useState('');
 
   // Format the date from ISO to DD/MM/YYYY
   const formatDate = (dateString: string | null) => {
@@ -420,6 +424,21 @@ const UpdateProfileScreen = () => {
                   <View style={{ flex: 1 }}>
                     <CustomTextInput
                       label="Email"
+                      labelRight={
+                        user?.email ? (
+                          <TouchableOpacity
+                            onPress={() => {
+                              setTooltipText('Already filled email can only be updated once in 3 months');
+                              setTooltipVisible(true);
+                            }}
+                            activeOpacity={0.7}
+                          >
+                            <View style={{ padding: 5 }}>
+                              <InfoIcon color={themeColor.gray} />
+                            </View>
+                          </TouchableOpacity>
+                        ) : null
+                      }
                       placeholder="johndeo@gmail.com"
                       value={values.email}
                       onChangeText={(text) => {
@@ -451,6 +470,21 @@ const UpdateProfileScreen = () => {
                   <View style={{ flex: 1 }}>
                     <CustomTextInput
                       label="Phone number"
+                      labelRight={
+                        user?.mobile ? (
+                          <TouchableOpacity
+                            onPress={() => {
+                              setTooltipText('Already filled mobile number can only be updated once in 3 months');
+                              setTooltipVisible(true);
+                            }}
+                            activeOpacity={0.7}
+                          >
+                            <View style={{ padding: 5 }}>
+                              <InfoIcon color={themeColor.gray} />
+                            </View>
+                          </TouchableOpacity>
+                        ) : null
+                      }
                       placeholder="Enter mobile number"
                       value={values.mobile}
                       onChangeText={(text) => {
@@ -591,11 +625,49 @@ const UpdateProfileScreen = () => {
           </View>
         </Pressable>
       </Modal>
+
+      {/* Info Tooltip Modal */}
+      <Modal visible={tooltipVisible} transparent animationType="fade">
+        <Pressable
+          style={styles.tooltipOverlay}
+          onPress={() => setTooltipVisible(false)}
+        >
+          <View style={styles.tooltipContainer}>
+            <Text style={styles.tooltipTextContent}>{tooltipText}</Text>
+          </View>
+        </Pressable>
+      </Modal>
     </SafeAreaWrapper>
   );
 };
 
 export default UpdateProfileScreen;
+
+const InfoIcon = ({ color }: { color: string }) => (
+  <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M12 16V12"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M12 8H12.01"
+      stroke={color}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
 
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
@@ -767,5 +839,28 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.secondery,
       textAlign: 'center',
       fontFamily: fontFamily.semifont,
+    },
+    tooltipOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 40,
+    },
+    tooltipContainer: {
+      backgroundColor: themeColor.primaryLight,
+      padding: 10,
+      borderRadius: 10,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.3,
+      shadowRadius: 5,
+      elevation: 8,
+    },
+    tooltipTextContent: {
+      color: themeColor.text,
+      fontSize: 14,
+      fontFamily: fontFamily.mediumfont,
+      textAlign: 'center',
     },
   });

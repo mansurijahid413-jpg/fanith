@@ -61,7 +61,7 @@ export interface Poll {
     option3Votes: number;
     option4Votes: number;
     totalVotes: number;
-    expiresAt: string;
+    expiresAt: string | null;
     isClosed: boolean;
     hasVoted: boolean;
 }

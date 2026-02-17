@@ -269,7 +269,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
               .map((opt) => {
                 const totalVotes = post.poll?.totalVotes || 0;
                 const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
-                const isExpired = (post.poll?.expiresAt && new Date(post.poll.expiresAt).getTime() <= new Date().getTime()) || post.poll?.isClosed;
+                const isExpired = post.poll?.expiresAt ? (new Date(post.poll.expiresAt).getTime() <= new Date().getTime() || post.poll?.isClosed) : post.poll?.isClosed;
                 const revealed: boolean = !!(post.poll?.hasVoted || isExpired);
 
                 return (
@@ -291,7 +291,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
           <View style={styles.pollFooter}>
             <Text style={styles.pollMeta}>
               {post.poll.totalVotes || 0} {post.poll.totalVotes === 1 ? 'vote' : 'votes'}
-              {post.poll.isClosed || (post.poll.expiresAt && new Date(post.poll.expiresAt).getTime() <= new Date().getTime()) ? ' • Poll Closed' : ''}
+              {(post.poll.expiresAt ? (new Date(post.poll.expiresAt).getTime() <= new Date().getTime() || post.poll.isClosed) : post.poll.isClosed) ? ' • Poll Closed' : ''}
             </Text>
           </View>
         </View>

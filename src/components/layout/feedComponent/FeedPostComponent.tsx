@@ -55,7 +55,7 @@ interface PostProps {
             option3Votes: number;
             option4Votes: number;
             totalVotes: number;
-            expiresAt: string;
+            expiresAt: string | null;
             isClosed: boolean;
             hasVoted: boolean;
             userVote: number | null;
@@ -72,7 +72,7 @@ interface PostProps {
             option4Votes: number;
             totalVotes: number;
             correctOption: number;
-            expiresAt: string;
+            expiresAt: string | null;
             isClosed: boolean;
             hasVoted: boolean;
             userVote: number | null;
@@ -254,7 +254,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
         .format('HH:mm:ss');
 
 
-    const isExpired = timeLeft <= 0 || poll.isClosed;
+    const isExpired = poll.expiresAt ? timeLeft <= 0 || poll.isClosed : poll.isClosed;
 
     const options = useMemo(() => {
         return [
@@ -300,7 +300,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
                 <Text style={styles.pollMeta}>
                     {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
 
-                    {timeLeft > 0 && !poll.isClosed && (
+                    {poll.expiresAt && timeLeft > 0 && !poll.isClosed && (
                         <Text style={styles.pollTime}>
                             {' • Ends in: '}{formattedTime}
                         </Text>
@@ -348,7 +348,7 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
         return () => clearInterval(timer);
     }, [trivia.expiresAt]);
 
-    const isExpired = timeLeft <= 0 || trivia.isClosed;
+    const isExpired = trivia.expiresAt ? timeLeft <= 0 || trivia.isClosed : trivia.isClosed;
 
     const options = useMemo(() => {
         return [
@@ -397,7 +397,7 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
             <View style={styles.triviaFooter}>
                 <Text style={styles.triviaMeta}>
                     {totalVotes} {totalVotes === 1 ? 'answer' : 'answers'}
-                    {timeLeft > 0 && !trivia.isClosed ? (
+                    {trivia.expiresAt && timeLeft > 0 && !trivia.isClosed ? (
                         ` • Ends in: ${moment.utc(timeLeft * 1000).format('HH:mm:ss')}`
                     ) : ''}
                     {isExpired ? ' • Trivia Closed' : ''}
