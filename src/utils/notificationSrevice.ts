@@ -131,7 +131,7 @@ export async function onMessageReceived(remoteMessage: any) {
             body: body || '',
             data,
             android: {
-                channelId: data?.type === 'signed_in' ? 'signed_in' : (data?.type === 'common' ? 'common' : 'default'),
+                channelId: 'default',
                 smallIcon: 'ic_launcher',
                 pressAction: {
                     id: PRESS_ID,
@@ -157,6 +157,8 @@ export async function onMessageReceived(remoteMessage: any) {
  * @param notificationData - The notification data object
  */
 export function handleNotificationPress(notificationData: any) {
+    console.log("-----><",notificationData);
+    
     try {
         console.log('🔔 Handling notification press:', notificationData);
 
@@ -190,6 +192,8 @@ export async function checkInitialNotification() {
     try {
         // 1. Check Notifee (Standard for Android background/quit clicks)
         const notifeeInitial = await notifee.getInitialNotification();
+        console.log('handleNotificationPress---------->',notifeeInitial);
+        
         if (notifeeInitial) {
             console.log('🚀 Initial Notifee notification:', notifeeInitial.notification.id);
             if (notifeeInitial.notification.data) {
@@ -200,6 +204,8 @@ export async function checkInitialNotification() {
 
         // 2. Check FCM (Fallback/iOS standard)
         const fcmInitial = await messaging().getInitialNotification();
+        console.log('fcmInitial---------->',fcmInitial);
+
         if (fcmInitial) {
             console.log('🚀 Initial FCM notification:', fcmInitial.messageId);
             if (fcmInitial.data) {
