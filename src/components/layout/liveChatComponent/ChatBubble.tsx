@@ -26,6 +26,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { IMAGES } from '@/assets';
 import FirstShoutBanner from './FirstShoutBanner';
+import { ms } from '@/utils/responsive.utils';
 
 interface ChatBubbleProps {
   message: Message;
@@ -764,13 +765,13 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
 
     messageText: {
       color: '#FFFFFF',
-      fontSize: 15,
+      fontSize: ms(15),
       fontFamily: fontFamily.normalfont,
       lineHeight: 20,
     },
     senderNameInBubble: {
       color: 'rgba(255,255,255,0.6)',
-      fontSize: 13,
+      fontSize: ms(13),
       fontFamily: fontFamily.semifont,
       marginBottom: 4,
       alignSelf: isOwnTeam ? 'flex-end' : 'flex-start',

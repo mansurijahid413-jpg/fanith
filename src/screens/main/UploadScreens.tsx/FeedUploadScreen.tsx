@@ -966,12 +966,12 @@ const FeedUploadScreen = () => {
                 </TouchableOpacity>
 
                 {/* Pick GIF (treated as photo/any for now) */}
-                <TouchableOpacity
+                {/* <TouchableOpacity
                     style={styles.mediaButton}
                     onPress={() => pickFromGallery('gif')}
                 >
                     <GifIcon width={24} height={24} fill={themeColor.text} />
-                </TouchableOpacity>
+                </TouchableOpacity> */}
             </View>
         </View>
     );

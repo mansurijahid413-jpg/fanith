@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -17,9 +17,6 @@ import CreateContentBottomSheet from '@/components/modals/CreateContentBottomShe
 import {
   useLazyGetRoomInfoQuery,
   useJoinRoomMutation,
-  useLazyGetMessagesQuery,
-  useLazyGetStickersQuery,
-  Message as APIMessage,
   RoomInfo,
   useLazyGetOldGameRoomMessagesQuery,
   useGetGameRoomStickersQuery,
@@ -81,9 +78,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const contentHeight = useRef(0);
   const layoutHeight = useRef(0);
   const pendingScrollRef = useRef(false);
-  const oldMessagesLoadTriggeredAt = useRef(0);
-  const oldMessagesJustLoadedAt = useRef(0);
-  const messagesLengthRef = useRef(0);
+  const messagesRef = useRef<Message[]>([]);
+  const pagingInFlightRef = useRef(false);
   const [finalLeaderboard, setFinalLeaderboard] = useState<FinalLeaderboard | null>(null);
   const [showFinalLeaderboard, setShowFinalLeaderboard] = useState(false);
   const [activeDoublePointsHour, setActiveDoublePointsHour] = useState<DoublePointsHourData | null>(null);
@@ -93,8 +89,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   // API hooks
   const [getRoomInfo, { isLoading: isRoomInfoLoading }] = useLazyGetRoomInfoQuery();
   const [joinRoom] = useJoinRoomMutation();
-  const [getMessages, { isLoading: isMessagesLoading }] = useLazyGetMessagesQuery();
-  const [isEndReached, setIsEndReached] = useState(false);
   const [getOldGameRoomMessages, { isLoading: isOldMessagesLoading }] = useLazyGetOldGameRoomMessagesQuery();
   const [hasNoMoreOldMessages, setHasNoMoreOldMessages] = useState(false);
   const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' }, { skip: !roomInfo?.id });
@@ -148,12 +142,69 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     return transformed;
   }, []);
 
-  // Optimized scroll to end function
-  const scrollToEnd = useCallback((animated: boolean = false) => {
+  const mergeIncomingMessages = useCallback((
+    prev: Message[],
+    rawPage: any[] | undefined | null,
+    direction: 'prepend' | 'append'
+  ): Message[] => {
+    const safePage = Array.isArray(rawPage) ? rawPage : [];
+    if (safePage.length === 0) return prev;
+
+    const transformedPage = safePage.map((m) => transformMessage(m));
+
+    // Normalize pages to newest->oldest (newest first) so index 0 is always the latest message.
+    const toMs = (t?: string) => {
+      if (!t) return null;
+      const ms = Date.parse(t);
+      return Number.isFinite(ms) ? ms : null;
+    };
+    const firstMs = toMs(transformedPage[0]?.timestamp);
+    const lastMs = toMs(transformedPage[transformedPage.length - 1]?.timestamp);
+    const normalizedPage =
+      firstMs !== null && lastMs !== null && firstMs < lastMs
+        ? [...transformedPage].reverse()
+        : transformedPage;
+    const prevIds = new Set(prev.map((m) => m.id).filter(Boolean));
+    const uniqueNew = normalizedPage.filter((m) => m?.id && !prevIds.has(m.id));
+    if (uniqueNew.length === 0) return prev;
+
+    const byId = new Map<string, Message>();
+    prev.forEach((m) => {
+      if (m?.id) byId.set(m.id, m);
+    });
+    uniqueNew.forEach((m) => {
+      if (m?.id) byId.set(m.id, m);
+    });
+
+    const enrichedNew = uniqueNew.map((m) => {
+      if (m.replyToId && !m.replyTo) {
+        const replied = byId.get(m.replyToId);
+        if (replied) return { ...m, replyTo: replied };
+      }
+      return m;
+    });
+
+    // If an existing message replies to something that just arrived, enrich only those messages
+    const newIds = new Set(enrichedNew.map((m) => m.id).filter(Boolean));
+    const updatedPrev = prev.map((m) => {
+      if (m.replyToId && !m.replyTo && newIds.has(m.replyToId)) {
+        const replied = byId.get(m.replyToId);
+        if (replied) return { ...m, replyTo: replied };
+      }
+      return m;
+    });
+
+    return direction === 'prepend'
+      ? [...enrichedNew, ...updatedPrev]
+      : [...updatedPrev, ...enrichedNew];
+  }, [transformMessage]);
+
+  // Scroll to latest message (index 0) in inverted list
+  const scrollToLatest = useCallback((animated: boolean = false) => {
     if (!mountedRef.current) return;
 
     requestAnimationFrame(() => {
-      flatListRef.current?.scrollToEnd({ animated });
+      flatListRef.current?.scrollToOffset({ offset: 0, animated });
     });
   }, []);
 
@@ -237,35 +288,22 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         });
 
         // Step 4: Get message history from API
-        const messagesResult = await getMessages(roomId).unwrap();
-
-        console.log("hostory=======>", messagesResult);
-
-
+        const INITIAL_MESSAGES_PAGE_SIZE = 50;
+        const messagesResult = await getOldGameRoomMessages({
+          roomId,
+          limit: INITIAL_MESSAGES_PAGE_SIZE,
+        }).unwrap();
 
         if (!mountedRef.current) return;
 
-        // Transform all messages in one pass
-        const transformedMessages = messagesResult.map((msg: any) =>
-          transformMessage(msg)
-        );
-
-        // Enrich messages with reply context in second pass
-        const enrichedMessages = transformedMessages.map((msg: any) => {
-          if (msg.replyToId && !msg.replyTo) {
-            const repliedMsg = transformedMessages.find((m: any) => m.id === msg.replyToId);
-            return repliedMsg ? { ...msg, replyTo: repliedMsg } : msg;
-          }
-          return msg;
-        });
-
-        setMessages(enrichedMessages);
-        setHasNoMoreOldMessages(false);
+        const initialMessages = mergeIncomingMessages([], messagesResult, 'append');
+        setMessages(initialMessages);
+        setHasNoMoreOldMessages((messagesResult?.length || 0) < INITIAL_MESSAGES_PAGE_SIZE);
 
         // Use requestAnimationFrame for smooth initial scroll
         requestAnimationFrame(() => {
           if (mountedRef.current && pendingScrollRef.current) {
-            scrollToEnd(false);
+            scrollToLatest(false);
             pendingScrollRef.current = false;
 
             // Mark scroll as done after a brief delay so maintainVisibleContentPosition can activate
@@ -303,11 +341,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         socketLeaveRoom(roomInfo.id.toString());
       }
     };
-  }, [matchId, selectedTeam, supportedTeamId]);
+  }, [matchId, selectedTeam, supportedTeamId, getOldGameRoomMessages, getRoomInfo, connectSocket, socketJoinRoom, supportedTeamId, transformMessage, mergeIncomingMessages, scrollToLatest]);
 
   useEffect(() => {
-    messagesLengthRef.current = messages.length;
-  }, [messages.length]);
+    messagesRef.current = messages;
+  }, [messages]);
 
   // Setup real-time socket listeners
   useEffect(() => {
@@ -349,12 +387,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           }
         }
 
-        return [...prev, enrichedMessage];
+        // Newest first
+        return [enrichedMessage, ...prev];
       });
 
-      // Auto-scroll only if already at bottom
+      // Auto-scroll only if already at bottom (offset ~ 0 in inverted list)
       if (!showScrollToBottom && initialScrollDone.current) {
-        requestAnimationFrame(() => scrollToEnd(true));
+        requestAnimationFrame(() => scrollToLatest(true));
       }
     };
 
@@ -489,7 +528,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       offEvent('double_points_hour:ended', handleDoublePointsEnded);
       offEvent('first_shout:earned', handleFirstShoutEarned);
     };
-  }, [isConnected, roomInfo?.id, showScrollToBottom, transformMessage, scrollToEnd]);
+  }, [isConnected, roomInfo?.id, showScrollToBottom, transformMessage, scrollToLatest]);
 
   // Send message handler with optimistic update
   const handleSendMessage = useCallback((content: string) => {
@@ -516,11 +555,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       replyTo: replyingTo || undefined,
     };
 
-    // Add optimistic message immediately
-    setMessages((prev) => [...prev, optimisticMessage]);
+    // Add optimistic message immediately (newest first)
+    setMessages((prev) => [optimisticMessage, ...prev]);
 
     // Scroll to bottom
-    requestAnimationFrame(() => scrollToEnd(true));
+    requestAnimationFrame(() => scrollToLatest(true));
     setShowScrollToBottom(false);
 
     // Send message via socket
@@ -541,7 +580,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     // Clear reply state
     setReplyingTo(null);
-  }, [roomInfo?.id, socketSendMessage, user, selectedTeam, supportedTeamId, replyingTo, transformMessage, scrollToEnd]);
+  }, [roomInfo?.id, socketSendMessage, user, selectedTeam, supportedTeamId, replyingTo, transformMessage, scrollToLatest]);
 
   // Handle reply action
   const handleReply = useCallback((message: Message) => {
@@ -612,8 +651,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       replyTo: replyingTo || undefined,
     };
 
-    setMessages((prev) => [...prev, optimisticMessage]);
-    requestAnimationFrame(() => scrollToEnd(true));
+    setMessages((prev) => [optimisticMessage, ...prev]);
+    requestAnimationFrame(() => scrollToLatest(true));
     setShowScrollToBottom(false);
 
     socketSendSticker({
@@ -636,7 +675,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     });
 
     setReplyingTo(null);
-  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, roomStickers, transformMessage, scrollToEnd]);
+  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, roomStickers, transformMessage, scrollToLatest]);
 
   const handleReact = useCallback((messageId: string, emoji: string) => {
     if (!roomInfo?.id) return;
@@ -713,107 +752,88 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     guestAuthSheetRef.current?.expand();
   }, []);
 
-  const OLD_MESSAGES_PAGE_SIZE = 20;
+  const PAGE_SIZE = 30;
+  const PREFETCH_REMAINING_COUNT = 10;
 
-  const loadOldMessages = useCallback(async () => {
-    if (messages.length === 0 || !roomInfo?.id || !mountedRef.current) return;
+  const loadOlderMessages = useCallback(async () => {
+    const currentMessages = messagesRef.current;
+    if (
+      pagingInFlightRef.current ||
+      currentMessages.length === 0 ||
+      !roomInfo?.id ||
+      !mountedRef.current ||
+      isOldMessagesLoading ||
+      hasNoMoreOldMessages
+    ) {
+      return;
+    }
 
+    const oldestLoadedId = currentMessages[currentMessages.length - 1]?.id;
+    if (!oldestLoadedId) return;
+
+    pagingInFlightRef.current = true;
     try {
-      const oldestId = messages[2].id;
-      const oldMessagesResult = await getOldGameRoomMessages({
+      const olderPage = await getOldGameRoomMessages({
         roomId: roomInfo.id,
-        limit: OLD_MESSAGES_PAGE_SIZE,
-        beforeId: oldestId,
+        limit: PAGE_SIZE,
+        beforeId: oldestLoadedId,
       }).unwrap();
 
       if (!mountedRef.current) return;
 
-      if (!oldMessagesResult || oldMessagesResult.length === 0) {
+      if (!olderPage || olderPage.length === 0) {
         setHasNoMoreOldMessages(true);
-        setIsEndReached(false);
         return;
       }
 
-      const transformedOld = oldMessagesResult.map((msg: any) => transformMessage(msg));
+      // Append older messages to the end (newest-first array)
+      setMessages((prev) => mergeIncomingMessages(prev, olderPage, 'append'));
 
-      setMessages((prev) => {
-        const existingIds = new Set(prev.map((m) => m.id));
-        const uniqueNew = transformedOld.filter((m: any) => !existingIds.has(m.id));
-        return [...uniqueNew, ...prev];
-      });
-
-      if (oldMessagesResult.length < OLD_MESSAGES_PAGE_SIZE) {
+      if (olderPage.length < PAGE_SIZE) {
         setHasNoMoreOldMessages(true);
       }
-      setIsEndReached(false);
-      oldMessagesJustLoadedAt.current = Date.now();
     } catch (error) {
-      console.error('Failed to load old messages:', error);
-      setIsEndReached(false);
+      console.error('Failed to load older messages:', error);
+    } finally {
+      pagingInFlightRef.current = false;
     }
-  }, [messages, roomInfo?.id, getOldGameRoomMessages, transformMessage]);
+  }, [roomInfo?.id, getOldGameRoomMessages, mergeIncomingMessages, isOldMessagesLoading, hasNoMoreOldMessages]);
 
-  // Optimized end reached handler (load old messages when scrolling up)
-  const handleEndReached = useCallback(() => {
-    if (
-      !isInitializing &&
-      !isRoomInfoLoading &&
-      !isMessagesLoading &&
-      !isEndReached &&
-      !isOldMessagesLoading &&
-      !hasNoMoreOldMessages
-    ) {
-      setIsEndReached(true);
-      loadOldMessages();
+  const loadOlderMessagesRef = useRef(loadOlderMessages);
+  useEffect(() => {
+    loadOlderMessagesRef.current = loadOlderMessages;
+  }, [loadOlderMessages]);
+
+  const viewabilityConfig = useRef({ itemVisiblePercentThreshold: 10 }).current;
+  const onViewableItemsChanged = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    const total = messagesRef.current.length;
+    if (total === 0) return;
+
+    let maxIndex = -1;
+    for (const v of viewableItems) {
+      if (typeof v.index === 'number' && v.index > maxIndex) {
+        maxIndex = v.index;
+      }
     }
-  }, [isInitializing, isRoomInfoLoading, isMessagesLoading, isEndReached, isOldMessagesLoading, hasNoMoreOldMessages, loadOldMessages]);
 
-  // Optimized scroll handler with throttling
+    // When user is within 10 messages of the oldest loaded messages, fetch next 30.
+    if (maxIndex >= total - PREFETCH_REMAINING_COUNT) {
+      loadOlderMessagesRef.current();
+    }
+  }).current;
+
   const handleScroll = useCallback((event: any) => {
     const { contentOffset: offset, contentSize, layoutMeasurement } = event.nativeEvent;
     scrollOffset.current = offset.y;
     contentHeight.current = contentSize.height;
     layoutHeight.current = layoutMeasurement.height;
 
-    const distanceFromBottom = contentSize.height - layoutMeasurement.height - offset.y;
-    const shouldShow = distanceFromBottom > 800;
-
+    // In inverted list, offset 0 == latest messages. Show button when user scrolls away from bottom.
+    const shouldShow = offset.y > 800;
     if (shouldShow !== showScrollToBottom) {
       setShowScrollToBottom(shouldShow);
     }
-
-    // Load old messages only when user deliberately scrolled near top (not right after we prepended)
-    if (offset.y < 80 && initialScrollDone.current) {
-      const now = Date.now();
-      const cooldownMs = 2200;
-      const throttleMs = 400;
-      if (
-        now - oldMessagesLoadTriggeredAt.current > throttleMs &&
-        now - oldMessagesJustLoadedAt.current > cooldownMs
-      ) {
-        oldMessagesLoadTriggeredAt.current = now;
-        handleEndReached();
-      }
-    }
-  }, [showScrollToBottom, handleEndReached]);
-
-  const scrollToLatest = useCallback(() => {
-    setShowScrollToBottom(false);
-    if (!flatListRef.current) return;
-
-    flatListRef.current.scrollToEnd({ animated: true });
-
-    [100, 250, 500, 800].forEach((delay) => {
-      setTimeout(() => {
-        if (!mountedRef.current || !flatListRef.current) return;
-        const maxOffset = Math.max(0, contentHeight.current - layoutHeight.current);
-        flatListRef.current.scrollToOffset({
-          offset: maxOffset,
-          animated: delay > 100,
-        });
-      }, delay);
-    });
-  }, []);
+  }, [showScrollToBottom]);
 
   const handleProfilePress = (userId: string) => {
     if (user?.id === userId) {
@@ -916,7 +936,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     []);
 
   const renderLiveFeed = () => {
-    if (isInitializing || isRoomInfoLoading || isMessagesLoading) {
+    if (isInitializing || isRoomInfoLoading) {
       return (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={themeColor.secondery} />
@@ -947,12 +967,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           renderItem={renderChatBubble}
           contentContainerStyle={styles.messagesList}
           showsVerticalScrollIndicator={false}
-          inverted={false}
+          inverted={true}
           initialNumToRender={20}
           maxToRenderPerBatch={10}
           windowSize={5}
           removeClippedSubviews={true}
           onScroll={handleScroll}
+          viewabilityConfig={viewabilityConfig}
+          onViewableItemsChanged={onViewableItemsChanged}
           onContentSizeChange={(_, height) => {
             contentHeight.current = height;
           }}
@@ -960,12 +982,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             layoutHeight.current = e.nativeEvent.layout.height;
           }}
           scrollEventThrottle={16}
-          maintainVisibleContentPosition={
-            isInitialScrollDone
-              ? { minIndexForVisible: 0, autoscrollToTopThreshold: 5 }
-              : undefined
-          }
-          ListHeaderComponent={
+          ListFooterComponent={
             isOldMessagesLoading ? (
               <View style={styles.oldMessagesLoader}>
                 <ActivityIndicator size="small" color={themeColor.secondery} />
@@ -992,7 +1009,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         {showScrollToBottom && (
           <TouchableOpacity
             style={styles.scrollToBottomButton}
-            onPress={scrollToLatest}
+            onPress={() => scrollToLatest(true)}
             activeOpacity={0.8}
           >
             <BackArrow

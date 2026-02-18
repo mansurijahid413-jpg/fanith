@@ -195,6 +195,7 @@ const createStyle = (themeColor: themeType) =>
       fontSize: ms(14),
       textAlign: 'center',
       includeFontPadding: false,
+      marginBottom: vs(3)
     },
     contentRow: {
       flexDirection: 'row',
