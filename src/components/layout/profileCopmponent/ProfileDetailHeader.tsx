@@ -27,6 +27,7 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const [imageViewerVisible, setImageViewerVisible] = useState(false);
   const [imageViewerIndex, setImageViewerIndex] = useState(0);
+  const [isBioExpanded, setIsBioExpanded] = useState(false);
   const images = [
     { uri: user?.profilePhoto || '' },
     { uri: user?.coverPhoto || '' },
@@ -142,9 +143,22 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
       {/* Bio Section */}
       {user?.bio && (
         <View style={styles.bioContainer}>
-          <Text style={styles.bioText} numberOfLines={3}>
+          <Text
+            style={styles.bioText}
+            numberOfLines={isBioExpanded ? undefined : 3}
+          >
             {(user as any)?.bio || ''}
           </Text>
+          {((user as any)?.bio || '').length > 100 && (
+            <TouchableOpacity
+              onPress={() => setIsBioExpanded(prev => !prev)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.seeMoreText}>
+                {isBioExpanded ? 'See less' : 'See more'}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       )}
 
@@ -313,6 +327,12 @@ const createStyle = (themeColor: themeType) =>
       lineHeight: 20,
       opacity: 0.7,
       fontFamily: fontFamily.normalfont,
+    },
+    seeMoreText: {
+      marginTop: 4,
+      color: themeColor.secondery,
+      fontSize: 13,
+      fontFamily: fontFamily.mediumfont,
     },
     statsContainer: {
       flexDirection: 'row',

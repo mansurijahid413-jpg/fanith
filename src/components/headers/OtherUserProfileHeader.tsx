@@ -35,6 +35,7 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [imageViewerVisible, setImageViewerVisible] = useState(false);
     const [imageViewerIndex, setImageViewerIndex] = useState(0);
+    const [isBioExpanded, setIsBioExpanded] = useState(false);
 
     const isSelf = userData?.id === currentUserId;
 
@@ -125,6 +126,26 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                     <Text style={styles.userName}>{userData?.fullName || userData?.username}</Text>
                 </View>
 
+                {userData?.bio && (
+                    <View style={styles.bioContainer}>
+                        <Text
+                            style={styles.bioText}
+                            numberOfLines={isBioExpanded ? undefined : 3}
+                        >
+                            {(userData as any)?.bio || ''}
+                        </Text>
+                        {((userData as any)?.bio || '').length > 100 && (
+                            <TouchableOpacity
+                                onPress={() => setIsBioExpanded(prev => !prev)}
+                                activeOpacity={0.7}
+                            >
+                                <Text style={styles.seeMoreText}>
+                                    {isBioExpanded ? 'See less' : 'See more'}
+                                </Text>
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                )}
                 <View style={styles.statsRow}>
                     {stats.map((stat, index) => (
                         <TouchableOpacity
@@ -272,6 +293,23 @@ const createStyle = (themeColor: themeType) =>
         statItem: {
             alignItems: 'center',
             flex: 1,
+        },
+        bioContainer: {
+            paddingHorizontal: 20,
+            paddingBottom: 10
+        },
+        bioText: {
+            color: themeColor.text,
+            fontSize: 14,
+            lineHeight: 20,
+            opacity: 0.7,
+            fontFamily: fontFamily.normalfont,
+        },
+        seeMoreText: {
+            marginTop: 4,
+            color: themeColor.secondery,
+            fontSize: 13,
+            fontFamily: fontFamily.mediumfont,
         },
         statValue: {
             fontSize: 18,

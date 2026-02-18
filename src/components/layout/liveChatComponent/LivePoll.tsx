@@ -90,9 +90,11 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
             <View style={styles.footer}>
                 <View style={{ flexDirection: 'row', columnGap: 10, alignItems: 'center' }}>
                     <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}</Text>
-                    <Text style={styles.pollCreator}>
-                        Created by: {poll?.creator?.username}
-                    </Text>
+                    {poll?.creator?.username &&
+                        <Text style={styles.pollCreator}>
+                            Created by: {poll?.creator?.username}
+                        </Text>
+                    }
                 </View>
                 {poll.expiresAt && timeLeft > 0 && !poll.isClosed && (
                     <View style={styles.timerBadge}>
@@ -161,7 +163,7 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.normalfont,
         },
         pollCreator: {
-            color: '#FFFFFF',
+            color: themeColor.text,
             fontSize: 12,
             fontFamily: fontFamily.normalfont,
             opacity: 0.7,
