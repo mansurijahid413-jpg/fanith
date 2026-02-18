@@ -150,8 +150,6 @@ export const stopTyping = (roomId: string) => {
 export const readAllMessages = (roomId: string) => {
     if (!socket?.connected) return;
     socket.emit('dm:read:all', { roomId });
-    console.log("hurraaaaqa");
-
 };
 
 export const reactToDM = (payload: { messageId: string; emoji: string }) => {

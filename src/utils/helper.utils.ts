@@ -161,8 +161,10 @@ export const handleNotificationNavigation = (
       //   };
 
       default:
-        console.log('ℹ️ Unknown notification type:', type);
-        return null;
+        console.log('ℹ️ Unknown notification type:', type || 'none', '- Falling back to NotificationScreen');
+        return {
+          screen: 'NotificationScreen',
+        };
     }
   } catch (error) {
     console.error('❌ Error processing notification navigation:', error);

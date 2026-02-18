@@ -123,23 +123,6 @@ export default function Application() {
     }
   }, [user, isLoadingUser, isGuest, reduxToken, navReady]);
 
-  // Process pending notifications after navigation is ready or app returns to foreground
-  useEffect(() => {
-    if (navReady) {
-      processPendingNotification();
-    }
-
-    const subscription = AppState.addEventListener('change', (nextAppState) => {
-      if (nextAppState === 'active' && navReady) {
-        processPendingNotification();
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, [navReady]);
-
 
   return (
     <>

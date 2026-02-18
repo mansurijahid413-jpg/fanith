@@ -5,19 +5,17 @@ import messaging from '@react-native-firebase/messaging';
 import notifee, { EventType } from '@notifee/react-native';
 import { onMessageReceived, handleNotificationPress } from './src/utils/notificationSrevice';
 
-// Handle background messages
 messaging().setBackgroundMessageHandler(async remoteMessage => {
-    console.log('Background Message:', remoteMessage.messageId);
-    if (!remoteMessage.notification) {
-        await onMessageReceived(remoteMessage);
-    }
-});
+    console.log('Background Message:', remoteMessage);
 
-notifee.onBackgroundEvent(async ({ type, detail }) => {
-    if (type === EventType.PRESS) {
-        console.log('User pressed notification in background:', detail.notification?.id);
-        if (detail.notification?.data) {
-            handleNotificationPress(detail.notification.data);
+    if (remoteMessage.data) {
+        const hasData = remoteMessage.data && Object.keys(remoteMessage.data).length > 0;
+        console.log('hasData', hasData);
+        if (hasData) {
+            await onMessageReceived(remoteMessage);
+
+        } else {
+            console.log('ℹ️ Ignoring empty background message');
         }
     }
 });

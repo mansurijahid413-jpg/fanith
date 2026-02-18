@@ -9,6 +9,8 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { handleNotificationNavigation } from './helper.utils';
 import { navigationRef, isNavigationReady } from './navigation.utils';
+import { store } from '../store';
+import { setHasNotifications } from '../store/ConfigSlice';
 
 export const PRESS_ID = 'PRESS_ID';
 
@@ -33,7 +35,6 @@ export function createChannels() {
             vibration: true,
         });
 
-        // Common notifications channel
         notifee.createChannel({
             id: 'common',
             name: 'Common Notifications',
@@ -93,11 +94,26 @@ let lastNotificationId: string | null = null;
 // Display notification
 
 export async function onMessageReceived(remoteMessage: any) {
-    console.log('Received notification/message:', remoteMessage);
+    console.log('Received notification/message:', JSON.stringify(remoteMessage, null, 2));
+
+    // Support both direct notification property and data-embedded notification
+    const notification = remoteMessage.notification;
+    const data = remoteMessage.data || {};
+
+    // Get title and body from various possible locations
+    const title = notification?.title || data?.title || data?.notification_title;
+    const body = notification?.body || data?.body || data?.notification_body;
+
+    // If there's no content to display, don't show a notification
+    if (!title && !body) {
+        console.log('ℹ️ Skipping notification display: no title or body found');
+        return;
+    }
 
     // Prevent duplicate notifications
-    const messageId = remoteMessage.messageId || remoteMessage.data?.messageId;
+    const messageId = remoteMessage.messageId || data?.messageId;
     if (messageId && messageId === lastNotificationId) {
+        console.log('ℹ️ Skipping duplicate notification:', messageId);
         return;
     }
     if (messageId) {
@@ -105,20 +121,14 @@ export async function onMessageReceived(remoteMessage: any) {
     }
 
     try {
-        const { notification, data = {} } = remoteMessage;
-        const title = notification?.title || data?.title || 'New Message';
-        const body = notification?.body || data?.body || '';
-
-        if (!title && !body) return;
-
         // Ensure channels exist for Android
         if (Platform.OS === 'android') {
             await createChannels();
         }
 
         await notifee.displayNotification({
-            title,
-            body,
+            title: title || 'New Message',
+            body: body || '',
             data,
             android: {
                 channelId: data?.type === 'signed_in' ? 'signed_in' : (data?.type === 'common' ? 'common' : 'default'),
@@ -262,11 +272,13 @@ export async function initializeNotificationService() {
         messaging().onMessage(async (remoteMessage) => {
             console.log('Foreground Message received:', remoteMessage);
             onMessageReceived(remoteMessage);
+            store.dispatch(setHasNotifications(true));
         });
 
         // 2. Handle notification click when app is in background (FCM)
         messaging().onNotificationOpenedApp(remoteMessage => {
             console.log('Notification caused app to open from background state:', remoteMessage);
+            store.dispatch(setHasNotifications(true));
             if (remoteMessage.data) {
                 handleNotificationPress(remoteMessage.data);
             }
@@ -276,6 +288,7 @@ export async function initializeNotificationService() {
         notifee.onForegroundEvent(({ type, detail }) => {
             if (type === EventType.PRESS) {
                 console.log('User pressed notification in foreground', detail.notification?.id);
+                store.dispatch(setHasNotifications(true));
                 if (detail.notification?.data) {
                     handleNotificationPress(detail.notification.data);
                 }

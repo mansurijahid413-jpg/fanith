@@ -52,38 +52,6 @@ export default function MainStack() {
     };
   }, []);
 
-  useEffect(() => {
-    let lastNotificationId: any = null;
-    const handleNotification = async (res: any) => {
-      const notificationId = res?.messageId;
-      if (notificationId && notificationId !== lastNotificationId) {
-        lastNotificationId = notificationId;
-        if (res && res !== undefined && res !== null) {
-          onMessageReceived(res);
-          dispatch(setHasNotifications(true));
-        }
-      }
-    };
-    const unsubscribeMessage = messaging().onMessage(handleNotification);
-    return () => {
-      unsubscribeMessage();
-    };
-  }, []);
-
-  useEffect(() => {
-    return notifee.onForegroundEvent(async ({ type, detail }) => {
-      switch (type) {
-        case EventType.DISMISSED:
-          break;
-        case EventType.PRESS:
-          dispatch(setHasNotifications(true));
-          if (detail.notification?.data) {
-            handleNotificationPress(detail.notification.data);
-          }
-          break;
-      }
-    });
-  }, []);
   return (
     <MainNavigator.Navigator
       screenOptions={{
