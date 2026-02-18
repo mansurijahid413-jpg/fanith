@@ -508,9 +508,9 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                                 <TouchableOpacity onPress={() => handlePickMedia(false)} style={styles.mediaIconButton}>
                                     <GalleryIcon fill={themeColor.text} width={20} height={20} />
                                 </TouchableOpacity>
-                                <TouchableOpacity onPress={() => handlePickMedia(true)} style={styles.mediaIconButton}>
+                                {/* <TouchableOpacity onPress={() => handlePickMedia(true)} style={styles.mediaIconButton}>
                                     <GifIcon fill={themeColor.text} width={20} height={20} />
-                                </TouchableOpacity>
+                                </TouchableOpacity> */}
                             </View>
 
                             <TouchableOpacity

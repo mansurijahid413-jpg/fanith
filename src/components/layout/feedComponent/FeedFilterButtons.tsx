@@ -9,6 +9,7 @@ import { themeType } from '@/interface/theme.type';
 import FeedFilterDropdown, { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import { UPLOAD_OPTIONS } from '@/utils/content.utils';
+import { vs } from '@/utils/responsive.utils';
 
 interface FeedFilterButtonsProps {
     selectedPostType: PostTypeFilter;
@@ -262,9 +263,9 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             paddingHorizontal: 16,
-            paddingVertical: 12,
+            paddingVertical: vs(12),
             position: 'relative',
-            minHeight: 56,
+            minHeight: vs(45),
         },
         absoluteLayer: {
             flex: 1,
@@ -306,13 +307,13 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
             backgroundColor: themeColor.secondery,
             borderRadius: 20,
-            paddingHorizontal: 16,
-            paddingVertical: 10,
+            paddingHorizontal: vs(15),
+            paddingVertical: vs(8),
             gap: 8,
         },
         uploadOptionIcon: {
-            width: 16,
-            height: 16,
+            width: vs(16),
+            height: vs(16),
             justifyContent: 'center',
             alignItems: 'center',
         },

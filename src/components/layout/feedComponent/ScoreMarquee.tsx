@@ -110,7 +110,7 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
             backgroundColor: themeColor.primaryLight,
             borderRadius: s(10),
-            height: vs(52),
+            height: vs(40),
             overflow: 'hidden',
             marginHorizontal: s(4),
         },

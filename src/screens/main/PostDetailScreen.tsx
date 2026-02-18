@@ -25,6 +25,7 @@ import { height } from '@/utils/helper.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import FastImage from '@d11/react-native-fast-image';
 import { navigate } from '@/utils/navigation.utils';
+import { vs } from '@/utils/responsive.utils';
 
 dayjs.extend(relativeTime);
 
@@ -389,9 +390,9 @@ const CommentInput = memo(({
                     <TouchableOpacity onPress={() => onPickMedia(false)} style={styles.mediaIconButton}>
                         <GalleryIcon fill={themeColor.text} width={20} height={20} />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => onPickMedia(true)} style={styles.mediaIconButton}>
+                    {/* <TouchableOpacity onPress={() => onPickMedia(true)} style={styles.mediaIconButton}>
                         <GifIcon fill={themeColor.text} width={20} height={20} />
-                    </TouchableOpacity>
+                    </TouchableOpacity> */}
                 </View>
 
                 <TouchableOpacity
@@ -776,7 +777,7 @@ const createStyle = (themeColor: themeType) =>
         },
         replyCommentItem: {
             marginTop: 12,
-            marginLeft: 32,
+            marginLeft: vs(0),
         },
         repliesList: {
             marginTop: 8,

@@ -420,6 +420,15 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                           opacity: 0.6,
                         },
                       ]}
+                      textStyle={values.identifier.length > 0 &&
+                        !isPhoneIdentifier(values.identifier) &&
+                        !isEmailIdentifier(values.identifier) ? {
+                          color: themeColor.lightBlack,
+                          opacity: 0.6,
+                        } : {
+                          color: themeColor.white,
+                        }
+                      }
                     />
 
                     <View style={styles.orDivider}>

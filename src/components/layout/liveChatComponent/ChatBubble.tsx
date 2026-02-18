@@ -732,7 +732,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     },
 
     bubble: {
-      borderRadius: 20,
+      borderRadius: 16,
       paddingHorizontal: 10,
       paddingVertical: 6,
       shadowColor: '#000',
@@ -769,7 +769,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       lineHeight: 20,
     },
     senderNameInBubble: {
-      color: themeColor.lightBlack,
+      color: 'rgba(255,255,255,0.6)',
       fontSize: 13,
       fontFamily: fontFamily.semifont,
       marginBottom: 4,
@@ -778,7 +778,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     replyBubblePreview: {
       backgroundColor: 'rgba(0,0,0,0.15)',
       padding: 10,
-      borderRadius: 12,
+      borderRadius: 16,
       borderLeftWidth: 3,
       borderLeftColor: 'rgba(255,255,255,0.6)',
       marginBottom: 8,
@@ -875,10 +875,10 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       width: 120,
       height: 120,
       marginVertical: 4,
-      borderRadius: 20,
+      borderRadius: 16,
     },
     whatsappMediaContainer: {
-      borderRadius: 20,
+      borderRadius: 16,
       overflow: 'hidden',
       // backgroundColor: 'rgba(0,0,0,0.1)',
     },
@@ -893,7 +893,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: themeColor.primaryLight || 'rgba(0,0,0,0.6)',
-      borderRadius: 20,
+      borderRadius: 16,
       paddingHorizontal: 6,
       paddingVertical: 4,
       borderWidth: 1,

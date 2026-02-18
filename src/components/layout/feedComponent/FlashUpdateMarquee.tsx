@@ -11,6 +11,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import Svg, { Path } from 'react-native-svg';
 import { useSocket } from '@/service/socket/SocketContext';
+import { vs } from '@/utils/responsive.utils';
 
 const { width } = Dimensions.get('window');
 const ITEM_WIDTH = width - 44; // 15 padding * 2 + 5 margin * 2 = 40 (approx based on FeedScreen padding)
@@ -95,7 +96,7 @@ const createStyle = (themeColor: themeType) =>
         container: {
             backgroundColor: themeColor.text,
             borderRadius: 12,
-            height: 45,
+            height: vs(35),
             marginHorizontal: 5, // Adjusted to match screen padding usually
             marginVertical: 8,
             overflow: 'hidden',

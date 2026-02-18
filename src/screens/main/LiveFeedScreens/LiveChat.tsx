@@ -54,6 +54,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [activeTab, setActiveTab] = useState(0);
   const flatListRef = useRef<FlatList>(null);
   const initialScrollDone = useRef(false);
+  const [isInitialScrollDone, setIsInitialScrollDone] = useState(false);
   const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
   const guestAuthSheetRef = useRef<BottomSheet>(null);
   const mountedRef = useRef(true);
@@ -80,6 +81,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const contentHeight = useRef(0);
   const layoutHeight = useRef(0);
   const pendingScrollRef = useRef(false);
+  const oldMessagesLoadTriggeredAt = useRef(0);
+  const oldMessagesJustLoadedAt = useRef(0);
+  const messagesLengthRef = useRef(0);
   const [finalLeaderboard, setFinalLeaderboard] = useState<FinalLeaderboard | null>(null);
   const [showFinalLeaderboard, setShowFinalLeaderboard] = useState(false);
   const [activeDoublePointsHour, setActiveDoublePointsHour] = useState<DoublePointsHourData | null>(null);
@@ -92,6 +96,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [getMessages, { isLoading: isMessagesLoading }] = useLazyGetMessagesQuery();
   const [isEndReached, setIsEndReached] = useState(false);
   const [getOldGameRoomMessages, { isLoading: isOldMessagesLoading }] = useLazyGetOldGameRoomMessagesQuery();
+  const [hasNoMoreOldMessages, setHasNoMoreOldMessages] = useState(false);
   const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' }, { skip: !roomInfo?.id });
 
   // Socket context
@@ -255,6 +260,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         });
 
         setMessages(enrichedMessages);
+        setHasNoMoreOldMessages(false);
 
         // Use requestAnimationFrame for smooth initial scroll
         requestAnimationFrame(() => {
@@ -262,10 +268,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             scrollToEnd(false);
             pendingScrollRef.current = false;
 
-            // Mark scroll as done after a brief delay
+            // Mark scroll as done after a brief delay so maintainVisibleContentPosition can activate
             setTimeout(() => {
               if (mountedRef.current) {
                 initialScrollDone.current = true;
+                setIsInitialScrollDone(true);
               }
             }, 300);
           }
@@ -297,6 +304,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       }
     };
   }, [matchId, selectedTeam, supportedTeamId]);
+
+  useEffect(() => {
+    messagesLengthRef.current = messages.length;
+  }, [messages.length]);
 
   // Setup real-time socket listeners
   useEffect(() => {
@@ -702,18 +713,24 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     guestAuthSheetRef.current?.expand();
   }, []);
 
+  const OLD_MESSAGES_PAGE_SIZE = 20;
+
   const loadOldMessages = useCallback(async () => {
     if (messages.length === 0 || !roomInfo?.id || !mountedRef.current) return;
 
     try {
-      const oldestId = messages[0].id;
+      const oldestId = messages[2].id;
       const oldMessagesResult = await getOldGameRoomMessages({
         roomId: roomInfo.id,
-        limit: 10,
+        limit: OLD_MESSAGES_PAGE_SIZE,
         beforeId: oldestId,
       }).unwrap();
 
-      if (!oldMessagesResult || oldMessagesResult.length === 0 || !mountedRef.current) {
+      if (!mountedRef.current) return;
+
+      if (!oldMessagesResult || oldMessagesResult.length === 0) {
+        setHasNoMoreOldMessages(true);
+        setIsEndReached(false);
         return;
       }
 
@@ -725,20 +742,31 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         return [...uniqueNew, ...prev];
       });
 
+      if (oldMessagesResult.length < OLD_MESSAGES_PAGE_SIZE) {
+        setHasNoMoreOldMessages(true);
+      }
       setIsEndReached(false);
+      oldMessagesJustLoadedAt.current = Date.now();
     } catch (error) {
       console.error('Failed to load old messages:', error);
       setIsEndReached(false);
     }
   }, [messages, roomInfo?.id, getOldGameRoomMessages, transformMessage]);
 
-  // Optimized end reached handler
+  // Optimized end reached handler (load old messages when scrolling up)
   const handleEndReached = useCallback(() => {
-    if (!isInitializing && !isRoomInfoLoading && !isMessagesLoading && !isEndReached && !isOldMessagesLoading) {
+    if (
+      !isInitializing &&
+      !isRoomInfoLoading &&
+      !isMessagesLoading &&
+      !isEndReached &&
+      !isOldMessagesLoading &&
+      !hasNoMoreOldMessages
+    ) {
       setIsEndReached(true);
       loadOldMessages();
     }
-  }, [isInitializing, isRoomInfoLoading, isMessagesLoading, isEndReached, isOldMessagesLoading, loadOldMessages]);
+  }, [isInitializing, isRoomInfoLoading, isMessagesLoading, isEndReached, isOldMessagesLoading, hasNoMoreOldMessages, loadOldMessages]);
 
   // Optimized scroll handler with throttling
   const handleScroll = useCallback((event: any) => {
@@ -754,23 +782,38 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       setShowScrollToBottom(shouldShow);
     }
 
-    // Load old messages when scrolled to top
-    if (offset.y < 50 && initialScrollDone.current) {
-      handleEndReached();
+    // Load old messages only when user deliberately scrolled near top (not right after we prepended)
+    if (offset.y < 80 && initialScrollDone.current) {
+      const now = Date.now();
+      const cooldownMs = 2200;
+      const throttleMs = 400;
+      if (
+        now - oldMessagesLoadTriggeredAt.current > throttleMs &&
+        now - oldMessagesJustLoadedAt.current > cooldownMs
+      ) {
+        oldMessagesLoadTriggeredAt.current = now;
+        handleEndReached();
+      }
     }
   }, [showScrollToBottom, handleEndReached]);
 
   const scrollToLatest = useCallback(() => {
-    scrollToEnd(true);
     setShowScrollToBottom(false);
+    if (!flatListRef.current) return;
 
-    // Retry to ensure we hit the bottom (fixes incomplete scroll issues)
-    setTimeout(() => {
-      if (mountedRef.current) {
-        flatListRef.current?.scrollToEnd({ animated: true });
-      }
-    }, 250);
-  }, [scrollToEnd]);
+    flatListRef.current.scrollToEnd({ animated: true });
+
+    [100, 250, 500, 800].forEach((delay) => {
+      setTimeout(() => {
+        if (!mountedRef.current || !flatListRef.current) return;
+        const maxOffset = Math.max(0, contentHeight.current - layoutHeight.current);
+        flatListRef.current.scrollToOffset({
+          offset: maxOffset,
+          animated: delay > 100,
+        });
+      }, delay);
+    });
+  }, []);
 
   const handleProfilePress = (userId: string) => {
     if (user?.id === userId) {
@@ -910,11 +953,25 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           windowSize={5}
           removeClippedSubviews={true}
           onScroll={handleScroll}
+          onContentSizeChange={(_, height) => {
+            contentHeight.current = height;
+          }}
+          onLayout={(e) => {
+            layoutHeight.current = e.nativeEvent.layout.height;
+          }}
           scrollEventThrottle={16}
           maintainVisibleContentPosition={
-            initialScrollDone.current ? {
-              minIndexForVisible: 0,
-            } : undefined
+            isInitialScrollDone
+              ? { minIndexForVisible: 0, autoscrollToTopThreshold: 5 }
+              : undefined
+          }
+          ListHeaderComponent={
+            isOldMessagesLoading ? (
+              <View style={styles.oldMessagesLoader}>
+                <ActivityIndicator size="small" color={themeColor.secondery} />
+                <Text style={styles.oldMessagesLoaderText}>Loading older messages...</Text>
+              </View>
+            ) : null
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
@@ -1164,6 +1221,18 @@ const createStyle = (themeColor: themeType) =>
       fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
       marginTop: vs(8),
+    },
+    oldMessagesLoader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: vs(12),
+      gap: s(8),
+    },
+    oldMessagesLoaderText: {
+      color: themeColor.lightBlack,
+      fontSize: ms(12),
+      fontFamily: fontFamily.normalfont,
     },
     scrollContainer: {
       // paddingBottom: 30,

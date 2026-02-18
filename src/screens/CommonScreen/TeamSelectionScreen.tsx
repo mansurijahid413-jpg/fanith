@@ -55,6 +55,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
 
     const [selectedLeagueId, setSelectedLeagueId] = useState<string | null>(null);
     const [selectedTeams, setSelectedTeams] = useState<string[]>([]);
+    const [leagueCountsMap, setLeagueCountsMap] = useState<Record<string, number>>({});
     const [isVideoVisible, setIsVideoVisible] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
     const isFromPersonalization = route?.params?.isFromPersonalization;
@@ -63,14 +64,23 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
     const internationalCarouselRef = React.useRef<ICarouselInstance>(null);
 
     // Queries
-    const { data: leaguesData } = useGetLeaguesQuery({});
+    const { data: leaguesData } = useGetLeaguesQuery({ type: 'league' });
     const { data: leagueTeamsData } = useGetLeagueTeamsQuery(selectedLeagueId || '', { skip: !selectedLeagueId });
     const { data: internationalTeamsData } = useGetInternationalTeamsQuery({});
     const [selectTeam, { isLoading: isUpdating }] = useSelectTeamMutation();
     const { data: selectedTeamData } = useGetSelectedTeamQuery(user?.id, { skip: !user?.id });
 
-    console.log("selectedTeamData---->", selectedTeamData);
+    const allLeaguesFromApi = leaguesData?.data?.leagues ?? [];
+    const leagues = allLeaguesFromApi;
 
+    // Count of selected teams from "international" leagues (leagueId not matching any league's seasonId)
+    const internationalSelectedCount = useMemo(() => {
+        const teams = selectedTeamData?.data?.teams ?? [];
+        const leagueSeasonIds = new Set(allLeaguesFromApi.map((l: any) => l.seasonId));
+        return teams.filter(
+            (t: any) => t.league?.leagueId && !leagueSeasonIds.has(t.league.leagueId)
+        ).length;
+    }, [selectedTeamData, allLeaguesFromApi]);
 
     useEffect(() => {
         const backHandler = BackHandler.addEventListener(
@@ -91,7 +101,6 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
 
 
 
-    const leagues = leaguesData?.data?.leagues || [];
     const leagueTeams = leagueTeamsData?.data?.teams || [];
     const internationalTeams = useMemo(() => {
         const teams = internationalTeamsData?.data?.teams;
@@ -107,8 +116,13 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
 
 
     useEffect(() => {
-        if (leagues.length > 0 && !selectedLeagueId) {
-            setSelectedLeagueId(leagues[0].leagueId);
+        if (leagues.length === 0) {
+            setSelectedLeagueId(null);
+        } else {
+            const currentIdInList = leagues.some((l: any) => l.leagueId === selectedLeagueId);
+            if (!selectedLeagueId || !currentIdInList) {
+                setSelectedLeagueId(leagues[0].leagueId);
+            }
         }
     }, [leagues]);
 
@@ -116,10 +130,19 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
         if (selectedTeamData?.data?.teams?.length) {
             const teamIds = selectedTeamData.data.teams.map((team: any) => team.teamId);
             setSelectedTeams(teamIds);
+            const counts: Record<string, number> = {};
+            selectedTeamData.data.teams.forEach((t: any) => {
+                const key = t.league?.leagueId;
+                if (key) {
+                    counts[key] = (counts[key] || 0) + 1;
+                }
+            });
+            setLeagueCountsMap(counts);
         }
     }, [selectedTeamData]);
 
-    const handleTeamSelect = (teamId: string) => {
+    const handleTeamSelect = (teamId: string, leagueSeasonId?: string) => {
+        const isAdding = !selectedTeams.includes(teamId);
         setSelectedTeams(prev => {
             if (prev.includes(teamId)) {
                 return prev.filter(id => id !== teamId);
@@ -127,6 +150,12 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                 return [...prev, teamId];
             }
         });
+        if (leagueSeasonId != null) {
+            setLeagueCountsMap(prev => ({
+                ...prev,
+                [leagueSeasonId]: Math.max(0, (prev[leagueSeasonId] || 0) + (isAdding ? 1 : -1)),
+            }));
+        }
     };
 
     const handleSelectAllLeagues = () => {
@@ -172,6 +201,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
 
     const renderLeagueTab = ({ item }: { item: any }) => {
         const isSelected = selectedLeagueId === item.leagueId;
+        const count = leagueCountsMap[item.seasonId] ?? 0;
         return (
             <Pressable
                 onPress={() => setSelectedLeagueId(item.leagueId)}
@@ -180,18 +210,25 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                 <Text style={[styles.leagueTabText, isSelected && styles.selectedLeagueTabText]}>
                     {item.leagueName}
                 </Text>
+                {count > 0 && (
+                    <View style={[styles.leagueTabCountBadge, isSelected && styles.leagueTabCountBadgeSelected]}>
+                        <Text style={[styles.leagueTabCountText, isSelected && styles.leagueTabCountTextSelected]}>
+                            {count}
+                        </Text>
+                    </View>
+                )}
             </Pressable>
         );
     };
 
-    const renderTeamItem = ({ item }: { item: any }, carouselRef: any) => {
+    const renderTeamItem = ({ item }: { item: any }, carouselRef: any, leagueSeasonId?: string) => {
         const isSelected = selectedTeams.includes(item.id);
 
         return (
             <Pressable
                 style={styles.teamCardWrapper}
                 onPress={() => {
-                    handleTeamSelect(item.id)
+                    handleTeamSelect(item.id, leagueSeasonId);
                     carouselRef?.current?.next();
                 }}
             >
@@ -267,17 +304,8 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                     {/* <SearchIcon width={24} height={24} color={themeColor.white} /> */}
                 </View>
 
-                {/* Selected Count */}
-                {selectedTeams.length > 0 && (
-                    <View style={styles.selectedCountContainer}>
-                        <Text style={styles.selectedCountText}>
-                            {selectedTeams.length} team{selectedTeams.length !== 1 ? 's' : ''} selected
-                        </Text>
-                    </View>
-                )}
-
                 {/* Leagues Section */}
-                <View style={[styles.sectionHeader, { marginBottom: 20 }]}>
+                <View style={[styles.sectionHeader, { marginBottom: 5 }]}>
                     <Text style={styles.sectionTitle}>Leagues</Text>
                     <Pressable style={styles.selectAllRow} onPress={handleSelectAllLeagues}>
                         <Text style={styles.selectAllText}>Select All</Text>
@@ -304,7 +332,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                         height={ITEM_HEIGHT}
                         style={{}}
                         data={leagueTeams}
-                        renderItem={(props) => renderTeamItem(props, leagueCarouselRef)}
+                        renderItem={(props) => renderTeamItem(props, leagueCarouselRef, leagues.find((l: any) => l.leagueId === selectedLeagueId)?.seasonId)}
                         onSnapToItem={onSnap}
                         mode="parallax"
                         modeConfig={{
@@ -350,7 +378,23 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
 
                 {/* International Teams Section */}
                 <View style={[styles.sectionHeader, { marginTop: 10 }]}>
-                    <Text style={styles.sectionTitle}>International Teams</Text>
+                    <View style={styles.sectionTitleRow}>
+                        <Text style={styles.sectionTitle}>International Teams</Text>
+                        {/* {internationalSelectedCount > 0 && (
+                            <View style={styles.internationalCountBadge}>
+                                <Text style={styles.internationalCountText}>
+                                    {internationalSelectedCount} selected
+                                </Text>
+                            </View>
+                        )} */}
+                        {internationalSelectedCount > 0 && (
+                            <View style={[styles.leagueTabCountBadge , {top: 0, right : -15}]}>
+                                <Text style={[styles.leagueTabCountText]}>
+                                    {internationalSelectedCount}
+                                </Text>
+                            </View>
+                        )}
+                    </View>
                     <Pressable style={styles.selectAllRow} onPress={handleSelectAllInternational}>
                         <Text style={styles.selectAllText}>Select All</Text>
                         <View style={[styles.checkbox, isAllInternationalSelected && styles.checkboxSelected]}>
@@ -367,7 +411,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                         width={SCREEN_WIDTH}
                         height={ITEM_HEIGHT}
                         data={internationalTeams}
-                        renderItem={(props) => renderTeamItem(props, internationalCarouselRef)}
+                        renderItem={(props) => renderTeamItem(props, internationalCarouselRef, undefined)}
                         onSnapToItem={onSnap}
                         mode="parallax"
                         modeConfig={{
@@ -504,9 +548,25 @@ const createStyle = (theme: themeType) =>
             // marginBottom: 10,
         },
         sectionTitle: {
-            color: theme.white,
+            color: theme.text,
             fontSize: ms(20),
             fontFamily: fontFamily.boldfont,
+        },
+        sectionTitleRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: s(8),
+        },
+        internationalCountBadge: {
+            paddingHorizontal: s(10),
+            paddingVertical: vs(4),
+            borderRadius: s(12),
+            backgroundColor: theme.secondery + '30',
+        },
+        internationalCountText: {
+            color: theme.secondery,
+            fontSize: ms(12),
+            fontFamily: fontFamily.mediumfont,
         },
         selectAllRow: {
             flexDirection: 'row',
@@ -514,7 +574,7 @@ const createStyle = (theme: themeType) =>
             gap: s(8),
         },
         selectAllText: {
-            color: theme.white,
+            color: theme.text,
             fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
             opacity: 0.8,
@@ -539,22 +599,54 @@ const createStyle = (theme: themeType) =>
         leagueList: {
         },
         leagueTab: {
+            flexDirection: 'row',
+            alignItems: 'center',
             paddingHorizontal: s(16),
             paddingVertical: vs(8),
             borderRadius: s(20),
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+            backgroundColor: theme.primaryLight,
             marginRight: s(10),
+            overflow: 'visible',
+            gap: s(6),
         },
         selectedLeagueTab: {
             backgroundColor: theme.secondery,
+            overflow: 'visible',
+
         },
         leagueTabText: {
-            color: theme.white,
+            color: theme.text,
             fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
         },
         selectedLeagueTabText: {
             fontFamily: fontFamily.mediumfont,
+            color: theme.white
+        },
+        leagueTabCountBadge: {
+            minWidth: s(20),
+            height: s(20),
+            borderRadius: s(10),
+            backgroundColor: theme.primaryLight,
+            alignItems: 'center',
+            justifyContent: 'center',
+            paddingHorizontal: s(6),
+            position: 'absolute',
+            top: -0,
+            right: -5,
+            overflow: 'visible',
+
+        },
+        leagueTabCountBadgeSelected: {
+            backgroundColor: 'rgba(255, 255, 255, 0.35)',
+        },
+        leagueTabCountText: {
+            color: theme.text,
+            fontSize: ms(12),
+            fontFamily: fontFamily.boldfont,
+        },
+        leagueTabCountTextSelected: {
+            color: theme.text,
         },
         carouselContainer: {
             height: ITEM_HEIGHT,
@@ -594,7 +686,7 @@ const createStyle = (theme: themeType) =>
             marginBottom: vs(10),
         },
         teamName: {
-            color: theme.white,
+            color: theme.text,
             fontSize: ms(16),
             fontFamily: fontFamily.mediumfont,
             textAlign: 'center',

@@ -71,8 +71,8 @@ const createStyle = (themeColor: themeType) =>
 
     /* ---------- Logo Circle ---------- */
     logoWrapper: {
-      width: 100,
-      height: 100,
+      width: 80,
+      height: 80,
       borderRadius: 60,
       justifyContent: 'center',
       alignItems: 'center',
@@ -83,8 +83,8 @@ const createStyle = (themeColor: themeType) =>
     },
 
     teamLogo: {
-      width: 70,
-      height: 70,
+      width: 60,
+      height: 60,
     },
 
     /* ---------- Team Name ---------- */
