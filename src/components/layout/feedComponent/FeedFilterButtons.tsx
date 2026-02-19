@@ -160,7 +160,16 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                                 onPress={handlePostTypePress}
                                 activeOpacity={0.7}
                             >
-                                <FEEDICONS.FireIcon fill={themeColor.text} width={16} height={16} />
+                                {(() => {
+                                    const Icon = {
+                                        'Trending': FEEDICONS.FireIcon,
+                                        'Stats': FEEDICONS.StatsIcon,
+                                        'Memes': FEEDICONS.MemeIcon,
+                                        'Polls': FEEDICONS.PollIcon,
+                                        'Trivia': FEEDICONS.TriviaIcon,
+                                    }[selectedPostType as string];
+                                    return Icon ? <Icon fill={themeColor.text} width={16} height={16} /> : null;
+                                })()}
                                 <Text style={styles.filterText} numberOfLines={1}>
                                     {selectedPostType}
                                 </Text>

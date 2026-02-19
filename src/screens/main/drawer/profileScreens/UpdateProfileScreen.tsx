@@ -6,6 +6,8 @@ import {
   Image,
   Modal,
   Pressable,
+  KeyboardAvoidingView,
+  Platform
 } from 'react-native';
 import React, { useMemo, useState } from 'react';
 import Svg, { Path } from 'react-native-svg';
@@ -73,7 +75,7 @@ const UpdateProfileScreen = () => {
   const { user } = useSelector((state: RootState) => state.AuthManager);
 
   const dispatch = useDispatch();
-  const { showSuccess, showError, showInfo } = useToastMessage();
+  const { showSuccess, showError, showInfo, showToast } = useToastMessage();
 
   const [updateProfile] = useUpdateUserProfileMutation();
   const [getProfilePresignedUrl] = useGetProfilePhotoPresignedUrlMutation();
@@ -88,7 +90,7 @@ const UpdateProfileScreen = () => {
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [pickerDate, setPickerDate] = useState<Date>(new Date());
-
+  const [otpKey, setOtpKey] = useState(0);
   const [showPickerModal, setShowPickerModal] = useState<{
     visible: boolean;
     type: 'profile' | 'cover' | null;
@@ -182,6 +184,7 @@ const UpdateProfileScreen = () => {
     }
   };
 
+
   const handleVerifyOtp = async (code: string) => {
     try {
       const res = await verifyOtp({
@@ -189,8 +192,6 @@ const UpdateProfileScreen = () => {
         contactType: otpModal.contactType,
         code,
       }).unwrap();
-
-      console.log('res000', res);
 
       if (res.success) {
         setIsVerified(true);
@@ -200,10 +201,17 @@ const UpdateProfileScreen = () => {
         setOtpModal({ ...otpModal, visible: false });
         showSuccess('Contact verified successfully');
       } else {
-        showError('Invalid OTP');
+        showError('Invalid OTP. Please try again.');
+        setOtpKey(prev => prev + 1); // resets OTP input
       }
     } catch (error: any) {
-      showError(error?.data?.message || 'Verification failed');
+      // showError(error?.data?.message || 'Invalid OTP. Please try again.');
+      showToast(error?.data?.message || 'Invalid OTP. Please try again.', {
+        type: 'danger',
+        placement: 'top',
+        animationType: 'zoom-in'
+      });
+      setOtpKey(prev => prev + 1); // resets OTP input
     }
   };
 
@@ -519,6 +527,8 @@ const UpdateProfileScreen = () => {
                   onChangeText={() => { }}
                   isEditable={false}
                   onRightPress={() => {
+                    if (user?.dob) return;
+
                     if (values.dob) {
                       const parts = values.dob.split('/');
                       if (parts.length === 3) {
@@ -581,26 +591,32 @@ const UpdateProfileScreen = () => {
 
       {/* OTP Modal */}
       <Modal visible={otpModal.visible} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { paddingBottom: 50 }]}>
-            <Text style={styles.modalTitle}>Verify {otpModal.contactType === 'email' ? 'Email' : 'Phone'}</Text>
-            <Text style={styles.modalSubTitle}>Enter the OTP sent to {otpModal.contactValue}</Text>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <View style={styles.modalOverlay}>
+            <View style={[styles.modalContent, { paddingBottom: 50 }]}>
+              <Text style={styles.modalTitle}>Verify {otpModal.contactType === 'email' ? 'Email' : 'Phone'}</Text>
+              <Text style={styles.modalSubTitle}>Enter the OTP sent to {otpModal.contactValue}</Text>
 
-            <OtpInput
-              numberOfDigits={6}
-              onFilled={handleVerifyOtp}
-              theme={{
-                containerStyle: styles.otpContainer,
-                pinCodeContainerStyle: styles.otpPinCodeContainer,
-                pinCodeTextStyle: styles.otpPinCodeText,
-              }}
-            />
+              <OtpInput
+                key={otpKey}
+                numberOfDigits={6}
+                onFilled={handleVerifyOtp}
+                theme={{
+                  containerStyle: styles.otpContainer,
+                  pinCodeContainerStyle: styles.otpPinCodeContainer,
+                  pinCodeTextStyle: styles.otpPinCodeText,
+                }}
+              />
 
-            <TouchableOpacity onPress={() => setOtpModal({ ...otpModal, visible: false })} style={{ marginTop: 20 }}>
-              <Text style={styles.cancelText}>Cancel</Text>
-            </TouchableOpacity>
+              <TouchableOpacity onPress={() => setOtpModal({ ...otpModal, visible: false })} style={{ marginTop: 20 }}>
+                <Text style={styles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Image Picker Modal */}

@@ -32,7 +32,7 @@ import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton'
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { navigate } from '@/utils/navigation.utils';
 
-const tabsArray = ['FANITH', 'FEED', 'PEDIA'];
+const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 /* ---------------- Sticky Header ---------------- */

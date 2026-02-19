@@ -256,6 +256,24 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 params,
             }),
         }),
+        likeComment: builder.mutation<any, { commentId: string; postId: string }>({
+            query: ({ commentId }) => ({
+                url: ENDPOINTS.feedUpload.LIKE_COMMENT(commentId),
+                method: 'POST',
+            }),
+            invalidatesTags: (result, error, { postId }) => [
+                { type: 'Comments', id: `LIST_${postId}` }
+            ],
+        }),
+        unlikeComment: builder.mutation<any, { commentId: string; postId: string }>({
+            query: ({ commentId }) => ({
+                url: ENDPOINTS.feedUpload.LIKE_COMMENT(commentId),
+                method: 'DELETE',
+            }),
+            invalidatesTags: (result, error, { postId }) => [
+                { type: 'Comments', id: `LIST_${postId}` }
+            ],
+        }),
     }),
 });
 
@@ -287,4 +305,6 @@ export const {
     useUpdateCommentMutation,
     useDeleteCommentMutation,
     useGetEventTagsQuery,
+    useLikeCommentMutation,
+    useUnlikeCommentMutation,
 } = feedEndpoints;

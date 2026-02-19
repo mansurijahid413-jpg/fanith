@@ -9,14 +9,16 @@ import Video from 'react-native-video';
 import moment from 'moment';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useFeedActions } from '@/hooks/useFeedActions';
-import { useDeletePostMutation, useUpdatePostMutation, useFlagPostMutation, useVotePollMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useDeletePostMutation, useUpdatePostMutation, useFlagPostMutation, useVotePollMutation, useVoteTriviaMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import PollOption from '../liveChatComponent/PollOption';
+import TriviaOption from '../liveChatComponent/TriviaOption';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { FlagReason } from '@Interface/feed.type';
-import { useSharePost } from '@/utils/helper.utils';
+import { fontSizes, useSharePost } from '@/utils/helper.utils';
 import FastImage from '@d11/react-native-fast-image';
+import { fontFamily } from '@/utils/fontIcon.utils';
 
 interface PostCardProps {
   post: ProfilePost;
@@ -61,6 +63,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
   }, [likes, post.isLikedByUser]);
 
   const [votePoll] = useVotePollMutation();
+  const [voteTrivia] = useVoteTriviaMutation();
   const [deletePost] = useDeletePostMutation();
   const [flagPost] = useFlagPostMutation();
   const [updatePost, { isLoading: isUpdating }] = useUpdatePostMutation();
@@ -85,6 +88,20 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
       showError(error?.data?.message || 'Failed to record vote');
     }
   }, [post.id, votePoll, showSuccess, showError, isGuest, onGuestAction]);
+
+  const handleVoteTrivia = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
+    if (isGuest) {
+      onGuestAction?.();
+      return;
+    }
+    try {
+      await voteTrivia({ postId: post.id, optionNumber }).unwrap();
+      showSuccess('Answer submitted successfully');
+    } catch (error: any) {
+      console.error('Error voting in trivia:', error);
+      showError(error?.data?.message || 'Failed to submit answer');
+    }
+  }, [post.id, voteTrivia, showSuccess, showError, isGuest, onGuestAction]);
 
   const handleLike = () => {
     if (isGuest) {
@@ -294,6 +311,74 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
               {(post.poll.expiresAt ? (new Date(post.poll.expiresAt).getTime() <= new Date().getTime() || post.poll.isClosed) : post.poll.isClosed) ? ' • Poll Closed' : ''}
             </Text>
           </View>
+        </View>
+      )}
+
+      {/* Trivia Content */}
+      {post.postType === 'TRIVIA' && post.trivia && (
+        <View style={styles.triviaContainer}>
+          <View style={styles.triviaHeader}>
+            <Text style={styles.triviaTitle}>🔥 Trivia Time!   <Text style={styles.triviaSubtitle}>Answer to earn coins</Text></Text>
+          </View>
+          <Text style={styles.triviaQuestion}>{post.trivia.question}</Text>
+
+          {(() => {
+            const timeLeft = post.trivia?.expiresAt ? Math.max(0, Math.floor((new Date(post.trivia.expiresAt).getTime() - new Date().getTime()) / 1000)) : 0;
+            const isExpired = post.trivia?.expiresAt ? timeLeft <= 0 || post.trivia?.isClosed : post.trivia?.isClosed;
+            const revealed = !!(post.trivia?.hasVoted || isExpired);
+
+            return (
+              <>
+                <View style={styles.pollOptionsContainer}>
+                  {[
+                    { label: post.trivia.option1, votes: post.trivia.option1Votes, number: 1 },
+                    { label: post.trivia.option2, votes: post.trivia.option2Votes, number: 2 },
+                    { label: post.trivia.option3, votes: post.trivia.option3Votes, number: 3 },
+                    { label: post.trivia.option4, votes: post.trivia.option4Votes, number: 4 },
+                  ]
+                    .filter(opt => opt.label !== null && opt.label !== '')
+                    .map((opt) => {
+                      const totalVotes = post.trivia?.totalVotes || 0;
+                      const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
+
+                      const isCorrect = opt.number === post.trivia?.correctOption;
+                      const isUserAnswer = opt.number === post.trivia?.userVote;
+
+                      return (
+                        <TriviaOption
+                          key={opt.number}
+                          label={opt.label!}
+                          percent={percentage}
+                          votes={opt.votes}
+                          revealed={revealed}
+                          isCorrect={isCorrect}
+                          isUserAnswer={isUserAnswer}
+                          onPress={() => {
+                            if (!post.trivia?.hasVoted && !isExpired) {
+                              handleVoteTrivia(opt.number as 1 | 2 | 3 | 4);
+                            }
+                          }}
+                        />
+                      );
+                    })}
+                </View>
+                <View style={styles.triviaFooter}>
+                  <Text style={styles.triviaMeta}>
+                    {post.trivia.totalVotes || 0} {post.trivia.totalVotes === 1 ? 'answer' : 'answers'}
+                    {post.trivia.expiresAt && !isExpired ? (
+                      ` • Ends in: ${moment.utc(timeLeft * 1000).format('HH:mm:ss')}`
+                    ) : ''}
+                    {isExpired ? ' • Trivia Closed' : ''}
+                  </Text>
+                  {post.trivia.hasVoted && post.trivia.userVote !== undefined && (
+                    <Text style={[styles.triviaResult, post.trivia.userVote === post.trivia.correctOption ? styles.triviaCorrect : styles.triviaIncorrect]}>
+                      {post.trivia.userVote === post.trivia.correctOption ? 'Correct!' : 'Wrong answer'}
+                    </Text>
+                  )}
+                </View>
+              </>
+            );
+          })()}
         </View>
       )}
 
@@ -602,6 +687,63 @@ const createStyle = (themeColor: themeType) =>
     deleteText: {
       color: '#F44336',
       fontSize: 14,
+    },
+    triviaContainer: {
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: 'rgba(218, 218, 218, 0.5)',
+      backgroundColor: themeColor.primaryLight,
+      borderRadius: 16,
+    },
+    triviaHeader: {
+      paddingHorizontal: 15,
+      paddingVertical: 8,
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+    },
+    triviaTitle: {
+      color: themeColor.text,
+      fontSize: fontSizes.FONT18,
+      fontFamily: fontFamily.semifont,
+    },
+    triviaSubtitle: {
+      color: themeColor.lightBlack,
+      fontSize: fontSizes.FONT14,
+      fontFamily: fontFamily.normalfont,
+    },
+    triviaQuestion: {
+      color: themeColor.text,
+      fontSize: fontSizes.FONT14,
+      fontFamily: fontFamily.mediumfont,
+      marginVertical: 12,
+      paddingHorizontal: 15,
+    },
+    triviaOptionsContainer: {
+      width: '100%',
+      paddingHorizontal: 15,
+    },
+    triviaFooter: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginTop: 8,
+      marginBottom: 12,
+      paddingHorizontal: 15,
+    },
+    triviaMeta: {
+      color: themeColor.lightBlack,
+      fontSize: 11,
+      fontFamily: fontFamily.normalfont,
+    },
+    triviaResult: {
+      fontSize: 11,
+      fontFamily: fontFamily.semifont,
+    },
+    triviaCorrect: {
+      color: '#4CAF50',
+    },
+    triviaIncorrect: {
+      color: '#F44336',
     },
     reportContainer: {
       padding: 20,

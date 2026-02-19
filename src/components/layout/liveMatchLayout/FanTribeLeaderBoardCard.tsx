@@ -5,6 +5,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface Team {
   id: string;
@@ -98,13 +99,13 @@ const createStyle = (themeColor: themeType) =>
     /* ---------- Points Pill ---------- */
     pointsPill: {
       backgroundColor: themeColor.white,
-      paddingHorizontal: 13,
-      paddingVertical: 5,
+      paddingHorizontal: s(10),
+      paddingVertical: vs(2),
       borderRadius: 20,
     },
 
     pointsText: {
-      fontSize: 16,
+      fontSize: ms(14),
       color: themeColor.secondery,
       fontFamily: fontFamily.semifont,
     },

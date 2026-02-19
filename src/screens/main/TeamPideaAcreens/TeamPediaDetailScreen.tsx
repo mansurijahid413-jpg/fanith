@@ -92,10 +92,10 @@ const StickyHeader = memo(({ themeColor, navigation, styles, playerData, onFollo
 StickyHeader.displayName = 'StickyHeader';
 
 /* ---------------- Sticky Tabs ---------------- */
-const StickyTabs = memo(({ activeTab, setActiveTab, styles }: any) => (
+const StickyTabs = memo(({ activeTab, setActiveTab, styles, tabs }: any) => (
   <Animated.View style={styles.stickyTabs}>
     <CustomTopTabs
-      tabs={tabsArray}
+      tabs={tabs}
       activeIndex={activeTab}
       onTabChange={setActiveTab}
     />
@@ -142,6 +142,10 @@ const TeamPediaDetailScreen = ({
   const { data: playerPostsResponse, isLoading: isPlayerPostsLoading } = useGetPlayerPostsQuery(playerId ? { playerId: playerId as string } : skipToken);
   const { data: teamPostsResponse, isLoading: isTeamPostsLoading, refetch } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string } : skipToken);
   const { data: playerStatesResponse, isLoading: isPlayerStatesLoading } = useGetPlayerStatesQuery(playerId ? (playerId as string) : skipToken);
+
+  const currentTabs = useMemo(() => {
+    return teamId ? tabsArray.filter(tab => tab !== 'STATS') : tabsArray;
+  }, [teamId]);
 
 
 
@@ -265,7 +269,7 @@ const TeamPediaDetailScreen = ({
         statusBarColor={themeColor.primary}
       >
         <StackHeader
-          title={playerId ? "Player Pedia" : "Team Pedia"}
+          title={playerId ? "Player Pedia" : "Tribe Pedia"}
           titleStyle={{ textAlign: 'left' }}
           style={{ height: 45 }}
           titleColor={themeColor.text}
@@ -283,7 +287,7 @@ const TeamPediaDetailScreen = ({
       statusBarColor={themeColor.primary}
     >
       <StackHeader
-        title={playerId ? "Player Pedia" : "Team Pedia"}
+        title={playerId ? "Player Pedia" : "Tribe Pedia"}
         titleStyle={{ textAlign: 'left' }}
         style={{ height: 45 }}
         onBackPress={() => {
@@ -319,6 +323,7 @@ const TeamPediaDetailScreen = ({
           activeTab={activeTab}
           setActiveTab={handleTabChange}
           styles={styles}
+          tabs={currentTabs}
         />
       )}
 
@@ -340,7 +345,7 @@ const TeamPediaDetailScreen = ({
 
         {!showStickyHeader && (
           <CustomTopTabs
-            tabs={tabsArray}
+            tabs={currentTabs}
             activeIndex={activeTab}
             onTabChange={handleTabChange}
           />

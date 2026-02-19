@@ -4,13 +4,16 @@ import {
     StyleSheet,
     Modal,
     Pressable,
-    Animated,
+    Text,
+    TouchableOpacity,
+    GestureResponderEvent,
 } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
-import CustomButton from '@/components/buttons/CustomButton';
-import { PlusIcon } from '@/assets/svg/MainSvg';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
+import { ms, s, vs } from '@/utils/responsive.utils';
+import { fontFamily } from '@/utils/fontIcon.utils';
 
 interface CreateContentBottomSheetProps {
     visible: boolean;
@@ -32,25 +35,40 @@ const CreateContentBottomSheet: React.FC<CreateContentBottomSheetProps> = ({
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-    const handleCreatePoll = () => {
-        onClose();
-        onCreatePoll();
-    };
-
-    const handleCreateTrivia = () => {
-        onClose();
-        onCreateTrivia();
-    };
-
-    const handleCreatePost = () => {
-        onClose();
-        onCreatePost?.();
-    };
-
-    const handleCreateMeme = () => {
-        onClose();
-        onCreateMeme?.();
-    };
+    const items = [
+        {
+            label: 'Media',
+            icon: FEEDICONS.GenralIcon,
+            onPress: () => {
+                onClose();
+                onCreatePost?.();
+            }
+        },
+        {
+            label: 'Memes',
+            icon: FEEDICONS.MemeIcon,
+            onPress: () => {
+                onClose();
+                onCreateMeme?.();
+            }
+        },
+        {
+            label: 'Polls',
+            icon: FEEDICONS.PollIcon,
+            onPress: () => {
+                onClose();
+                onCreatePoll();
+            }
+        },
+        {
+            label: 'Trivia',
+            icon: FEEDICONS.TriviaIcon,
+            onPress: () => {
+                onClose();
+                onCreateTrivia();
+            }
+        },
+    ];
 
     return (
         <Modal
@@ -60,35 +78,26 @@ const CreateContentBottomSheet: React.FC<CreateContentBottomSheetProps> = ({
             onRequestClose={onClose}
         >
             <Pressable style={styles.overlay} onPress={onClose}>
-                <Pressable style={styles.modalContainer} onPress={(e) => e.stopPropagation()}>
+                <Pressable style={styles.modalContainer} onPress={(e: GestureResponderEvent) => e.stopPropagation()}>
                     {/* Handle Indicator */}
                     <View style={styles.handleIndicator} />
 
                     <View style={styles.contentContainer}>
-                        <CustomButton
-                            title="Create Poll"
-                            onPress={handleCreatePoll}
-                            mainStyle={styles.button}
-                            icon={<PlusIcon width={24} height={24} fill="white" />}
-                        />
-                        <CustomButton
-                            title="Create Trivia"
-                            onPress={handleCreateTrivia}
-                            mainStyle={styles.button}
-                            icon={<PlusIcon width={24} height={24} fill="white" />}
-                        />
-                        <CustomButton
-                            title="Create Post"
-                            onPress={handleCreatePost}
-                            mainStyle={styles.button}
-                            icon={<PlusIcon width={24} height={24} fill="white" />}
-                        />
-                        <CustomButton
-                            title="Create Meme"
-                            onPress={handleCreateMeme}
-                            mainStyle={styles.button}
-                            icon={<PlusIcon width={24} height={24} fill="white" />}
-                        />
+                        {items.map((item, index) => {
+                            const Icon = item.icon;
+                            return (
+                                <View key={index} style={styles.itemContainer}>
+                                    <TouchableOpacity
+                                        activeOpacity={0.7}
+                                        onPress={item.onPress}
+                                        style={styles.iconCircle}
+                                    >
+                                        <Icon width={s(28)} height={s(28)} fill={themeColor.white} />
+                                    </TouchableOpacity>
+                                    <Text style={styles.label}>{item.label}</Text>
+                                </View>
+                            );
+                        })}
                     </View>
                 </Pressable>
             </Pressable>
@@ -109,8 +118,8 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primaryLight,
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
-            paddingBottom: 40,
-            paddingTop: 12,
+            paddingBottom: vs(40),
+            paddingTop: vs(12),
         },
         handleIndicator: {
             width: 40,
@@ -118,17 +127,32 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.text,
             borderRadius: 2,
             alignSelf: 'center',
-            marginBottom: 20,
+            marginBottom: vs(30),
         },
         contentContainer: {
-            paddingHorizontal: 20,
-            gap: 16,
+            flexDirection: 'row',
+            justifyContent: 'space-around',
+            paddingHorizontal: s(10),
+            marginBottom: vs(20),
         },
-        button: {
+        itemContainer: {
+            alignItems: 'center',
+            gap: vs(10),
+        },
+        iconCircle: {
+            width: s(64),
+            height: s(64),
+            borderRadius: s(32),
             backgroundColor: themeColor.secondery,
-            borderRadius: 24,
-            height: 56,
-            marginTop: 0,
+            borderWidth: 2,
+            borderColor: themeColor.white,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        label: {
+            fontSize: ms(14),
+            color: themeColor.white,
+            fontFamily: fontFamily.mediumfont,
         },
     });
 

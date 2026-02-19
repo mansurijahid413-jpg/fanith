@@ -6,6 +6,7 @@ import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import { IMAGES } from '@/assets';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface FanithUserCardProps {
   item: {
@@ -52,7 +53,9 @@ const FanithUserCard: React.FC<FanithUserCardProps> = ({ item }) => {
         )}
       </View>
       <Text style={styles.name} numberOfLines={1}>{item.username}</Text>
-      <Text style={styles.points}>{item.points} pts</Text>
+      <View style={styles.pointsPill}>
+        <Text style={styles.pointsText}>{item.points} Pts</Text>
+      </View>
     </TouchableOpacity>
   );
 };
@@ -63,48 +66,61 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       alignItems: 'center',
+      width: s(85),
     },
     imageContainer: {
       position: 'relative',
       marginBottom: 10,
     },
     image: {
-      width: 80,
-      height: 80,
-      borderRadius: 40,
+      width: s(60),
+      height: s(60),
+      borderRadius: s(30),
     },
 
     name: {
       color: themeColor.text,
-      fontSize: 14,
+      fontSize: ms(13),
       marginBottom: 2,
       textAlign: 'center',
       fontFamily: fontFamily.semifont,
-      width: '75%',
+      width: '100%',
     },
     points: {
       color: themeColor.text,
-      fontSize: 14,
+      fontSize: ms(13),
       marginBottom: 2,
       textAlign: 'center',
       fontFamily: fontFamily.semifont,
     },
     avatarWrapper: {
-      width: 100,
-      height: 100,
+      width: s(80),
+      height: s(80),
       justifyContent: 'center',
       alignItems: 'center',
     },
 
     badgeImage: {
-      width: 105,
-      height: 105,
+      width: s(85),
+      height: s(85),
       position: 'absolute',
     },
 
     avatarInsideBadge: {
-      width: 70,
-      height: 70,
-      borderRadius: 35,
+      width: s(60),
+      height: s(60),
+      borderRadius: s(30),
+    },
+    pointsPill: {
+      backgroundColor: themeColor.white,
+      paddingHorizontal: s(10),
+      paddingVertical: vs(2),
+      borderRadius: s(20),
+    },
+
+    pointsText: {
+      fontSize: ms(12),
+      color: themeColor.secondery,
+      fontFamily: fontFamily.semifont,
     },
   });

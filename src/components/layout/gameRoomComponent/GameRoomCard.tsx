@@ -14,7 +14,6 @@ import {
 import GameRoomButton from '@/components/buttons/GameRoomButton';
 import { navigate } from '@/utils/navigation.utils';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
-import { s, vs } from '@/utils/responsive.utils';
 
 interface GameRoomCardProps {
   item: {
@@ -211,8 +210,8 @@ export default GameRoomCard;
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
-      width: s(315),
-      height: vs(230),
+      width: 315,
+      height: 230,
       alignSelf: 'center',
       marginVertical: 10,
       justifyContent: 'center',
@@ -314,8 +313,8 @@ const createStyle = (themeColor: themeType) =>
       fontSize: 14,
     },
     gradientBG: {
-      width: s(315),
-      height: vs(230),
+      width: 315,
+      height: 230,
       alignSelf: 'center',
       marginVertical: 10,
       justifyContent: 'center',

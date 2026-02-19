@@ -1385,10 +1385,9 @@ export const FEED_CATEGORIES = [
 
 export const PROFILE_FEED_CATEGORIES = [
   { id: '0', label: 'All' },
-  { id: '1', label: 'Photos' },
-  { id: '2', label: 'Text' },
-  { id: '3', label: 'Videos' },
-  { id: '4', label: 'Polls' },
+  { id: '1', label: 'Meme' },
+  { id: '2', label: 'Polls' },
+  { id: '3', label: 'Trivia' },
 ];
 
 export interface UploadOption {

@@ -17,6 +17,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 
 import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
 import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+import MainHeader from '@/components/headers/MainHeader';
 
 export default function GameRoomScreen() {
     const { themeColor, isDarkTheme } = useSelector(
@@ -126,7 +127,12 @@ export default function GameRoomScreen() {
             style={styles.mainContainer}
             statusBarColor={themeColor.primary}
         >
-            <StackHeader title="Game Room" showBackIcon titleStyle={{ textAlign: 'left' }} titleColor={themeColor.text} />
+            <MainHeader
+                onSearchPress={() => navigate('SearchScreen')}
+                onNotificationPress={() => navigate('NotificationScreen')}
+                title="Game Room"
+                showLeft={false}
+            />
 
             <View style={styles.tabContainer}>
                 <GameRoomTab

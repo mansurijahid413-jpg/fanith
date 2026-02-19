@@ -166,7 +166,9 @@ export const connectSocket = async (): Promise<Socket> => {
 
     isConnecting = true;
 
-    const socketUrl = BASE_URL.replace('/api/v1/', '');
+
+    // const socketUrl = BASE_URL.replace('/api/v1/', '');
+    const socketUrl = 'https://d1293v22-4000.inc1.devtunnels.ms'
     const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
     // console.log("tokentokentokentokentoken", token);
 

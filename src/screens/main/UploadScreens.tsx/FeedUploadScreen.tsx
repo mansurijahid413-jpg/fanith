@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useRef } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import {
     StyleSheet,
     Text,
@@ -92,7 +92,37 @@ const FeedUploadScreen = () => {
     const { data: mentionsData, isLoading: isMentionsLoading } = useSearchTaggingQuery({ query: mentionSearch });
     console.log("tagsData", tagsData);
     console.log("mentionsData", mentionsData);
-    console.log("mentionSearch", mentionSearch);
+    const isSubmitted = useRef(false);
+
+    useEffect(() => {
+        const unsubscribe = navigation.addListener('beforeRemove', (e) => {
+            const hasText = text.trim().length > 0;
+            const hasMedia = !!selectedMedia || !!mediaUrl;
+            const hasStats = statValue.trim().length > 0;
+            const hasPollOptions = pollOptions.some(opt => opt.trim().length > 0);
+
+            if (isSubmitted.current || (!hasText && !hasMedia && !hasStats && !hasPollOptions)) {
+                return;
+            }
+
+            e.preventDefault();
+
+            Alert.alert(
+                'Discard post?',
+                'Are you sure you want to discard your post?',
+                [
+                    { text: 'Continue Editing', style: 'cancel', onPress: () => { } },
+                    {
+                        text: 'Discard',
+                        style: 'destructive',
+                        onPress: () => navigation.dispatch(e.data.action),
+                    },
+                ]
+            );
+        });
+
+        return unsubscribe;
+    }, [navigation, text, selectedMedia, mediaUrl, statValue, pollOptions]);
 
 
 
@@ -249,6 +279,7 @@ const FeedUploadScreen = () => {
         createPoll(pollPayload);
 
         // Navigate back
+        isSubmitted.current = true;
         navigation.goBack();
     };
 
@@ -311,6 +342,7 @@ const FeedUploadScreen = () => {
         createTrivia(triviaPayload);
 
         // Navigate back
+        isSubmitted.current = true;
         navigation.goBack();
     };
 
@@ -338,6 +370,7 @@ const FeedUploadScreen = () => {
 
             showSuccess('Poll created successfully');
             dispatch(hideLoading());
+            isSubmitted.current = true;
             navigation.goBack();
         } catch (error: any) {
             console.error('Poll creation failed:', error);
@@ -376,6 +409,7 @@ const FeedUploadScreen = () => {
 
             showSuccess('Trivia created successfully');
             dispatch(hideLoading());
+            isSubmitted.current = true;
             navigation.goBack();
         } catch (error: any) {
             console.error('Trivia creation failed:', error);
@@ -438,6 +472,7 @@ const FeedUploadScreen = () => {
 
                 showSuccess('Post uploaded to chat');
                 dispatch(hideLoading());
+                isSubmitted.current = true;
                 navigation.goBack();
             } catch (error: any) {
                 console.error('Live chat media upload failed:', error);
@@ -480,6 +515,7 @@ const FeedUploadScreen = () => {
                         }).unwrap();
                         showSuccess('Stats post created successfully');
                         dispatch(hideLoading());
+                        isSubmitted.current = true;
                         navigation.goBack();
                         return;
                     }
@@ -513,6 +549,7 @@ const FeedUploadScreen = () => {
                     }).unwrap();
                     showSuccess('Stats post created successfully');
                     dispatch(hideLoading());
+                    isSubmitted.current = true;
                     navigation.goBack();
                 } catch (error: any) {
                     console.error('Stats post creation failed:', error);
@@ -545,6 +582,7 @@ const FeedUploadScreen = () => {
                         console.log('Text Post Creation Result:', result);
                         showSuccess('Post created successfully');
                         dispatch(hideLoading());
+                        isSubmitted.current = true;
                         navigation.goBack();
                         return;
                     }
@@ -585,6 +623,7 @@ const FeedUploadScreen = () => {
                     dispatch(hideLoading());
                     console.log('Post Creation Result:', result);
                     showSuccess('Post created successfully');
+                    isSubmitted.current = true;
                     navigation.goBack();
 
                 } catch (error: any) {
@@ -1021,26 +1060,35 @@ const FeedUploadScreen = () => {
                     />
                 </View>
 
-                {(filteredTags as any[]).map((tagObj: any, index: number) => (
-                    <TouchableOpacity
-                        key={index}
-                        style={{
-                            paddingVertical: 16,
-                            borderBottomWidth: 1,
-                            borderBottomColor: themeColor.borderColor,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between'
-                        }}
-                        onPress={() => handleTagSelect(tagObj?.name || tagObj)}
-                    >
-                        <Text style={{
-                            fontSize: 16,
-                            fontWeight: '600',
-                            color: themeColor.text
-                        }}>{tagObj?.name || tagObj}</Text>
-                    </TouchableOpacity>
-                ))}
+                <View style={{
+                    flexDirection: 'row',
+                    flexWrap: 'wrap',
+                    gap: 10,
+                }}>
+                    {(filteredTags as any[]).map((tagObj: any, index: number) => {
+                        const tagName = tagObj?.name || tagObj;
+                        const displayTagName = tagName.startsWith('#') ? tagName : `#${tagName}`;
+                        return (
+                            <TouchableOpacity
+                                key={index}
+                                style={{
+                                    backgroundColor: themeColor.primaryLight,
+                                    paddingHorizontal: 16,
+                                    paddingVertical: 8,
+                                    borderRadius: 100,
+                                    marginBottom: 4,
+                                }}
+                                onPress={() => handleTagSelect(tagName)}
+                            >
+                                <Text style={{
+                                    fontSize: 14,
+                                    fontWeight: '500',
+                                    color: themeColor.text
+                                }}>{displayTagName}</Text>
+                            </TouchableOpacity>
+                        );
+                    })}
+                </View>
 
                 {filteredTags.length === 0 && (
                     <Text style={{

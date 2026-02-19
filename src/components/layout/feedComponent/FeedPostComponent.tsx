@@ -648,6 +648,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
 
     const handlePostPress = useCallback(() => {
         if (!isDetailView) {
+            setShowReportButton(false);
             navigate('PostDetailScreen', { postId: item.id });
         }
     }, [isDetailView, item.id]);
@@ -665,11 +666,13 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
 
     const reportReasons = useMemo(() => Object.values(FlagReason), []);
 
+    const PostWrapper = isDetailView ? View : TouchableOpacity;
+    const postWrapperProps = isDetailView ? {} : { activeOpacity: 0.9, onPress: handlePostPress };
+
     return (
         <View style={[styles.container, cardHeight ? { height: cardHeight } : {}]}>
-            <TouchableOpacity
-                activeOpacity={isDetailView ? 1 : 0.9}
-                onPress={handlePostPress}
+            <PostWrapper
+                {...(postWrapperProps as any)}
             >
                 <View>
                     <PostHeader
@@ -724,7 +727,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     }}
                     cardHeight={cardHeight}
                 />
-            </TouchableOpacity>
+            </PostWrapper>
 
             <ImageViewing
                 images={item.mediaUrl ? [{ uri: item.mediaUrl }] : [(item as any).image]}

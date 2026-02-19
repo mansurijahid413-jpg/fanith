@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
+import { s } from '@/utils/responsive.utils';
 import SkeletonPlaceholder from 'react-native-skeleton-placeholder';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -14,7 +15,7 @@ const TopFanithSkeleton = () => {
                 highlightColor={isDarkTheme ? '#24272B' : '#F2F8FC'}
             >
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.listContent}>
-                    {[1].map((_, index) => (
+                    {[1, 2, 3, 4, 5].map((_, index) => (
                         <View key={index} style={styles.card}>
                             <View style={styles.image} />
                             <View style={styles.name} />
@@ -34,27 +35,28 @@ const styles = StyleSheet.create({
         marginVertical: 15,
     },
     listContent: {
-        paddingHorizontal: 16,
+        paddingHorizontal: s(16),
+        flexDirection: 'row',
     },
     card: {
         alignItems: 'center',
-        marginRight: 20,
+        marginRight: s(35),
     },
     image: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
+        width: s(85),
+        height: s(85),
+        borderRadius: s(42.5),
         marginBottom: 10,
     },
     name: {
         width: 60,
-        height: 14,
+        height: 10,
         borderRadius: 4,
         marginBottom: 5,
     },
     points: {
-        width: 40,
-        height: 12,
+        width: 50,
+        height: 10,
         borderRadius: 4,
     },
 });

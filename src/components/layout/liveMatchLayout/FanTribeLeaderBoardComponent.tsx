@@ -77,19 +77,19 @@ const createStyle = (themeColor: themeType) =>
       paddingHorizontal: s(16),
     },
     seeAllContainer: {
-      paddingHorizontal: s(10),
-      paddingVertical: vs(5),
+      paddingHorizontal: s(8),
       borderWidth: 1,
       borderColor: themeColor.text,
-      borderRadius: s(20),
+      borderRadius: 20,
       flexDirection: 'row',
       alignItems: 'center',
-      gap: s(5),
+      columnGap: s(5)
     },
     seeAll: {
       color: themeColor.secondery,
-      fontSize: ms(12),
-      fontFamily: fontFamily.semifont,
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(14),
+      marginTop: 2
     },
   });
 

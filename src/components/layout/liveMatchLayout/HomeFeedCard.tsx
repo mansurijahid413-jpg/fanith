@@ -73,14 +73,6 @@ const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
               resizeMode="cover"
             />
           )}
-
-          {/* POLL */}
-          {/* {item.postType === 'POLL' && (
-            <View style={styles.pollIconWrapper}>
-              <PollIcon width={40} height={40} />
-            </View>
-          )} */}
-
         </View>
       )}
 
@@ -101,7 +93,7 @@ const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
             style={styles.avatar}
           />
           <View>
-            <Text style={styles.userName}>{item.author.fullName}</Text>
+            <Text style={styles.userName} numberOfLines={1}>{item.author.fullName}</Text>
             <Text style={styles.userHandle} numberOfLines={1}>
               @{item.author.username}
             </Text>
@@ -190,12 +182,14 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.text,
       fontFamily: fontFamily.boldfont,
       fontSize: 14,
+      width: '100%',
     },
 
     userHandle: {
       color: themeColor.extraLightText,
       fontFamily: fontFamily.normalfont,
       fontSize: 12,
+      width: '100%',
     },
     // pollIconContainer: {
     //   height: 50,

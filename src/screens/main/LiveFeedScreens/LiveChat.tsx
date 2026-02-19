@@ -40,7 +40,7 @@ import FirstShoutBanner, { FirstShoutData } from '@/components/layout/liveChatCo
 import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
 import { ShareIcon } from '@/assets/svg/FeedSvg';
 
-const tabsArray = ['LIVE FEED', 'FANITH POINT'];
+const tabsArray = ['DISCUSSION', 'F POINT'];
 
 const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -1079,7 +1079,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
               style={styles.viewFullLeaderboardButton}
               onPress={() => {
                 setShowFinalLeaderboard(false);
-                setActiveTab(1); // Switch to FANITH POINT tab
+                setActiveTab(1);
               }}
             >
               <Text style={styles.viewFullLeaderboardText}>View Full Leaderboard</Text>
@@ -1115,6 +1115,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       />
       <CustomTopTabs
         tabs={tabsArray}
+        activeIndex={activeTab}
         onTabChange={setActiveTab}
         style={{
           width: SCREEN_WIDTH * 0.7,
@@ -1309,6 +1310,7 @@ const createStyle = (themeColor: themeType) =>
     leaderboardWrapper: {
       width: '100%',
       marginBottom: vs(20),
+      alignItems: 'center'
     },
     viewFullLeaderboardButton: {
       backgroundColor: themeColor.secondery,

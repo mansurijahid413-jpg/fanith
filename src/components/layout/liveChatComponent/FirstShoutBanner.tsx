@@ -13,6 +13,8 @@ import FastImage from '@d11/react-native-fast-image';
 import { fontSizes, width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { IMAGES } from '@/assets';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
 
 export interface FirstShoutUser {
     id: string;
@@ -69,6 +71,8 @@ const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvat
 
     const displayUsername = username || data?.user.username || 'User';
     const displayAvatar = userAvatar || data?.user.profilePhoto;
+    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+
 
     return (
         <Animated.View
@@ -77,7 +81,10 @@ const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvat
             style={[
                 styles.container,
                 isBubble && styles.bubbleContainer,
-                glowStyle
+                glowStyle,
+                {
+                    backgroundColor: themeColor.primary,
+                }
             ]}
         >
             <View style={styles.content}>
@@ -104,10 +111,10 @@ const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvat
 
                 {/* Text */}
                 <View style={styles.textContainer}>
-                    <Text style={styles.shoutText}>
-                        <Text style={styles.username}>@{displayUsername} </Text>
+                    <Text style={[styles.shoutText, { color: themeColor.text }]}>
+                        <Text style={[styles.username, { color: themeColor.text }]}>@{displayUsername} </Text>
                         {/* {' just won '} */}
-                        <Text style={styles.highlight}>{data?.content}</Text>
+                        <Text style={[styles.highlight, { color: themeColor.text }]}>{data?.content}</Text>
                         {/* {' points!'} */}
                     </Text>
                 </View>

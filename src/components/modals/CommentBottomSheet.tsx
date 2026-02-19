@@ -5,7 +5,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
-import { useGetCommentsQuery, useCommentPostMutation, useLazyGetCommentRepliesQuery, useGetCommentPresignedUrlMutation, useUploadCommentMediaMutation, useUpdateCommentMutation, useDeleteCommentMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useGetCommentsQuery, useCommentPostMutation, useLazyGetCommentRepliesQuery, useGetCommentPresignedUrlMutation, useUploadCommentMediaMutation, useUpdateCommentMutation, useDeleteCommentMutation, useLikeCommentMutation, useUnlikeCommentMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { IMAGES } from '@/assets';
 import dayjs from 'dayjs';
@@ -28,6 +28,7 @@ interface CommentBottomSheetProps {
 
 const CommentItem = memo(({
     item,
+    postId,
     isReply = false,
     onReply,
     onEdit,
@@ -40,6 +41,7 @@ const CommentItem = memo(({
     onProfilePress
 }: {
     item: any;
+    postId: string;
     isReply?: boolean;
     onReply: (comment: any, onSuccess?: (newComment: any) => void) => void;
     onEdit: (comment: any) => void;
@@ -56,6 +58,8 @@ const CommentItem = memo(({
     const [getReplies, { isLoading: isFetchingReplies }] = useLazyGetCommentRepliesQuery();
     const [hasLoadedExtra, setHasLoadedExtra] = useState(false);
     const [showReplies, setShowReplies] = useState(false);
+    const [likeComment] = useLikeCommentMutation();
+    const [unlikeComment] = useUnlikeCommentMutation();
 
     const allReplies = useMemo(() => {
         if (!showReplies) return [];
@@ -116,6 +120,18 @@ const CommentItem = memo(({
         });
     }, [onDelete, onDeleteSuccess]);
 
+    const handleLike = async () => {
+        try {
+            if (item.isLikedByUser) {
+                await unlikeComment({ commentId: item.id, postId }).unwrap();
+            } else {
+                await likeComment({ commentId: item.id, postId }).unwrap();
+            }
+        } catch (error) {
+            console.error('Failed to like/unlike comment:', error);
+        }
+    };
+
     return (
         <View style={[styles.commentItem, isReply && styles.replyCommentItem]} >
             <TouchableOpacity activeOpacity={0.8} onPress={() => onProfilePress?.(item.author?.id)}>
@@ -138,6 +154,21 @@ const CommentItem = memo(({
                     />
                 )}
                 <View style={styles.actionRow}>
+                    <TouchableOpacity
+                        style={styles.likeContainer}
+                        onPress={handleLike}
+                    >
+                        <FEEDICONS.FireIcon
+                            width={16}
+                            height={16}
+                            fill={item.isLikedByUser ? "#C51A1A" : "none"}
+                            stroke={item.isLikedByUser ? "#C51A1A" : themeColor.gray}
+                        />
+                        {item.likeCount > 0 && (
+                            <Text style={[styles.likeText, item.isLikedByUser && { color: themeColor.lightBlack }]}>{item.likeCount}</Text>
+                        )}
+                    </TouchableOpacity>
+
                     {level < 2 && (
                         <TouchableOpacity
                             style={styles.replyButton}
@@ -173,6 +204,7 @@ const CommentItem = memo(({
                             <CommentItem
                                 key={reply.id}
                                 item={reply}
+                                postId={postId}
                                 isReply={true}
                                 onReply={onReply}
                                 onEdit={onEdit}
@@ -236,7 +268,6 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
     const { data: commentsData, isLoading } = useGetCommentsQuery({ postId }, { skip: !postId });
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const dispatch = useDispatch();
-
     const [isS3Uploading, setIsS3Uploading] = useState(false);
 
     const [sendComment, { isLoading: isSending }] = useCommentPostMutation();
@@ -403,10 +434,14 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
         []
     );
 
+    console.log("commentsData------>", commentsData);
+
+
     const renderComment = useCallback(({ item }: { item: any }) => (
         <CommentItem
             level={0}
             item={item}
+            postId={postId}
             onReply={handleReply}
             onEdit={handleEdit}
             onDelete={handleDelete}
@@ -586,7 +621,7 @@ const createStyles = (theme: themeType) =>
         },
         replyCommentItem: {
             marginTop: 12,
-            marginLeft: 32,
+            marginLeft: 0,
         },
         repliesList: {
             marginTop: 8,
@@ -711,8 +746,19 @@ const createStyles = (theme: themeType) =>
         },
         actionRow: {
             flexDirection: 'row',
+            alignItems: 'center',
             gap: 16,
             marginTop: 4,
+        },
+        likeContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+        },
+        likeText: {
+            fontSize: 12,
+            color: theme.gray,
+            fontWeight: '600',
         },
         commentImage: {
             width: '50%',

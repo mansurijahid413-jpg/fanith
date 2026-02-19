@@ -29,13 +29,11 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
       case 0: // All Feed
         return posts;
       case 1: // Photo Feed
-        return posts.filter(post => (post.mediaType === 'IMAGE' || post.type === 'photo' || ((post.postType === 'REGULAR' || post.postType === 'MEME') && post.mediaType === 'IMAGE')));
-      case 2: // Text Feed
-        return posts.filter(post => (post.postType === 'REGULAR' && !post.mediaType && !post.mediaUrl) || post.type === 'text');
-      case 3: // Video Feed
-        return posts.filter(post => (post.mediaType === 'VIDEO' || post.type === 'video' || ((post.postType === 'REGULAR' || post.postType === 'MEME') && post.mediaType === 'VIDEO')));
-      case 4: // Poll Feed
+        return posts.filter(post => post.postType === 'MEME' || post.type === 'meme');
+      case 2: // Poll Feed
         return posts.filter(post => post.postType === 'POLL' || post.type === 'poll');
+      case 3: // Trivia Feed
+        return posts.filter(post => post.postType === 'TRIVIA' || post.type === 'trivia');
       default:
         return posts;
     }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback, memo } from 'react';
-import { View, Text, StyleSheet, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Dimensions, TouchableOpacity } from 'react-native';
 import Svg, {
     Path,
     G,
@@ -15,7 +15,10 @@ import Animated, {
     withTiming,
     useAnimatedStyle,
     Easing,
+    FadeIn,
+    FadeOut,
 } from 'react-native-reanimated';
+import { fontFamily } from '@/utils/fontIcon.utils';
 
 const { width } = Dimensions.get('window');
 
@@ -194,19 +197,32 @@ const PlayerStatsGauge: React.FC<Props> = ({
 
             {/* ================= Tooltip ================= */}
             {selectedSegment !== null && tooltipPos && (
-                <View style={[styles.tooltip, tooltipPos]}>
-
-                    {/* ⭐ Segment Name */}
-                    <Text style={styles.tooltipTitle}>
-                        {arcs[selectedSegment].label}
-                    </Text>
-
-                    {arcs[selectedSegment].tooltipContent?.map((t, i) => (
-                        <Text key={i} style={styles.tipText}>
-                            {t.label}: {t.value}
+                <Animated.View
+                    entering={FadeIn}
+                    exiting={FadeOut}
+                    style={[styles.tooltipContainer, tooltipPos]}
+                >
+                    <View style={styles.tooltipArrow} />
+                    <View style={styles.tooltipContent}>
+                        {/* ⭐ Segment Name */}
+                        <Text style={styles.tooltipTitle}>
+                            {arcs[selectedSegment].label}
                         </Text>
-                    ))}
-                </View>
+
+                        {arcs[selectedSegment].tooltipContent?.map((t, i) => (
+                            <View key={i} style={styles.actionRow}>
+                                <Text style={styles.actionName}>
+                                    {t.label} :
+                                </Text>
+                                <Text style={styles.actionPoints}>{t.value}</Text>
+                            </View>
+                        ))}
+                    </View>
+                    <TouchableOpacity
+                        style={styles.closeButton}
+                        onPress={() => setSelectedSegment(null)}
+                    />
+                </Animated.View>
             )}
 
             {/* ================= Gauge ================= */}
@@ -274,14 +290,11 @@ const PlayerStatsGauge: React.FC<Props> = ({
 
 export default memo(PlayerStatsGauge);
 
-/* =========================================================
-   Styles
-========================================================= */
-
 const styles = StyleSheet.create({
     container: {
         alignItems: 'center',
         justifyContent: 'flex-start',
+        // paddingHorizontal: 15
     },
 
     title: {
@@ -289,34 +302,81 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         alignSelf: 'flex-start',
         marginBottom: 8,
+        marginLeft: 15,
     },
 
-    tooltip: {
+    tooltipContainer: {
         position: 'absolute',
-        backgroundColor: '#a80017',
-        paddingVertical: 8,
-        paddingHorizontal: 12,
-        borderRadius: 10,
-        zIndex: 999,
+        backgroundColor: '#900020',
+        borderRadius: 12,
+        padding: 15,
+        zIndex: 100,
+        shadowColor: "#000",
+        shadowOffset: {
+            width: 0,
+            height: 2,
+        },
+        shadowOpacity: 0.25,
+        shadowRadius: 3.84,
+        elevation: 5,
+        maxWidth: 250,
         alignItems: 'center',
+    },
 
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.35,
-        shadowRadius: 4,
-        elevation: 6,
+    tooltipContent: {
+        width: '100%',
+        gap: 5,
+    },
+
+    tooltipArrow: {
+        position: 'absolute',
+        bottom: -10,
+        left: '50%',
+        marginLeft: -10,
+        width: 0,
+        height: 0,
+        borderLeftWidth: 10,
+        borderLeftColor: 'transparent',
+        borderRightWidth: 10,
+        borderRightColor: 'transparent',
+        borderTopWidth: 10,
+        borderTopColor: '#900020',
     },
 
     tooltipTitle: {
         color: '#fff',
         fontSize: 13,
-        fontWeight: 'bold',
+        fontFamily: fontFamily.boldfont,
+        marginBottom: 4,
+        textAlign: 'center',
+    },
+
+    actionRow: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
         marginBottom: 4,
     },
 
-    tipText: {
+    actionName: {
         color: '#fff',
         fontSize: 12,
-        fontWeight: '600',
+        fontFamily: fontFamily.mediumfont,
+        marginRight: 10,
+    },
+
+    actionPoints: {
+        color: '#fff',
+        fontSize: 12,
+        fontFamily: fontFamily.boldfont,
+    },
+
+    closeButton: {
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        zIndex: -1,
     },
 });

@@ -234,7 +234,7 @@ export const useShareReferral = () => {
 export const useShareLiveChat = () => {
   const shareLiveChat = async (matchId: string, team: string, supportedTeamId: string) => {
     try {
-      const shareUrl = `${DEEP_LINK_URL}room?roomId=${matchId}`;
+      const shareUrl = `${DEEP_LINK_URL}room/${matchId}`;
       const message = `Join me in the live chat for this match!\n\nView it here: ${shareUrl}`;
 
       const result = await ShareModal.open({

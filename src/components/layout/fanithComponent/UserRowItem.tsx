@@ -89,14 +89,17 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer, bgColr }: UserRowItemProps
             />
           )}
         </View>
-        <View style={{ width: '50%', }}>
-          <Text style={styles.nameText}>{item.username || item?.fullName}</Text>
-          {item?.currentTeamName && (
-            <Text style={styles.teamNameText}>{item.currentTeamName}</Text>
-          )}
+        <View style={{ flex: 1, marginRight: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ width: '78%' }}>
+            <Text style={styles.nameText} numberOfLines={1}>{isCurrentUser ? 'You' : (item.username || item?.fullName)}</Text>
+            {item?.currentTeamName && (
+              <Text style={styles.teamNameText} numberOfLines={1}>{item.currentTeamName}</Text>
+            )}
+          </View>
+          <Text style={styles.pointsText}>{item.points || item?.lifetimePoints} pts</Text>
+
         </View>
       </View>
-      <Text style={styles.pointsText}>{item.points || item?.lifetimePoints} pts</Text>
     </TouchableOpacity>
   );
 };
@@ -114,16 +117,26 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       paddingHorizontal: 16,
       borderRadius: 12,
       marginBottom: 10,
-      marginHorizontal: 5
+      marginHorizontal: 5,
+      ...(isCurrentUser && {
+        borderWidth: 0.5,
+        borderColor: themeColor.text,
+        shadowColor: themeColor.secondery,
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: 1,
+        shadowRadius: 10,
+        elevation: 3,
+      })
     },
     leftSection: {
       flexDirection: 'row',
       alignItems: 'center',
+      flex: 1,
     },
     rankText: {
       color: themeColor.text,
       fontSize: fontSizes.FONT14,
-      fontWeight: '500',
+      fontWeight: isCurrentUser ? '700' : '500',
       width: isCurrentUser ? 50 : 30,
       textAlign: 'left',
     },
@@ -135,8 +148,8 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
     nameText: {
       color: themeColor.text,
       fontSize: fontSizes.FONT14,
-      fontWeight: '400',
-      width: '100%',
+      fontWeight: isCurrentUser ? '700' : '400',
+      width: '78%',
     },
     pointsText: {
       color: themeColor.text,

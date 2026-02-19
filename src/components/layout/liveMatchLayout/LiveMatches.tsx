@@ -143,17 +143,10 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       {data && data.length > 0 && (
         <View style={styles.headerRow}>
           <Text style={styles.title}>Live Match</Text>
-          <TouchableOpacity onPress={() => { navigate('GameRoomScreen') }} style={{
-            paddingHorizontal: 10,
-            paddingVertical: 5,
-            borderWidth: 1,
-            borderColor: themeColor.text,
-            borderRadius: 20,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 5
-          }}><Text style={styles.seeAll}>See all</Text>
-            <RIghtArrowIcon fill={themeColor.text} height={10} width={10} />
+
+          <TouchableOpacity onPress={() => { navigate('GameRoomScreen') }} style={styles.seeAllContainer}>
+            <Text style={styles.seeAll}>See all</Text>
+            <RIghtArrowIcon fill={themeColor.text} height={11} width={6} />
           </TouchableOpacity>
         </View>
       )}
@@ -221,14 +214,15 @@ const createStyle = (themeColor: themeType) =>
       paddingHorizontal: s(16),
     },
     title: {
-      fontSize: ms(16),
+      fontSize: ms(18),
       color: themeColor.text,
       fontFamily: fontFamily.semifont,
     },
     seeAll: {
       color: themeColor.secondery,
-      fontFamily: fontFamily.semifont,
-      fontSize: ms(12),
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(14),
+      marginTop: 2
     },
     upcomingText: {
       color: themeColor.secondery,
@@ -255,5 +249,14 @@ const createStyle = (themeColor: themeType) =>
       borderRadius: s(6),
       backgroundColor: themeColor.secondery,
       opacity: 1,
+    },
+    seeAllContainer: {
+      paddingHorizontal: s(8),
+      borderWidth: 1,
+      borderColor: themeColor.text,
+      borderRadius: 20,
+      flexDirection: 'row',
+      alignItems: 'center',
+      columnGap: s(5)
     },
   });

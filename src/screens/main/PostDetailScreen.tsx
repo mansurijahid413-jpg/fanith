@@ -10,7 +10,7 @@ import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import { GalleryIcon, GifIcon, CloseIcon } from '@/assets/svg/UploadSvg';
 import ImagePicker from 'react-native-image-crop-picker';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
-import { useGetCommentPresignedUrlMutation, useUploadCommentMediaMutation, useUpdateCommentMutation, useDeleteCommentMutation, useCommentPostMutation, useGetPostByIdQuery, useGetCommentsQuery, useLazyGetCommentRepliesQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useGetCommentPresignedUrlMutation, useUploadCommentMediaMutation, useUpdateCommentMutation, useDeleteCommentMutation, useCommentPostMutation, useGetPostByIdQuery, useGetCommentsQuery, useLazyGetCommentRepliesQuery, useLikeCommentMutation, useUnlikeCommentMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import FeedPostComponent from '@/components/layout/feedComponent/FeedPostComponent';
 import { IMAGES } from '@/assets';
@@ -32,6 +32,7 @@ dayjs.extend(relativeTime);
 // Memoized Comment Item Component with optimizations
 const CommentItem = memo(({
     item,
+    postId,
     isReply = false,
     onReply,
     onEdit,
@@ -44,6 +45,7 @@ const CommentItem = memo(({
     userId
 }: {
     item: any;
+    postId: string;
     isReply?: boolean;
     onReply: (comment: any, onSuccess?: (newComment: any) => void) => void;
     onEdit: (comment: any) => void;
@@ -60,6 +62,8 @@ const CommentItem = memo(({
     const [getReplies, { isLoading: isFetchingReplies }] = useLazyGetCommentRepliesQuery();
     const [hasLoadedExtra, setHasLoadedExtra] = useState(false);
     const [showReplies, setShowReplies] = useState(false);
+    const [likeComment] = useLikeCommentMutation();
+    const [unlikeComment] = useUnlikeCommentMutation();
 
     const allReplies = useMemo(() => {
         if (!showReplies) return [];
@@ -133,6 +137,18 @@ const CommentItem = memo(({
         });
     }, [item, onReply]);
 
+    const handleLike = async () => {
+        try {
+            if (item.isLiked) {
+                await unlikeComment({ commentId: item.id, postId }).unwrap();
+            } else {
+                await likeComment({ commentId: item.id, postId }).unwrap();
+            }
+        } catch (error) {
+            console.error('Failed to like/unlike comment:', error);
+        }
+    };
+
     return (
         <View style={[styles.commentItem, isReply && styles.replyCommentItem]}>
             <TouchableOpacity activeOpacity={0.8} onPress={() => onProfilePress?.(item.author?.id)}>
@@ -158,6 +174,20 @@ const CommentItem = memo(({
                 )}
 
                 <View style={styles.actionRow}>
+                    <TouchableOpacity
+                        style={styles.likeContainer}
+                        onPress={handleLike}
+                    >
+                        <FEEDICONS.FireIcon
+                            width={16}
+                            height={16}
+                            fill={item.isLiked ? "#C51A1A" : "none"}
+                            stroke={item.isLiked ? "#C51A1A" : themeColor.gray}
+                        />
+                        {item.likesCount > 0 && (
+                            <Text style={[styles.likeText, item.isLiked && { color: "#C51A1A" }]}>{item.likesCount}</Text>
+                        )}
+                    </TouchableOpacity>
                     {level < 2 && (
                         <TouchableOpacity
                             style={styles.replyButton}
@@ -192,6 +222,7 @@ const CommentItem = memo(({
                             <CommentItem
                                 key={reply.id}
                                 item={reply}
+                                postId={postId}
                                 isReply={true}
                                 onReply={onReply}
                                 level={level + 1}
@@ -446,6 +477,8 @@ const PostDetailScreen = () => {
         { skip: !postId }
     );
 
+    console.log("commentsData-dd----->", commentsData);
+
     const [sendComment, { isLoading: isSendingComment }] = useCommentPostMutation();
     const [getPresignedUrl] = useGetCommentPresignedUrlMutation();
     const [uploadCommentMedia, { isLoading: isUploadingMedia }] = useUploadCommentMediaMutation();
@@ -607,6 +640,7 @@ const PostDetailScreen = () => {
     const renderComment = useCallback(({ item }: { item: any }) => (
         <CommentItem
             item={item}
+            postId={postId}
             onReply={handleReply}
             onEdit={handleEdit}
             onDelete={handleDelete}
@@ -615,7 +649,7 @@ const PostDetailScreen = () => {
             userId={user?.id}
             onProfilePress={handleProfilePress}
         />
-    ), [handleReply, handleEdit, handleDelete, themeColor, styles, user?.id, handleProfilePress]);
+    ), [handleReply, handleEdit, handleDelete, themeColor, styles, user?.id, handleProfilePress, postId]);
 
     const renderHeader = useCallback(() => (
         <PostHeader
@@ -910,8 +944,20 @@ const createStyle = (themeColor: themeType) =>
         },
         actionRow: {
             flexDirection: 'row',
+            alignItems: 'center',
             gap: 16,
             marginTop: 4,
+        },
+        likeContainer: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+        },
+        likeText: {
+            fontSize: 12,
+            color: themeColor.gray,
+            fontWeight: '600',
+            fontFamily: fontFamily.normalfont,
         },
         commentImage: {
             width: '50%',

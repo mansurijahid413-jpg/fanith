@@ -135,7 +135,7 @@ const createStyle = (themeColor: themeType) =>
         title: {
             fontSize: 22,
             fontFamily: fontFamily.semifont,
-            color: themeColor.white,
+            color: themeColor.text,
         },
         subtitle: {
             fontSize: 14,

@@ -59,8 +59,8 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
         >
           {/* Header Icons Overlay */}
           <View style={styles.headerOverlay}>
-            <TouchableOpacity onPress={() => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.white }]}>
-              <HeaderNavBackIcon fill={themeColor.white} width={18} height={18} />
+            <TouchableOpacity onPress={() => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.text }]}>
+              <HeaderNavBackIcon fill={themeColor.text} width={18} height={18} />
             </TouchableOpacity>
 
             <View style={styles.rightHeaderIcons}>
@@ -72,11 +72,6 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
                   </View>
                 ) : null}
               </TouchableOpacity>
-
-              {/* <TouchableOpacity onPress={() => { }} style={styles.headerIconCircle}>
-                <BellIcon fill={themeColor.white} width={22} height={22} />
-              </TouchableOpacity> */}
-
               <TouchableOpacity onPress={() => navigate('SettingScreen')} style={styles.headerIconCircle}>
                 <SettingIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
               </TouchableOpacity>

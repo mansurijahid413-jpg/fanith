@@ -10,6 +10,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { ms, s, vs } from '@/utils/responsive.utils';
+import { LiveIcon } from '@/assets/svg/GameRoomComponentSvg';
 
 interface LiveScoreHeaderProps {
     scoreText?: string;
@@ -54,7 +55,6 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
 
             return (
                 <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 10 }}>
-                    {/* {isLive && <View style={styles.liveDot} />} */}
                     <Text style={styles.scoreText}>
                         <Text style={styles.teamCode}>{homeTeam?.code || ''}</Text> {homeTeam?.score}/{homeTeam?.wickets}
                         <Text style={styles.separator}>  |  </Text>
@@ -81,11 +81,12 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
                 onPress={onBackPress}
                 style={styles.iconWrapper}
             >
-                <BackIcon width={30} height={30} fill={themeColor.text} />
+                <BackIcon width={24} height={24} fill={themeColor.text} />
             </TouchableOpacity>
 
             {/* ---------- SCORE SECTION ---------- */}
             <View style={styles.scoreWrapper}>
+                <LiveIcon />
                 {renderScoreContent()}
             </View>
 
@@ -95,14 +96,14 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
                 onPress={onPollPress}
                 style={styles.iconWrapper}
             >
-                <PollIcon width={30} height={30} />
+                <PollIcon width={24} height={24} />
             </TouchableOpacity>
 
             {/* ---------- INVITE BUTTON ---------- */}
             <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={onInvitePress}
-                style={styles.iconWrapper}
+                style={[styles.iconWrapper, { marginBottom: s(5) }]}
             >
                 <InviteIcon width={24} height={24} fill={themeColor.secondery} />
             </TouchableOpacity>
@@ -123,20 +124,22 @@ const createStyle = (themeColor: themeType) =>
         },
 
         iconWrapper: {
-            width: s(40),
-            height: s(40),
+            width: s(30),
+            height: s(30),
             alignItems: 'center',
             justifyContent: 'center',
         },
 
         scoreWrapper: {
-            flex: 1,
+            flexDirection: 'row',
             justifyContent: 'center',
             alignItems: 'center',
             paddingHorizontal: s(8),
+            columnGap: s(5),
             backgroundColor: 'rgba(255, 255, 255, 0.1)',
             borderRadius: s(14),
             height: s(40),
+            width: '75%',
             borderWidth: 1,
             borderColor: themeColor.gray + '40',
             overflow: 'hidden',

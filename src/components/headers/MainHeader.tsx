@@ -118,7 +118,7 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 
                 <View style={styles.statsRow}>
                   <Text style={styles.statsText}>
-                    🔥 Rank <Text style={styles.statsValue}>#{user?.leaderboardPosition || '0'}</Text>
+                    🔥 Rank  <Text style={styles.statsValue}>#{user?.leaderboardPosition || '0'}</Text>
                     {' • '}
                     <Text style={styles.statsValue}>{user?.currentStreak || 0}-day streak</Text>
                   </Text>
@@ -239,11 +239,11 @@ const createStyle = (themeColor: themeType) =>
     statsText: {
       color: themeColor.text,
       fontSize: ms(13),
-      fontFamily: fontFamily.normalfont,
+      fontFamily: fontFamily.boldfont,
     },
     statsValue: {
       fontFamily: fontFamily.boldfont,
-      color: themeColor.text,
+      color: themeColor.lightBlack,
     },
     guestTitle: {
       fontSize: ms(18),

@@ -11,6 +11,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { vs } from '@/utils/responsive.utils';
 
 interface PollOptionProps {
   label: string;
@@ -89,7 +90,8 @@ const createStyle = (themeColor: themeType) =>
     container: {
       backgroundColor: themeColor.primaryLight,
       padding: 16,
-      borderRadius: 12,
+      height: vs(48),
+      borderRadius: 99,
       marginBottom: 10,
       overflow: 'hidden',
       borderWidth: 1,
@@ -100,7 +102,7 @@ const createStyle = (themeColor: themeType) =>
 
     progressWrapper: {
       ...StyleSheet.absoluteFillObject,
-      borderRadius: 12,
+      borderRadius: 999,
       overflow: 'hidden',
       zIndex: 1,
 
