@@ -69,7 +69,9 @@ const FandomLeaderBoard = ({ style, data, onRefresh, refreshing }: FandomLeaderB
           ListFooterComponent={
             currentUser ? (
               <View style={{ marginBottom: 90 }}>
-                <UserRowItem item={{ ...currentUser, badgeUrl: currentUser.overallBadgeImageUrl, }} isCurrentUser bgColr={themeColor.primaryLight} />
+                <UserRowItem item={{ ...currentUser, badgeUrl: currentUser.overallBadgeImageUrl, }} isCurrentUser
+                  mainStyle={{ backgroundColor: themeColor.primaryLight }}
+                />
               </View>
             ) : null
           }

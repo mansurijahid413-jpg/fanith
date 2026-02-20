@@ -7,6 +7,7 @@ import TopThreeLeaderboard from '@/components/layout/teamPediaComponent/TopThree
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import { ms, s, vs } from '@/utils/responsive.utils';
+import FastImage from '@d11/react-native-fast-image';
 
 interface Team {
   id: string;
@@ -40,7 +41,7 @@ const TeamPediaLeaderBoard = ({ data }: Props) => {
     }}>
       <Text style={styles.rank}>{item.rank}</Text>
 
-      <Image
+      <FastImage
         source={{ uri: item.logoUrl }}
         style={styles.logo}
       />
@@ -66,6 +67,9 @@ const TeamPediaLeaderBoard = ({ data }: Props) => {
           data={bottomList}
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
+          style={{
+            // marginBottom: vs(140),
+          }}
           showsVerticalScrollIndicator={false}
         />
       </View>
@@ -87,7 +91,7 @@ const createStyle = (themeColor: themeType) =>
     },
     listContainer: {
       flex: 1,
-      backgroundColor: themeColor.primary,
+      backgroundColor: themeColor.primaryLight,
       borderTopLeftRadius: s(32),
       borderTopRightRadius: s(32),
       paddingHorizontal: s(16),
@@ -98,9 +102,11 @@ const createStyle = (themeColor: themeType) =>
     rowContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: themeColor.primaryLight,
+      backgroundColor: themeColor.primary,
       borderRadius: s(12),
-      paddingVertical: vs(14),
+      paddingVertical: vs(10),
+      borderWidth: 1,
+      borderColor: themeColor.lightBlack,
       paddingHorizontal: s(16),
       marginBottom: vs(12),
     },

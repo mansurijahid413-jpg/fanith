@@ -50,7 +50,7 @@ const STICKY_HEADER_THRESHOLD = 260;
 /* ---------------- Sticky Header ---------------- */
 const StickyHeader = memo(({ themeColor, navigation, styles, playerData, onFollow, isFollowing }: any) => (
   <Animated.View style={styles.stickyHeader}>
-    <ImageBackground style={styles.stickyHeaderContent} source={teamDetailData.teamBackgroundImg}>
+    <View style={styles.stickyHeaderContent}>
       <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: themeColor.primary, opacity: 0.9 }} />
       <View style={styles.stickyLeftSection}>
         <TouchableOpacity
@@ -81,11 +81,11 @@ const StickyHeader = memo(({ themeColor, navigation, styles, playerData, onFollo
 
       <CustomButton
         title={isFollowing ? "Following" : "Follow"}
-        mainStyle={[styles.stickyFollowButton, isFollowing && { backgroundColor: themeColor.primaryLight, borderWidth: 1, borderColor: themeColor.secondery }]}
-        textStyle={[styles.stickyFollowButtonText, isFollowing && { color: themeColor.secondery }]}
+        mainStyle={[styles.stickyFollowButton, isFollowing && { backgroundColor: themeColor.secondery, borderWidth: 1, borderColor: themeColor.secondery }]}
+        textStyle={[styles.stickyFollowButtonText, isFollowing && { color: themeColor.white }]}
         onPress={onFollow}
       />
-    </ImageBackground>
+    </View>
   </Animated.View>
 ));
 

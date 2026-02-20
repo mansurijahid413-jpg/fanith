@@ -23,10 +23,11 @@ interface UserRowItemProps {
   };
   isCurrentUser?: boolean;
   isPlayer?: boolean;
+  mainStyle?: ViewStyle
   bgColr?: string
 }
 
-const UserRowItem = ({ item, isCurrentUser, isPlayer, bgColr }: UserRowItemProps) => {
+const UserRowItem = ({ item, isCurrentUser, isPlayer, bgColr, mainStyle }: UserRowItemProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
 
@@ -50,7 +51,7 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer, bgColr }: UserRowItemProps
   }, [user?.id, item.userId]);
 
   return (
-    <TouchableOpacity style={[styles.container, { backgroundColor: bgColr }]} onPress={handleProfilePress}>
+    <TouchableOpacity style={[styles.container, mainStyle]} onPress={handleProfilePress}>
       <View style={styles.leftSection}>
         <Text style={styles.rankText}>
           {isCurrentUser ? `#${item.rank}` : item.rank}
@@ -112,7 +113,7 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      backgroundColor: themeColor.primary,
+      backgroundColor: themeColor.primaryLight,
       paddingVertical: 5,
       paddingHorizontal: 16,
       borderRadius: 12,
@@ -159,6 +160,7 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       paddingHorizontal: 6,
       borderWidth: 2,
       borderColor: themeColor.secondery,
+      backgroundColor: themeColor.primary,
       borderRadius: 20,
     },
     teamNameText: {

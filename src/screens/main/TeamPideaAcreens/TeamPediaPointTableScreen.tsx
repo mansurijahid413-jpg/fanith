@@ -42,7 +42,6 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
     [leagues, selectedLeagueId],
   );
 
-  console.log("searchResults---->", searchResults);
 
 
   const seasonId =
@@ -193,10 +192,19 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
       <View style={styles.leagueTabsWrapper}>{renderLeagueTabs()}</View>
       <View style={styles.searchHeaderContainer}>
         <CustomTextInput
-          placeholder="Search Team"
+          placeholder="Search your Team"
           value={searchQuery}
+          containerStyle={{
+            backgroundColor: themeColor.primary,
+            borderWidth: 1,
+            borderColor: themeColor.lightBlack + '40',
+            borderRadius: 25
+
+          }}
+          mode='search'
           onChangeText={setSearchQuery}
           style={{ flex: 1 }}
+
         />
       </View>
       {renderContent()}

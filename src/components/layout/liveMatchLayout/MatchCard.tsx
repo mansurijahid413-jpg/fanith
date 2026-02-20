@@ -48,120 +48,122 @@ const MatchCard = ({
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-  const cardContent = (
-    <TouchableOpacity
-      style={[styles.card, isActive && styles.cardActive]}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <View style={StyleSheet.absoluteFillObject}>
-        <FastImage
-          source={IMAGES.liveMatch}
-          style={styles.bgImage}
-          resizeMode={FastImage.resizeMode.cover}
-        />
-      </View>
-
-      <View style={styles.header}>
-        <Text style={styles.headerText}>
-          {teamA.shortName} vs {teamB.shortName} - {leagueName}
-        </Text>
-      </View>
-
-      <View style={styles.contentRow}>
-        <View style={styles.teamSide}>
-          <View style={styles.logoCircle}>
-            {teamA.logo && teamA.logo.uri ? (
-              <FastImage source={teamA.logo} style={styles.logoInside} resizeMode="contain" />
-            ) : (
-              <Text style={styles.teamNamePlaceholder}>{teamA?.shortName}</Text>
-            )}
-          </View>
-          <Text style={styles.scoreText}>
-            {teamA.runs}/{teamA.wickets}
-          </Text>
-          <Text style={styles.oversText}>({teamA.oversPlayed})</Text>
-        </View>
-
-        <View style={styles.middleCol}>
-          {isLive ? (
-            <View style={styles.liveBadge}>
-              <Text style={styles.badgeText}>🔥 LIVE</Text>
+  return (
+    <View style={styles.container}>
+      <View style={[styles.glowWrapper, isActive && styles.glowActive]}>
+        <View style={[styles.borderWrapper, isActive && styles.borderActive]}>
+          <TouchableOpacity
+            style={styles.card}
+            onPress={onPress}
+            activeOpacity={0.7}
+          >
+            <View style={StyleSheet.absoluteFillObject}>
+              <FastImage
+                source={IMAGES.liveMatch}
+                style={styles.bgImage}
+                resizeMode={FastImage.resizeMode.cover}
+              />
             </View>
-          ) : (
-            <View style={styles.upcomingBadge}>
-              <Text style={styles.badgeText}>🕒 UPCOMING</Text>
+
+            <View style={styles.header}>
+              <Text style={styles.headerText} numberOfLines={1}>
+                {teamA.shortName} vs {teamB.shortName} - {leagueName}
+              </Text>
             </View>
-          )}
-          <View style={styles.vsBox}>
-            <Text style={styles.vsText}>V/s</Text>
-          </View>
+
+            <View style={styles.contentRow}>
+              <View style={styles.teamSide}>
+                <View style={styles.logoCircle}>
+                  {teamA.logo && teamA.logo.uri ? (
+                    <FastImage source={teamA.logo} style={styles.logoInside} resizeMode="contain" />
+                  ) : (
+                    <Text style={styles.teamNamePlaceholder}>{teamA?.shortName}</Text>
+                  )}
+                </View>
+                <Text style={styles.scoreText}>
+                  {teamA.runs}/{teamA.wickets}
+                </Text>
+                <Text style={styles.oversText}>({teamA.oversPlayed})</Text>
+              </View>
+
+              <View style={styles.middleCol}>
+                {isLive ? (
+                  <View style={styles.liveBadge}>
+                    <Text style={styles.badgeText}>🔥 LIVE</Text>
+                  </View>
+                ) : (
+                  <View style={styles.upcomingBadge}>
+                    <Text style={styles.badgeText}>🕒 UPCOMING</Text>
+                  </View>
+                )}
+                <View style={styles.vsBox}>
+                  <Text style={styles.vsText}>V/s</Text>
+                </View>
+              </View>
+
+              <View style={styles.teamSide}>
+                <View style={styles.logoCircle}>
+                  {teamB.logo && teamB.logo.uri ? (
+                    <FastImage source={teamB.logo} style={styles.logoInside} resizeMode="contain" />
+                  ) : (
+                    <Text style={styles.teamNamePlaceholder}>{teamB?.shortName}</Text>
+                  )}
+                </View>
+                <Text style={styles.scoreText}>
+                  {teamB.runs}/{teamB.wickets}
+                </Text>
+                <Text style={styles.oversText}>({teamB.oversPlayed})</Text>
+              </View>
+            </View>
+
+            <View style={styles.statusContainer}>
+              <Text style={styles.statusText}>
+                {isLive ? (status || ``) : (status || `Today at ${moment(startTime).format('h:mm a')}`)}
+              </Text>
+            </View>
+
+            <View style={styles.buttonWrapper}>
+              <View style={styles.actionButton}>
+                <Text style={styles.actionButtonText}>
+                  {isLive ? 'Enter Fan Room' : `Starts in ${moment(startTime).fromNow(true)}`}
+                </Text>
+              </View>
+            </View>
+          </TouchableOpacity>
         </View>
-
-        <View style={styles.teamSide}>
-          <View style={styles.logoCircle}>
-            {teamB.logo && teamB.logo.uri ? (
-              <FastImage source={teamB.logo} style={styles.logoInside} resizeMode="contain" />
-            ) : (
-              <Text style={styles.teamNamePlaceholder}>{teamB?.shortName}</Text>
-            )}
-          </View>
-          <Text style={styles.scoreText}>
-            {teamB.runs}/{teamB.wickets}
-          </Text>
-          <Text style={styles.oversText}>({teamB.oversPlayed})</Text>
-        </View>
       </View>
-
-      <View style={styles.statusContainer}>
-        <Text style={styles.statusText}>
-          {isLive ? (status || ``) : (status || `Today at ${moment(startTime).format('h:mm a')}`)}
-        </Text>
-      </View>
-
-      <View style={styles.buttonWrapper}>
-        <TouchableOpacity style={styles.actionButton} onPress={onPress} activeOpacity={0.8}>
-          <Text style={styles.actionButtonText}>
-            {isLive ? 'Enter Fan Room' : `Starts in ${moment(startTime).fromNow(true)}`}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    </TouchableOpacity>
+    </View>
   );
-
-  if (isActive) {
-    return (
-      <View style={styles.glowWrapper}>
-        <View style={styles.activeBorderWrapper}>
-          {cardContent}
-        </View>
-      </View>
-    );
-  }
-
-  return cardContent;
 };
 
 export default MatchCard;
 
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
+    container: {
+      width: SCREEN_WIDTH - s(50),
+      marginRight: s(20),
+    },
     glowWrapper: {
       borderRadius: s(20),
+      elevation: 0,
+    },
+    glowActive: {
       shadowColor: '#ff2d2d',
       shadowOffset: { width: 0, height: vs(4) },
       shadowOpacity: 0.3,
       shadowRadius: s(10),
-      elevation: 0,
     },
-    activeBorderWrapper: {
+    borderWrapper: {
       borderRadius: s(17),
       padding: s(1),
-      marginRight: s(20),
       borderWidth: 1.2,
-      borderColor: 'rgba(255, 255, 255, 0.9)',
+      borderColor: 'transparent',
       overflow: 'hidden',
       backgroundColor: 'transparent',
+    },
+    borderActive: {
+      borderColor: 'rgba(255, 255, 255, 0.9)',
       shadowColor: '#DC3545',
       shadowOffset: { width: 0, height: vs(1) },
       shadowOpacity: 0.8,
@@ -171,14 +173,10 @@ const createStyle = (themeColor: themeType) =>
     card: {
       backgroundColor: 'transparent',
       borderRadius: s(15),
-      marginRight: s(20),
       position: 'relative',
-      width: SCREEN_WIDTH - s(50),
+      width: '100%',
       borderWidth: 0,
       overflow: 'hidden',
-    },
-    cardActive: {
-      marginRight: 0,
     },
     bgImage: {
       width: '100%',

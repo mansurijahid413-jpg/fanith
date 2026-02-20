@@ -4,6 +4,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { ms, s, vs } from '@/utils/responsive.utils';
+import FastImage from '@d11/react-native-fast-image';
 
 interface Team {
   id: string;
@@ -40,7 +41,9 @@ const TopThreeLeaderboard = ({ data }: Props) => {
     <View style={styles.wrapper}>
       {/* 🥈 SECOND */}
       <View style={styles.column}>
-        <Image source={{ uri: second.logoUrl }} style={styles.logoSmall} />
+        <Text style={styles.points}>
+          2nd
+        </Text>
         <View
           style={[
             styles.cardSmall,
@@ -50,12 +53,16 @@ const TopThreeLeaderboard = ({ data }: Props) => {
           <Text style={styles.points}>
             {second.lifetimePoints} Pts
           </Text>
+          <FastImage source={{ uri: second.logoUrl }} style={styles.logoSmall} />
+
         </View>
       </View>
 
       {/* 🥇 FIRST */}
       <View style={styles.column}>
-        <Image source={{ uri: first.logoUrl }} style={styles.logoLarge} />
+        <Text style={styles.points}>
+          1st
+        </Text>
         <View
           style={[
             styles.cardLarge,
@@ -65,12 +72,17 @@ const TopThreeLeaderboard = ({ data }: Props) => {
           <Text style={styles.points}>
             {first.lifetimePoints} Pts
           </Text>
+          <FastImage source={{ uri: first.logoUrl }} style={styles.logoLarge} />
+
+
         </View>
       </View>
 
       {/* 🥉 THIRD */}
       <View style={styles.column}>
-        <Image source={{ uri: third.logoUrl }} style={styles.logoSmall} />
+        <Text style={styles.points}>
+          3rd
+        </Text>
         <View
           style={[
             styles.cardMedium,
@@ -80,6 +92,7 @@ const TopThreeLeaderboard = ({ data }: Props) => {
           <Text style={styles.points}>
             {third.lifetimePoints} Pts
           </Text>
+          <FastImage source={{ uri: third.logoUrl }} style={styles.logoSmall} />
         </View>
       </View>
     </View>
@@ -93,7 +106,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-end',
-    marginBottom: vs(12),
   },
   column: {
     alignItems: 'center',
@@ -103,12 +115,20 @@ const styles = StyleSheet.create({
   /* 🥇 FIRST */
   cardLarge: {
     width: s(100),
-    height: vs(120),
+    height: vs(130),
     borderTopLeftRadius: s(12),
     borderTopRightRadius: s(12),
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: vs(10),
+    borderTopWidth: 1,
+    borderRightWidth: 1,
+    borderLeftWidth: 1,
+    borderColor: "#ffffff",
+    shadowColor: '#facf57',
+    shadowOffset: { width: 1, height: -2 },
+    shadowOpacity: 4,
+    shadowRadius: 2,
+    elevation: 2,
   },
   logoLarge: {
     width: s(70),
@@ -120,29 +140,46 @@ const styles = StyleSheet.create({
   /* 🥈 SECOND */
   cardSmall: {
     width: s(90),
-    height: vs(90),
+    height: vs(100),
     borderTopLeftRadius: s(12),
     borderTopRightRadius: s(12),
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: vs(10),
+    paddingTop: vs(4),
+    borderTopWidth: 1,
+    borderRightWidth: 1,
+    borderLeftWidth: 1,
+    borderColor: "#ffffff",
+    shadowColor: '#facf57',
+    shadowOffset: { width: 1, height: -2 },
+    shadowOpacity: 4,
+    shadowRadius: 2,
+    elevation: 2,
   },
 
   /* 🥉 THIRD */
   cardMedium: {
     width: s(90),
-    height: vs(70),
+    height: vs(80),
     borderTopLeftRadius: s(12),
     borderTopRightRadius: s(12),
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: vs(10),
+    borderTopWidth: 1,
+    borderRightWidth: 1,
+    borderLeftWidth: 1,
+    borderColor: "#ffffff",
+    shadowColor: '#facf57',
+    shadowOffset: { width: 1, height: -2 },
+    shadowOpacity: 4,
+    shadowRadius: 2,
+    elevation: 2,
   },
   logoSmall: {
     width: s(50),
     height: s(50),
     resizeMode: 'contain',
-    marginBottom: vs(2),
+    // marginBottom: vs(2),
   },
 
   points: {

@@ -48,7 +48,7 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
           renderItem={({ item }) => (
             <FanithUserCard item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} />
           )}
-          ItemSeparatorComponent={() => <View style={{ width: s(35) }} />}
+          ItemSeparatorComponent={() => <View style={{ width: s(42) }} />}
         />
       )}
     </View>

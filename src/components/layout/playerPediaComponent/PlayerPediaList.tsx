@@ -10,6 +10,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import UserRowItem from '../fanithComponent/UserRowItem';
 import { useGetPlayerLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 const PlayerPediaList = () => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -24,10 +25,20 @@ const PlayerPediaList = () => {
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
+        ListHeaderComponent={
+          <View style={styles.headerRow}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', width: '70%' }}>
+              <Text style={[styles.headerText, { flex: 3 }]}>Rank</Text>
+              <Text style={[styles.headerText, { flex: 10 }]}>Players</Text>
+            </View>
+            <Text style={styles.headerText}>Pts</Text>
+          </View>
+        }
         renderItem={({ item }) => (
           <UserRowItem
             isPlayer={true}
             item={item}
+            mainStyle={{ backgroundColor: themeColor.primaryLight, height: vs(48), borderWidth: 0.6, borderColor: themeColor.lightBlack }}
             onPress={() => {
               navigate('TeamPediaDetailScreen', { playerId: item.id });
             }}
@@ -58,5 +69,20 @@ const createStyle = (themeColor: themeType) =>
       justifyContent: 'center',
       columnGap: 10,
       marginVertical: 15,
+    },
+    headerRow: {
+      flexDirection: 'row',
+      paddingVertical: vs(10),
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: s(4),
+      backgroundColor: themeColor.primary,
+    },
+    headerText: {
+      flex: 1,
+      color: themeColor.text,
+      fontSize: ms(13),
+      fontWeight: '600',
+      textAlign: 'center',
     },
   });

@@ -21,13 +21,14 @@ import {
   EyeOpen,
   LockIcon,
 } from '../../assets/svg/AuthSvg';
+import { SearchIcon } from '@/assets/svg/MainSvg';
 
 type params = {
   name?: string;
   placeholder: string;
   errorMsg?: string;
   label?: string;
-  mode?: 'text' | 'date' | 'password';
+  mode?: 'text' | 'date' | 'password' | 'search';
   keyboardType?: KeyboardTypeOptions;
   InputStyle?: TextStyle;
   onChangeText: (e: string) => void;
@@ -73,6 +74,8 @@ export default function CustomTextInput({
       return <LockIcon width={20} height={20} fill={themeColor.text} />;
     if (mode === 'date')
       return <CalenderIcon width={20} height={20} fill={themeColor.text} />;
+    // if (mode === 'search')
+    //   return <SearchIcon width={20} height={20} fill={themeColor.text} />;
     return null;
   };
 
@@ -94,6 +97,11 @@ export default function CustomTextInput({
         <Pressable onPress={onRightPress}>
           <CalenderIcon width={22} height={22} fill={themeColor.text} />
         </Pressable>
+      );
+    }
+    if (mode === 'search') {
+      return (
+        <SearchIcon width={24} height={24} fill={themeColor.text} />
       );
     }
 

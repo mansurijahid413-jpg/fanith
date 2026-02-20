@@ -41,17 +41,6 @@ const TeamPlayerDetailScreen: React.FC<TeamPlayerDetailScreenProps> = ({ playerD
         return role.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
     };
 
-    /*
-      Data mapping from image:
-      Country -> nationality
-      PlayerName -> fullName
-      Image -> imageUrl
-      DateOfBirth -> dateOfBirth
-      Age -> calculateAge(dateOfBirth)
-      Role -> role
-      Batting Style -> battingStyle
-      Bowling Style -> bowlingStyle
-    */
 
     const infoItems = useMemo(() => {
         if (playerData?.isTeam) {
