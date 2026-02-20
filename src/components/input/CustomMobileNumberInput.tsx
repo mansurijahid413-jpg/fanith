@@ -13,11 +13,13 @@ type Props = {
   value: string;
   onChangeText: (text: string) => void;
   onChangeFormattedText?: (text: string) => void;
+  onChangeCountryCode?: (text: string) => void;
   errorMsg?: string;
   isRequired?: boolean;
   containerStyle?: object;
   style?: object;
   autoFocus?: boolean;
+  labelRight?: React.ReactNode;
 };
 
 export default function CustomMobileNumberInput({
@@ -26,11 +28,13 @@ export default function CustomMobileNumberInput({
   value,
   onChangeText,
   onChangeFormattedText,
+  onChangeCountryCode,
   errorMsg,
   isRequired,
   containerStyle,
   style,
   autoFocus = false,
+  labelRight,
 }: Props) {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -41,10 +45,13 @@ export default function CustomMobileNumberInput({
   return (
     <View style={[style]}>
       {label !== '' && (
-        <Text style={styles.label}>
-          {label}
-          {isRequired && <Text style={{ color: themeColor.red }}>*</Text>}
-        </Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={styles.label}>
+            {label}
+            {isRequired && <Text style={{ color: themeColor.red }}>*</Text>}
+          </Text>
+          {labelRight && labelRight}
+        </View>
       )}
 
       <View
@@ -64,6 +71,9 @@ export default function CustomMobileNumberInput({
           onChangeText={text => onChangeText(text)}
           onChangeFormattedText={text => {
             if (onChangeFormattedText) onChangeFormattedText(text);
+          }}
+          onChangeCountry={country => {
+            if (onChangeCountryCode) onChangeCountryCode('+' + country.callingCode[0]);
           }}
           textInputProps={{
             placeholder,
@@ -130,7 +140,8 @@ const createStyle = (Colors: themeType) =>
       marginRight: 4,
     },
     countryButton: {
-      backgroundColor: 'transparent',
+      // backgroundColor: Colors.primary,
+      borderRadius: 20,
     },
     codeText: {
       fontSize: 14,

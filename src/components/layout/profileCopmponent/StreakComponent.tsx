@@ -57,7 +57,7 @@ const StreakComponent = ({ streakData, onAction, isLoading, hideAction, title }:
             <View style={styles.card}>
                 <View style={styles.header}>
                     <View style={styles.iconContainer}>
-                        <FEEDICONS.FireIcon fill="#EAB308" stroke="#EAB308" width={32} height={32} />
+                        <FEEDICONS.FireIcon2 width={32} height={32} />
                     </View>
                     <View style={styles.headerText}>
                         <Text style={styles.title}>{title || 'Daily Check In Streak'}</Text>

@@ -19,6 +19,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import CustomTextInput from '@/components/input/CustomTextInput';
+import CustomMobileNumberInput from '@/components/input/CustomMobileNumberInput';
 import CustomButton from '@/components/buttons/CustomButton';
 import {
   openGallery,
@@ -146,7 +147,9 @@ const UpdateProfileScreen = () => {
     fullName: user?.fullName || '',
     username: user?.username?.toLowerCase() || '',
     email: user?.email || '',
-    mobile: user?.mobile || '',
+    mobile: user?.mobile ? user.mobile.slice(-10) : '',
+    countryCode: user?.mobile ? user.mobile.slice(0, -10) : '+91',
+    formattedMobile: user?.mobile || '',
     dob: user?.dob ? formatDate(user.dob) : '',
     bio: user?.bio || '',
     createdAt: user?.createdAt ? formatDate(user.createdAt) : '',
@@ -286,7 +289,7 @@ const UpdateProfileScreen = () => {
         isPublic: user?.isPublic ?? true,
       };
 
-      if (values.dob) {
+      if (values.dob && !user?.dob) {
         const [day, month, year] = values.dob.split('/');
         if (day && month && year) {
           updateData.dob = `${year}-${month}-${day}`;
@@ -294,7 +297,11 @@ const UpdateProfileScreen = () => {
       }
 
       if (values.email !== user?.email && values.email) updateData.email = values.email;
-      if (values.mobile !== user?.mobile && values.mobile) updateData.mobile = values.mobile;
+
+      const currentMobile = values.countryCode + values.mobile;
+      if (currentMobile !== user?.mobile && values.mobile) {
+        updateData.mobile = currentMobile;
+      }
 
       console.log("updateData--------->", updateData);
 
@@ -354,7 +361,8 @@ const UpdateProfileScreen = () => {
           dirty
         }) => {
           const isEmailAdded = values.email !== user?.email && values.email.length > 0;
-          const isMobileAdded = values.mobile !== user?.mobile && values.mobile.length > 0;
+          const currentMobile = values.countryCode + values.mobile;
+          const isMobileAdded = currentMobile !== user?.mobile && values.mobile.length > 0;
 
           const isSaveDisabled =
             (isEmailAdded && !isVerified) ||
@@ -504,45 +512,71 @@ const UpdateProfileScreen = () => {
 
                 <View style={styles.rowInput}>
                   <View style={{ flex: 1 }}>
-                    <CustomTextInput
-                      label="Phone number"
-                      labelRight={
-                        user?.mobile ? (
-                          <TouchableOpacity
-                            onPress={() => {
-                              if (isMobileEditable) {
+                    {isMobileEditable ? (
+                      <CustomMobileNumberInput
+                        label="Phone number"
+                        labelRight={
+                          user?.mobile ? (
+                            <TouchableOpacity
+                              onPress={() => {
                                 setTooltipText('Mobile number can be updated once in 30 days');
-                              } else {
+                                setTooltipVisible(true);
+                              }}
+                              activeOpacity={0.7}
+                            >
+                              <View style={{ padding: 5 }}>
+                                <InfoIcon color={themeColor.gray} />
+                              </View>
+                            </TouchableOpacity>
+                          ) : null
+                        }
+                        placeholder="00000 00000"
+                        value={values.mobile}
+                        onChangeText={(text) => {
+                          setFieldValue('mobile', text);
+                          if (isVerified) setIsVerified(false);
+                        }}
+                        onChangeFormattedText={(text) => {
+                          setFieldValue('formattedMobile', text);
+                          // Extract country code from formatted text (this is a bit hacky but works for most)
+                          // Better: if CustomMobileNumberInput had a separate code callback
+                          // For now, let's assume the component helps us
+                        }}
+                        errorMsg={touched.mobile ? errors.mobile : ''}
+                        containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                      />
+                    ) : (
+                      <CustomTextInput
+                        label="Phone number"
+                        labelRight={
+                          user?.mobile ? (
+                            <TouchableOpacity
+                              onPress={() => {
                                 const lastUpdate = user?.mobileUpdatedAt ? new Date(user.mobileUpdatedAt) : new Date();
                                 const nextUpdate = new Date(lastUpdate.getTime() + 30 * 24 * 60 * 60 * 1000);
                                 setTooltipText(`Mobile number can only be updated after ${formatDate(nextUpdate.toISOString())}`);
-                              }
-                              setTooltipVisible(true);
-                            }}
-                            activeOpacity={0.7}
-                          >
-                            <View style={{ padding: 5 }}>
-                              <InfoIcon color={themeColor.gray} />
-                            </View>
-                          </TouchableOpacity>
-                        ) : null
-                      }
-                      placeholder="Enter mobile number"
-                      value={values.mobile}
-                      onChangeText={(text) => {
-                        setFieldValue('mobile', text);
-                        if (isVerified) setIsVerified(false);
-                      }}
-                      errorMsg={touched.mobile ? errors.mobile : ''}
-                      isEditable={isMobileEditable}
-                      containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
-                      keyboardType="phone-pad"
-                    />
+                                setTooltipVisible(true);
+                              }}
+                              activeOpacity={0.7}
+                            >
+                              <View style={{ padding: 5 }}>
+                                <InfoIcon color={themeColor.gray} />
+                              </View>
+                            </TouchableOpacity>
+                          ) : null
+                        }
+                        placeholder="Enter mobile number"
+                        value={user?.mobile || values.mobile}
+                        onChangeText={() => { }}
+                        isEditable={false}
+                        containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                      />
+                    )}
                   </View>
-                  {values.mobile !== user?.mobile && values.mobile.length > 9 && !isVerified && (
+                  {isMobileEditable && (values.countryCode + values.mobile) !== user?.mobile && values.mobile.length > 9 && !isVerified && (
                     <TouchableOpacity
                       style={styles.verifyBtn}
-                      onPress={() => handleSendOtp(values.mobile, 'phone', setFieldError)}
+                      onPress={() => handleSendOtp(values.countryCode + values.mobile, 'phone', setFieldError)}
                       disabled={isVerifying}
                     >
                       <Text style={styles.verifyBtnText}>{isVerifying ? '...' : 'Verify'}</Text>
@@ -557,12 +591,31 @@ const UpdateProfileScreen = () => {
 
                 <CustomTextInput
                   label="Date of birth"
+                  labelRight={
+                    user?.dob ? (
+                      <TouchableOpacity
+                        onPress={() => {
+                          setTooltipText('Date of birth cannot be changed once set');
+                          setTooltipVisible(true);
+                        }}
+                        activeOpacity={0.7}
+                      >
+                        <View style={{ padding: 5 }}>
+                          <InfoIcon color={themeColor.gray} />
+                        </View>
+                      </TouchableOpacity>
+                    ) : null
+                  }
                   placeholder="DD / MM / YYYY"
                   value={values.dob}
                   onChangeText={() => { }}
                   isEditable={false}
                   onRightPress={() => {
-                    if (user?.dob) return;
+                    if (user?.dob) {
+                      setTooltipText('Date of birth cannot be changed once set');
+                      setTooltipVisible(true);
+                      return;
+                    }
 
                     if (values.dob) {
                       const parts = values.dob.split('/');

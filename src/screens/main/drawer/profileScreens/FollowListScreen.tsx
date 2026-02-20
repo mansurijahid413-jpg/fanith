@@ -43,6 +43,8 @@ const FollowListScreen = ({ route, navigation }: TFollowListStackProps) => {
 
     console.log('followersData', followersData);
     console.log('allFollowingData', allFollowingData);
+    console.log("userid======-->", userId);
+
 
     const [followEntity] = useFollowEntityMutation();
     const [unfollowEntity] = useUnfollowEntityMutation();

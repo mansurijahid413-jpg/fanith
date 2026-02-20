@@ -494,7 +494,7 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
                 <KeyboardAvoidingView
                     style={styles.keyboardAvoidingView}
                     behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
-                    keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 1}
+                    keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 180}
                 >
                     <View style={[styles.inputContainer, { paddingBottom: bottom }]}>
                         {selectedMedia && (
@@ -753,7 +753,8 @@ const createStyles = (theme: themeType) =>
         likeContainer: {
             flexDirection: 'row',
             alignItems: 'center',
-            gap: 4,
+            columnGap: 4,
+            marginTop: 4,
         },
         likeText: {
             fontSize: 12,

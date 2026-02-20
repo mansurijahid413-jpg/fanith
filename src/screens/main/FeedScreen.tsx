@@ -69,11 +69,11 @@ const FeedScreen = () => {
         if (ongoingMatches && ongoingMatches.length > 0) {
             return { type: 'LIVE', data: ongoingMatches[0] };
         }
-        // if (upcomingMatches && upcomingMatches.length > 0) {
-        //     // Find the immediate next match
-        //     const sortedUpcoming = [...upcomingMatches].sort((a: any, b: any) => moment(a.startTime).diff(moment(b.startTime)));
-        //     return { type: 'UPCOMING', data: sortedUpcoming[0] };
-        // }
+        if (upcomingMatches && upcomingMatches.length > 0) {
+            // Find the immediate next match
+            const sortedUpcoming = [...upcomingMatches].sort((a: any, b: any) => moment(a.startTime).diff(moment(b.startTime)));
+            return { type: 'UPCOMING', data: sortedUpcoming[0] };
+        }
         return null;
     }, [ongoingMatches, upcomingMatches]);
 
@@ -291,11 +291,14 @@ const FeedScreen = () => {
                 title="My Fanboard"
                 showLeft={false}
             />
-            <ScoreMarquee
-                scoreText={scoreText}
-                onPressGameRoom={handleGameRoomPress}
-                isLocked={activeMatchData?.type !== 'LIVE'}
-            />
+            {activeMatchData && (
+                <ScoreMarquee
+                    scoreText={scoreText}
+                    onPressGameRoom={handleGameRoomPress}
+                    isLocked={activeMatchData?.type !== 'LIVE'}
+                    matchType={activeMatchData?.type as any}
+                />
+            )}
             <FlashUpdateMarquee />
             <FeedFilterButtons
                 selectedPostType={selectedPostTypeFilter}

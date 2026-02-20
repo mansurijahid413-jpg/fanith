@@ -25,6 +25,7 @@ import {
   useGetOtherUserBadgesQuery,
 } from '@/service/rtkQuery/endpoints/userEndpoints';
 import StreakComponent from '@/components/layout/profileCopmponent/StreakComponent';
+import PredictionStreakComponent from '@/components/layout/profileCopmponent/PredictionStreakComponent';
 import { useToast } from 'react-native-toast-notifications';
 import { useGetCategoryPointBreakdownQuery, useGetOtherUserStreakInfoQuery, useGetWeeklyChallengeQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 
@@ -72,7 +73,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
 
   const { data: streakInfoData } = useGetStreakInfoQuery();
 
-  console.log("streakInfoData---->", streakInfoData);
+  console.log("streakInfoDatjja---->", streakInfoData);
 
 
 
@@ -228,6 +229,12 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
                 }
               }}
             />
+            {finalStreakData?.data?.predictionStreak && (
+              <PredictionStreakComponent
+                correctCount={finalStreakData.data.predictionStreak.correctCount}
+                onViewPrediction={() => navigation.navigate('AllPredictionScreen')}
+              />
+            )}
           </>
         )}
 

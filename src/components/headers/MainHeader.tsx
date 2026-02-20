@@ -148,7 +148,13 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 
         <TouchableOpacity
           style={styles.iconButton}
-          onPress={onNotificationPress}
+          onPress={() => {
+            if (isGuest) {
+              handleGuestAction?.();
+              return;
+            }
+            navigate('NotificationScreen')
+          }}
           activeOpacity={0.7}
         >
           <BellIcon width={24} height={24} fill={themeColor.text} />
@@ -240,8 +246,8 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.text,
       fontSize: ms(13),
       fontFamily: fontFamily.boldfont,
-      fontStyle: 'italic',
-      fontWeight: '400'
+      // fontStyle: 'italic',
+      // fontWeight: '400'
     },
     statsValue: {
       fontFamily: fontFamily.boldfont,

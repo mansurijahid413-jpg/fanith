@@ -1,11 +1,13 @@
-import React, { memo, useMemo } from 'react';
 import {
     View,
     Text,
     StyleSheet,
     TouchableOpacity,
     Platform,
+    Animated,
+    Easing,
 } from 'react-native';
+import React, { memo, useMemo, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -39,10 +41,33 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
         (state: RootState) => state.ThemeManager
     );
 
+    const translateX = useRef(new Animated.Value(0)).current;
+    const [contentWidth, setContentWidth] = useState(0);
+
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-    const renderScoreContent = () => {
+
+    useEffect(() => {
+        if (contentWidth <= 0) return;
+
+        translateX.setValue(0);
+        const duration = contentWidth * 50; // Adjust speed here
+
+        const animation = Animated.loop(
+            Animated.timing(translateX, {
+                toValue: -contentWidth,
+                duration,
+                easing: Easing.linear,
+                useNativeDriver: true,
+            })
+        );
+
+        animation.start();
+        return () => animation.stop();
+    }, [contentWidth, data, scoreText]);
+
+    const scoreContent = useMemo(() => {
         if (data) {
-            const { homeTeam, awayTeam, status, note, isLive, matchStatus } = data;
+            const { homeTeam, awayTeam, status, note, matchStatus } = data;
             const isCompleted = matchStatus === 'COMPLETED' || status === 'COMPLETED' || (typeof status === 'string' && status.toLowerCase() === 'completed');
 
             if (isCompleted) {
@@ -71,7 +96,7 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
                 {scoreText}
             </Text>
         );
-    };
+    }, [data, scoreText, styles]);
 
     return (
         <View style={styles.container}>
@@ -87,7 +112,31 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
             {/* ---------- SCORE SECTION ---------- */}
             <View style={styles.scoreWrapper}>
                 <LiveIcon />
-                {renderScoreContent()}
+                <View style={styles.marqueeContainer}>
+                    <Animated.View
+                        style={[
+                            styles.marqueeRow,
+                            { transform: [{ translateX }] },
+                        ]}
+                    >
+                        <View
+                            onLayout={(e) => {
+                                const width = e.nativeEvent.layout.width;
+                                if (width > 0 && width !== contentWidth) {
+                                    setContentWidth(width);
+                                }
+                            }}
+                            style={styles.marqueeItem}
+                        >
+                            {scoreContent}
+                        </View>
+                        {/* SECOND TEXT (for seamless loop) */}
+                        <View style={{ width: s(40) }} />
+                        <View style={styles.marqueeItem}>
+                            {scoreContent}
+                        </View>
+                    </Animated.View>
+                </View>
             </View>
 
             {/* ---------- POLL BUTTON ---------- */}
@@ -143,6 +192,22 @@ const createStyle = (themeColor: themeType) =>
             borderWidth: 1,
             borderColor: themeColor.gray + '40',
             overflow: 'hidden',
+        },
+
+        marqueeContainer: {
+            flex: 1,
+            overflow: 'hidden',
+            justifyContent: 'center',
+        },
+
+        marqueeRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+        },
+
+        marqueeItem: {
+            flexDirection: 'row',
+            alignItems: 'center',
         },
 
         scoreText: {

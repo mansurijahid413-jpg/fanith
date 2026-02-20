@@ -24,6 +24,7 @@ import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { getFCMToken } from '@/utils/notificationSrevice';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -58,11 +59,10 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
       }
 
       // Send the token to your backend
+      const fcmToken = await getFCMToken();
       const payload = {
         token: idToken,
-        // platform: Platform.OS,
-        // deviceId: '',
-        // deviceModel: '',
+        fcmToken: fcmToken || '',
       };
 
       console.log('Google Sign-In payload:', payload);
@@ -81,7 +81,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
         }
         else if (res?.data?.user?.onboardingStep === 1) {
-          navigation.navigate('TeamSelectionScreen');
+          navigation.navigate('TeamSelectionScreen', {});
         }
         else {
           navigateAndSimpleReset('MainStack');
@@ -196,8 +196,19 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
       <View style={styles.bottomText}>
         <Text style={styles.infoText}>
           By creating an account, you agree to our{' '}
-          <Text style={styles.link}>Terms & Conditions</Text> and{' '}
-          <Text style={styles.link}>Privacy Policy</Text>
+          <Text
+            style={styles.link}
+            onPress={() => navigation.navigate('CmsScreen', { type: 'TERMS_AND_CONDITIONS' })}
+          >
+            Terms & Conditions
+          </Text>{' '}
+          and{' '}
+          <Text
+            style={styles.link}
+            onPress={() => navigation.navigate('CmsScreen', { type: 'PRIVACY_POLICY' })}
+          >
+            Privacy Policy
+          </Text>
         </Text>
 
         <Text style={styles.footerRow}>

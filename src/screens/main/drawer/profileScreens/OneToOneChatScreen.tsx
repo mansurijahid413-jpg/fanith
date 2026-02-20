@@ -18,7 +18,7 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import FastImage from '@d11/react-native-fast-image';
-import { BackIcon } from '@/assets/svg/MainSvg';
+import { BackIcon, HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 
 const OneToOneChatScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -428,7 +428,7 @@ const OneToOneChatScreen = () => {
                 <View style={styles.header}>
                     <View style={styles.headerLeft}>
                         <TouchableOpacity onPress={navigateBack} style={styles.backButton}>
-                            <BackIcon />
+                            <HeaderNavBackIcon fill={themeColor.text} height={20} width={20} />
                         </TouchableOpacity>
                         <TouchableOpacity onPress={() => {
                             if (currentUser?.id === user?.id) {
@@ -563,12 +563,12 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: '#ccc',
         },
         headerTitle: {
-            color: '#FFF',
+            color: themeColor.text,
             fontSize: 18,
             fontWeight: 'bold',
         },
         typingText: {
-            color: '#FFF',
+            color: themeColor.text,
             fontSize: 10,
             opacity: 0.8,
         },

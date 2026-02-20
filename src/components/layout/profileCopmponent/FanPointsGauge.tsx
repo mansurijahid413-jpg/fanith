@@ -72,6 +72,19 @@ const COLORS_DARK = [
 
 const formatCategory = (cat: string) => {
     if (!cat) return ''
+    const mappings: { [key: string]: string } = {
+        GAME_ROOM: 'Fan Room',
+        FAN_PEDIA: 'Fan Pedia',
+        GENERAL_FEED: 'Fan Board',
+        STREAKS: 'Fan Pulse',
+        STREAK: 'Fan Pulse',
+    }
+
+    const upperCat = cat.toUpperCase()
+    if (mappings[upperCat]) {
+        return mappings[upperCat]
+    }
+
     return cat
         .split('_')
         .map(word => {

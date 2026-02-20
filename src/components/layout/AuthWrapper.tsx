@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import React, { useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
@@ -12,6 +12,7 @@ interface AuthWrapperProps {
   onBack: () => void;
   headerTitle?: string;
   children: React.ReactNode;
+  titleStyle?: TextStyle;
   mainStyle?: ViewStyle;
   showBack?: boolean;
   showSkip?: boolean;
@@ -30,6 +31,7 @@ const AuthWrapper = ({
   showSkip = false,
   onSkip,
   topSectionStyle,
+  titleStyle
 }: AuthWrapperProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
@@ -54,7 +56,7 @@ const AuthWrapper = ({
 
       {/* Logo + Heading */}
       <View style={[styles.topSection, topSectionStyle]}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, titleStyle]}>{title}</Text>
         {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
 

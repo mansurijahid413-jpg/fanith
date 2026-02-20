@@ -92,10 +92,13 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
     };
     try {
       const response = await verify(payload).unwrap();
+      console.log("verificationToken----->", response);
+
 
       if (response?.success === true && response?.data?.userId) {
         navigation.navigate('SetPasswordScreen', {
           userId: response?.data?.userId,
+          verificationToken: response?.data?.verificationToken
         });
       }
     } catch (error) {

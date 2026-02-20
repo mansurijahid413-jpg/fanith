@@ -56,13 +56,13 @@ export const PRIVATE_PROFILE_ITEMS: DrawerMenuItem[] = [
     route: 'ProfileDetailScreen',
 
   },
-  {
-    id: 'personalization',
-    label: 'Personalization',
-    icon: PersnalizationIcon,
-    route: 'TeamSelectionScreen',
+  // {
+  //   id: 'personalization',
+  //   label: 'Personalization',
+  //   icon: PersnalizationIcon,
+  //   route: 'TeamSelectionScreen',
 
-  },
+  // },
   {
     id: 'feed-viewer',
     label: 'Feed viewer',

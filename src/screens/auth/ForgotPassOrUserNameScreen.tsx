@@ -6,13 +6,14 @@ import {
     Alert,
     Clipboard,
 } from 'react-native'
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useState, useEffect, useRef } from 'react'
 import { TForgotPassOrUserNameScreenStackProps } from '@/interface/navigation.type'
 import { themeType } from '@/interface/theme.type'
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store'
 import AuthWrapper from '@/components/layout/AuthWrapper'
 import CustomTextInput from '@/components/input/CustomTextInput'
+import CustomMobileNumberInput from '@/components/input/CustomMobileNumberInput'
 import CustomButton from '@/components/buttons/CustomButton'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { useForgotPasswordMutation, useForgotUsernameMutation, useVerifyPasswordOtpMutation, useVerifyUsernameOtpMutation } from '@/service/rtkQuery/endpoints/authEndpoints'
@@ -27,17 +28,41 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     const [inputValue, setInputValue] = useState('');
+    const [formattedPhoneNumber, setFormattedPhoneNumber] = useState('');
+    const [countryCode, setCountryCode] = useState('+91');
     const [otp, setOtp] = useState('');
     const [step, setStep] = useState<'input' | 'otp' | 'username'>('input');
-    const [identifierType, setIdentifierType] = useState<'email' | 'phone' | null>(null);
+    const [identifierType, setIdentifierType] = useState<'email' | 'mobile' | null>(null);
     const [recoveredUsername, setRecoveredUsername] = useState('');
     const [copied, setCopied] = useState(false);
+
+    // Resend Timer State
+    const [timer, setTimer] = useState(30);
+    const [canResend, setCanResend] = useState(false);
+    const timerRef = useRef<any>(null);
+
     const { showSuccess, showError } = useToastMessage();
     const [forgotUsername, { isLoading: isForgotLoading }] = useForgotUsernameMutation();
     const [verifyOtp, { isLoading: isVerifyLoading }] = useVerifyUsernameOtpMutation();
 
     const [forgotPassword, { isLoading: isForgotPasswordLoading }] = useForgotPasswordMutation();
     const [verifyPasswordOtp, { isLoading: isVerifyPasswordLoading }] = useVerifyPasswordOtpMutation();
+
+    useEffect(() => {
+        if (step === 'otp' && timer > 0) {
+            timerRef.current = setTimeout(() => {
+                setTimer(timer - 1);
+            }, 1000);
+        } else if (timer === 0) {
+            setCanResend(true);
+        }
+
+        return () => {
+            if (timerRef.current) {
+                clearTimeout(timerRef.current);
+            }
+        };
+    }, [timer, step]);
 
     const hapticOptions = {
         enableVibrateFallback: true,
@@ -46,64 +71,75 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
 
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^[0-9]{10,15}$/;
+    const isPhoneIdentifier = (identifier: string) => {
+        return identifier.length === 10 && /^\d+$/.test(identifier);
+    };
 
     const handleSend = async () => {
-        let currentType: 'email' | 'phone' | null = null;
+        let currentType: 'email' | 'mobile' | null = null;
+        const identifier = inputValue.trim();
 
-        if (emailRegex.test(inputValue)) {
+        if (emailRegex.test(identifier)) {
             currentType = 'email';
-        } else if (phoneRegex.test(inputValue)) {
-            currentType = 'phone';
+        } else if (isPhoneIdentifier(identifier)) {
+            currentType = 'mobile';
         } else {
-            Alert.alert('Invalid Input', 'Please enter a valid email or phone number.');
+            Alert.alert('Invalid Input', 'Please enter a valid email or mobile number.');
             return;
         }
 
         setIdentifierType(currentType);
 
         try {
-            console.log("identifier", inputValue, currentType);
+            const finalIdentifier = currentType === 'email' ? identifier.toLowerCase() : (countryCode + identifier);
+            console.log("identifier", finalIdentifier, currentType);
             const res = await forgotUsername({
-                identifier: currentType === 'email' ? inputValue.toLowerCase() : inputValue,
-                type: currentType
+                identifier: finalIdentifier,
+                type: currentType,
             }).unwrap();
 
             if (res?.success) {
                 setStep('otp');
+                setTimer(30);
+                setCanResend(false);
             } else {
                 Alert.alert('Error', res?.message || 'Something went wrong.');
             }
         } catch (error: any) {
-            Alert.alert('Error', error?.data?.message || 'Failed to send request.');
+            console.log("Errror----->", error);
+
         }
     };
 
 
     const handlePasswordSend = async () => {
-        let currentType: 'email' | 'phone' | null = null;
+        let currentType: 'email' | 'mobile' | null = null;
+        const identifier = inputValue.trim();
 
-        if (emailRegex.test(inputValue)) {
+        if (emailRegex.test(identifier)) {
             currentType = 'email';
-        } else if (phoneRegex.test(inputValue)) {
-            currentType = 'phone';
+        } else if (isPhoneIdentifier(identifier)) {
+            currentType = 'mobile';
         } else {
-            Alert.alert('Invalid Input', 'Please enter a valid email or phone number.');
+            Alert.alert('Invalid Input', 'Please enter a valid email or mobile number.');
             return;
         }
 
         setIdentifierType(currentType);
 
         try {
-            console.log("identifier", inputValue.toLowerCase(), currentType);
+            const finalIdentifier = currentType === 'email' ? identifier.toLowerCase() : (countryCode + identifier);
+            console.log("identifier", finalIdentifier, currentType);
             const res = await forgotPassword({
-                identifier: currentType === 'email' ? inputValue.toLowerCase() : inputValue,
-                type: currentType
+                identifier: finalIdentifier,
+                type: currentType,
             }).unwrap();
             console.log("res", res);
 
             if (res?.success) {
                 setStep('otp');
+                setTimer(30);
+                setCanResend(false);
             } else {
                 Alert.alert('Error', res?.message || 'Something went wrong.');
             }
@@ -120,10 +156,10 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
         if (!identifierType) return;
 
         try {
+            const identifierText = inputValue.trim();
+            const finalIdentifier = identifierType === 'email' ? identifierText.toLowerCase() : (countryCode + identifierText);
             const res = await verifyOtp({
-                identifier: identifierType === 'email'
-                    ? inputValue.toLowerCase()
-                    : inputValue,
+                identifier: finalIdentifier,
                 code: otp,
                 type: identifierType,
             }).unwrap();
@@ -149,14 +185,12 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
         if (!identifierType) return;
 
         try {
-            console.log("identifier", identifierType === 'email'
-                ? inputValue.toLowerCase()
-                : inputValue);
+            const identifierText = inputValue.trim();
+            const finalIdentifier = identifierType === 'email' ? identifierText.toLowerCase() : (countryCode + identifierText);
+            console.log("identifier", finalIdentifier);
 
             const res = await verifyPasswordOtp({
-                identifier: identifierType === 'email'
-                    ? inputValue.toLowerCase()
-                    : inputValue,
+                identifier: finalIdentifier,
                 code: otp,
                 type: identifierType,
             }).unwrap();
@@ -165,13 +199,22 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
 
 
             if (res?.success && res?.data) {
-                navigation.navigate('SetPasswordScreen', { userId: res.data.userId, isForgot: true });
+                navigation.navigate('SetPasswordScreen', { userId: res.data.userId, isForgot: true, verificationToken: res.data.verificationToken });
 
             } else {
                 // showError(res?.message || 'Verification failed.');
             }
         } catch (error: any) {
             showError(error?.data?.message || 'Verification failed.');
+        }
+    };
+
+    const handleResendOtp = () => {
+        if (!canResend) return;
+        if (type === 'password') {
+            handlePasswordSend();
+        } else {
+            handleSend();
         }
     };
 
@@ -196,13 +239,43 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
                     {/* ---------------- STEP 1 : INPUT ---------------- */}
                     {step === 'input' && (
                         <>
-                            <CustomTextInput
-                                label="Phone Number or Email"
-                                placeholder="Enter phone number or email"
-                                value={inputValue}
-                                onChangeText={setInputValue}
-                                style={styles.inputWrapper}
-                            />
+                            {isPhoneIdentifier(inputValue) ? (
+                                <CustomMobileNumberInput
+                                    label="Phone Number or Email"
+                                    placeholder="00000 00000"
+                                    value={inputValue}
+                                    autoFocus
+                                    onChangeText={text => {
+                                        setInputValue(text);
+                                        if (!isPhoneIdentifier(text)) {
+                                            setFormattedPhoneNumber('');
+                                        }
+                                    }}
+                                    onChangeFormattedText={text => setFormattedPhoneNumber(text)}
+                                    onChangeCountryCode={(code: string) => setCountryCode(code)}
+                                    // errorMsg={touched.identifier ? (errors.identifier as string) : ''}
+                                    isRequired
+                                    style={styles.inputWrapper}
+                                />
+                            ) : (
+                                <CustomTextInput
+                                    label="Phone Number or Email"
+                                    placeholder="Enter mobile number or email"
+                                    value={inputValue}
+                                    autoFocus
+                                    onChangeText={text => {
+                                        const trimmed = text.trim();
+                                        setInputValue(trimmed);
+                                        if (!isPhoneIdentifier(trimmed)) {
+                                            setFormattedPhoneNumber('');
+                                        }
+                                    }}
+                                    keyboardType="email-address"
+                                    // errorMsg={touched.identifier ? (errors.identifier as string) : ''}
+                                    isRequired
+                                    style={styles.inputWrapper}
+                                />
+                            )}
 
                             <CustomButton
                                 title={isForgotLoading ? 'Sending...' :
@@ -262,8 +335,13 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
 
                             <Text style={styles.resendText}>Didn't Receive the code?</Text>
 
-                            <TouchableOpacity>
-                                <Text style={styles.resendLink}>Resend OTP (30 s)</Text>
+                            <TouchableOpacity
+                                onPress={handleResendOtp}
+                                disabled={!canResend}
+                            >
+                                <Text style={[styles.resendLink, !canResend && styles.disabledText]}>
+                                    Resend OTP {!canResend && `(${timer} s)`}
+                                </Text>
                             </TouchableOpacity>
 
                             <CustomButton
@@ -374,5 +452,8 @@ const createStyle = (themeColor: themeType) =>
             marginBottom: 5,
         },
         copyIconContainer: {
+        },
+        disabledText: {
+            color: themeColor.gray,
         },
     });

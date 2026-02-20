@@ -90,7 +90,7 @@ const createStyle = (themeColor: themeType) =>
     container: {
       backgroundColor: themeColor.primaryLight,
       padding: 16,
-      height: vs(48),
+      height: vs(55),
       borderRadius: 99,
       marginBottom: 10,
       overflow: 'hidden',

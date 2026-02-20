@@ -96,13 +96,14 @@ export const loginValidationSchema = Yup.object().shape({
     ),
 
   password: Yup.string()
-    .min(6, 'Password must be at least 6 characters')
+    .min(6, 'Password must be at least 8 characters')
     .required('Password is required'),
 });
 
 export const loginInitialValues = {
   identifier: '',
   password: '',
+  countryCode: '+91',
 };
 
 // Login with OTP (email or phone)

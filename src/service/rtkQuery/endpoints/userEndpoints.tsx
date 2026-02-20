@@ -210,6 +210,12 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getPredictionsToday: builder.query<any, void>({
+            query: () => ({
+                url: ENDPOINTS.user.GET_PREDICTIONS_TODAY,
+                method: 'GET',
+            }),
+        }),
         getNotifications: builder.query<any, { page?: number; limit?: number; category?: 'MATCH_ALERT' | 'ENGAGEMENT' }>({
             query: ({ page = 1, limit = 20, category }) => {
                 const params = new URLSearchParams();
@@ -288,6 +294,7 @@ export const {
     useGetPlayerLeaderboardQuery,
     useGetNotificationsQuery,
     useGetUnreadCountQuery,
+    useGetPredictionsTodayQuery,
     useMarkAllAsReadMutation,
     useLazyGetAllConversationsQuery,
     useDeleteDMMessageMutation,

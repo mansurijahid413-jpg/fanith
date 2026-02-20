@@ -19,7 +19,7 @@ const SetPasswordScreen = ({
   route,
   navigation,
 }: TSetPasswordScreenStackProps) => {
-  const { userId, isForgot } = route.params || {};
+  const { userId, isForgot, verificationToken } = route.params || {};
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [passwordset, { isLoading }] = useSetPasswordMutation();
@@ -39,6 +39,7 @@ const SetPasswordScreen = ({
       userId: userId || '',
       password: password || '',
       confirmPassword: confirmPassword || '',
+      verificationToken: verificationToken || '',
     };
     if (password !== confirmPassword) {
       showToast('Password does not match', {
@@ -49,6 +50,8 @@ const SetPasswordScreen = ({
       return;
     }
     try {
+      console.log("payload----->", payload);
+
       const response = await passwordset(payload).unwrap();
       console.log('response -----', response);
 
@@ -70,6 +73,7 @@ const SetPasswordScreen = ({
       userId: userId || '',
       password: password || '',
       confirmPassword: confirmPassword || '',
+      verificationToken: verificationToken || '',
     };
     if (password !== confirmPassword) {
       showError('Password does not match');

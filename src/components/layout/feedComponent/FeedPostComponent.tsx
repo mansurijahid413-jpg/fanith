@@ -112,6 +112,8 @@ const PostHeader = memo(({
     onReportPress,
     onDeletePress,
     onEditPress,
+    isGuest,
+    onGuestAction,
 }: any) => {
     const isOwner = user?.id === item.author?.id;
     const avatarSource = item.author?.profilePhoto ? { uri: item.author.profilePhoto } : (item.user?.avatar || IMAGES.normalUser);
@@ -149,7 +151,13 @@ const PostHeader = memo(({
                 <View style={{ position: 'relative' }}>
                     <TouchableOpacity
                         activeOpacity={0.7}
-                        onPress={() => setShowReportButton(!showReportButton)}
+                        onPress={() => {
+                            if (isGuest) {
+                                onGuestAction?.()
+                                return
+                            }
+                            setShowReportButton(!showReportButton)
+                        }}
                     >
                         <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
                     </TouchableOpacity>
@@ -686,6 +694,8 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                         onReportPress={handleReportPress}
                         onDeletePress={handleDeletePress}
                         onEditPress={handleEditPress}
+                        isGuest={isGuest}
+                        onGuestAction={onGuestAction}
                     />
                     {item.postType === 'STATS' && (item.stats?.statValue != null || item.stats?.formattedValue != null) && (
                         <View style={styles.statValueContainer}>

@@ -94,7 +94,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
       }),
     password: Yup.string().when('loginMode', {
       is: 'password',
-      then: schema => schema.required('Password is required').min(6, 'Password must be at least 6 characters'),
+      then: schema => schema.required('Password is required').min(6, 'Password must be at least 8 characters'),
       otherwise: schema => schema.notRequired(),
     }),
     otp: Yup.string().when('loginMode', {
@@ -124,9 +124,11 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
           await handleLoginSuccess(res.data);
         }
       } else if (loginMode === 'otp') {
-        console.log("opt=====>", identifier);
+        const isPhone = isPhoneIdentifier(identifier);
+        const finalIdentifier = isPhone ? ((values.countryCode || '+91') + identifier) : identifier.toLowerCase();
+        console.log("opt=====>", finalIdentifier);
         const res = await verifyLoginOtp({
-          identifier: values.formattedPhoneNumber || identifier.toLowerCase(),
+          identifier: finalIdentifier,
           code: values.otp,
         }).unwrap();
         if (res?.success && res?.data) {
@@ -156,17 +158,18 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     navigateAndSimpleReset('MainStack');
   };
 
-  const handleSendOtp = async (identifier: string, setFieldValue: any, formattedPhoneNumber?: string) => {
-    console.log(
-      "formattedPhoneNumber====>", formattedPhoneNumber
-    );
-    console.log(
-      "identifier====>", identifier
-    );
+  const handleSendOtp = async (values: any, setFieldValue: any) => {
+    const identifier = values.identifier.trim();
     if (!identifier) return;
+
+    const isPhone = isPhoneIdentifier(identifier);
+    const finalIdentifier = isPhone ? ((values.countryCode || '+91') + identifier) : identifier.toLowerCase();
+
+    console.log("finalIdentifier====>", finalIdentifier);
+
     try {
       dispatch(showLoading());
-      const res = await sendLoginOtp({ identifier: formattedPhoneNumber || identifier.toLowerCase() }).unwrap();
+      const res = await sendLoginOtp({ identifier: finalIdentifier }).unwrap();
       console.log("res---->", res);
 
       if (res?.success) {
@@ -222,9 +225,9 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     }
   };
 
-  const handleResendOtp = (identifier: string, formattedPhoneNumber?: string) => {
+  const handleResendOtp = (values: any) => {
     if (!canResend) return;
-    handleSendOtp(identifier, () => { }, formattedPhoneNumber);
+    handleSendOtp(values, () => { });
   };
 
   // Helper to determine if the identifier is a phone number
@@ -252,7 +255,8 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     >
       <View style={styles.container}>
         <Formik
-          initialValues={{ ...loginInitialValues, otp: '', formattedPhoneNumber: '', loginMode: 'selection' }}
+          initialValues={{ ...loginInitialValues, otp: '', formattedPhoneNumber: '', countryCode: '+91', loginMode: 'selection' }}
+          enableReinitialize={true}
           validationSchema={validationSchema}
           onSubmit={handleLogin}
         >
@@ -372,7 +376,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                         <Text style={styles.otpFooterLink}>Call me instead</Text>
                       </TouchableOpacity> */}
                       <TouchableOpacity
-                        onPress={() => handleResendOtp(values.identifier, values.formattedPhoneNumber)}
+                        onPress={() => handleResendOtp(values)}
                         disabled={!canResend}
                       >
                         <Text style={[styles.otpFooterLink, !canResend && styles.disabledText]}>
@@ -409,7 +413,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                           showInfo('Please use password login for username');
                           return;
                         }
-                        handleSendOtp(values.identifier, setFieldValue, values.formattedPhoneNumber);
+                        handleSendOtp(values, setFieldValue);
                       }}
                       mainStyle={[
                         styles.selectionButton,

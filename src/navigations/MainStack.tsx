@@ -32,6 +32,7 @@ import { onMessageReceived, handleNotificationPress } from '@/utils/notification
 import { useDispatch } from 'react-redux';
 import { setHasNotifications } from '@/store/ConfigSlice';
 import CmsScreen from '@/screens/main/CmsScreen';
+import AllPredictionScreen from '@/screens/main/drawer/profileScreens/AllPredictionScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -104,6 +105,7 @@ export default function MainStack() {
       <MainNavigator.Screen component={ChangePasswordScreen} name="ChangePasswordScreen" />
       <MainNavigator.Screen component={PostDetailScreen} name="PostDetailScreen" />
       <MainNavigator.Screen component={CmsScreen} name="CmsScreen" />
+      <MainNavigator.Screen component={AllPredictionScreen} name="AllPredictionScreen" />
     </MainNavigator.Navigator>
   );
 }

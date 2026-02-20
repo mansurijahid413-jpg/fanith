@@ -1,9 +1,13 @@
 
-// export const BASE_URL = 'https://api.fanith.com/api/v1/';
-// export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
-export const BASE_URL = 'http://sport-social-alb-199327475.ap-south-1.elb.amazonaws.com/api/v1/';
+// export const BASE_URL = 'http://fanith-prod-alb-441257318.ap-south-1.elb.amazonaws.com/api/v1/';
+export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
+// export const BASE_URL = 'http://sport-social-alb-199327475.ap-south-1.elb.amazonaws.com/api/v1/';
 // export const BASE_URL = 'https://d1293v22-4000.inc1.devtunnels.ms/api/v1/';
-export const DEEP_LINK_URL = 'https://api.fanith.com/';
+
+
+// export const DEEP_LINK_URL = 'https://api.fanith.com/';
+export const DEEP_LINK_URL = 'http://sport-social-alb-199327475.ap-south-1.elb.amazonaws.com/';
+
 
 
 export const ENDPOINTS = {
@@ -115,6 +119,7 @@ export const ENDPOINTS = {
     UNREAD_COUNT: 'notifications/unread-count',
     MARK_ALL_READ: 'notifications/mark-all-read',
     GET_WEEKLY_CHALLENGE: (category: string) => `challenges/active?category=${category}`,
+    GET_PREDICTIONS_TODAY: 'streaks/predictions/today',
   },
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',

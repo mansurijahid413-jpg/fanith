@@ -82,6 +82,7 @@ export type TMainStack = {
   ChangePasswordScreen: undefined;
   PostDetailScreen: { postId: string, isHome?: boolean };
   CmsScreen: { type: 'TERMS_AND_CONDITIONS' | 'PRIVACY_POLICY' };
+  AllPredictionScreen: undefined;
 };
 
 export type TAuthStack = {
@@ -89,13 +90,14 @@ export type TAuthStack = {
   MainAuthScreen: undefined;
   SignUpScreen: { referralCode?: string } | undefined;
   VerifyOtpSCreen: { identifier?: string; type: string };
-  SetPasswordScreen: { userId?: string; isForgot?: boolean };
+  SetPasswordScreen: { userId?: string; isForgot?: boolean, verificationToken?: string };
   LoginScreen: undefined;
   LoginWithOtp: undefined;
   UpdateProfilePhotoScreen: { userId?: string, profilePhoto?: string };
   ForgotPassOrUserNameScreen: { type: string };
   TeamSelectionScreen: { userId?: string, isFromMain?: boolean, isFromPersonalization?: boolean };
   SetUsernameScreen: undefined;
+  CmsScreen: { type: 'TERMS_AND_CONDITIONS' | 'PRIVACY_POLICY' };
 };
 
 /* ---------------------- Auth Stacks ------------------------------ */
@@ -180,4 +182,5 @@ export type TOtherUserProfileDetailStackProps = StackScreenProps<TMainStack, 'Ot
 export type TFollowListStackProps = StackScreenProps<TMainStack, 'FollowList'>
 export type TNotificationScreenStackProps = StackScreenProps<TMainStack, 'NotificationScreen'>
 export type TCmsScreenStackProps = StackScreenProps<TMainStack, 'CmsScreen'>
+export type TAllPredictionScreenStackProps = StackScreenProps<TMainStack, 'AllPredictionScreen'>
 

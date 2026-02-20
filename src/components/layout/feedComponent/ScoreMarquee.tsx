@@ -17,12 +17,14 @@ interface LiveScoreTickerProps {
     scoreText: string;
     onPressGameRoom?: () => void;
     isLocked?: boolean;
+    matchType?: 'LIVE' | 'UPCOMING';
 }
 
 const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
     scoreText,
     onPressGameRoom,
     isLocked,
+    matchType = 'LIVE',
 }) => {
     const translateX = useRef(new Animated.Value(0)).current;
     const [textWidth, setTextWidth] = useState(0);
@@ -58,7 +60,12 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
         <View style={styles.wrapper}>
             {/* LEFT ICON */}
             <View style={styles.leftIcon}>
-                <FEEDICONS.LiveSCore width={24} height={24} />
+                {matchType === 'LIVE' ? (
+                    <FEEDICONS.LiveSCore width={24} height={24} />
+                ) : (
+                    // <FEEDICONS.StatsIcon width={20} height={20} />
+                    <></>
+                )}
             </View>
 
             {/* MARQUEE */}

@@ -12,6 +12,7 @@ import ForgotPassOrUserNameScreen from '@/screens/auth/ForgotPassOrUserNameScree
 import MainAuthScreen from '@/screens/auth/MainAuthScreen';
 import TeamSelectionScreen from '@/screens/CommonScreen/TeamSelectionScreen';
 import SetUsernameScreen from '@/screens/auth/SetUsernameScreen';
+import CmsScreen from '@/screens/main/CmsScreen';
 
 const AuthNavigator = createNativeStackNavigator<TAuthStack>();
 
@@ -44,6 +45,7 @@ export default function AuthStack() {
       />
       <AuthNavigator.Screen component={TeamSelectionScreen} name="TeamSelectionScreen" />
       <AuthNavigator.Screen component={SetUsernameScreen} name="SetUsernameScreen" />
+      <AuthNavigator.Screen component={CmsScreen} name="CmsScreen" />
     </AuthNavigator.Navigator>
   );
 }

@@ -388,7 +388,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                             </View>
                         )} */}
                         {internationalSelectedCount > 0 && (
-                            <View style={[styles.leagueTabCountBadge , {top: 0, right : -15}]}>
+                            <View style={[styles.leagueTabCountBadge, { top: 0, right: -15 }]}>
                                 <Text style={[styles.leagueTabCountText]}>
                                     {internationalSelectedCount}
                                 </Text>
@@ -599,15 +599,12 @@ const createStyle = (theme: themeType) =>
         leagueList: {
         },
         leagueTab: {
-            flexDirection: 'row',
-            alignItems: 'center',
             paddingHorizontal: s(16),
             paddingVertical: vs(8),
             borderRadius: s(20),
             backgroundColor: theme.primaryLight,
             marginRight: s(10),
             overflow: 'visible',
-            gap: s(6),
         },
         selectedLeagueTab: {
             backgroundColor: theme.secondery,
@@ -618,6 +615,7 @@ const createStyle = (theme: themeType) =>
             color: theme.text,
             fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
+            textAlignVertical: 'center',
         },
         selectedLeagueTabText: {
             fontFamily: fontFamily.mediumfont,
