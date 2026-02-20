@@ -324,16 +324,15 @@ const createStyle = (theme: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            backgroundColor: theme.primaryLight,
+            backgroundColor: theme.primary,
             borderRadius: 12,
             padding: 12,
             marginBottom: 12,
-            borderWidth: 2,
-            borderColor: 'transparent',
+            borderWidth: 1,
+            borderColor: theme.lightBlack,
         },
         playerItemSelected: {
-            borderColor: theme.secondery,
-            backgroundColor: theme.secondery + '10',
+            borderColor: theme.lightBlack,
         },
         playerInfo: {
             flexDirection: 'row',
@@ -344,8 +343,8 @@ const createStyle = (theme: themeType) =>
             marginRight: 12,
         },
         playerImage: {
-            width: 50,
-            height: 50,
+            width: 40,
+            height: 40,
             borderRadius: 25,
         },
         placeholderImage: {
