@@ -109,6 +109,22 @@ const UpdateProfileScreen = () => {
   const [tooltipVisible, setTooltipVisible] = useState(false);
   const [tooltipText, setTooltipText] = useState('');
 
+  const canUpdateField = (updatedAt: string | null | undefined) => {
+    if (!updatedAt) return true;
+    const lastUpdate = new Date(updatedAt).getTime();
+    const now = new Date().getTime();
+    const diffInDays = (now - lastUpdate) / (1000 * 60 * 60 * 24);
+    return diffInDays >= 30;
+  };
+
+  const isEmailEditable = useMemo(() => {
+    return canUpdateField(user?.emailUpdatedAt);
+  }, [user?.emailUpdatedAt]);
+
+  const isMobileEditable = useMemo(() => {
+    return canUpdateField(user?.mobileUpdatedAt);
+  }, [user?.mobileUpdatedAt]);
+
   // Format the date from ISO to DD/MM/YYYY
   const formatDate = (dateString: string | null) => {
     if (!dateString) return '';
@@ -394,6 +410,7 @@ const UpdateProfileScreen = () => {
                     label="Full name"
                     placeholder="Enter full name"
                     value={values.fullName}
+                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
                     onChangeText={handleChange('fullName')}
                     errorMsg={touched.fullName ? errors.fullName : ''}
                     maxLength={50}
@@ -409,6 +426,8 @@ const UpdateProfileScreen = () => {
                     onChangeText={handleChange('username')}
                     errorMsg={touched.username ? errors.username : ''}
                     maxLength={15}
+                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+
                   />
                   <Text style={styles.charCounter}>{values.username.length}/15</Text>
                 </View>
@@ -423,7 +442,8 @@ const UpdateProfileScreen = () => {
                     maxLength={180}
                     multiline
                     InputStyle={{ height: 100, textAlignVertical: 'top', paddingTop: 10 }}
-                    containerStyle={{ height: 120, alignItems: 'flex-start' }}
+                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8, height: 120, alignItems: 'flex-start' }}
+
                   />
                   <Text style={styles.charCounter}>{values.bio.length}/180</Text>
                 </View>
@@ -436,7 +456,13 @@ const UpdateProfileScreen = () => {
                         user?.email ? (
                           <TouchableOpacity
                             onPress={() => {
-                              setTooltipText('Already filled email can only be updated once in 3 months');
+                              if (isEmailEditable) {
+                                setTooltipText('Email can be updated once in 30 days');
+                              } else {
+                                const lastUpdate = user?.emailUpdatedAt ? new Date(user.emailUpdatedAt) : new Date();
+                                const nextUpdate = new Date(lastUpdate.getTime() + 30 * 24 * 60 * 60 * 1000);
+                                setTooltipText(`Email can only be updated after ${formatDate(nextUpdate.toISOString())}`);
+                              }
                               setTooltipVisible(true);
                             }}
                             activeOpacity={0.7}
@@ -453,8 +479,10 @@ const UpdateProfileScreen = () => {
                         setFieldValue('email', text);
                         if (isVerified) setIsVerified(false);
                       }}
+                      containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+
                       errorMsg={touched.email ? errors.email : ''}
-                      isEditable={true}
+                      isEditable={isEmailEditable}
                       keyboardType="email-address"
                     />
                   </View>
@@ -482,7 +510,13 @@ const UpdateProfileScreen = () => {
                         user?.mobile ? (
                           <TouchableOpacity
                             onPress={() => {
-                              setTooltipText('Already filled mobile number can only be updated once in 3 months');
+                              if (isMobileEditable) {
+                                setTooltipText('Mobile number can be updated once in 30 days');
+                              } else {
+                                const lastUpdate = user?.mobileUpdatedAt ? new Date(user.mobileUpdatedAt) : new Date();
+                                const nextUpdate = new Date(lastUpdate.getTime() + 30 * 24 * 60 * 60 * 1000);
+                                setTooltipText(`Mobile number can only be updated after ${formatDate(nextUpdate.toISOString())}`);
+                              }
                               setTooltipVisible(true);
                             }}
                             activeOpacity={0.7}
@@ -500,7 +534,8 @@ const UpdateProfileScreen = () => {
                         if (isVerified) setIsVerified(false);
                       }}
                       errorMsg={touched.mobile ? errors.mobile : ''}
-                      isEditable={true}
+                      isEditable={isMobileEditable}
+                      containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
                       keyboardType="phone-pad"
                     />
                   </View>
@@ -543,6 +578,8 @@ const UpdateProfileScreen = () => {
                   }}
                   errorMsg={touched.dob ? errors.dob : ''}
                   style={styles.inputWrapper}
+                  containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+
                 />
 
                 <CustomTextInput
@@ -552,6 +589,8 @@ const UpdateProfileScreen = () => {
                   value={values.createdAt}
                   style={styles.inputWrapper}
                   isEditable={false}
+                  containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+
                 />
 
                 <CustomButton
@@ -561,7 +600,7 @@ const UpdateProfileScreen = () => {
                   disable={isSaveDisabled}
                   mainStyle={{
                     backgroundColor: isSaveDisabled ? themeColor.gray : themeColor.secondery,
-                    borderRadius: 25,
+                    borderRadius: 15,
                     marginTop: 20,
                     height: 50,
                   }}

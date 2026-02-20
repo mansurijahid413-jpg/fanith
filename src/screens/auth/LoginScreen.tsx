@@ -423,11 +423,11 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                       textStyle={values.identifier.length > 0 &&
                         !isPhoneIdentifier(values.identifier) &&
                         !isEmailIdentifier(values.identifier) ? {
-                          color: themeColor.lightBlack,
-                          opacity: 0.6,
-                        } : {
-                          color: themeColor.white,
-                        }
+                        color: themeColor.lightBlack,
+                        opacity: 0.6,
+                      } : {
+                        color: themeColor.white,
+                      }
                       }
                     />
 

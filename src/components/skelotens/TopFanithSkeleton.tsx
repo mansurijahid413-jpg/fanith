@@ -15,7 +15,7 @@ const TopFanithSkeleton = () => {
                 highlightColor={isDarkTheme ? '#24272B' : '#F2F8FC'}
             >
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.listContent}>
-                    {[1, 2, 3, 4, 5].map((_, index) => (
+                    {[1, 2].map((_, index) => (
                         <View key={index} style={styles.card}>
                             <View style={styles.image} />
                             <View style={styles.name} />

@@ -1,7 +1,7 @@
 
-export const BASE_URL = 'https://api.fanith.com/api/v1/';
+// export const BASE_URL = 'https://api.fanith.com/api/v1/';
 // export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
-// export const BASE_URL = 'http://192.168.0.136:3000/api/v1/';
+export const BASE_URL = 'http://sport-social-alb-199327475.ap-south-1.elb.amazonaws.com/api/v1/';
 // export const BASE_URL = 'https://d1293v22-4000.inc1.devtunnels.ms/api/v1/';
 export const DEEP_LINK_URL = 'https://api.fanith.com/';
 

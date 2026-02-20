@@ -122,6 +122,8 @@ const FanPointsGauge: React.FC<Props> = ({
     const opacity = useSharedValue(0)
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    console.log("categoryPoints------>", categoryPoints);
+
 
     useEffect(() => {
         rotation.value = withTiming(0, {

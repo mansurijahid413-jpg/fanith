@@ -18,6 +18,7 @@ import { navigate, navigateBack } from '@/utils/navigation.utils';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
 import ImageViewing from 'react-native-image-viewing';
 import { BellIcon } from '@/assets/svg/MainSvg';
+import { vs } from '@/utils/responsive.utils';
 
 const { width } = Dimensions.get('window');
 
@@ -126,7 +127,7 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
                   style={styles.nameBadge}
                 />
               )}
-              <View>
+              <View style={{}}>
                 <Text style={styles.nameText}>{user?.fullName || item.teamName}</Text>
                 <Text style={styles.usernameText}>{user?.username || item.status}</Text>
               </View>

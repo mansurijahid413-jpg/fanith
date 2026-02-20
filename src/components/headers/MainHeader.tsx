@@ -240,10 +240,14 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.text,
       fontSize: ms(13),
       fontFamily: fontFamily.boldfont,
+      fontStyle: 'italic',
+      fontWeight: '400'
     },
     statsValue: {
       fontFamily: fontFamily.boldfont,
       color: themeColor.lightBlack,
+      fontStyle: 'italic',
+      fontWeight: '400'
     },
     guestTitle: {
       fontSize: ms(18),

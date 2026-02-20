@@ -28,4 +28,6 @@ export interface User {
   overallBadgeImageUrl?: string;
   leaderboardPosition?: number;
   currentStreak?: number;
+  emailUpdatedAt?: string;
+  mobileUpdatedAt?: string;
 }

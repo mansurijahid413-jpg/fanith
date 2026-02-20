@@ -12,7 +12,10 @@ import {
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import Svg, { Path } from 'react-native-svg';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import moment from 'moment';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import { Platform } from 'react-native';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
 
@@ -79,10 +82,14 @@ const FeedUploadScreen = () => {
     const [statValue, setStatValue] = useState('');
     const [pollOptions, setPollOptions] = useState(['', '']);
     const [pollDuration, setPollDuration] = useState('1 hour');
+    const [customDurationDate, setCustomDurationDate] = useState<Date | null>(null);
+    const [showDatePicker, setShowDatePicker] = useState(false);
+    const [showTimePicker, setShowTimePicker] = useState(false);
     const [correctAnswer, setCorrectAnswer] = useState<number>(1);
     const tagsSheetRef = useRef<BottomSheet>(null);
     const tagsInputRef = useRef<TextInput>(null);
     const durationSheetRef = useRef<BottomSheet>(null);
+    const iosDatePickerSheetRef = useRef<BottomSheet>(null);
     const mentionSheetRef = useRef<BottomSheet>(null);
     const mentionInputRef = useRef<TextInput>(null);
     const [tagSearch, setTagSearch] = useState('');
@@ -134,7 +141,16 @@ const FeedUploadScreen = () => {
         { label: '30 min', seconds: 1800 },
         { label: '1 hour', seconds: 3600 },
         { label: '24 hours', seconds: 86400 },
+        { label: 'Custom', seconds: 0 },
     ];
+
+    const getDurationSeconds = () => {
+        if (customDurationDate) {
+            const seconds = Math.floor((customDurationDate.getTime() - Date.now()) / 1000);
+            return Math.max(60, seconds); // Minimum 1 minute
+        }
+        return DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
+    };
 
     const filteredTags = useMemo(() => {
         if (Array.isArray(tagsData)) return tagsData;
@@ -146,6 +162,73 @@ const FeedUploadScreen = () => {
 
     const handleOpenTags = () => {
         tagsSheetRef.current?.expand();
+    };
+
+    const onDateChange = (event: any, selectedDate?: Date) => {
+        if (Platform.OS === 'android') {
+            setShowDatePicker(false);
+            if (event.type === 'set' && selectedDate) {
+                setCustomDurationDate(selectedDate);
+                setShowTimePicker(true);
+            }
+        } else {
+            // iOS
+            if (selectedDate) {
+                setCustomDurationDate(selectedDate);
+            }
+        }
+    };
+
+    const onTimeChange = (event: any, selectedTime?: Date) => {
+        setShowTimePicker(false);
+        if (event.type === 'set' && selectedTime && customDurationDate) {
+            const finalDate = new Date(customDurationDate);
+            finalDate.setHours(selectedTime.getHours());
+            finalDate.setMinutes(selectedTime.getMinutes());
+
+            const maxDate = new Date();
+            maxDate.setDate(maxDate.getDate() + 7);
+
+            if (finalDate > maxDate) {
+                showError('Maximum duration is 7 days');
+                return;
+            }
+
+            if (finalDate <= new Date()) {
+                showError('Please select a future date and time');
+                return;
+            }
+
+            setCustomDurationDate(finalDate);
+            setPollDuration(`Custom: ${moment(finalDate).format('MMM D, h:mm a')}`);
+            durationSheetRef.current?.close();
+        }
+    };
+
+    const handleIOSDone = () => {
+        setShowDatePicker(false);
+        iosDatePickerSheetRef.current?.close();
+        if (customDurationDate) {
+            const maxDate = new Date();
+            maxDate.setDate(maxDate.getDate() + 7);
+
+            if (customDurationDate > maxDate) {
+                showError('Maximum duration is 7 days');
+                setCustomDurationDate(null);
+                setPollDuration('1 hour');
+                return;
+            }
+
+            if (customDurationDate <= new Date()) {
+                showError('Please select a future date and time');
+                setCustomDurationDate(null);
+                setPollDuration('1 hour');
+                return;
+            }
+
+            setPollDuration(`Custom: ${moment(customDurationDate).format('MMM D, h:mm a')}`);
+        }
+        durationSheetRef.current?.close();
     };
 
     const handleTagSelect = (tag: string) => {
@@ -245,7 +328,7 @@ const FeedUploadScreen = () => {
             showError('Please enter a poll question');
             return;
         }
-        const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
+        const durationSeconds = getDurationSeconds();
         // Prepare poll payload
         const pollPayload: {
             roomId: string;
@@ -306,7 +389,7 @@ const FeedUploadScreen = () => {
             return;
         }
 
-        const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
+        const durationSeconds = getDurationSeconds();
         // Prepare trivia payload
         const triviaPayload: {
             roomId: string;
@@ -358,7 +441,7 @@ const FeedUploadScreen = () => {
             return;
         }
 
-        const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
+        const durationSeconds = getDurationSeconds();
 
         try {
             dispatch(showLoading());
@@ -396,7 +479,7 @@ const FeedUploadScreen = () => {
             return;
         }
 
-        const durationSeconds = DURATION_OPTIONS.find(opt => opt.label === pollDuration)?.seconds || 3600;
+        const durationSeconds = getDurationSeconds();
 
         try {
             dispatch(showLoading());
@@ -850,10 +933,10 @@ const FeedUploadScreen = () => {
 
             <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Duration :</Text>
             <TouchableOpacity
-                style={styles.durationSelector}
+                style={[styles.durationSelector, customDurationDate && { width: 'auto', minWidth: 120 }]}
                 onPress={() => durationSheetRef.current?.expand()}
             >
-                <Text style={styles.durationText}>{pollDuration}</Text>
+                <Text style={styles.durationText} numberOfLines={1}>{pollDuration}</Text>
                 <ChevronDown color={themeColor.text} />
             </TouchableOpacity>
         </View>
@@ -938,10 +1021,10 @@ const FeedUploadScreen = () => {
 
             <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Duration :</Text>
             <TouchableOpacity
-                style={styles.durationSelector}
+                style={[styles.durationSelector, customDurationDate && { width: 'auto', minWidth: 120 }]}
                 onPress={() => durationSheetRef.current?.expand()}
             >
-                <Text style={styles.durationText}>{pollDuration}</Text>
+                <Text style={styles.durationText} numberOfLines={1}>{pollDuration}</Text>
                 <ChevronDown color={themeColor.text} />
             </TouchableOpacity>
         </View>
@@ -1072,7 +1155,7 @@ const FeedUploadScreen = () => {
                             <TouchableOpacity
                                 key={index}
                                 style={{
-                                    backgroundColor: themeColor.primaryLight,
+                                    backgroundColor: themeColor.primary + '80',
                                     paddingHorizontal: 16,
                                     paddingVertical: 8,
                                     borderRadius: 100,
@@ -1123,16 +1206,24 @@ const FeedUploadScreen = () => {
                             justifyContent: 'space-between'
                         }}
                         onPress={() => {
-                            setPollDuration(opt.label);
-                            durationSheetRef.current?.close();
+                            if (opt.label === 'Custom') {
+                                setShowDatePicker(true);
+                                if (Platform.OS === 'ios') {
+                                    setTimeout(() => iosDatePickerSheetRef.current?.expand(), 100);
+                                }
+                            } else {
+                                setPollDuration(opt.label);
+                                setCustomDurationDate(null);
+                                durationSheetRef.current?.close();
+                            }
                         }}
                     >
                         <Text style={{
                             fontSize: 16,
-                            fontWeight: opt.label === pollDuration ? '700' : '400',
+                            fontWeight: (opt.label === pollDuration || (opt.label === 'Custom' && !!customDurationDate)) ? '700' : '400',
                             color: themeColor.text
-                        }}>{opt.label}</Text>
-                        {opt.label === pollDuration && (
+                        }}>{opt.label === 'Custom' && customDurationDate ? `Custom: ${moment(customDurationDate).format('MMM D, h:mm a')}` : opt.label}</Text>
+                        {(opt.label === pollDuration || (opt.label === 'Custom' && !!customDurationDate)) && (
                             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: themeColor.secondery }} />
                         )}
                     </TouchableOpacity>
@@ -1247,6 +1338,53 @@ const FeedUploadScreen = () => {
             {renderTagSheet()}
             {renderMentionSheet()}
             {renderDurationSheet()}
+
+            {showDatePicker && Platform.OS === 'ios' && (
+                <CustomBottomSheet
+                    ref={iosDatePickerSheetRef}
+                    snapPoints={['45%']}
+                    title="Select Date & Time"
+                    onClose={() => setShowDatePicker(false)}
+                >
+                    <View style={{ flex: 1, padding: 20 }}>
+                        <DateTimePicker
+                            value={customDurationDate || new Date(Date.now() + 3600000)}
+                            mode="datetime"
+                            display="spinner"
+                            onChange={onDateChange}
+                            minimumDate={new Date()}
+                            maximumDate={new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)}
+                            themeVariant={isDarkTheme ? 'dark' : 'light'}
+                        />
+                        <TouchableOpacity
+                            style={[styles.postButton, { marginTop: 20, alignSelf: 'center', width: '100%', alignItems: 'center' }]}
+                            onPress={handleIOSDone}
+                        >
+                            <Text style={styles.postButtonText}>Done</Text>
+                        </TouchableOpacity>
+                    </View>
+                </CustomBottomSheet>
+            )}
+
+            {showDatePicker && Platform.OS === 'android' && (
+                <DateTimePicker
+                    value={customDurationDate || new Date(Date.now() + 3600000)}
+                    mode="date"
+                    display="default"
+                    onChange={onDateChange}
+                    minimumDate={new Date()}
+                    maximumDate={new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)}
+                />
+            )}
+
+            {showTimePicker && Platform.OS === 'android' && (
+                <DateTimePicker
+                    value={customDurationDate || new Date(Date.now() + 3600000)}
+                    mode="time"
+                    display="default"
+                    onChange={onTimeChange}
+                />
+            )}
         </SafeAreaWrapper>
     );
 };

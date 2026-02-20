@@ -19,6 +19,7 @@ import { FlagReason } from '@Interface/feed.type';
 import { fontSizes, useSharePost } from '@/utils/helper.utils';
 import FastImage from '@d11/react-native-fast-image';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { IMAGES } from '@/assets';
 
 interface PostCardProps {
   post: ProfilePost;
@@ -183,7 +184,11 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
     <TouchableOpacity style={styles.container} activeOpacity={0.9} onPress={onPress}>
       {/* User Info Header */}
       <View style={styles.header}>
-        <Image source={profilePhoto} style={styles.avatar} />
+        {profilePhoto ? (
+          <FastImage source={profilePhoto} style={styles.avatar} />
+        ) : (
+          <FastImage source={IMAGES.normalUser} style={styles.avatar} />
+        )}
         <View style={styles.userInfo}>
           <View style={styles.nameRow}>
             {/* <Text style={styles.userName}>{author?.fullName || author?.name}</Text> */}
@@ -519,8 +524,8 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       backgroundColor: themeColor.primary,
-      borderBottomWidth: 1,
-      borderBottomColor: themeColor.borderColor,
+      borderBottomWidth: 0.5,
+      borderBottomColor: themeColor.lightBlack,
       paddingVertical: 12,
       paddingHorizontal: 16,
     },

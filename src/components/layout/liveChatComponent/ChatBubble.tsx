@@ -780,8 +780,9 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
       backgroundColor: 'rgba(0,0,0,0.15)',
       padding: 10,
       borderRadius: 16,
-      borderLeftWidth: 3,
-      borderLeftColor: 'rgba(255,255,255,0.6)',
+      borderWidth: 1,
+      borderLeftWidth: 1,
+      borderColor: 'rgba(255,255,255,0.6)',
       marginBottom: 8,
     },
     replyHeader: {
