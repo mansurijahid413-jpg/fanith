@@ -195,6 +195,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
           placeholder="Search your Team"
           value={searchQuery}
           containerStyle={{
+            height: vs(40),
             backgroundColor: themeColor.primary,
             borderWidth: 1,
             borderColor: themeColor.lightBlack + '40',
@@ -308,7 +309,7 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       alignItems: 'center',
       columnGap: s(10),
-      marginVertical: vs(10),
+      marginVertical: vs(8),
     },
     backButton: {
       padding: s(5),

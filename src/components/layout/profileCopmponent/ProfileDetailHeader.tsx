@@ -18,17 +18,21 @@ import { navigate, navigateBack } from '@/utils/navigation.utils';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
 import ImageViewing from 'react-native-image-viewing';
 import { BellIcon } from '@/assets/svg/MainSvg';
-import { vs } from '@/utils/responsive.utils';
+import { s, vs } from '@/utils/responsive.utils';
+import { useGetUnreadCountQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 const { width } = Dimensions.get('window');
 
-const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item?: any, onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void, unreadMessagesCount?: number }) => {
+const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount, onBackPress }: { item?: any, onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void, unreadMessagesCount?: number, onBackPress?: () => void }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const [imageViewerVisible, setImageViewerVisible] = useState(false);
   const [imageViewerIndex, setImageViewerIndex] = useState(0);
   const [isBioExpanded, setIsBioExpanded] = useState(false);
+
+  const { data: unreadData } = useGetUnreadCountQuery();
+  const unreadNotificationCount = unreadData?.data?.count || 0;
   const images = [
     { uri: user?.profilePhoto || '' },
     { uri: user?.coverPhoto || '' },
@@ -60,7 +64,7 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
         >
           {/* Header Icons Overlay */}
           <View style={styles.headerOverlay}>
-            <TouchableOpacity onPress={() => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.text }]}>
+            <TouchableOpacity onPress={onBackPress ? onBackPress : () => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.text }]}>
               <HeaderNavBackIcon fill={themeColor.text} width={18} height={18} />
             </TouchableOpacity>
 
@@ -75,6 +79,16 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
               </TouchableOpacity>
               <TouchableOpacity onPress={() => navigate('SettingScreen')} style={styles.headerIconCircle}>
                 <SettingIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => navigate('NotificationScreen')} style={styles.headerIconCircle}>
+                <BellIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
+                {unreadNotificationCount > 0 && (
+                  <View style={styles.countBadge}>
+                    <Text style={styles.countBadgeText}>
+                      {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                    </Text>
+                  </View>
+                )}
               </TouchableOpacity>
             </View>
           </View>
@@ -108,13 +122,13 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount }: { item
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.editIconContainer, (user as any)?.overallBadgeImageUrl && { bottom: 10, right: 10 }]}
+              style={styles.editIconContainer}
               onPress={() => {
                 navigate('UpdateProfileScreen');
               }}
             >
               <View style={styles.editIcon}>
-                <EditArrowIcon />
+                <EditArrowIcon height={15} width={15} />
               </View>
             </TouchableOpacity>
           </View>
@@ -288,14 +302,14 @@ const createStyle = (themeColor: themeType) =>
       overflow: 'hidden',
     },
     nameWrapper: {
-      marginLeft: 10,
-      marginBottom: 10,
-      bottom: 15
+      marginLeft: s(5),
+      bottom: vs(10)
     },
     nameRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 12,
+      justifyContent: 'center',
+      columnGap: 12,
     },
     nameBadge: {
       width: 48,
@@ -360,17 +374,24 @@ const createStyle = (themeColor: themeType) =>
     },
     editIconContainer: {
       position: 'absolute',
-      bottom: 0,
       right: 0,
+      top: '50%',
+      transform: [{ translateY: -15 }, { translateX: 0 }],
+      zIndex: 10,
     },
     editIcon: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      backgroundColor: themeColor.backgroundColor2,
+      width: 30,
+      height: 30,
+      borderRadius: 22,
+      backgroundColor: themeColor.white,
       justifyContent: 'center',
       alignItems: 'center',
-      borderWidth: 2,
+      // borderWidth: 3,
       borderColor: themeColor.primary,
+      elevation: 5,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.25,
+      shadowRadius: 3.84,
     },
   });

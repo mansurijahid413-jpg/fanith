@@ -36,7 +36,7 @@ const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 /* ---------------- Sticky Header ---------------- */
-const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowPress, followLoading, opacity }: any) => (
+const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowPress, followLoading, opacity, isFromHome }: any) => (
     <Animated.View style={[styles.stickyHeader, { opacity }]}>
         <ImageBackground
             style={styles.stickyHeaderContent}
@@ -45,7 +45,16 @@ const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowP
             <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: themeColor.primary, opacity: 0.9 }} />
             <View style={styles.stickyLeftSection}>
                 <TouchableOpacity
-                    onPress={() => navigation.goBack()}
+                    onPress={() => {
+                        if (isFromHome) {
+                            navigation.navigate('DrawerStack', {
+                                screen: 'TabStack',
+                                params: { screen: 'FanithScreen' }
+                            } as any);
+                        } else {
+                            navigation.goBack();
+                        }
+                    }}
                     style={{ marginRight: 10 }}
                     activeOpacity={0.7}
                 >
@@ -135,7 +144,7 @@ TabContent.displayName = 'TabContent';
 
 /* ---------------- Main Screen ---------------- */
 const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailStackProps) => {
-    const { userId } = route.params;
+    const { userId, isFromHome } = route.params;
     const { data: userResponse } = useGetOtherUserProfileQuery(userId);
     const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: userId });
     const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: userId, hasMentions: true });
@@ -147,7 +156,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const userPostsData = postsResponse?.data;
     const userMentionedPostsData = mentionedPostsResponse?.data;
 
-    console.log("userPostsData", userPostsData);
+    console.log("ishome--------->", isFromHome);
 
 
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -232,7 +241,20 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                 style={styles.mainContainer}
                 statusBarColor={themeColor.primary}
             >
-                <StackHeader title="Profile" titleColor={themeColor.text} />
+                <StackHeader
+                    title="Profile"
+                    titleColor={themeColor.text}
+                    onBackPress={() => {
+                        if (isFromHome) {
+                            navigation.navigate('DrawerStack', {
+                                screen: 'TabStack',
+                                params: { screen: 'FanithScreen' }
+                            } as any);
+                        } else {
+                            navigation.goBack();
+                        }
+                    }}
+                />
                 <ProfileDetailSkeleton />
             </SafeAreaWrapper>
         );
@@ -254,6 +276,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     onFollowPress={handleFollowPress}
                     followLoading={isFollowingLoading || isUnfollowingLoading}
                     opacity={stickyHeaderOpacity}
+                    isFromHome={isFromHome}
                 />
             )}
 
@@ -290,6 +313,16 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                             return;
                         }
                         navigate('OneToOneChatScreen', { user: userData })
+                    }}
+                    onBackPress={() => {
+                        if (isFromHome) {
+                            navigation.navigate('DrawerStack', {
+                                screen: 'TabStack',
+                                params: { screen: 'FanithScreen' }
+                            } as any);
+                        } else {
+                            navigation.goBack();
+                        }
                     }}
                 />
 

@@ -14,13 +14,14 @@ import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { ProgressBarData } from '@/utils/content.utils';
 import FastImage from '@d11/react-native-fast-image';
+import { ms, vs } from '@/utils/responsive.utils';
 
 interface ProgressBarComponentProps {
   data: ProgressBarData;
   dynamicData?: any;
 }
 
-const SIZE = 84;
+const SIZE = 110;
 const STROKE = 6;
 const RADIUS = (SIZE - STROKE) / 2.1;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -84,6 +85,7 @@ const ProgressBarComponent = ({
 
   return (
     <View style={styles.container}>
+      <Text style={styles.heading}>Progression bar</Text>
       <View style={styles.card}>
         {/* ================= USER SIDE ================= */}
         <View style={styles.leftSection}>
@@ -200,7 +202,14 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       paddingHorizontal: 15,
-      marginTop: 25,
+      marginVertical: 15,
+    },
+
+    heading: {
+      fontSize: ms(18),
+      fontFamily: fontFamily.semifont,
+      color: themeColor.text,
+      marginBottom: 12,
     },
 
     card: {
@@ -217,16 +226,16 @@ const createStyle = (themeColor: themeType) =>
 
     userImage: {
       position: 'absolute',
-      width: 70,
-      height: 70,
-      borderRadius: 35,
+      width: 96,
+      height: 96,
+      borderRadius: 48,
       top: 7,
       left: 7,
     },
 
     levelBadge: {
       position: 'absolute',
-      bottom: -30,
+      bottom: vs(-10),
       alignSelf: 'center',
       backgroundColor: '#111',
       paddingHorizontal: 10,
@@ -238,6 +247,7 @@ const createStyle = (themeColor: themeType) =>
       color: '#FFF',
       fontSize: 12,
       fontFamily: fontFamily.mediumfont,
+      textAlign: 'center'
     },
 
     rightSection: {
@@ -245,15 +255,14 @@ const createStyle = (themeColor: themeType) =>
     },
 
     username: {
-      fontSize: 18,
+      fontSize: ms(16),
       fontFamily: fontFamily.semifont,
       color: themeColor.text,
     },
 
     levelText: {
       color: themeColor.text,
-      marginTop: 2,
-      marginBottom: 14,
+      marginBottom: ms(12),
     },
 
     barWrapper: {

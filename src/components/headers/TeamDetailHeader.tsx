@@ -14,6 +14,8 @@ import { themeType } from '@/interface/theme.type';
 import { FollowIcon, UserIcon } from '@/assets/svg/MainSvg';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import CustomButton from '../buttons/CustomButton';
+import FastImage from '@d11/react-native-fast-image';
+import LinearGradient from 'react-native-linear-gradient';
 
 const { width } = Dimensions.get('window');
 
@@ -33,13 +35,20 @@ const TeamDetailHeader = ({ item, onFollow, isFollowing }: { item?: any, onFollo
       /> */}
 
       <View style={styles.logoContainer}>
-        <View style={styles.logoWrapper}>
-          <Image
-            source={item.teamLogo}
-            style={styles.logo}
-            resizeMode="contain"
-          />
-        </View>
+        <LinearGradient
+          colors={['#B38A2A', '#B38A2A', '#D7BF58', '#D7BF58', '#B38A2A']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.gradientBorder}
+        >
+          <View style={styles.logoWrapper}>
+            <FastImage
+              source={item.teamLogo}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
+        </LinearGradient>
       </View>
 
       <View style={styles.contentContainer}>
@@ -83,19 +92,26 @@ const createStyle = (themeColor: themeType) =>
     logoContainer: {
       alignItems: 'center',
     },
+    gradientBorder: {
+      width: 95,
+      height: 95,
+      borderRadius: 100,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
     logoWrapper: {
       width: 90,
       height: 90,
-      borderRadius: 50,
-      backgroundColor: themeColor.primaryLight,
+      borderRadius: 100,
+      backgroundColor: themeColor.black,
       justifyContent: 'center',
       alignItems: 'center',
+      overflow: 'hidden',
     },
     logo: {
       width: 90,
       height: 90,
-      borderRadius: 50,
-
+      borderRadius: 100,
     },
     contentContainer: {
       alignItems: 'center',

@@ -294,7 +294,7 @@ const TeamPediaDetailScreen = ({
           if (isFromHome) {
             navigation.navigate('DrawerStack', {
               screen: 'TabStack',
-              params: { screen: 'TeamPediaScreen' }
+              params: { screen: playerId ? 'UserPediaScreen' : 'TeamPediaScreen' }
             } as any);
           } else {
             navigation.goBack();

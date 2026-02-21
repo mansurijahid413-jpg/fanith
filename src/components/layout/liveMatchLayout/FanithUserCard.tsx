@@ -28,9 +28,9 @@ const FanithUserCard: React.FC<FanithUserCardProps> = ({ item }) => {
   return (
     <TouchableOpacity style={styles.container} onPress={() => {
       if (user?.id === item.userId) {
-        navigate('ProfileDetailScreen')
+        navigate('ProfileDetailScreen', { isFromHome: true })
       } else {
-        navigate('OtherUserProfileDetail', { userId: item.userId })
+        navigate('OtherUserProfileDetail', { userId: item.userId, isFromHome: true })
       }
     }}>
       <View style={styles.avatarWrapper}>

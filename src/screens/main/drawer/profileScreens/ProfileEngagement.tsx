@@ -29,6 +29,30 @@ import PredictionStreakComponent from '@/components/layout/profileCopmponent/Pre
 import { useToast } from 'react-native-toast-notifications';
 import { useGetCategoryPointBreakdownQuery, useGetOtherUserStreakInfoQuery, useGetWeeklyChallengeQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 
+const formatCategory = (cat: string) => {
+  if (!cat) return '';
+  const mappings: { [key: string]: string } = {
+    GAME_ROOM: 'Fan Room',
+    FAN_PEDIA: 'Fan Pedia',
+    GENERAL_FEED: 'Fan Board',
+    STREAKS: 'Fan Pulse',
+    STREAK: 'Fan Pulse',
+  };
+
+  const upperCat = cat.toUpperCase();
+  if (mappings[upperCat]) {
+    return mappings[upperCat];
+  }
+
+  return cat
+    .split('_')
+    .map(word => {
+      if (word.toLowerCase() === 'fan') return 'Fan';
+      return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+    })
+    .join(' ');
+};
+
 const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) => {
   const { category, userId } = route.params || {};
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -144,6 +168,9 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
   );
 
 
+  console.log("weeklyChallengeData----->", weeklyChallengeData);
+
+
 
   return (
     <SafeAreaWrapper
@@ -153,7 +180,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
       statusBarColor={themeColor.primary}
     >
       <StackHeader
-        title={category ? category.replace('_', ' ') : 'Engagement'}
+        title={category ? formatCategory(category) : 'Engagement'}
         titleColor={themeColor.text}
         secondaryText="Watch Video"
         secondaryTextStyle={{

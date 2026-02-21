@@ -219,7 +219,7 @@ const createStyle = (themeColor: themeType) =>
             marginBottom: vs(10),
         },
         headerText: {
-            flex: 0.8,
+            flex: 1.2,
             color: themeColor.lightBlack,
             fontSize: ms(13),
             fontFamily: fontFamily.mediumfont,

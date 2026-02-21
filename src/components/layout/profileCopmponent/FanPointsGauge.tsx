@@ -9,6 +9,7 @@ import Svg, {
     Stop,
     Filter,
     FeDropShadow,
+    TextPath,
 } from 'react-native-svg'
 import Animated, {
     useSharedValue,
@@ -19,6 +20,8 @@ import Animated, {
 import { useSelector } from 'react-redux'
 import { RootState } from '@/store'
 import { themeType } from '@/interface/theme.type'
+import { ms } from '@/utils/responsive.utils'
+import { fontFamily } from '@/utils/fontIcon.utils'
 
 const { width } = Dimensions.get('window')
 const SIZE = width * 0.95
@@ -101,6 +104,21 @@ const polarToCartesian = (cx: number, cy: number, r: number, angle: number) => {
         y: cy + r * Math.sin(rad),
     }
 }
+
+const describeArc = (
+    cx: number,
+    cy: number,
+    r: number,
+    startAngle: number,
+    endAngle: number,
+) => {
+    // Extend path slightly to allow more width for text
+    const padding = 10;
+    const start = polarToCartesian(cx, cy, r, startAngle - padding);
+    const end = polarToCartesian(cx, cy, r, endAngle + padding);
+    const largeArcFlag = (endAngle + padding) - (startAngle - padding) <= 180 ? '0' : '1';
+    return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`;
+};
 
 const describeSector = (
     cx: number,
@@ -195,7 +213,7 @@ const FanPointsGauge: React.FC<Props> = ({
         <View style={styles.container}>
             <View style={styles.header}>
                 <Text style={styles.title}>YOU EARNED</Text>
-                <Text style={styles.points}>{totalLifetimePoints} Pts</Text>
+                <Text style={styles.points}>{totalLifetimePoints}<Text style={{ fontSize: ms(26), color: themeColor.text, fontFamily: fontFamily.normalfont }}> Pts</Text></Text>
             </View>
 
             <Animated.View style={{ alignItems: 'center', justifyContent: 'center' }}>
@@ -241,22 +259,30 @@ const FanPointsGauge: React.FC<Props> = ({
                         />
 
                         {arcs.map((arc, idx) => {
-                            const midAngle = (arc.startAngle + arc.endAngle) / 2
+                            // Nudge midAngle slightly left (counter-clockwise) for better visual centering
+                            const midAngle = (arc.startAngle + arc.endAngle) / 2 - 1;
                             const { x: px, y: py } = polarToCartesian(
                                 CENTER,
                                 CENTER,
                                 (SEGMENT_INNER_RADIUS + arc.radius) / 2,
                                 midAngle,
                             )
-                            const { x: lx, y: ly } = polarToCartesian(
-                                CENTER,
-                                CENTER,
-                                arc.radius + 8 * (idx + 1),
-                                midAngle,
-                            )
+                            const labelRadius = arc.radius + 15 + (idx % 2 === 0 ? 0 : 25);
 
                             return (
                                 <React.Fragment key={idx}>
+                                    <Defs>
+                                        <Path
+                                            id={`textPath-gauge-${idx}`}
+                                            d={describeArc(
+                                                CENTER,
+                                                CENTER,
+                                                labelRadius,
+                                                arc.startAngle,
+                                                arc.endAngle,
+                                            )}
+                                        />
+                                    </Defs>
                                     {/* Filled Segment — shadow on all for depth */}
                                     <Path
                                         d={describeSector(
@@ -277,7 +303,7 @@ const FanPointsGauge: React.FC<Props> = ({
                                         fill={themeColor.secondery}
                                         fontSize="12"
                                         fontWeight="700"
-                                        x={px + -10}
+                                        x={px}
                                         y={py}
                                         textAnchor="middle"
                                         alignmentBaseline="middle"
@@ -291,13 +317,16 @@ const FanPointsGauge: React.FC<Props> = ({
                                         fill="#B0B8C0"
                                         fontSize="13"
                                         fontWeight="500"
-                                        x={lx}
-                                        y={ly}
                                         textAnchor="middle"
-                                        transform={`rotate(${midAngle}, ${lx}, ${ly})`}
                                         onPress={() => onSegmentPress?.(arc.category)}
                                     >
-                                        {formatCategory(arc.category)}
+                                        <TextPath
+                                            href={`#textPath-gauge-${idx}`}
+                                            startOffset="49%"
+                                            textAnchor="middle"
+                                        >
+                                            {formatCategory(arc.category)}
+                                        </TextPath>
                                     </SvgText>
                                 </React.Fragment>
                             )
@@ -325,17 +354,14 @@ const createStyle = (themeColor: themeType) =>
         },
         title: {
             color: themeColor.text,
-            fontSize: 12,
-            letterSpacing: 1.5,
-            fontWeight: '600',
+            fontSize: ms(16),
+            letterSpacing: 2,
+            fontFamily: fontFamily.normalfont
         },
         points: {
             color: themeColor.text,
-            fontSize: 30,
-            fontWeight: '700',
-            // textShadowColor: 'rgba(0,0,0,0.4)',
-            // textShadowOffset: { width: 0, height: 2 },
-            // textShadowRadius: 4,
+            fontSize: ms(30),
+            fontFamily: fontFamily.boldfont
         },
     })
 

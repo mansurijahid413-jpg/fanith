@@ -61,6 +61,7 @@ const PlayerStatsChart: React.FC<Props> = ({
                     barBorderRadius={6}
                     width={width - 64}
                     dashGap={5}
+                    // showGradient={true}
                     initialSpacing={45}
                     height={410}
                     noOfSections={4}

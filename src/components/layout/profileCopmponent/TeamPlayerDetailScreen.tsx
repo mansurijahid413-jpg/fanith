@@ -114,7 +114,7 @@ const createStyle = (themeColor: themeType) =>
             padding: 16,
             borderRadius: 12,
             marginBottom: 16,
-            borderWidth: 1,
+            // borderWidth: 1,
             borderColor: themeColor.lightBlack + '20',
         },
         descriptionText: {
@@ -134,7 +134,7 @@ const createStyle = (themeColor: themeType) =>
             padding: 16,
             borderRadius: 12,
             marginBottom: 16,
-            borderWidth: 1,
+            // borderWidth: 1,
             borderColor: themeColor.lightBlack + '20',
         },
         infoLabel: {

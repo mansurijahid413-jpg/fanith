@@ -58,6 +58,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         teamB: teamB,
         matchTitle: item.leagueName,
         supportedTeamId: item.myParticipation.supportedTeamId,
+        isHome: true,
       });
       return;
     }
@@ -91,6 +92,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       teamB: teamB,
       matchTitle: selectedMatch.leagueName,
       supportedTeamId: team === 'teamA' ? teamA.id : teamB.id,
+      isHome: true,
     });
   };
 

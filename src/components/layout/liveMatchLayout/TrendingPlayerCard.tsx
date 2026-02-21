@@ -32,7 +32,7 @@ const TrendingPlayerCard = ({ item }: TrendingPlayerCardProps) => {
     const styles = useMemo(() => createStyle(themeColor), [themeColor])
 
     return (
-        <TouchableOpacity style={styles.cardContainer} onPress={() => navigate('TeamPediaDetailScreen', { playerId: item.id })}>
+        <TouchableOpacity style={styles.cardContainer} onPress={() => navigate('TeamPediaDetailScreen', { playerId: item.id, isFromHome: true })}>
             {/* Header */}
             <View style={styles.headerRow}>
                 <View style={styles.playerInfo}>

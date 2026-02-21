@@ -30,7 +30,7 @@ export type TMainStack = {
   DrawerStack: TDrawerStack;
   TeamPediaPointTableScreen: { data: any[] };
   TeamPediaDetailScreen: { teamId?: string, playerId?: string | undefined, item?: any, isFromHome?: boolean };
-  ProfileDetailScreen: undefined;
+  ProfileDetailScreen: { isFromHome?: boolean };
   ProfileEngagement: { category?: 'STREAKS' | 'GENERAL_FEED' | 'FAN_PEDIA', userId?: string };
   SettingScreen: undefined;
   Personalization: undefined;
@@ -53,6 +53,7 @@ export type TMainStack = {
     };
     matchTitle: string;
     supportedTeamId: string;
+    isHome?: boolean;
   };
   AllMessageScreen: undefined;
   OneToOneChatScreen: {
@@ -74,7 +75,7 @@ export type TMainStack = {
   TeamSelectionScreen: { isFromMain?: boolean, isFromPersonalization?: boolean };
   AllPollAndTrivia: { roomId?: string }
   SearchScreen: undefined
-  OtherUserProfileDetail: { userId: string };
+  OtherUserProfileDetail: { userId: string, isFromHome?: boolean };
   FollowList: { userId: string; initialTab: number; username?: string };
   PlayerSelectionScreen: undefined;
   NotificationScreen: undefined;

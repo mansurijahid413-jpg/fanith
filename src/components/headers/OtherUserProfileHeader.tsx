@@ -28,9 +28,10 @@ interface OtherUserProfileHeaderProps {
     followLoading?: boolean;
     onStatsPress?: (type: 'Followers' | 'Following' | 'Posts') => void;
     onChatPress?: () => void;
+    onBackPress?: () => void;
 }
 
-const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, followLoading, onStatsPress, onChatPress }: OtherUserProfileHeaderProps) => {
+const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, followLoading, onStatsPress, onChatPress, onBackPress }: OtherUserProfileHeaderProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [imageViewerVisible, setImageViewerVisible] = useState(false);
@@ -84,7 +85,7 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                     resizeMode="cover"
                 >
                     <View style={styles.headerOverlay}>
-                        <TouchableOpacity onPress={() => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.white }]}>
+                        <TouchableOpacity onPress={onBackPress ? onBackPress : () => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.white }]}>
                             <HeaderNavBackIcon fill={themeColor.white} width={18} height={18} />
                         </TouchableOpacity>
                     </View>

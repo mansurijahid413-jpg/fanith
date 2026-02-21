@@ -62,6 +62,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const teamAData = route?.params?.teamA;
   const teamBData = route?.params?.teamB;
   const supportedTeamId = route?.params?.supportedTeamId;
+  const isHome = route?.params?.isHome;
 
   const { shareLiveChat } = useShareLiveChat();
 
@@ -1103,7 +1104,16 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         BackIcon={BackArrow}
         PollIcon={PollIcon}
         InviteIcon={InviteIcon}
-        onBackPress={() => navigation.goBack()}
+        onBackPress={() => {
+          if (isHome) {
+            navigation.navigate('DrawerStack', {
+              screen: 'TabStack',
+              params: { screen: 'GameRoomScreen' }
+            } as any);
+          } else {
+            navigation.goBack();
+          }
+        }}
         onPollPress={() => {
           navigation.navigate('AllPollAndTrivia', { roomId: roomInfo?.id || '' })
         }}

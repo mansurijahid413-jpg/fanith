@@ -37,12 +37,21 @@ const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 const StickyHeader = memo(
-  ({ themeColor, navigation, staticUserdata, styles, user, unreadMessagesCount, opacity }: any) => (
+  ({ themeColor, navigation, staticUserdata, styles, user, unreadMessagesCount, opacity, isFromHome }: any) => (
     <Animated.View style={[styles.stickyHeader, { opacity }]}>
       <View style={styles.stickyHeaderContent}>
         <View style={styles.stickyLeftSection}>
           <TouchableOpacity
-            onPress={() => navigation.goBack()}
+            onPress={() => {
+              if (isFromHome) {
+                navigation.navigate('DrawerStack', {
+                  screen: 'TabStack',
+                  params: { screen: 'FanithScreen' }
+                } as any);
+              } else {
+                navigation.goBack();
+              }
+            }}
             style={{ marginRight: 10 }}
             activeOpacity={0.7}
           >
@@ -131,7 +140,9 @@ TabContent.displayName = 'TabContent';
 
 const ProfileDetailScreen = ({
   navigation,
+  route,
 }: TProfileDetailScreenStackProps) => {
+  const { isFromHome } = route.params || {};
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
@@ -178,6 +189,10 @@ const ProfileDetailScreen = ({
     }
   };
 
+
+  console.log("isFromHome---------->", isFromHome);
+
+
   // Memoize callback to prevent recreation
   const handleTabChange = useCallback((index: number) => {
     setActiveTab(index);
@@ -213,7 +228,23 @@ const ProfileDetailScreen = ({
         style={styles.mainContainer}
         statusBarColor={themeColor.primary}
       >
-        <StackHeader title="My Profile" titleColor={themeColor.text} />
+        <StackHeader
+          title="My Profile"
+          titleColor={themeColor.text}
+          onBackPress={() => {
+            if (isFromHome) {
+              navigation.navigate('DrawerStack', {
+                screen: 'TabStack',
+                params: { screen: 'FanithScreen' }
+              } as any);
+            } else {
+              navigation.navigate('DrawerStack', {
+                screen: 'TabStack',
+                params: { screen: 'HomeScreen' }
+              } as any);
+            }
+          }}
+        />
         <ProfileDetailSkeleton />
       </SafeAreaWrapper>
     );
@@ -253,6 +284,7 @@ const ProfileDetailScreen = ({
           unreadMessagesCount={unreadMessagesCount}
           user={user}
           opacity={stickyHeaderOpacity}
+          isFromHome={isFromHome}
         />
       )}
 
@@ -278,7 +310,24 @@ const ProfileDetailScreen = ({
         scrollEventThrottle={16}
         removeClippedSubviews={true}
       >
-        <ProfileDetailHeader item={staticUserdata} onStatsPress={handleStatsPress} unreadMessagesCount={unreadMessagesCount} />
+        <ProfileDetailHeader
+          item={staticUserdata}
+          onStatsPress={handleStatsPress}
+          unreadMessagesCount={unreadMessagesCount}
+          onBackPress={() => {
+            if (isFromHome) {
+              navigation.navigate('DrawerStack', {
+                screen: 'TabStack',
+                params: { screen: 'FanithScreen' }
+              } as any);
+            } else {
+              navigation.navigate('DrawerStack', {
+                screen: 'TabStack',
+                params: { screen: 'HomeScreen' }
+              } as any);
+            }
+          }}
+        />
         {!showStickyHeader && (
           <CustomTopTabs
             tabs={tabsArray}

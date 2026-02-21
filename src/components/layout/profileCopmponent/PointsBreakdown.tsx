@@ -9,6 +9,7 @@ import Svg, {
   Stop,
   Filter,
   FeDropShadow,
+  TextPath,
 } from 'react-native-svg';
 import Animated, {
   useSharedValue,
@@ -29,8 +30,8 @@ const CENTER = SIZE / 2;
 const INNER_WHITE_RADIUS_MIN = 30;
 const INNER_WHITE_RADIUS_MAX = 55;
 const SEGMENT_INNER_RADIUS = 55;
-const MIN_RADIUS = 95;
-const MAX_RADIUS = 175;
+const MIN_RADIUS = 80;
+const MAX_RADIUS = 145;
 
 // Colors matching FanPointsGauge
 const COLORS = ['#58B2B2', '#FDA154', '#8BD98D', '#3A7FC2'];
@@ -69,6 +70,21 @@ const polarToCartesian = (cx: number, cy: number, r: number, angle: number) => {
   };
 };
 
+const describeArc = (
+  cx: number,
+  cy: number,
+  r: number,
+  startAngle: number,
+  endAngle: number,
+) => {
+  // Extend path slightly (10 degrees) to allow more width for text
+  const padding = 10;
+  const start = polarToCartesian(cx, cy, r, startAngle - padding);
+  const end = polarToCartesian(cx, cy, r, endAngle + padding);
+  const largeArcFlag = (endAngle + padding) - (startAngle - padding) <= 180 ? '0' : '1';
+  return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} 1 ${end.x} ${end.y}`;
+};
+
 const describeSector = (
   cx: number,
   cy: number,
@@ -93,10 +109,10 @@ const describeSector = (
    `;
 };
 
-const formatLabel = (label: string) => {
+const formatLabel = (label: string, totalSegments: number) => {
   if (!label) return '';
-  // Truncate if too long?
-  return label.length > 20 ? label.substring(0, 18) + '...' : label;
+  const limit = totalSegments > 6 ? 18 : 25;
+  return label.length > limit ? label.substring(0, limit - 2) + '...' : label;
 };
 
 const PointsBreakdown: React.FC<Props> = ({ data }) => {
@@ -213,9 +229,9 @@ const PointsBreakdown: React.FC<Props> = ({ data }) => {
     <View style={styles.container}>
       <Text style={styles.headerTitle}>Points Breakdown</Text>
 
-      <View style={[styles.gaugeContainer,]}>
+      <View style={[styles.gaugeContainer]}>
         <Animated.View style={[{ alignItems: 'center', justifyContent: 'center' }]}>
-          <Svg width={width} height={SIZE / 2 + 60}>
+          <Svg width={width} height={SIZE / 2 + 100}>
             <Defs>
               <Filter id="segmentShadow" x="-25%" y="-25%" width="150%" height="150%">
                 <FeDropShadow
@@ -262,15 +278,26 @@ const PointsBreakdown: React.FC<Props> = ({ data }) => {
                   (SEGMENT_INNER_RADIUS + arc.radius) / 2,
                   midAngle,
                 );
-                const { x: lx, y: ly } = polarToCartesian(
-                  CENTER,
-                  CENTER,
-                  arc.radius + 25 + (idx * 5),
-                  midAngle,
-                );
+
+                // Stagger label radius to prevent intersection
+                const labelRadius = arcs.length > 5
+                  ? (idx % 2 === 0 ? arc.radius + 20 : arc.radius + 45)
+                  : arc.radius + 25;
 
                 return (
                   <React.Fragment key={idx}>
+                    <Defs>
+                      <Path
+                        id={`textPath-${idx}`}
+                        d={describeArc(
+                          CENTER,
+                          CENTER,
+                          labelRadius,
+                          arc.startAngle,
+                          arc.endAngle,
+                        )}
+                      />
+                    </Defs>
                     <Path
                       d={describeSector(
                         CENTER,
@@ -299,15 +326,17 @@ const PointsBreakdown: React.FC<Props> = ({ data }) => {
 
                     <SvgText
                       fill="#B0B8C0"
-                      fontSize="13"
-                      fontWeight="500"
-                      x={lx}
-                      y={ly}
-                      textAnchor="middle"
-                      transform={`rotate(${midAngle}, ${lx}, ${ly})`}
+                      fontSize="11"
+                      fontWeight="600"
                       onPress={() => handleSegmentPress(arc.key)}
                     >
-                      {formatLabel(arc.label)}
+                      <TextPath
+                        href={`#textPath-${idx}`}
+                        startOffset="50%"
+                        textAnchor="middle"
+                      >
+                        {formatLabel(arc.label, arcs.length)}
+                      </TextPath>
                     </SvgText>
                   </React.Fragment>
                 );
