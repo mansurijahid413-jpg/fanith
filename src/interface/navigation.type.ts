@@ -84,6 +84,8 @@ export type TMainStack = {
   PostDetailScreen: { postId: string, isHome?: boolean };
   CmsScreen: { type: 'TERMS_AND_CONDITIONS' | 'PRIVACY_POLICY' };
   AllPredictionScreen: undefined;
+  ForgotPassOrUserNameScreen: { type: string };
+  SetPasswordScreen: { userId?: string; isForgot?: boolean, verificationToken?: string };
 };
 
 export type TAuthStack = {

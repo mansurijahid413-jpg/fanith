@@ -775,12 +775,19 @@ const FeedUploadScreen = () => {
                 <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
                 <Text style={styles.userName}>{user?.username || user?.fullName}</Text>
             </View>
-            {isLiveChat &&
-                <TouchableOpacity style={styles.tagButton} onPress={handleOpenTags}>
-                    <TagIcon fill={themeColor.text} />
-                    <Text style={styles.tagButtonText}>Add Tags</Text>
-                </TouchableOpacity>
-            }
+            <TouchableOpacity
+                style={styles.tagButton}
+                onPress={() => {
+                    if (isLiveChat) {
+                        handleOpenTags();
+                    } else {
+                        mentionSheetRef.current?.expand();
+                    }
+                }}
+            >
+                <TagIcon fill={themeColor.text} />
+                <Text style={styles.tagButtonText}>{isLiveChat ? 'Add Tags' : 'Mention'}</Text>
+            </TouchableOpacity>
         </View>
     );
 

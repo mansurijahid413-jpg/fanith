@@ -14,7 +14,7 @@ import SettingItemRow from '@/components/layout/profileCopmponent/SettingItemRow
 import { fontSizes, useShareReferral, setAsyncStorage } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import StackHeader from '@/components/headers/StackHeader';
-import { Alert, Modal, TouchableOpacity, Pressable } from 'react-native';
+import { Alert, Modal, TouchableOpacity, Pressable, Linking } from 'react-native';
 import { useDeleteAccountMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { resetUser } from '@/store/AuthSlice';
 import { useDispatch } from 'react-redux';
@@ -87,6 +87,9 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     }
     if (item?.id === 'delete-account') {
       setShowDeleteModal(true);
+    }
+    if (item?.id === 'help-centre') {
+      Linking.openURL('https://fanith.com/contact');
     }
   };
 

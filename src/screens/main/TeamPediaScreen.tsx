@@ -10,6 +10,7 @@ import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScr
 import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
 import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import InterNaltionalTeamLeaderBoard from './TeamPideaAcreens/InterNaltionalTeamLeaderBoard';
+import { fontFamily } from '@/utils/fontIcon.utils';
 
 const tabsArray = ['FANTRIBE', 'LEAGUES', "TEAMS"];
 
@@ -38,7 +39,7 @@ const TeamPediaScreen = () => {
         titleStyle={{ textAlign: 'left' }}
       />
       <View style={styles.stickyTabsContainer}>
-        <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} />
+        <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} textStyle={{ color: fontFamily.semifont }} />
       </View>
       <View style={{ flex: 1, marginBottom: 60 }}>
         <>

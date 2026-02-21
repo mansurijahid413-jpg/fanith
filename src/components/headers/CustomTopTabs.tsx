@@ -19,6 +19,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { ms } from '@/utils/responsive.utils';
 
 /* ----------------------------- ✅ UPDATED TAB TYPE ---------------------------- */
 export type TabItem =
@@ -225,6 +226,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tabText: {
-    fontSize: 14,
+    fontSize: ms(14),
+    fontFamily: fontFamily.semifont,
   },
 });

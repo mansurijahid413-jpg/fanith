@@ -1,7 +1,7 @@
 
 // export const BASE_URL = 'http://fanith-prod-alb-441257318.ap-south-1.elb.amazonaws.com/api/v1/';
-// export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
-export const BASE_URL = 'http://sport-social-alb-199327475.ap-south-1.elb.amazonaws.com/api/v1/';
+export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
+// export const BASE_URL = 'http://sport-social-alb-199327475.ap-south-1.elb.amazonaws.com/api/v1/';
 // export const BASE_URL = 'https://d1293v22-4000.inc1.devtunnels.ms/api/v1/';
 
 
@@ -65,7 +65,8 @@ export const ENDPOINTS = {
     ALL_TRIVIA: (roomId: string) => `rooms/${roomId}/trivias`,
     OLD_GAME_ROOM_MESSAGES: (roomId: string) => `rooms/${roomId}/messages`,
     GAME_ROOM_STICKERS: 'stickers',
-    GET_TAGS: 'rooms/event-tags/search'
+    GET_TAGS: 'rooms/event-tags/search',
+    ROOM_REMINDER: (roomId: string) => `rooms/${roomId}/reminder`,
   },
   feedUpload: {
     GET_AND_UPDATE_PRESIGNED_URL: 'posts/upload/presigned-url',

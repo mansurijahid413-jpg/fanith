@@ -918,6 +918,9 @@ const createStyle = (themeColor: themeType) =>
         inputRow: {
             flexDirection: 'row',
             alignItems: 'center',
+            backgroundColor: themeColor.primaryLight,
+            borderRadius: 16,
+            paddingHorizontal: 8,
         },
         inputAvatar: {
             width: 32,

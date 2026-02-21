@@ -1,19 +1,51 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Trivia } from '@/service/socket/socketService';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import TriviaOption from './TriviaOption';
 import { fontSizes } from '@/utils/helper.utils';
+import moment from 'moment';
 
 interface LiveTriviaProps {
-    trivia: Trivia;
+    trivia: Trivia | any;
     messageId: string;
     onVote: (messageId: string, optionNumber: number) => void;
     themeColor: themeType;
 }
 
 const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, themeColor }) => {
+    const [timeLeft, setTimeLeft] = useState<number>(0);
+
+    useEffect(() => {
+        if (!trivia.expiresAt) {
+            setTimeLeft(0);
+            return;
+        }
+
+        const calculateTimeLeft = () => {
+            const now = new Date().getTime();
+            const expires = new Date(trivia.expiresAt).getTime();
+            const diff = Math.max(0, Math.floor((expires - now) / 1000));
+            setTimeLeft(diff);
+            return diff;
+        };
+
+        const initialDiff = calculateTimeLeft();
+        if (initialDiff <= 0) return;
+
+        const timer = setInterval(() => {
+            const currentDiff = calculateTimeLeft();
+            if (currentDiff <= 0) {
+                clearInterval(timer);
+            }
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [trivia.expiresAt]);
+
+    const isExpired = trivia.expiresAt ? timeLeft <= 0 || trivia.isClosed : trivia.isClosed;
+
     const options = useMemo(() => {
         return [
             { label: trivia.option1, votes: trivia.option1Votes, number: 1 },
@@ -42,25 +74,15 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
                     const isCorrect = opt.number === trivia.correctOption;
                     const isUserAnswer = opt.number === trivia.userAnswer || opt.number === trivia.userVote;
 
-                    // Debug logging
-                    // if (hasVoted) {
-                    //     console.log(`Option ${opt.number}:`, {
-                    //         isCorrect,
-                    //         isUserAnswer,
-                    //         userAnswer: trivia.userAnswer,
-                    //         correctOption: trivia.correctOption
-                    //     });
-                    // }
-
                     return (
                         <TriviaOption
                             key={opt.number}
                             label={opt.label!}
                             percent={percentage}
                             votes={opt.votes}
-                            revealed={hasVoted}
+                            revealed={hasVoted || isExpired}
                             onPress={() => {
-                                if (!hasVoted) {
+                                if (!hasVoted && !isExpired) {
                                     onVote(messageId, opt.number);
                                 }
                             }}
@@ -72,7 +94,29 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
             </View>
 
             <View style={styles.footer}>
-                {/* <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'answer' : 'answers'}</Text> */}
+                <View style={{ flexDirection: 'row', columnGap: 10, alignItems: 'center' }}>
+                    <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'answer' : 'answers'}</Text>
+                    {trivia?.creator?.username ? (
+                        <Text style={[styles.triviaCreator,]} numberOfLines={2}>
+                            Created by: {trivia?.creator?.username}
+                        </Text>
+                    ) : (
+                        <Text style={styles.triviaCreator}>
+                            Created by Admin
+                        </Text>
+                    )
+                    }
+                </View>
+                {trivia.expiresAt && timeLeft > 0 && !trivia.isClosed && (
+                    <View style={styles.timerBadge}>
+                        <Text style={styles.timerText}>
+                            Ends in: {moment.utc(timeLeft * 1000).format(timeLeft >= 60 ? 'mm[m] ss[s]' : 's[s]')}
+                        </Text>
+                    </View>
+                )}
+                {isExpired && (
+                    <Text style={styles.closedText}>Trivia Closed</Text>
+                )}
                 {hasVoted && trivia.isCorrect !== undefined && (
                     <Text style={[styles.resultText, trivia.isCorrect ? styles.correctText : styles.incorrectText]}>
                         {trivia.isCorrect ? 'Correct!' : 'Wrong answer'}
@@ -122,7 +166,8 @@ const createStyle = (themeColor: themeType) =>
             justifyContent: 'space-between',
             alignItems: 'center',
             marginBottom: 10,
-            paddingHorizontal: 4,
+            paddingHorizontal: 15,
+            marginTop: 4,
         },
         votesText: {
             color: themeColor.text,
@@ -133,9 +178,6 @@ const createStyle = (themeColor: themeType) =>
         resultText: {
             fontSize: 12,
             fontFamily: fontFamily.semifont,
-            paddingHorizontal: 15,
-
-
         },
         correctText: {
             color: '#4CAF50',
@@ -146,9 +188,33 @@ const createStyle = (themeColor: themeType) =>
         header: {
             backgroundColor: themeColor.primaryLight,
             paddingHorizontal: 15,
-            paddingVertical: 5
+            paddingVertical: 10
 
+        },
+        triviaCreator: {
+            color: themeColor.text,
+            fontSize: 12,
+            fontFamily: fontFamily.normalfont,
+            opacity: 0.7,
+            maxWidth: '50%'
+        },
+        timerBadge: {
+            backgroundColor: 'rgba(255, 255, 255, 0.2)',
+            paddingHorizontal: 8,
+            paddingVertical: 4,
+            borderRadius: 12,
+        },
+        timerText: {
+            color: themeColor.text,
+            fontSize: 12,
+            fontFamily: fontFamily.semifont,
+        },
+        closedText: {
+            color: themeColor.text,
+            fontSize: 12,
+            fontFamily: fontFamily.normalfont,
         },
     });
 
 export default LiveTrivia;
+

@@ -271,6 +271,12 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 }),
             }
         ),
+        setReminder: builder.mutation<{ success: boolean; message: string }, string>({
+            query: (roomId) => ({
+                url: ENDPOINTS.gameRoom.ROOM_REMINDER(roomId),
+                method: 'POST',
+            }),
+        }),
     }),
 });
 
@@ -294,4 +300,5 @@ export const {
     useGetOtherUserStreakInfoQuery,
     useGetCategoryPointBreakdownQuery,
     useGetWeeklyChallengeQuery,
+    useSetReminderMutation,
 } = gameRoomEndpoints;

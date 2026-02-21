@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import React, { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -93,6 +93,17 @@ const ChangePasswordScreen = () => {
                     onChangeText={setOldPassword}
                     style={{ marginTop: 20 }}
                 />
+
+                <Pressable
+                    onPress={() =>
+                        (navigation as any).navigate('ForgotPassOrUserNameScreen', {
+                            type: 'password',
+                        })
+                    }
+                    style={styles.forgotPasswordButton}
+                >
+                    <Text style={styles.forgotLinkText}>Forgot Password?</Text>
+                </Pressable>
 
                 {/* NEW PASSWORD INPUT */}
                 <CustomTextInput
@@ -204,5 +215,16 @@ const createStyle = (themeColor: themeType) =>
         },
         requirementWrapper: {
             marginTop: 10,
+        },
+        forgotPasswordButton: {
+            alignSelf: 'flex-end',
+            marginTop: 8,
+            marginBottom: 15,
+        },
+        forgotLinkText: {
+            color: themeColor.secondery,
+            fontFamily: fontFamily.semifont,
+            fontSize: 13,
+            textDecorationLine: 'underline',
         },
     });

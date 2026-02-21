@@ -89,8 +89,7 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       backgroundColor: themeColor.primaryLight,
-      padding: 16,
-      height: vs(55),
+      height: vs(44),
       borderRadius: 99,
       marginBottom: 10,
       overflow: 'hidden',

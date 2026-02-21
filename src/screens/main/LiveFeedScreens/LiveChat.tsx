@@ -230,9 +230,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         // Step 2: Get room info from API
         const roomInfoResult = await getRoomInfo(matchId).unwrap();
 
-        console.log("roomInfoResult------>", roomInfoResult);
-
-
         if (!mountedRef.current) return;
 
         setRoomInfo(roomInfoResult);
@@ -242,6 +239,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           home: roomInfoResult.teamACount,
           away: roomInfoResult.teamBCount,
         });
+
 
         // Initialize score from room info if available
         if (roomInfoResult.homeTeam || roomInfoResult.awayTeam) {
@@ -862,43 +860,43 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
 
   const renderChatHeader = () => {
-    if (!teamCounts) return null;
+    if (!teamCounts || !roomInfo) return null;
 
     const leftTeamStats = {
-      id: '1',
-      name: teamAData?.shortName || 'Team A',
-      color: '#1E5AA8',
-      totalSupporters: teamCounts.home,
+      name: roomInfo?.homeTeam?.shortName || teamAData?.shortName || 'Home',
+      color: roomInfo?.homeTeam?.colorCode || '#1E5AA8',
       activeSupporters: teamCounts.home,
     };
 
     const rightTeamStats = {
-      id: '2',
-      name: teamBData?.shortName || 'Team B',
-      color: '#9E1D1D',
-      totalSupporters: teamCounts.away,
+      name: roomInfo?.awayTeam?.shortName || teamBData?.shortName || 'Away',
+      color: roomInfo?.awayTeam?.colorCode || '#9E1D1D',
       activeSupporters: teamCounts.away,
     };
 
     return (
       <View style={styles.chatHeader}>
-        {/* <View style={styles.teamCountContainer}>
-          <View style={styles.teamCountBadge}>
-            <Text style={styles.teamCountText}>
-              {teamAData?.shortName || 'Team A'}: {teamCounts.home}
-            </Text>
+        <View style={styles.teamStatsRow}>
+          <View style={[styles.teamStatCard, { backgroundColor: leftTeamStats.color }]}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={styles.teamNameText} numberOfLines={1}>{leftTeamStats.name}</Text>
+              <View style={styles.activeSupporterRow}>
+                <View style={[styles.activeDot, { backgroundColor: '#fff' }]} />
+                <Text style={styles.activeSupporterText}>{leftTeamStats.activeSupporters} Active</Text>
+              </View>
+            </View>
           </View>
-          <View style={styles.teamCountBadge}>
-            <Text style={styles.teamCountText}>
-              {teamBData?.shortName || 'Team B'}: {teamCounts.away}
-            </Text>
-          </View>
-        </View> */}
 
-        <TugOfWarChatSpeed
-          leftTeam={leftTeamStats}
-          rightTeam={rightTeamStats}
-        />
+          <View style={[styles.teamStatCard, { backgroundColor: rightTeamStats.color }]}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Text style={styles.teamNameText} numberOfLines={1}>{rightTeamStats.name}</Text>
+              <View style={styles.activeSupporterRow}>
+                <View style={[styles.activeDot, { backgroundColor: '#fff' }]} />
+                <Text style={styles.activeSupporterText}>{rightTeamStats.activeSupporters} Active</Text>
+              </View>
+            </View>
+          </View>
+        </View>
       </View>
     );
   };
@@ -1123,6 +1121,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           }
         }}
       />
+      {renderChatHeader()}
       <CustomTopTabs
         tabs={tabsArray}
         activeIndex={activeTab}
@@ -1184,25 +1183,41 @@ const createStyle = (themeColor: themeType) =>
     },
     chatHeader: {
       paddingHorizontal: s(16),
-      paddingVertical: vs(12),
+      paddingVertical: vs(8),
       borderBottomWidth: 1,
       borderBottomColor: themeColor.lightBlack + '30',
     },
-    teamCountContainer: {
+    teamStatsRow: {
       flexDirection: 'row',
-      justifyContent: 'space-around',
-      marginBottom: vs(12),
+      justifyContent: 'space-between',
+      gap: s(8),
+      height: vs(30),
     },
-    teamCountBadge: {
-      backgroundColor: themeColor.secondery + '30',
-      paddingHorizontal: s(16),
-      paddingVertical: vs(8),
-      borderRadius: s(20),
+    teamStatCard: {
+      flex: 1,
+      borderRadius: s(8),
+      paddingHorizontal: s(12),
     },
-    teamCountText: {
-      color: themeColor.text,
+    teamNameText: {
+      color: '#fff',
       fontSize: ms(14),
-      fontFamily: fontFamily.semifont,
+      fontFamily: fontFamily.boldfont,
+    },
+    activeSupporterRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: s(6),
+      marginTop: vs(2),
+    },
+    activeDot: {
+      width: s(6),
+      height: s(6),
+      borderRadius: s(3),
+    },
+    activeSupporterText: {
+      color: 'rgba(255,255,255,0.8)',
+      fontSize: ms(11),
+      fontFamily: fontFamily.normalfont,
     },
     messagesList: {
       paddingVertical: vs(12),

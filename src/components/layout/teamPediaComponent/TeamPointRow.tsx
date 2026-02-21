@@ -43,7 +43,7 @@ const TeamPointRow: React.FC<Props> = ({ item, onPress }) => {
       <Text style={styles.text}>{item.lost}</Text>
 
       {/* NRR */}
-      <Text style={styles.text}>{item.netRunRate}</Text>
+      <Text style={styles.text}>{item.netRunRate.toFixed(2)}</Text>
 
       {/* Pts */}
       <Text style={styles.pts}>{item.points} pts</Text>
@@ -58,8 +58,10 @@ const createStyle = (themeColor: themeType, isSelected: boolean) =>
     container: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingVertical: vs(14),
+      paddingVertical: vs(8),
       paddingHorizontal: s(12),
+      borderWidth: 1,
+      borderColor: themeColor.lightBlack,
       borderRadius: s(12),
       marginBottom: vs(10),
       backgroundColor: isSelected
@@ -99,6 +101,7 @@ const createStyle = (themeColor: themeType, isSelected: boolean) =>
     pts: {
       flex: 1.4,
       textAlign: 'center',
+      textAlignVertical: 'center',
       color: themeColor.text,
       fontSize: ms(14),
       fontFamily: fontFamily.normalfont,

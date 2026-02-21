@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, Alert } from 'react-native';
 import React, { useMemo, useState, useEffect } from 'react';
 import moment from 'moment';
 import { themeType } from '../../../interface/theme.type';
@@ -14,6 +14,9 @@ import {
 import GameRoomButton from '@/components/buttons/GameRoomButton';
 import { navigate } from '@/utils/navigation.utils';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
+import { BellIcon } from '@/assets/svg/MainSvg';
+import { useSetReminderMutation } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { s, vs } from '@/utils/responsive.utils';
 
 interface GameRoomCardProps {
   item: {
@@ -39,6 +42,7 @@ interface GameRoomCardProps {
     timer: string;
     showTimer?: boolean;
     statusReason?: string;
+    reminderEnabled?: boolean;
     myParticipation?: {
       supportedTeamId: string;
       joinedAt: string;
@@ -54,6 +58,26 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [showTeamModal, setShowTeamModal] = useState(false);
   const [timeLeft, setTimeLeft] = useState('');
+  const [reminderEnabled, setReminderEnabled] = useState(item.reminderEnabled);
+  const [setReminder] = useSetReminderMutation();
+
+  useEffect(() => {
+    setReminderEnabled(item.reminderEnabled);
+  }, [item.reminderEnabled]);
+
+  const handleReminderPress = async () => {
+    try {
+      const response = await setReminder(item.id).unwrap();
+      console.log("response------->", response);
+      if (response.success) {
+        setReminderEnabled(response.data?.reminderEnabled);
+      } else {
+        console.log(response.message);
+      }
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
 
   useEffect(() => {
     if (!item.showTimer) return;
@@ -132,6 +156,15 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
           <View style={styles.header}>
             <Text style={styles.matchTitle}>{item.teamA.shortName} V/s {item.teamB.shortName}</Text>
           </View>
+
+          {item.status === 'UPCOMING' && (
+            <TouchableOpacity
+              style={styles.bellIconContainer}
+              onPress={handleReminderPress}
+            >
+              <BellIcon fill={reminderEnabled ? themeColor.secondery : themeColor.text} width={20} height={20} />
+            </TouchableOpacity>
+          )}
 
           <View style={styles.teamsContainer}>
             <View style={styles.teamSection}>
@@ -227,6 +260,12 @@ const createStyle = (themeColor: themeType) =>
       zIndex: 1,
       padding: 15,
       justifyContent: 'space-between',
+    },
+    bellIconContainer: {
+      position: 'absolute',
+      right: s(30),
+      top: vs(15),
+      zIndex: 2,
     },
     header: {
       alignItems: 'center',

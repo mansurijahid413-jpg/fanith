@@ -228,7 +228,7 @@ const PostContent = memo(({ contentText, styles, isExpanded, setIsExpanded, hasM
 
 PostContent.displayName = 'PostContent';
 
-const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
+const PollView = memo(({ poll, styles, onVote, themeColor, author }: any) => {
     if (!poll) return null;
 
     const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -280,7 +280,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
 
     const revealed = !!poll.hasVoted || isExpired;
 
-
+    const creatorName = poll.creator?.username || author?.username || 'Admin';
 
     return (
         <View style={styles.pollContainer}>
@@ -307,6 +307,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
             <View style={styles.pollFooter}>
                 <Text style={styles.pollMeta}>
                     {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
+                    {` • Created by: ${creatorName}`}
 
                     {poll.expiresAt && timeLeft > 0 && !poll.isClosed && (
                         <Text style={styles.pollTime}>
@@ -328,7 +329,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor }: any) => {
 
 PollView.displayName = 'PollView';
 
-const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
+const TriviaView = memo(({ trivia, styles, onVote, themeColor, author }: any) => {
     if (!trivia) return null;
 
     const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -370,6 +371,8 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
     const totalVotes = trivia.totalVotes || 0;
     const hasVoted = trivia.hasVoted || isExpired;
 
+    const creatorName = trivia.creator?.username || author?.username || 'Admin';
+
     return (
         <View style={styles.triviaContainer}>
             <View style={styles.triviaHeader}>
@@ -405,10 +408,17 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor }: any) => {
             <View style={styles.triviaFooter}>
                 <Text style={styles.triviaMeta}>
                     {totalVotes} {totalVotes === 1 ? 'answer' : 'answers'}
+                    {` • Created by: ${creatorName}`}
                     {trivia.expiresAt && timeLeft > 0 && !trivia.isClosed ? (
-                        ` • Ends in: ${moment.utc(timeLeft * 1000).format('HH:mm:ss')}`
+                        <Text style={styles.pollTime}>
+                            {` • Ends in: ${moment.utc(timeLeft * 1000).format('HH:mm:ss')}`}
+                        </Text>
                     ) : ''}
-                    {isExpired ? ' • Trivia Closed' : ''}
+                    {isExpired ? (
+                        <Text style={styles.pollClosed}>
+                            {' • Trivia Closed'}
+                        </Text>
+                    ) : ''}
                 </Text>
                 {hasVoted && trivia.userVote !== undefined && (
                     <Text style={[styles.triviaResult, trivia.userVote === trivia.correctOption ? styles.triviaCorrect : styles.triviaIncorrect]}>
@@ -721,12 +731,14 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     styles={styles}
                     onVote={handleVotePoll}
                     themeColor={themeColor}
+                    author={item.author}
                 />
                 <TriviaView
                     trivia={item.trivia}
                     styles={styles}
                     onVote={handleVoteTrivia}
                     themeColor={themeColor}
+                    author={item.author}
                 />
                 <MediaView
                     item={item}

@@ -18,6 +18,8 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
 import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
 import MainHeader from '@/components/headers/MainHeader';
+import CustomTextInput from '@/components/input/CustomTextInput';
+import { useDebounce } from '@/hooks/useDebounce';
 
 export default function GameRoomScreen() {
     const { themeColor, isDarkTheme } = useSelector(
@@ -26,6 +28,8 @@ export default function GameRoomScreen() {
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [selectedTab, setSelectedTab] = useState('ONGOING');
     const [page, setPage] = useState(1);
+    const [search, setSearch] = useState('');
+    const debouncedSearch = useDebounce(search, 500);
     const limit = 10;
 
     const matchStatus = useMemo(() => {
@@ -38,7 +42,8 @@ export default function GameRoomScreen() {
     const { data: allData, isLoading: isAllLoading, isFetching: isAllFetching, refetch } = useGetAllMatchesQuery({
         matchStatus,
         page,
-        limit
+        limit,
+        ...(debouncedSearch.trim() ? { search: debouncedSearch } : {})
     });
 
     useFocusEffect(
@@ -47,12 +52,15 @@ export default function GameRoomScreen() {
         }, [refetch])
     );
 
+    console.log("allData----->", allData);
+
     const isDataLoading = isAllLoading || (isAllFetching && page === 1);
 
     const handleTabChange = (tab: string) => {
         if (tab !== selectedTab) {
             setSelectedTab(tab);
             setPage(1);
+            setSearch('');
         }
     };
 
@@ -114,6 +122,7 @@ export default function GameRoomScreen() {
                 matchTitle: item.leagueName,
                 timer: item.startTime,
                 showTimer: isFuture,
+                reminderEnabled: item.reminderEnabled,
                 myParticipation: item.myParticipation,
             };
         }) : [];
@@ -141,6 +150,18 @@ export default function GameRoomScreen() {
                     onSelectTab={handleTabChange}
                 />
             </View>
+
+            {(selectedTab === 'PREVIOUS' || selectedTab === 'UPCOMING') && (
+                <View style={styles.searchSection}>
+                    <CustomTextInput
+                        placeholder={`Search ${selectedTab.toLowerCase()} matches...`}
+                        value={search}
+                        onChangeText={setSearch}
+                        mode="search"
+                        containerStyle={styles.searchInputContainer}
+                    />
+                </View>
+            )}
 
             {isDataLoading && (!allData || allData.length === 0) ? (
                 <View style={{ flex: 1 }}>
@@ -203,8 +224,20 @@ const createStyle = (themeColor: themeType) =>
         tabContainer: {
             paddingHorizontal: s(20),
         },
+        searchSection: {
+            paddingHorizontal: s(20),
+            marginTop: vs(10),
+        },
+        searchInputContainer: {
+            height: vs(40),
+            borderRadius: s(12),
+            backgroundColor: themeColor.primary,
+            borderWidth: 1,
+            borderColor: themeColor.lightBlack,
+        },
         listContent: {
             paddingBottom: vs(60),
+            paddingTop: vs(10),
         },
         emptyContainer: {
             flex: 1,

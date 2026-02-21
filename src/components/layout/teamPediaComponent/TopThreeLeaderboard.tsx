@@ -41,7 +41,7 @@ const TopThreeLeaderboard = ({ data }: Props) => {
     <View style={styles.wrapper}>
       {/* 🥈 SECOND */}
       <View style={styles.column}>
-        <Text style={styles.points}>
+        <Text style={[styles.points, { color: themeColor.text }]}>
           2nd
         </Text>
         <View
@@ -60,7 +60,7 @@ const TopThreeLeaderboard = ({ data }: Props) => {
 
       {/* 🥇 FIRST */}
       <View style={styles.column}>
-        <Text style={styles.points}>
+        <Text style={[styles.points, { color: themeColor.text }]}>
           1st
         </Text>
         <View
@@ -80,7 +80,7 @@ const TopThreeLeaderboard = ({ data }: Props) => {
 
       {/* 🥉 THIRD */}
       <View style={styles.column}>
-        <Text style={styles.points}>
+        <Text style={[styles.points, { color: themeColor.text }]}>
           3rd
         </Text>
         <View

@@ -29,7 +29,7 @@ export const matchEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getAllMatches: builder.query<any, { matchStatus?: MatchStatusFilter; page?: number; limit?: number }>({
+        getAllMatches: builder.query<any, { matchStatus?: MatchStatusFilter; page?: number; limit?: number, search?: string }>({
             query: (params) => ({
                 url: `${ENDPOINTS.matches.ALL_MATCHES}`,
                 method: 'GET',

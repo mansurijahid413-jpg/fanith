@@ -167,7 +167,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
         ListHeaderComponent={
           <View style={styles.headerRow}>
             <Text style={styles.headerText}>Sr</Text>
-            <Text style={[styles.headerText, { flex: 1.5 }]}>Team</Text>
+            <Text style={[styles.headerText]}>Team</Text>
             <Text style={styles.headerText}>M</Text>
             <Text style={styles.headerText}>W</Text>
             <Text style={styles.headerText}>L</Text>
@@ -254,7 +254,7 @@ const createStyle = (themeColor: themeType) =>
       height: s(82),
       borderRadius: s(41),
       shadowColor: themeColor.secondery,
-      shadowOffset: { width: 0, height: 0 },
+      shadowOffset: { width: 2, height: 2 },
       shadowOpacity: 1,
       shadowRadius: s(6),
       elevation: 4,
@@ -283,10 +283,12 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       paddingVertical: vs(10),
       paddingHorizontal: s(4),
+      alignItems: 'center',
+      justifyContent: 'space-around',
       backgroundColor: themeColor.primary,
     },
     headerText: {
-      flex: 1,
+      // flex: 1,
       color: themeColor.text,
       fontSize: ms(13),
       fontWeight: '600',
