@@ -54,6 +54,7 @@ export type TMainStack = {
     matchTitle: string;
     supportedTeamId: string;
     isHome?: boolean;
+    isFromNotification?: boolean;
   };
   AllMessageScreen: undefined;
   OneToOneChatScreen: {

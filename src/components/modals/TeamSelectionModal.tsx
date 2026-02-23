@@ -41,6 +41,8 @@ const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [selectedTeam, setSelectedTeam] = React.useState<'teamA' | 'teamB' | null>(null);
 
+    if (!teamA || !teamB) return null;
+
     const handleConfirm = () => {
         if (selectedTeam) {
             onSelectTeam(selectedTeam);
@@ -83,6 +85,7 @@ const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({
                             <View style={styles.teamLogoContainer}>
                                 <Image source={teamA.logo} style={styles.teamLogo} resizeMode="contain" />
                             </View>
+                            <Text style={styles.teamShortName}>{teamA.shortName}</Text>
                             {selectedTeam === 'teamA' && (
                                 <View style={styles.checkmark}>
                                     <Text style={styles.checkmarkIcon}>✓</Text>
@@ -90,9 +93,9 @@ const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({
                             )}
                         </TouchableOpacity>
 
-                        <View style={{alignSelf:'center'}}><VSIcon
+                        <View style={{ alignSelf: 'center' }}><VSIcon
                             fill={isDarkTheme ? themeColor.white : themeColor.secondery}
-                         height={30} width={30}/>
+                            height={30} width={30} />
                         </View>
 
                         {/* Team B */}
@@ -107,6 +110,7 @@ const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({
                             <View style={styles.teamLogoContainer}>
                                 <Image source={teamB.logo} style={styles.teamLogo} resizeMode="contain" />
                             </View>
+                            <Text style={styles.teamShortName}>{teamB.shortName}</Text>
                             {selectedTeam === 'teamB' && (
                                 <View style={styles.checkmark}>
                                     <Text style={styles.checkmarkIcon}>✓</Text>
@@ -163,7 +167,7 @@ const createStyle = (themeColor: themeType) =>
             width: 32,
             height: 32,
             borderRadius: 16,
-            backgroundColor: themeColor.primary ,
+            backgroundColor: themeColor.primary,
             justifyContent: 'center',
             alignItems: 'center',
         },
@@ -201,14 +205,22 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.secondery + '30',
         },
         teamLogoContainer: {
-            width: '70%',
-            height: '70%',
+            width: '60%',
+            height: '60%',
             justifyContent: 'center',
             alignItems: 'center',
         },
         teamLogo: {
             width: '100%',
             height: '100%',
+        },
+        teamShortName: {
+            fontSize: 16,
+            fontFamily: fontFamily.boldfont,
+            color: themeColor.text,
+            marginTop: 4,
+            textAlign: 'center',
+            textTransform: 'uppercase',
         },
         checkmark: {
             position: 'absolute',

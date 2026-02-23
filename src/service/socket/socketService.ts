@@ -104,6 +104,8 @@ export interface TeamCounts {
     teamB?: number;
     home?: number;
     away?: number;
+    homePoints?: number;
+    awayPoints?: number;
 }
 
 export interface MatchScore {

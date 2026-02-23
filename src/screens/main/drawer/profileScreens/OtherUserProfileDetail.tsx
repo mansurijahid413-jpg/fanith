@@ -36,8 +36,17 @@ const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 /* ---------------- Sticky Header ---------------- */
-const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowPress, followLoading, opacity, isFromHome }: any) => (
-    <Animated.View style={[styles.stickyHeader, { opacity }]}>
+const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowPress, followLoading, opacity, isFromHome, translateY, pointerEvents }: any) => (
+    <Animated.View
+        style={[
+            styles.stickyHeader,
+            {
+                opacity,
+                transform: [{ translateY }]
+            }
+        ]}
+        pointerEvents={pointerEvents}
+    >
         <ImageBackground
             style={styles.stickyHeaderContent}
             source={userData?.coverPhoto ? { uri: userData.coverPhoto } : IMAGES.teamBackgroundImg}
@@ -118,8 +127,17 @@ StickyHeader.displayName = 'StickyHeader';
 
 // Memoized Sticky Tabs Component
 const StickyTabs = memo(
-    ({ activeTab, setActiveTab, tabsArray, styles, opacity }: any) => (
-        <Animated.View style={[styles.stickyTabs, { opacity }]}>
+    ({ activeTab, setActiveTab, tabsArray, styles, opacity, translateY, pointerEvents }: any) => (
+        <Animated.View
+            style={[
+                styles.stickyTabs,
+                {
+                    opacity,
+                    transform: [{ translateY }]
+                }
+            ]}
+            pointerEvents={pointerEvents}
+        >
             <CustomTopTabs
                 tabs={tabsArray}
                 activeIndex={activeTab}
@@ -167,9 +185,30 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const styles = useMemo(() => createStyle(themeColor, insets.top), [themeColor, insets.top]);
 
     const scrollY = useRef(new Animated.Value(0)).current;
-    const stickyHeaderOpacity = useRef(new Animated.Value(0)).current;
-    const [showStickyHeader, setShowStickyHeader] = useState(false);
     const [activeTab, setActiveTab] = useState(0);
+
+    const stickyOpacity = useMemo(() => scrollY.interpolate({
+        inputRange: [STICKY_HEADER_THRESHOLD - 20, STICKY_HEADER_THRESHOLD],
+        outputRange: [0, 1],
+        extrapolate: 'clamp',
+    }), [scrollY]);
+
+    const stickyTranslateY = useMemo(() => scrollY.interpolate({
+        inputRange: [STICKY_HEADER_THRESHOLD - 30, STICKY_HEADER_THRESHOLD - 20, STICKY_HEADER_THRESHOLD],
+        outputRange: [-600, -20, 0],
+        extrapolate: 'clamp',
+    }), [scrollY]);
+
+    const staticTabsOpacity = useMemo(() => scrollY.interpolate({
+        inputRange: [STICKY_HEADER_THRESHOLD - 10, STICKY_HEADER_THRESHOLD],
+        outputRange: [1, 0],
+        extrapolate: 'clamp',
+    }), [scrollY]);
+
+    const handleScroll = useMemo(() => Animated.event(
+        [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+        { useNativeDriver: true }
+    ), [scrollY]);
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const commentSheetRef = useRef<BottomSheet>(null);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
@@ -213,27 +252,6 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
         setActiveTab(index);
     }, []);
 
-    const handleScroll = Animated.event(
-        [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-        {
-            useNativeDriver: false,
-            listener: (event: any) => {
-                const offsetY = event.nativeEvent.contentOffset.y;
-                const shouldShow = offsetY > STICKY_HEADER_THRESHOLD;
-                if (shouldShow !== showStickyHeader) {
-                    setShowStickyHeader(shouldShow);
-
-                    // Animate opacity for smooth transition
-                    Animated.timing(stickyHeaderOpacity, {
-                        toValue: shouldShow ? 1 : 0,
-                        duration: 200,
-                        useNativeDriver: true,
-                    }).start();
-                }
-            },
-        },
-    );
-
     if (!userResponse || !postsResponse) {
         return (
             <SafeAreaWrapper
@@ -267,39 +285,36 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
             style={styles.mainContainer}
             statusBarColor={themeColor.primary}
         >
-            {showStickyHeader && (
-                <StickyHeader
-                    themeColor={themeColor}
-                    navigation={navigation}
-                    styles={styles}
-                    userData={userData}
-                    onFollowPress={handleFollowPress}
-                    followLoading={isFollowingLoading || isUnfollowingLoading}
-                    opacity={stickyHeaderOpacity}
-                    isFromHome={isFromHome}
-                />
-            )}
+            <StickyHeader
+                themeColor={themeColor}
+                navigation={navigation}
+                styles={styles}
+                userData={userData}
+                onFollowPress={handleFollowPress}
+                followLoading={isFollowingLoading || isUnfollowingLoading}
+                opacity={stickyOpacity}
+                translateY={stickyTranslateY}
+                pointerEvents="box-none"
+                isFromHome={isFromHome}
+            />
 
             {/* Sticky Tabs */}
-            {showStickyHeader && (
-                <StickyTabs
-                    activeTab={activeTab}
-                    setActiveTab={handleTabChange}
-                    tabsArray={tabsArray}
-                    styles={styles}
-                    opacity={stickyHeaderOpacity}
-                />
-            )}
+            <StickyTabs
+                activeTab={activeTab}
+                setActiveTab={handleTabChange}
+                tabsArray={tabsArray}
+                styles={styles}
+                opacity={stickyOpacity}
+                translateY={stickyTranslateY}
+                pointerEvents="box-none"
+            />
 
-            <ScrollView
+            <Animated.ScrollView
                 style={styles.container}
-                contentContainerStyle={[
-                    styles.contentContainer,
-                    showStickyHeader && styles.contentContainerWithSticky,
-                ]}
+                contentContainerStyle={styles.contentContainer}
                 showsVerticalScrollIndicator={false}
                 onScroll={handleScroll}
-                scrollEventThrottle={16}
+                scrollEventThrottle={1}
             >
                 <OtherUserProfileHeader
                     userData={userData}
@@ -326,13 +341,24 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     }}
                 />
 
-                {!showStickyHeader && (
+                <Animated.View
+                    style={{
+                        opacity: staticTabsOpacity,
+                        transform: [{
+                            translateY: scrollY.interpolate({
+                                inputRange: [STICKY_HEADER_THRESHOLD, STICKY_HEADER_THRESHOLD + 1],
+                                outputRange: [0, -1000],
+                                extrapolate: 'clamp'
+                            })
+                        }]
+                    }}
+                >
                     <CustomTopTabs
                         tabs={tabsArray}
                         activeIndex={activeTab}
                         onTabChange={handleTabChange}
                     />
-                )}
+                </Animated.View>
                 <TabContent
                     activeTab={activeTab}
                     themeColor={themeColor}
@@ -345,7 +371,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     isPostsLoading={isPostsLoading}
                     isMentionedPostsLoading={isMentionedPostsLoading}
                 />
-            </ScrollView>
+            </Animated.ScrollView>
             <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
             <GuestAuthBottomSheet ref={guestAuthSheetRef} />
         </SafeAreaWrapper>

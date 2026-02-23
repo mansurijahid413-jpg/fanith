@@ -11,6 +11,7 @@ import { useFocusEffect } from '@react-navigation/native'
 import FastImage from '@d11/react-native-fast-image'
 import { AppLogo } from '@/assets/svg/AuthSvg'
 import moment from 'moment'
+import TeamSelectionModal from '@/components/modals/TeamSelectionModal'
 
 type NotificationCategory = 'MATCH_ALERT' | 'ENGAGEMENT' | undefined;
 
@@ -22,6 +23,8 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
 
     const [page, setPage] = useState(1);
     const [category, setCategory] = useState<NotificationCategory>(undefined);
+    const [showTeamModal, setShowTeamModal] = useState(false);
+    const [selectedMatch, setSelectedMatch] = useState<any>(null);
     const limit = 20;
 
     const { data, isLoading, isFetching, refetch } = useGetNotificationsQuery({
@@ -117,12 +120,79 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                 navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
                 break;
             case 'MATCH_ALERT':
-                // navigation.navigate('OtherUserProfileDetail', { userId: item.data?.senderId });
+            case 'MATCH_WAITING_FOR_TOSS':
+            case 'MATCH_LIVE':
+            case 'MATCH_REMINDER':
+                handleMatchNotificationPress(item);
                 break;
             default:
                 break;
         }
-    }
+    };
+
+    const handleMatchNotificationPress = (item: any) => {
+        const notificationData = item.data;
+        if (!notificationData) return;
+
+        const { matchId, homeTeamName, awayTeamName, homeTeamLogo, awayTeamLogo, room } = notificationData;
+
+        const teamA = {
+            id: room?.homeTeam?.id || 'home',
+            name: homeTeamName || 'Home Team',
+            shortName: homeTeamName || 'Home',
+            logo: homeTeamLogo ? { uri: homeTeamLogo } : (room?.homeTeam?.logo || null),
+        };
+
+        const teamB = {
+            id: room?.awayTeam?.id || 'away',
+            name: awayTeamName || 'Away Team',
+            shortName: awayTeamName || 'Away',
+            logo: awayTeamLogo ? { uri: awayTeamLogo } : (room?.awayTeam?.logo || null),
+        };
+
+        const matchInfo = {
+            id: matchId || '',
+            teamA,
+            teamB,
+            matchTitle: (homeTeamName && awayTeamName) ? `${homeTeamName} Vs ${awayTeamName}` : 'Match Chat',
+            myParticipation: room?.myParticipation,
+        };
+
+        if (!matchInfo.id) return;
+
+        if (room?.myParticipation?.supportedTeamId) {
+            const team = room.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
+            navigation.navigate('LiveChat', {
+                matchId: matchInfo.id,
+                team: team,
+                teamA: teamA,
+                teamB: teamB,
+                matchTitle: matchInfo.matchTitle,
+                supportedTeamId: room.myParticipation.supportedTeamId,
+                isFromNotification: true,
+            } as any);
+            return;
+        }
+
+        setSelectedMatch(matchInfo);
+        setShowTeamModal(true);
+    };
+
+    const handleTeamSelect = (team: 'teamA' | 'teamB') => {
+        if (!selectedMatch) return;
+
+        setShowTeamModal(false);
+        navigation.navigate('LiveChat', {
+            matchId: selectedMatch.id,
+            team: team,
+            teamA: selectedMatch.teamA,
+            teamB: selectedMatch.teamB,
+            matchTitle: selectedMatch.matchTitle,
+            supportedTeamId: team === 'teamA' ? selectedMatch.teamA.id : selectedMatch.teamB.id,
+            isFromNotification: true,
+        } as any);
+    };
+
 
 
     const handleMarkAllAsRead = async () => {
@@ -295,6 +365,13 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                     }
                 />
             )}
+            <TeamSelectionModal
+                visible={showTeamModal}
+                onClose={() => setShowTeamModal(false)}
+                teamA={selectedMatch?.teamA}
+                teamB={selectedMatch?.teamB}
+                onSelectTeam={handleTeamSelect}
+            />
         </SafeAreaWrapper>
     )
 }

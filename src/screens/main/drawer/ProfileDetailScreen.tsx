@@ -37,8 +37,17 @@ const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
 
 const StickyHeader = memo(
-  ({ themeColor, navigation, staticUserdata, styles, user, unreadMessagesCount, opacity, isFromHome }: any) => (
-    <Animated.View style={[styles.stickyHeader, { opacity }]}>
+  ({ themeColor, navigation, staticUserdata, styles, user, unreadMessagesCount, opacity, isFromHome, translateY, pointerEvents }: any) => (
+    <Animated.View
+      style={[
+        styles.stickyHeader,
+        {
+          opacity,
+          transform: [{ translateY }]
+        }
+      ]}
+      pointerEvents={pointerEvents}
+    >
       <View style={styles.stickyHeaderContent}>
         <View style={styles.stickyLeftSection}>
           <TouchableOpacity
@@ -112,8 +121,17 @@ StickyHeader.displayName = 'StickyHeader';
 
 // Memoized Sticky Tabs Component
 const StickyTabs = memo(
-  ({ activeTab, setActiveTab, tabsArray, styles, opacity }: any) => (
-    <Animated.View style={[styles.stickyTabs, { opacity }]}>
+  ({ activeTab, setActiveTab, tabsArray, styles, opacity, translateY, pointerEvents }: any) => (
+    <Animated.View
+      style={[
+        styles.stickyTabs,
+        {
+          opacity,
+          transform: [{ translateY }]
+        }
+      ]}
+      pointerEvents={pointerEvents}
+    >
       <CustomTopTabs
         tabs={tabsArray}
         activeIndex={activeTab}
@@ -153,8 +171,31 @@ const ProfileDetailScreen = ({
   );
   const [activeTab, setActiveTab] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
-  const stickyHeaderOpacity = useRef(new Animated.Value(0)).current;
-  const [showStickyHeader, setShowStickyHeader] = useState(false);
+
+  // Derive opacity and translate natively from scrollY
+  const stickyOpacity = useMemo(() => scrollY.interpolate({
+    inputRange: [STICKY_HEADER_THRESHOLD - 20, STICKY_HEADER_THRESHOLD],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
+  }), [scrollY]);
+
+  const stickyTranslateY = useMemo(() => scrollY.interpolate({
+    inputRange: [STICKY_HEADER_THRESHOLD - 30, STICKY_HEADER_THRESHOLD - 20, STICKY_HEADER_THRESHOLD],
+    outputRange: [-600, -20, 0],
+    extrapolate: 'clamp',
+  }), [scrollY]);
+
+  const staticTabsOpacity = useMemo(() => scrollY.interpolate({
+    inputRange: [STICKY_HEADER_THRESHOLD - 10, STICKY_HEADER_THRESHOLD],
+    outputRange: [1, 0],
+    extrapolate: 'clamp',
+  }), [scrollY]);
+
+  // Optimized scroll handler with native driver
+  const handleScroll = useMemo(() => Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    { useNativeDriver: true }
+  ), [scrollY]);
   const { user, isGuest, token } = useSelector((state: RootState) => state.AuthManager);
   const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
   const userPostsData = postsResponse?.data;
@@ -189,37 +230,10 @@ const ProfileDetailScreen = ({
     }
   };
 
-
-  console.log("isFromHome---------->", isFromHome);
-
-
   // Memoize callback to prevent recreation
   const handleTabChange = useCallback((index: number) => {
     setActiveTab(index);
   }, []);
-
-  // Optimized scroll handler with smooth animation
-  const handleScroll = Animated.event(
-    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-    {
-      useNativeDriver: false,
-      listener: (event: any) => {
-        const offsetY = event.nativeEvent.contentOffset.y;
-        const shouldShowSticky = offsetY > STICKY_HEADER_THRESHOLD;
-
-        if (shouldShowSticky !== showStickyHeader) {
-          setShowStickyHeader(shouldShowSticky);
-
-          // Animate opacity for smooth transition
-          Animated.timing(stickyHeaderOpacity, {
-            toValue: shouldShowSticky ? 1 : 0,
-            duration: 200,
-            useNativeDriver: true,
-          }).start();
-        }
-      },
-    },
-  );
 
   if (!postsResponse) {
     return (
@@ -274,40 +288,37 @@ const ProfileDetailScreen = ({
         }}
       /> */}
 
-      {/* Sticky Header */}
-      {showStickyHeader && (
-        <StickyHeader
-          themeColor={themeColor}
-          navigation={navigation}
-          staticUserdata={staticUserdata}
-          styles={styles}
-          unreadMessagesCount={unreadMessagesCount}
-          user={user}
-          opacity={stickyHeaderOpacity}
-          isFromHome={isFromHome}
-        />
-      )}
+      {/* Sticky Header - Always mounted but controlled natively */}
+      <StickyHeader
+        themeColor={themeColor}
+        navigation={navigation}
+        staticUserdata={staticUserdata}
+        styles={styles}
+        unreadMessagesCount={unreadMessagesCount}
+        user={user}
+        opacity={stickyOpacity}
+        translateY={stickyTranslateY}
+        pointerEvents="box-none"
+        isFromHome={isFromHome}
+      />
 
-      {/* Sticky Tabs */}
-      {showStickyHeader && (
-        <StickyTabs
-          activeTab={activeTab}
-          setActiveTab={handleTabChange}
-          tabsArray={tabsArray}
-          styles={styles}
-          opacity={stickyHeaderOpacity}
-        />
-      )}
+      {/* Sticky Tabs - Always mounted but controlled natively */}
+      <StickyTabs
+        activeTab={activeTab}
+        setActiveTab={handleTabChange}
+        tabsArray={tabsArray}
+        styles={styles}
+        opacity={stickyOpacity}
+        translateY={stickyTranslateY}
+        pointerEvents="box-none"
+      />
 
-      <ScrollView
+      <Animated.ScrollView
         style={styles.container}
-        contentContainerStyle={[
-          styles.contentContainer,
-          showStickyHeader && styles.contentContainerWithSticky,
-        ]}
+        contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
         onScroll={handleScroll}
-        scrollEventThrottle={16}
+        scrollEventThrottle={1}
         removeClippedSubviews={true}
       >
         <ProfileDetailHeader
@@ -328,13 +339,24 @@ const ProfileDetailScreen = ({
             }
           }}
         />
-        {!showStickyHeader && (
+        <Animated.View
+          style={{
+            opacity: staticTabsOpacity,
+            transform: [{
+              translateY: scrollY.interpolate({
+                inputRange: [STICKY_HEADER_THRESHOLD, STICKY_HEADER_THRESHOLD + 1],
+                outputRange: [0, -1000],
+                extrapolate: 'clamp'
+              })
+            }]
+          }}
+        >
           <CustomTopTabs
             tabs={tabsArray}
             activeIndex={activeTab}
             onTabChange={handleTabChange}
           />
-        )}
+        </Animated.View>
         <TabContent
           activeTab={activeTab}
           themeColor={themeColor}
@@ -347,7 +369,7 @@ const ProfileDetailScreen = ({
           isPostsLoading={isPostsLoading}
           isMentionedPostsLoading={isMentionedPostsLoading}
         />
-      </ScrollView>
+      </Animated.ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
       <GuestAuthBottomSheet ref={guestAuthSheetRef} />
     </SafeAreaWrapper>

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, memo } from 'react'
 import { View, Text, StyleSheet, Dimensions } from 'react-native'
 import Svg, {
     Path,
@@ -144,7 +144,7 @@ const describeSector = (
    `
 }
 
-const FanPointsGauge: React.FC<Props> = ({
+const FanPointsGauge: React.FC<Props> = memo(({
     totalLifetimePoints,
     categoryPoints,
     onSegmentPress,
@@ -153,7 +153,6 @@ const FanPointsGauge: React.FC<Props> = ({
     const opacity = useSharedValue(0)
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-    console.log("categoryPoints------>", categoryPoints);
 
 
     useEffect(() => {
@@ -169,45 +168,47 @@ const FanPointsGauge: React.FC<Props> = ({
         opacity: opacity.value,
     }))
 
-    const maxPoints = Math.max(...categoryPoints.map(i => i.lifetimePoints), 1)
+    const maxPoints = useMemo(() => Math.max(...categoryPoints.map((i: CategoryPoint) => i.lifetimePoints), 1), [categoryPoints]);
     const totalAngle = 180
-    const MIN_ANGLE = Math.min(22, totalAngle / (categoryPoints.length || 1))
+    const MIN_ANGLE = useMemo(() => Math.min(22, totalAngle / (categoryPoints.length || 1)), [categoryPoints.length]);
 
-    // 1. Calculate raw angles
-    const rawAngles = categoryPoints.map(item =>
-        (item.lifetimePoints / (totalLifetimePoints || 1)) * totalAngle
-    )
+    const arcs = useMemo(() => {
+        // 1. Calculate raw angles
+        const rawAngles = categoryPoints.map((item: CategoryPoint) =>
+            (item.lifetimePoints / (totalLifetimePoints || 1)) * totalAngle
+        )
 
-    // 2. Adjust for MIN_ANGLE and normalize
-    const adjustedAngles = rawAngles.map(angle => Math.max(angle, MIN_ANGLE))
-    const sumAdjusted = adjustedAngles.reduce((acc, curr) => acc + curr, 0)
-    const normalizedAngles = adjustedAngles.map(
-        angle => (angle / sumAdjusted) * totalAngle,
-    )
+        // 2. Adjust for MIN_ANGLE and normalize
+        const adjustedAngles = rawAngles.map((angle: number) => Math.max(angle, MIN_ANGLE))
+        const sumAdjusted = adjustedAngles.reduce((acc: number, curr: number) => acc + curr, 0)
+        const normalizedAngles = adjustedAngles.map(
+            (angle: number) => (angle / sumAdjusted) * totalAngle,
+        )
 
-    let currentAngle = -90 // Start from Left
+        let currentAngle = -90 // Start from Left
 
-    const arcs = categoryPoints.map((item, index) => {
-        const angle = normalizedAngles[index]
+        return categoryPoints.map((item: CategoryPoint, index: number) => {
+            const angle = normalizedAngles[index]
 
-        // Ensure even 1 point has a visible "height" above the base
-        const radiusPercent = Math.max(0.12, item.lifetimePoints / maxPoints)
-        const radius = MIN_RADIUS + radiusPercent * (MAX_RADIUS - MIN_RADIUS)
+            // Ensure even 1 point has a visible "height" above the base
+            const radiusPercent = Math.max(0.12, item.lifetimePoints / maxPoints)
+            const radius = MIN_RADIUS + radiusPercent * (MAX_RADIUS - MIN_RADIUS)
 
-        const startAngle = currentAngle
-        const endAngle = currentAngle + angle
-        currentAngle += angle
+            const startAngle = currentAngle
+            const endAngle = currentAngle + angle
+            currentAngle += angle
 
-        return {
-            ...item,
-            radius,
-            startAngle,
-            endAngle,
-            color: COLORS[index % COLORS.length],
-            colorHighlight: COLORS_HIGHLIGHT[index % COLORS_HIGHLIGHT.length],
-            colorDark: COLORS_DARK[index % COLORS_DARK.length],
-        }
-    })
+            return {
+                ...item,
+                radius,
+                startAngle,
+                endAngle,
+                color: COLORS[index % COLORS.length],
+                colorHighlight: COLORS_HIGHLIGHT[index % COLORS_HIGHLIGHT.length],
+                colorDark: COLORS_DARK[index % COLORS_DARK.length],
+            }
+        })
+    }, [categoryPoints, totalLifetimePoints, maxPoints, MIN_ANGLE]);
 
     return (
         <View style={styles.container}>
@@ -216,7 +217,7 @@ const FanPointsGauge: React.FC<Props> = ({
                 <Text style={styles.points}>{totalLifetimePoints}<Text style={{ fontSize: ms(26), color: themeColor.text, fontFamily: fontFamily.normalfont }}> Pts</Text></Text>
             </View>
 
-            <Animated.View style={{ alignItems: 'center', justifyContent: 'center' }}>
+            <Animated.View style={[{ alignItems: 'center', justifyContent: 'center' }, animatedStyle]}>
                 <Svg width={width} height={SIZE / 2 + 20 + VERTICAL_OFFSET}>
                     <Defs>
                         {/* Drop shadow for depth on every segment (rich on black) */}
@@ -336,7 +337,7 @@ const FanPointsGauge: React.FC<Props> = ({
             </Animated.View>
         </View>
     )
-}
+});
 
 export default FanPointsGauge
 

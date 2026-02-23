@@ -63,6 +63,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const teamBData = route?.params?.teamB;
   const supportedTeamId = route?.params?.supportedTeamId;
   const isHome = route?.params?.isHome;
+  const isFromNotification = route?.params?.isFromNotification;
 
   const { shareLiveChat } = useShareLiveChat();
 
@@ -239,6 +240,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           teamB: roomInfoResult.teamBCount,
           home: roomInfoResult.teamACount,
           away: roomInfoResult.teamBCount,
+          homePoints: roomInfoResult.teamAPoints || 0,
+          awayPoints: roomInfoResult.teamBPoints || 0,
         });
 
 
@@ -891,6 +894,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       name: roomInfo?.homeTeam?.shortName || teamAData?.shortName || 'Home',
       color: roomInfo?.homeTeam?.colorCode || '#1E5AA8',
       activeSupporters: teamCounts.home ?? 0,
+      points: teamCounts.homePoints ?? 0,
     };
 
     const awayTeamStats = {
@@ -898,6 +902,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       name: roomInfo?.awayTeam?.shortName || teamBData?.shortName || 'Away',
       color: roomInfo?.awayTeam?.colorCode || '#9E1D1D',
       activeSupporters: teamCounts.away ?? 0,
+      points: teamCounts.awayPoints ?? 0,
     };
 
     const isHomeSupported = String(supportedTeamId) === String(homeTeamStats.id);
@@ -909,21 +914,27 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       <View style={styles.chatHeader}>
         <View style={styles.teamStatsRow}>
           <View style={[styles.teamStatCard, { backgroundColor: leftTeamStats.color }]}>
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
               <Text style={styles.teamNameText} numberOfLines={1}>{leftTeamStats.name}</Text>
-              <View style={styles.activeSupporterRow}>
-                <View style={[styles.activeDot, { backgroundColor: '#fff' }]} />
-                <Text style={styles.activeSupporterText}>{leftTeamStats.activeSupporters} Active</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: s(8) }}>
+                <Text style={styles.pointsText}>{leftTeamStats.points} pts</Text>
+                <View style={styles.activeSupporterRow}>
+                  <View style={[styles.activeDot, { backgroundColor: '#fff' }]} />
+                  <Text style={styles.activeSupporterText}>{leftTeamStats.activeSupporters} Active</Text>
+                </View>
               </View>
             </View>
           </View>
 
           <View style={[styles.teamStatCard, { backgroundColor: rightTeamStats.color }]}>
-            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: '100%' }}>
               <Text style={styles.teamNameText} numberOfLines={1}>{rightTeamStats.name}</Text>
-              <View style={styles.activeSupporterRow}>
-                <View style={[styles.activeDot, { backgroundColor: '#fff' }]} />
-                <Text style={styles.activeSupporterText}>{rightTeamStats.activeSupporters} Active</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: s(8) }}>
+                <Text style={styles.pointsText}>{rightTeamStats.points} pts</Text>
+                <View style={styles.activeSupporterRow}>
+                  <View style={[styles.activeDot, { backgroundColor: '#fff' }]} />
+                  <Text style={styles.activeSupporterText}>{rightTeamStats.activeSupporters} Active</Text>
+                </View>
               </View>
             </View>
           </View>
@@ -1139,7 +1150,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             setActiveTab(0);
             return;
           }
-          if (isHome) {
+          if (isHome || isFromNotification) {
             navigation.navigate('DrawerStack', {
               screen: 'TabStack',
               params: { screen: 'GameRoomScreen' }
@@ -1227,23 +1238,29 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       justifyContent: 'space-between',
       gap: s(8),
-      height: vs(30),
     },
     teamStatCard: {
       flex: 1,
       borderRadius: s(8),
-      paddingHorizontal: s(12),
+      paddingHorizontal: s(10),
+      height: vs(38),
+      justifyContent: 'center',
     },
     teamNameText: {
       color: '#fff',
       fontSize: ms(14),
+      fontFamily: fontFamily.boldfont,
+      flexShrink: 1,
+    },
+    pointsText: {
+      color: '#fff',
+      fontSize: ms(12),
       fontFamily: fontFamily.boldfont,
     },
     activeSupporterRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: s(6),
-      marginTop: vs(2),
     },
     activeDot: {
       width: s(6),

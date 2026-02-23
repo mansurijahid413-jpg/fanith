@@ -64,43 +64,13 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
   }, [apiData?.categoryPoints]);
 
   return (
-    <ScrollView style={{
+    <View style={{
       flex: 1,
       marginTop: 20
     }}>
       {(isUninitialized || isLoading || isFetching || !apiData) && (
         <FanPointsGaugeSkeleton />
       )}
-      {/* <View style={styles.chartContainer}>
-        <PieChart
-          data={pieData}
-          donut
-          radius={75}
-          innerRadius={60}
-          innerCircleColor={themeColor.primary}
-          centerLabelComponent={() => (
-            <View style={styles.centerLabel}>
-              <Text style={styles.centerLabelTitle}>Total</Text>
-              <Text style={styles.centerLabelValue}>
-                {apiData?.totalLifetimePoints ?? 0}
-              </Text>
-              <Text style={styles.centerLabelSubtitle}>Points</Text>
-            </View>
-          )}
-        />
-      </View> */}
-
-      {/* <View style={styles.categoriesContainer}>
-        {apiData?.categoryPoints?.map((item: any) => (
-          <PointsCategoryRow
-            key={item.category}
-            item={item}
-            onPress={() =>
-              handleCategoryPress(item.category, 'ProfileEngagement')
-            }
-          />
-        ))}
-      </View> */}
       {!isLoading && !isFetching && apiData?.totalLifetimePoints && sortedCategoryPoints.length > 0 && (
         <FanPointsGauge
           totalLifetimePoints={apiData.totalLifetimePoints}
@@ -108,7 +78,7 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
           onSegmentPress={onSegmentPress}
         />
       )}
-    </ScrollView>
+    </View>
   );
 };
 

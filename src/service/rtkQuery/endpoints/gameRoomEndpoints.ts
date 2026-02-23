@@ -7,6 +7,8 @@ export interface RoomInfo {
     matchId: string;
     teamACount: number;
     teamBCount: number;
+    teamAPoints?: number;
+    teamBPoints?: number;
     participants: Participant[];
     chatEnabled: boolean;
     status: string;
