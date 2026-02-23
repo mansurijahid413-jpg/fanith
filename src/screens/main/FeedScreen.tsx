@@ -1,6 +1,6 @@
 import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View, BackHandler } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
-import { useRoute, useFocusEffect } from '@react-navigation/native';
+import { useRoute, useFocusEffect, useNavigation } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
 import { useFeedActions } from '@/hooks/useFeedActions';
@@ -272,6 +272,20 @@ const FeedScreen = () => {
             refetchOngoing();
             refetchUpcoming();
         }, [refetchOngoing, refetchUpcoming])
+    );
+
+    // When returning from FeedUploadScreen, auto-select the filter matching
+    // the type of post that was just created.
+    const navigation = useNavigation<any>();
+    useFocusEffect(
+        useCallback(() => {
+            const activeFilter = route.params?.activeFilter;
+            if (activeFilter) {
+                handlePostTypeFilterChange(activeFilter);
+                // Clear the param so re-focusing the tab later doesn't re-trigger
+                navigation.setParams({ activeFilter: undefined });
+            }
+        }, [route.params?.activeFilter])
     );
 
 

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken, BackHandler } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -349,6 +349,20 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     messagesRef.current = messages;
   }, [messages]);
 
+  // Hardware back handler: if on tab 1, go back to tab 0 instead of leaving the screen
+  useEffect(() => {
+    const backAction = () => {
+      if (activeTab === 1) {
+        setActiveTab(0);
+        return true; // Prevent default back behaviour
+      }
+      return false; // Let default back behaviour happen
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [activeTab]);
+
   // Setup real-time socket listeners
   useEffect(() => {
     if (!isConnected || !roomInfo?.id || !mountedRef.current) return;
@@ -619,6 +633,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       guestAuthSheetRef.current?.expand();
       return;
     }
+    // Prevent trivia creator from answering their own trivia
+    const targetMsg = messagesRef.current.find((m) => m.id === messageId);
+    if (targetMsg && user?.id && targetMsg.userId === user.id) {
+      return;
+    }
     socketVoteTrivia(messageId, optionNumber as 1 | 2 | 3 | 4);
 
     // Optimistic update
@@ -629,7 +648,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           : msg
       )
     );
-  }, [socketVoteTrivia, isGuest]);
+  }, [socketVoteTrivia, isGuest, user?.id]);
 
   // Send sticker handler
   const handleSendSticker = useCallback((stickerId: string) => {
@@ -1115,6 +1134,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         PollIcon={PollIcon}
         InviteIcon={InviteIcon}
         onBackPress={() => {
+          // If user is on Tab 1 (F POINT), go back to Tab 0 (DISCUSSION) first
+          if (activeTab === 1) {
+            setActiveTab(0);
+            return;
+          }
           if (isHome) {
             navigation.navigate('DrawerStack', {
               screen: 'TabStack',

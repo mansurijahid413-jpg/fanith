@@ -232,6 +232,17 @@ const FeedUploadScreen = () => {
     };
 
     const handleTagSelect = (tag: string) => {
+        // In live chat mode only one tag is allowed
+        if (isLiveChat) {
+            const existingTags = text.match(/#\S+/g);
+            if (existingTags && existingTags.length >= 1) {
+                showInfo('Only one tag can be added in live chat');
+                tagsSheetRef.current?.close();
+                setTagSearch('');
+                return;
+            }
+        }
+
         const tagWithHash = tag.startsWith('#') ? tag : `#${tag}`;
         setText(prev => {
             const trimmed = prev.trim();
@@ -310,6 +321,29 @@ const FeedUploadScreen = () => {
     const isPoll = uploadType === 'Polls';
     const isTrivia = uploadType === 'Trivia';
     const isStats = uploadType === 'Stats';
+
+    // Maps the upload type to the matching FeedScreen filter
+    const getFilterForUploadType = (): 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' => {
+        switch (uploadType) {
+            case 'Polls': return 'Polls';
+            case 'Trivia': return 'Trivia';
+            case 'Memes': return 'Memes';
+            case 'Stats': return 'Stats';
+            default: return 'All Post';
+        }
+    };
+
+    // Navigate back to FeedScreen with the matching filter applied
+    const navigateToFeedWithFilter = () => {
+        isSubmitted.current = true;
+        (navigation as any).navigate('DrawerStack', {
+            screen: 'TabStack',
+            params: {
+                screen: 'FeedScreen',
+                params: { activeFilter: getFilterForUploadType() },
+            },
+        });
+    };
 
     const handleLivePoll = () => {
         if (!roomId) {
@@ -453,8 +487,7 @@ const FeedUploadScreen = () => {
 
             showSuccess('Poll created successfully');
             dispatch(hideLoading());
-            isSubmitted.current = true;
-            navigation.goBack();
+            navigateToFeedWithFilter();
         } catch (error: any) {
             console.error('Poll creation failed:', error);
             showError(error?.data?.message || 'Failed to create poll. Please try again.');
@@ -492,8 +525,7 @@ const FeedUploadScreen = () => {
 
             showSuccess('Trivia created successfully');
             dispatch(hideLoading());
-            isSubmitted.current = true;
-            navigation.goBack();
+            navigateToFeedWithFilter();
         } catch (error: any) {
             console.error('Trivia creation failed:', error);
             showError(error?.data?.message || 'Failed to create trivia. Please try again.');
@@ -598,8 +630,7 @@ const FeedUploadScreen = () => {
                         }).unwrap();
                         showSuccess('Stats post created successfully');
                         dispatch(hideLoading());
-                        isSubmitted.current = true;
-                        navigation.goBack();
+                        navigateToFeedWithFilter();
                         return;
                     }
 
@@ -632,8 +663,7 @@ const FeedUploadScreen = () => {
                     }).unwrap();
                     showSuccess('Stats post created successfully');
                     dispatch(hideLoading());
-                    isSubmitted.current = true;
-                    navigation.goBack();
+                    navigateToFeedWithFilter();
                 } catch (error: any) {
                     console.error('Stats post creation failed:', error);
                     showError(error?.message || error?.data?.message || 'Failed to create stats post. Please try again.');
@@ -665,8 +695,7 @@ const FeedUploadScreen = () => {
                         console.log('Text Post Creation Result:', result);
                         showSuccess('Post created successfully');
                         dispatch(hideLoading());
-                        isSubmitted.current = true;
-                        navigation.goBack();
+                        navigateToFeedWithFilter();
                         return;
                     }
 
@@ -706,8 +735,7 @@ const FeedUploadScreen = () => {
                     dispatch(hideLoading());
                     console.log('Post Creation Result:', result);
                     showSuccess('Post created successfully');
-                    isSubmitted.current = true;
-                    navigation.goBack();
+                    navigateToFeedWithFilter();
 
                 } catch (error: any) {
                     console.error('Post creation failed:', error);
@@ -769,27 +797,52 @@ const FeedUploadScreen = () => {
         </View>
     );
 
-    const renderUserRow = () => (
-        <View style={styles.userRow}>
-            <View style={styles.userInfo}>
-                <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
-                <Text style={styles.userName}>{user?.username || user?.fullName}</Text>
+    const renderUserRow = () => {
+        // Derive any existing #tag from the text (live chat only)
+        const liveTagMatch = isLiveChat ? text.match(/#\S+/) : null;
+        const selectedLiveTag = liveTagMatch ? liveTagMatch[0] : null;
+
+        const removeSelectedTag = () => {
+            setText(prev => prev.replace(/#\S+/g, '').replace(/\s{2,}/g, ' ').trim());
+        };
+
+        return (
+            <View style={styles.userRow}>
+                <View style={styles.userInfo}>
+                    <Image source={user?.profilePhoto ? { uri: user?.profilePhoto } : IMAGES.normalUser} style={styles.avatar} />
+                    <Text style={styles.userName}>{user?.username || user?.fullName}</Text>
+                </View>
+                <TouchableOpacity
+                    style={styles.tagButton}
+                    onPress={() => {
+                        if (isLiveChat) {
+                            handleOpenTags();
+                        } else {
+                            mentionSheetRef.current?.expand();
+                        }
+                    }}
+                >
+                    <TagIcon fill={selectedLiveTag ? themeColor.secondery : themeColor.text} />
+                    {selectedLiveTag ? (
+                        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                            <Text style={[styles.tagButtonText, { color: themeColor.text }]}>
+                                {selectedLiveTag}
+                            </Text>
+                            <TouchableOpacity
+                                onPress={removeSelectedTag}
+                                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                style={{ position: 'absolute', right: -15, top: -15 }}
+                            >
+                                <Text style={{ color: themeColor.text, fontSize: 16, fontWeight: '600' }}>×</Text>
+                            </TouchableOpacity>
+                        </View>
+                    ) : (
+                        <Text style={styles.tagButtonText}>{isLiveChat ? 'Add Tags' : 'Mention'}</Text>
+                    )}
+                </TouchableOpacity>
             </View>
-            <TouchableOpacity
-                style={styles.tagButton}
-                onPress={() => {
-                    if (isLiveChat) {
-                        handleOpenTags();
-                    } else {
-                        mentionSheetRef.current?.expand();
-                    }
-                }}
-            >
-                <TagIcon fill={themeColor.text} />
-                <Text style={styles.tagButtonText}>{isLiveChat ? 'Add Tags' : 'Mention'}</Text>
-            </TouchableOpacity>
-        </View>
-    );
+        );
+    };
 
     const renderMediaPreview = () => {
         if (!selectedMedia && !mediaUrl) {
@@ -1153,6 +1206,7 @@ const FeedUploadScreen = () => {
                 <View style={{
                     flexDirection: 'row',
                     flexWrap: 'wrap',
+                    alignItems: 'center',
                     gap: 10,
                 }}>
                     {(filteredTags as any[]).map((tagObj: any, index: number) => {

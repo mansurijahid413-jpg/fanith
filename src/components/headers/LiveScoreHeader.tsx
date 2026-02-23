@@ -4,15 +4,14 @@ import {
     StyleSheet,
     TouchableOpacity,
     Platform,
-    Animated,
-    Easing,
 } from 'react-native';
-import React, { memo, useMemo, useEffect, useRef, useState } from 'react';
+import React, { memo, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { ms, s, vs } from '@/utils/responsive.utils';
 import { LiveIcon } from '@/assets/svg/GameRoomComponentSvg';
+import MarqueeText from '@/components/common/MarqueeText';
 
 interface LiveScoreHeaderProps {
     scoreText?: string;
@@ -41,62 +40,37 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
         (state: RootState) => state.ThemeManager
     );
 
-    const translateX = useRef(new Animated.Value(0)).current;
-    const [contentWidth, setContentWidth] = useState(0);
-
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
-    useEffect(() => {
-        if (contentWidth <= 0) return;
-
-        translateX.setValue(0);
-        const duration = contentWidth * 50; // Adjust speed here
-
-        const animation = Animated.loop(
-            Animated.timing(translateX, {
-                toValue: -contentWidth,
-                duration,
-                easing: Easing.linear,
-                useNativeDriver: true,
-            })
-        );
-
-        animation.start();
-        return () => animation.stop();
-    }, [contentWidth, data, scoreText]);
-
-    const scoreContent = useMemo(() => {
+    /**
+     * Build a flat string from the score data so MarqueeText can measure it.
+     * We keep it as a single string to guarantee single-line behaviour.
+     */
+    const scoreString = useMemo(() => {
         if (data) {
             const { homeTeam, awayTeam, status, note, matchStatus } = data;
-            const isCompleted = matchStatus === 'COMPLETED' || status === 'COMPLETED' || (typeof status === 'string' && status.toLowerCase() === 'completed');
+            const isCompleted =
+                matchStatus === 'COMPLETED' ||
+                status === 'COMPLETED' ||
+                (typeof status === 'string' &&
+                    status.toLowerCase() === 'completed');
 
             if (isCompleted) {
-                return (
-                    <Text style={styles.targetText} numberOfLines={1}>
-                        {note || status || ''}
-                    </Text>
-                );
+                return note || status || '';
             }
 
-            return (
-                <View style={{ flexDirection: 'row', alignItems: 'center', columnGap: 10 }}>
-                    <Text style={styles.scoreText}>
-                        <Text style={styles.teamCode}>{homeTeam?.code || ''}</Text> {homeTeam?.score}/{homeTeam?.wickets}
-                        <Text style={styles.separator}>  |  </Text>
-                        <Text style={styles.teamCode}>{awayTeam?.code || ''}</Text> {awayTeam?.score}/{awayTeam?.wickets}
-                        <Text style={styles.separator}>  |  </Text>
-                        <Text style={styles.targetText}>{typeof status === 'string' && status.includes('Target') ? status : note || status || ''}</Text>
-                    </Text>
-                </View>
-            );
+            const home = `${homeTeam?.code || ''} ${homeTeam?.score || '0'}/${homeTeam?.wickets || 0}`;
+            const away = `${awayTeam?.code || ''} ${awayTeam?.score || '0'}/${awayTeam?.wickets || 0}`;
+            const statusNote =
+                typeof status === 'string' && status.includes('Target')
+                    ? status
+                    : note || status || '';
+
+            return `${home}  |  ${away}${statusNote ? `  |  ${statusNote}` : ''}`;
         }
 
-        return (
-            <Text numberOfLines={1} style={styles.scoreText}>
-                {scoreText}
-            </Text>
-        );
-    }, [data, scoreText, styles]);
+        return scoreText || '';
+    }, [data, scoreText]);
 
     return (
         <View style={styles.container}>
@@ -112,31 +86,15 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
             {/* ---------- SCORE SECTION ---------- */}
             <View style={styles.scoreWrapper}>
                 <LiveIcon />
-                <View style={styles.marqueeContainer}>
-                    <Animated.View
-                        style={[
-                            styles.marqueeRow,
-                            { transform: [{ translateX }] },
-                        ]}
-                    >
-                        <View
-                            onLayout={(e) => {
-                                const width = e.nativeEvent.layout.width;
-                                if (width > 0 && width !== contentWidth) {
-                                    setContentWidth(width);
-                                }
-                            }}
-                            style={styles.marqueeItem}
-                        >
-                            {scoreContent}
-                        </View>
-                        {/* SECOND TEXT (for seamless loop) */}
-                        <View style={{ width: s(40) }} />
-                        <View style={styles.marqueeItem}>
-                            {scoreContent}
-                        </View>
-                    </Animated.View>
-                </View>
+
+                {/* MarqueeText handles measurement + scroll internally */}
+                <MarqueeText
+                    text={scoreString}
+                    speed={45}
+                    gap={60}
+                    containerStyle={styles.marqueeContainer}
+                    textStyle={styles.scoreText}
+                />
             </View>
 
             {/* ---------- POLL BUTTON ---------- */}
@@ -196,25 +154,14 @@ const createStyle = (themeColor: themeType) =>
 
         marqueeContainer: {
             flex: 1,
-            overflow: 'hidden',
+            height: s(40),
             justifyContent: 'center',
-        },
-
-        marqueeRow: {
-            flexDirection: 'row',
-            alignItems: 'center',
-        },
-
-        marqueeItem: {
-            flexDirection: 'row',
-            alignItems: 'center',
         },
 
         scoreText: {
             color: themeColor.text,
             fontSize: ms(13),
             fontWeight: '400',
-            textAlign: 'center',
         },
 
         teamCode: {
@@ -237,9 +184,7 @@ const createStyle = (themeColor: themeType) =>
             width: s(8),
             height: s(8),
             borderRadius: s(4),
-            backgroundColor: 'red', // Explicit red as per image
+            backgroundColor: 'red',
             marginRight: s(8),
         },
     });
-
-

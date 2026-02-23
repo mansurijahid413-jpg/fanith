@@ -329,7 +329,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor, author }: any) => {
 
 PollView.displayName = 'PollView';
 
-const TriviaView = memo(({ trivia, styles, onVote, themeColor, author }: any) => {
+const TriviaView = memo(({ trivia, styles, onVote, themeColor, author, isCreator }: any) => {
     if (!trivia) return null;
 
     const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -394,7 +394,7 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor, author }: any) =>
                             votes={opt.votes}
                             revealed={hasVoted}
                             onPress={() => {
-                                if (!trivia.hasVoted && !isExpired) {
+                                if (!trivia.hasVoted && !isExpired && !isCreator) {
                                     onVote(opt.number);
                                 }
                             }}
@@ -655,6 +655,10 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             onGuestAction?.();
             return;
         }
+        if (user?.id && item.author?.id && user.id === item.author.id) {
+            showError('You cannot answer your own trivia question');
+            return;
+        }
         try {
             await voteTrivia({ postId: item.id, optionNumber }).unwrap();
             showSuccess('Answer submitted successfully');
@@ -662,7 +666,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             console.error('Error voting in trivia:', error);
             showError(error?.data?.message || 'Failed to submit answer');
         }
-    }, [item.id, voteTrivia, showSuccess, showError, isGuest, onGuestAction]);
+    }, [item.id, item.author?.id, user?.id, voteTrivia, showSuccess, showError, isGuest, onGuestAction]);
 
     const handlePostPress = useCallback(() => {
         if (!isDetailView) {
@@ -739,6 +743,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     onVote={handleVoteTrivia}
                     themeColor={themeColor}
                     author={item.author}
+                    isCreator={!!(user?.id && item.author?.id && user.id === item.author.id)}
                 />
                 <MediaView
                     item={item}

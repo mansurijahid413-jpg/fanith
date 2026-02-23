@@ -95,6 +95,10 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
       onGuestAction?.();
       return;
     }
+    if (user?.id && author?.id && user.id === author.id) {
+      showError('You cannot answer your own trivia question');
+      return;
+    }
     try {
       await voteTrivia({ postId: post.id, optionNumber }).unwrap();
       showSuccess('Answer submitted successfully');
@@ -102,7 +106,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
       console.error('Error voting in trivia:', error);
       showError(error?.data?.message || 'Failed to submit answer');
     }
-  }, [post.id, voteTrivia, showSuccess, showError, isGuest, onGuestAction]);
+  }, [post.id, author?.id, user?.id, voteTrivia, showSuccess, showError, isGuest, onGuestAction]);
 
   const handleLike = () => {
     if (isGuest) {
@@ -359,7 +363,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
                           isCorrect={isCorrect}
                           isUserAnswer={isUserAnswer}
                           onPress={() => {
-                            if (!post.trivia?.hasVoted && !isExpired) {
+                            if (!post.trivia?.hasVoted && !isExpired && !isOwner) {
                               handleVoteTrivia(opt.number as 1 | 2 | 3 | 4);
                             }
                           }}

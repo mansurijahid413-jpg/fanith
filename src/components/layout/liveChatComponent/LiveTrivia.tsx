@@ -6,6 +6,8 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import TriviaOption from './TriviaOption';
 import { fontSizes } from '@/utils/helper.utils';
 import moment from 'moment';
+import { useSelector } from 'react-redux';
+import { RootState } from '@/store';
 
 interface LiveTriviaProps {
     trivia: Trivia | any;
@@ -16,6 +18,11 @@ interface LiveTriviaProps {
 
 const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, themeColor }) => {
     const [timeLeft, setTimeLeft] = useState<number>(0);
+    const { user } = useSelector((state: RootState) => state.AuthManager);
+
+    // Trivia creator should not be able to answer their own trivia
+    const creatorId = trivia?.creator?.id || trivia?.userId;
+    const isCreator = !!(user?.id && creatorId && user.id === creatorId);
 
     useEffect(() => {
         if (!trivia.expiresAt) {
@@ -82,7 +89,7 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
                             votes={opt.votes}
                             revealed={hasVoted || isExpired}
                             onPress={() => {
-                                if (!hasVoted && !isExpired) {
+                                if (!hasVoted && !isExpired && !isCreator) {
                                     onVote(messageId, opt.number);
                                 }
                             }}
