@@ -7,6 +7,7 @@ import { RootState } from '@/store'
 import { useSelector } from 'react-redux'
 import StackHeader from '@/components/headers/StackHeader'
 import { useGetNotificationsQuery, useGetUnreadCountQuery, useMarkAllAsReadMutation } from '@/service/rtkQuery/endpoints/userEndpoints'
+import { useLazyGetRoomInfoQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints'
 import { useFocusEffect } from '@react-navigation/native'
 import FastImage from '@d11/react-native-fast-image'
 import { AppLogo } from '@/assets/svg/AuthSvg'
@@ -25,7 +26,10 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
     const [category, setCategory] = useState<NotificationCategory>(undefined);
     const [showTeamModal, setShowTeamModal] = useState(false);
     const [selectedMatch, setSelectedMatch] = useState<any>(null);
+    const [isFetchingRoom, setIsFetchingRoom] = useState(false);
     const limit = 20;
+
+    const [getRoomInfo] = useLazyGetRoomInfoQuery();
 
     const { data, isLoading, isFetching, refetch } = useGetNotificationsQuery({
         page,
@@ -130,52 +134,83 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
         }
     };
 
-    const handleMatchNotificationPress = (item: any) => {
+    const handleMatchNotificationPress = async (item: any) => {
         const notificationData = item.data;
         if (!notificationData) return;
 
-        const { matchId, homeTeamName, awayTeamName, homeTeamLogo, awayTeamLogo, room } = notificationData;
+        const { matchId, roomId, homeTeamName, awayTeamName, homeTeamLogo, awayTeamLogo, room } = notificationData;
+        const idToUse = matchId || roomId;
 
-        const teamA = {
-            id: room?.homeTeam?.id || 'home',
-            name: homeTeamName || 'Home Team',
-            shortName: homeTeamName || 'Home',
-            logo: homeTeamLogo ? { uri: homeTeamLogo } : (room?.homeTeam?.logo || null),
-        };
+        if (!idToUse) return;
 
-        const teamB = {
-            id: room?.awayTeam?.id || 'away',
-            name: awayTeamName || 'Away Team',
-            shortName: awayTeamName || 'Away',
-            logo: awayTeamLogo ? { uri: awayTeamLogo } : (room?.awayTeam?.logo || null),
-        };
+        setIsFetchingRoom(true);
+        try {
+            const roomData = await getRoomInfo(idToUse).unwrap();
+            console.log("roomData----->", roomData);
 
-        const matchInfo = {
-            id: matchId || '',
-            teamA,
-            teamB,
-            matchTitle: (homeTeamName && awayTeamName) ? `${homeTeamName} Vs ${awayTeamName}` : 'Match Chat',
-            myParticipation: room?.myParticipation,
-        };
 
-        if (!matchInfo.id) return;
+            const teamA = {
+                id: roomData?.homeTeam?.id || 'home',
+                name: roomData?.homeTeam?.name || homeTeamName || 'Home Team',
+                shortName: roomData?.homeTeam?.shortName || homeTeamName || 'Home',
+                logo: roomData?.homeTeam?.logoUrl ? { uri: roomData?.homeTeam?.logoUrl } : (homeTeamLogo ? { uri: homeTeamLogo } : null),
+            };
 
-        if (room?.myParticipation?.supportedTeamId) {
-            const team = room.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
-            navigation.navigate('LiveChat', {
-                matchId: matchInfo.id,
-                team: team,
-                teamA: teamA,
-                teamB: teamB,
-                matchTitle: matchInfo.matchTitle,
-                supportedTeamId: room.myParticipation.supportedTeamId,
-                isFromNotification: true,
-            } as any);
-            return;
+            const teamB = {
+                id: roomData?.awayTeam?.id || 'away',
+                name: roomData?.awayTeam?.name || awayTeamName || 'Away Team',
+                shortName: roomData?.awayTeam?.shortName || awayTeamName || 'Away',
+                logo: roomData?.awayTeam?.logoUrl ? { uri: roomData?.awayTeam?.logoUrl } : (awayTeamLogo ? { uri: awayTeamLogo } : null),
+            };
+
+            const matchTitleValue = (teamA.name && teamB.name) ? `${teamA.shortName} Vs ${teamB.shortName}` : 'Match Chat';
+
+            if (roomData?.myParticipation?.supportedTeamId) {
+                const team = roomData.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
+                navigation.navigate('LiveChat', {
+                    matchId: roomData.id || idToUse,
+                    team: team,
+                    teamA: teamA,
+                    teamB: teamB,
+                    matchTitle: matchTitleValue,
+                    supportedTeamId: roomData.myParticipation.supportedTeamId,
+                    isFromNotification: true,
+                } as any);
+                return;
+            }
+
+            setSelectedMatch({
+                id: roomData.id || idToUse,
+                teamA,
+                teamB,
+                matchTitle: matchTitleValue,
+            });
+            setShowTeamModal(true);
+        } catch (error) {
+            console.error('Failed to fetch room info:', error);
+            // Fallback to manual selection if API fails but we have notification data
+            const fallbackTeamA = {
+                id: 'home',
+                name: homeTeamName || 'Home Team',
+                shortName: homeTeamName || 'Home',
+                logo: homeTeamLogo ? { uri: homeTeamLogo } : null,
+            };
+            const fallbackTeamB = {
+                id: 'away',
+                name: awayTeamName || 'Away Team',
+                shortName: awayTeamName || 'Away',
+                logo: awayTeamLogo ? { uri: awayTeamLogo } : null,
+            };
+            setSelectedMatch({
+                id: idToUse,
+                teamA: fallbackTeamA,
+                teamB: fallbackTeamB,
+                matchTitle: (homeTeamName && awayTeamName) ? `${homeTeamName} Vs ${awayTeamName}` : 'Match Chat',
+            });
+            setShowTeamModal(true);
+        } finally {
+            setIsFetchingRoom(false);
         }
-
-        setSelectedMatch(matchInfo);
-        setShowTeamModal(true);
     };
 
     const handleTeamSelect = (team: 'teamA' | 'teamB') => {
@@ -365,6 +400,14 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                     }
                 />
             )}
+
+            {/* Global Loader for fetching room info */}
+            {isFetchingRoom && (
+                <View style={styles.globalLoader}>
+                    <ActivityIndicator size="large" color={themeColor.secondery} />
+                </View>
+            )}
+
             <TeamSelectionModal
                 visible={showTeamModal}
                 onClose={() => setShowTeamModal(false)}
@@ -574,6 +617,13 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
             fontSize: 16,
             fontWeight: '600',
+        },
+        globalLoader: {
+            ...StyleSheet.absoluteFillObject,
+            backgroundColor: 'rgba(0,0,0,0.3)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 999,
         },
 
     })
