@@ -86,6 +86,12 @@ export type TMainStack = {
   AllPredictionScreen: undefined;
   ForgotPassOrUserNameScreen: { type: string };
   SetPasswordScreen: { userId?: string; isForgot?: boolean, verificationToken?: string };
+  GameRoomRedirectScreen: {
+    matchId: string;
+    teamA?: any;
+    teamB?: any;
+    matchTitle?: string;
+  };
 };
 
 export type TAuthStack = {

@@ -16,7 +16,7 @@ import { navigate } from '@/utils/navigation.utils';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 import { BellIcon } from '@/assets/svg/MainSvg';
 import { useSetReminderMutation } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
-import { s, vs } from '@/utils/responsive.utils';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 interface GameRoomCardProps {
   item: {
@@ -67,8 +67,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
   const handleReminderPress = async () => {
     try {
-      const response = await setReminder(item.id).unwrap();
-      console.log("response------->", response);
+      const response: any = await setReminder(item.id).unwrap();
       if (response.success) {
         setReminderEnabled(response.data?.reminderEnabled);
       } else {
@@ -139,6 +138,8 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
       supportedTeamId: team === 'teamA' ? item.teamA.id : item.teamB.id,
     });
   };
+  console.log("itemmmmmmm----->", item);
+
 
   return (
     <>
@@ -194,7 +195,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
               />
               {(item.status === 'UPCOMING' || item.showTimer || item.status === 'PREVIOUS') && (
                 <Text style={styles.startTimeText}>
-                  {moment(item.timer).format(item.status === 'PREVIOUS' ? 'ddd, DD MMM YYYY' : 'ddd, DD MMM - hh:mm A')}
+                  {moment.utc(item.timer).format('DD MMM, h:mm A')}
                 </Text>
               )}
             </View>
@@ -274,7 +275,7 @@ const createStyle = (themeColor: themeType) =>
     matchTitle: {
       color: themeColor.text,
       fontFamily: fontFamily.mediumfont,
-      fontSize: 14,
+      fontSize: ms(13),
       textTransform: 'uppercase',
     },
     teamsContainer: {

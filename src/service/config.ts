@@ -1,12 +1,12 @@
 
-// export const BASE_URL = 'http://fanith-prod-alb-441257318.ap-south-1.elb.amazonaws.com/api/v1/';
-export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
-// export const BASE_URL = 'http://sport-social-alb-199327475.ap-south-1.elb.amazonaws.com/api/v1/';
+// export const BASE_URL = 'https://live.fanith.com/api/v1/';
+// export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
+export const BASE_URL = 'https://dev.fanith.com/api/v1/';
 // export const BASE_URL = 'https://d1293v22-4000.inc1.devtunnels.ms/api/v1/';
 
 
-// export const DEEP_LINK_URL = 'https://api.fanith.com/';
-export const DEEP_LINK_URL = 'http://fanith-prod-alb-441257318.ap-south-1.elb.amazonaws.com/';
+export const DEEP_LINK_URL = 'https://dev.fanith.com/';
+// export const DEEP_LINK_URL = 'https://live.fanith.com/';
 
 
 
@@ -49,6 +49,7 @@ export const ENDPOINTS = {
     GET_PHASE_RANKINGS: (leagueId: string) => `users/leagues/${leagueId}/rankings`,
     CHANGE_PASSWORD: 'users/reset-password',
     SET_USERNAME: 'users/set-username',
+    SUGGEST_USERNAME: 'auth/suggest-username',
   },
   matches: {
     LIVE_MATCHES: 'sports/matches/live',

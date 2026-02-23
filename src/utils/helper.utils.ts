@@ -107,6 +107,9 @@ export const fontSizes = {
  */
 export enum NotificationType {
   DM_MESSAGE = 'dm_message',
+  MATCH_WAITING_FOR_TOSS = 'MATCH_WAITING_FOR_TOSS',
+  MATCH_LIVE = 'MATCH_LIVE',
+  MATCH_REMINDER = 'MATCH_REMINDER',
   // Add more types as needed
   // POST_LIKE = 'post_like',
   // POST_COMMENT = 'post_comment',
@@ -151,6 +154,47 @@ export const handleNotificationNavigation = (
               roomId: roomId || null,
             },
           },
+        };
+
+      case NotificationType.MATCH_WAITING_FOR_TOSS:
+      case NotificationType.MATCH_LIVE:
+      case NotificationType.MATCH_REMINDER:
+        if (!notificationData.matchId) {
+          console.warn('⚠️ Match notification missing matchId');
+          return null;
+        }
+
+        let roomData = null;
+        try {
+          if (notificationData.room) {
+            roomData = typeof notificationData.room === 'string' ? JSON.parse(notificationData.room) : notificationData.room;
+          }
+        } catch (e) { }
+
+        const teamA = roomData ? {
+          id: roomData.homeTeamId,
+          name: roomData.homeTeamName,
+          shortName: roomData.homeTeamShortCode,
+          logo: { uri: roomData.homeTeamLogo || notificationData.homeTeamLogo }
+        } : undefined;
+
+        const teamB = roomData ? {
+          id: roomData.awayTeamId,
+          name: roomData.awayTeamName,
+          shortName: roomData.awayTeamShortCode,
+          logo: { uri: roomData.awayTeamLogo || notificationData.awayTeamLogo }
+        } : undefined;
+
+        const matchTitle = roomData ? `${roomData.homeTeamShortCode} V/s ${roomData.awayTeamShortCode}` : '';
+
+        return {
+          screen: 'GameRoomRedirectScreen',
+          params: {
+            matchId: notificationData.matchId,
+            matchTitle,
+            teamA,
+            teamB
+          }
         };
 
       // Add more cases for other notification types

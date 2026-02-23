@@ -145,8 +145,14 @@ export default function CustomTextInput({
           value={value}
           placeholder={placeholder}
           onChangeText={onChangeText}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          onFocus={(e) => {
+            setIsFocused(true);
+            if (props.onFocus) props.onFocus(e);
+          }}
+          onBlur={(e) => {
+            setIsFocused(false);
+            if (props.onBlur) props.onBlur(e);
+          }}
           placeholderTextColor={'grey'}
           secureTextEntry={secure}
           keyboardType={keyboardType ?? 'default'}

@@ -1,12 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
-import React, { useMemo, useState } from 'react';
+import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/store';
 import AuthWrapper from '@/components/layout/AuthWrapper';
 import CustomButton from '@/components/buttons/CustomButton';
 import { themeType } from '@/interface/theme.type';
 import CustomTextInput from '@/components/input/CustomTextInput';
-import { useSetUsernameMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useSetUsernameMutation, useSuggestUsernameMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { fontSizes } from '@/utils/helper.utils';
@@ -19,10 +19,29 @@ const SetUsernameScreen = () => {
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [setUsername, { isLoading }] = useSetUsernameMutation();
+    const [suggestUsername, { isLoading: isSuggesting }] = useSuggestUsernameMutation();
     const [username, setUsernameValue] = useState('');
     const [error, setError] = useState('');
     const { showError, showSuccess } = useToastMessage();
     const dispatch = useDispatch();
+
+    useEffect(() => {
+        const fetchSuggestion = async () => {
+            const fullName = (user as any)?.fullName || (user as any)?.name || (user as any)?.firstName || '';
+            if (fullName && !username && !isSuggesting) {
+                try {
+                    const res = await suggestUsername({ fullName }).unwrap();
+                    const suggestedName = res?.data?.[0] || res?.[0] || res?.data?.username || res?.username || res?.data || res;
+                    if (suggestedName && typeof suggestedName === 'string') {
+                        setUsernameValue(suggestedName);
+                    }
+                } catch (e: any) {
+                    console.log("Auto-suggest API error:", e);
+                }
+            }
+        };
+        fetchSuggestion();
+    }, []);
 
     const validateUsername = (value: string) => {
         if (!value || value.trim().length === 0) {
@@ -99,6 +118,7 @@ const SetUsernameScreen = () => {
         >
             <KeyboardAwareScrollView
                 showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
                 style={styles.scrollView}
                 contentContainerStyle={styles.contentContainer}
             >

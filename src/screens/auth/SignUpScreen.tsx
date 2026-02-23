@@ -30,7 +30,7 @@ import { fontFamily } from '../../utils/fontIcon.utils';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import CustomMobileNumberInput from '../../components/input/CustomMobileNumberInput';
 import CustomButton from '../../components/buttons/CustomButton';
-import { useRegisterMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
+import { useRegisterMutation, useSuggestUsernameMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useToastMessage } from '@/hooks/useToastMessage';
 
@@ -43,6 +43,7 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [pickerDate, setPickerDate] = useState<Date>(new Date());
   const [register, { isLoading }] = useRegisterMutation();
+  const [suggestUsername, { isLoading: isSuggesting }] = useSuggestUsernameMutation();
   const [apiError, setApiError] = useState<string>('');
   const { showError, showSuccess, showInfo } = useToastMessage();
 
@@ -135,6 +136,7 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
           }) => (
             <KeyboardAwareScrollView
               showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
               contentContainerStyle={styles.scrollContainer}
             >
               {/* Full Name */}
@@ -143,6 +145,22 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
                 placeholder="John Smith"
                 value={values.fullName}
                 onChangeText={handleChange('fullName')}
+                onBlur={async (e: any) => {
+                  handleBlur('fullName')(e);
+                  if (values.fullName?.trim() && !values.userName?.trim() && !isSuggesting) {
+                    try {
+                      const res = await suggestUsername({ fullName: values.fullName }).unwrap();
+                      console.log("res000-00------>", res);
+
+                      const suggestedName = res?.data?.[0] || res?.[0] || res?.data?.username || res?.username || res?.data || res;
+                      if (suggestedName && typeof suggestedName === 'string') {
+                        setFieldValue('userName', suggestedName);
+                      }
+                    } catch (error) {
+                      console.log("Auto-suggest error:", error);
+                    }
+                  }
+                }}
                 errorMsg={touched.fullName ? errors.fullName : ''}
                 isRequired
                 style={styles.inputWrapper}

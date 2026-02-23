@@ -100,10 +100,10 @@ export interface PollOption {
 }
 
 export interface TeamCounts {
-    teamA: number;
-    teamB: number;
-    home: number;
-    away: number;
+    teamA?: number;
+    teamB?: number;
+    home?: number;
+    away?: number;
 }
 
 export interface MatchScore {

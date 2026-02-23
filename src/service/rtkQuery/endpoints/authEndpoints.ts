@@ -192,6 +192,13 @@ export const authEndpoints = baseApi.injectEndpoints({
         body,
       }),
     }),
+    suggestUsername: builder.mutation<any, { fullName: string }>({
+      query: (body) => ({
+        url: ENDPOINTS.auth.SUGGEST_USERNAME,
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -223,4 +230,5 @@ export const {
   useGetPhaseRankingsQuery,
   useChangePasswordMutation,
   useSetUsernameMutation,
+  useSuggestUsernameMutation,
 } = authEndpoints;

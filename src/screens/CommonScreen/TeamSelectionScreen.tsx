@@ -327,7 +327,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                 <View style={styles.carouselContainer}>
                     <Carousel
                         ref={leagueCarouselRef}
-                        loop
+                        // loop
                         width={SCREEN_WIDTH}
                         height={ITEM_HEIGHT}
                         style={{}}
@@ -407,7 +407,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
 
                     <Carousel
                         ref={internationalCarouselRef}
-                        loop
+                        // loop
                         width={SCREEN_WIDTH}
                         height={ITEM_HEIGHT}
                         data={internationalTeams}

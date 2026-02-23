@@ -60,11 +60,19 @@ function ThemeInitializer() {
     }
 
     if (url.includes('room')) {
-      const matchId = url.match(/[?&]matchId=([^&]+)/)?.[1];
+      const matchIdMatch = url.match(/\/room\/([^/?]+)/);
+      console.log("matchIdMatch-------->", matchIdMatch);
+      const matchIdFromQuery = url.match(/[?&]matchId=([^&]+)/)?.[1];
+      console.log("matchIdFromQuery-------->", matchIdFromQuery);
+      const matchId = matchIdFromQuery || matchIdMatch?.[1];
       const team = url.match(/[?&]team=([^&]+)/)?.[1];
       const supportedTeamId = url.match(/[?&]supportedTeamId=([^&]+)/)?.[1];
-      if (matchId && team && supportedTeamId) {
-        roomIdParams = { matchId, team, supportedTeamId };
+      console.log("matchId-------->", matchId);
+      console.log("team-------->", team);
+      console.log("supportedTeamId-------->", supportedTeamId);
+
+      if (matchId) {
+        roomIdParams = { matchId, team: team || '', supportedTeamId: supportedTeamId || '' };
       }
     }
 
@@ -122,14 +130,13 @@ function ThemeInitializer() {
             navigationRef.navigate('AuthStack' as any);
             return;
           }
-          // The user said: "if in past it is not selected any tem them it will select theam otherwise enter in LiveChat"
-          // For now, navigating directly to LiveChat with the params from the link.
           navigationRef.navigate('MainStack' as any, {
-            screen: 'LiveChat',
+            screen: 'DrawerStack',
             params: {
-              matchId: roomIdParams.matchId,
-              team: roomIdParams.team,
-              supportedTeamId: roomIdParams.supportedTeamId
+              screen: 'TabStack',
+              params: {
+                screen: 'GameRoomScreen'
+              }
             }
           });
         }

@@ -151,7 +151,7 @@ const createStyle = (themeColor: themeType) =>
         },
         label: {
             fontSize: ms(14),
-            color: themeColor.white,
+            color: themeColor.text,
             fontFamily: fontFamily.mediumfont,
         },
     });

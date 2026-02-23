@@ -85,6 +85,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [showFinalLeaderboard, setShowFinalLeaderboard] = useState(false);
   const [activeDoublePointsHour, setActiveDoublePointsHour] = useState<DoublePointsHourData | null>(null);
   const [activeFirstShout, setActiveFirstShout] = useState<FirstShoutData | null>(null);
+  const joinedRoomIdRef = useRef<string | null>(null);
 
   const { data: roomStickers } = useGetGameRoomStickersQuery();
   // API hooks
@@ -275,6 +276,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           throw new Error('Room ID not found in room info response');
         }
 
+        joinedRoomIdRef.current = roomId.toString();
+
         // Step 3: Join socket room
         socketJoinRoom(roomId, supportedTeamId);
 
@@ -336,11 +339,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     // Cleanup on unmount
     return () => {
       mountedRef.current = false;
-      if (roomInfo?.id) {
-        socketLeaveRoom(roomInfo.id.toString());
+      if (joinedRoomIdRef.current) {
+        socketLeaveRoom(joinedRoomIdRef.current);
       }
     };
-  }, [matchId, selectedTeam, supportedTeamId, getOldGameRoomMessages, getRoomInfo, connectSocket, socketJoinRoom, supportedTeamId, transformMessage, mergeIncomingMessages, scrollToLatest]);
+  }, [matchId, selectedTeam, supportedTeamId, getOldGameRoomMessages, getRoomInfo, connectSocket, socketJoinRoom, socketLeaveRoom, transformMessage, mergeIncomingMessages, scrollToLatest]);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -420,8 +423,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     // Listen for team counts
     const handleTeamCounts = (counts: TeamCounts) => {
+      console.log("counts0----->", counts);
+
       if (!mountedRef.current) return;
-      setTeamCounts(counts);
+      setTeamCounts(prev => prev ? { ...prev, ...counts } : counts);
     };
 
     // Listen for trivia updates
@@ -862,17 +867,24 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const renderChatHeader = () => {
     if (!teamCounts || !roomInfo) return null;
 
-    const leftTeamStats = {
+    const homeTeamStats = {
+      id: roomInfo?.homeTeam?.id || teamAData?.id,
       name: roomInfo?.homeTeam?.shortName || teamAData?.shortName || 'Home',
       color: roomInfo?.homeTeam?.colorCode || '#1E5AA8',
-      activeSupporters: teamCounts.home,
+      activeSupporters: teamCounts.home ?? 0,
     };
 
-    const rightTeamStats = {
+    const awayTeamStats = {
+      id: roomInfo?.awayTeam?.id || teamBData?.id,
       name: roomInfo?.awayTeam?.shortName || teamBData?.shortName || 'Away',
       color: roomInfo?.awayTeam?.colorCode || '#9E1D1D',
-      activeSupporters: teamCounts.away,
+      activeSupporters: teamCounts.away ?? 0,
     };
+
+    const isHomeSupported = String(supportedTeamId) === String(homeTeamStats.id);
+
+    const leftTeamStats = isHomeSupported ? awayTeamStats : homeTeamStats;
+    const rightTeamStats = isHomeSupported ? homeTeamStats : awayTeamStats;
 
     return (
       <View style={styles.chatHeader}>
@@ -957,7 +969,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       <KeyboardAvoidingView
         style={styles.chatContainer}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 190 : 110}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 190 : 190}
       >
         <FlatList
           ref={flatListRef}

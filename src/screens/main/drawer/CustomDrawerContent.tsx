@@ -23,6 +23,8 @@ import { resetUser, setGuest } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { baseApi } from '@/service/rtkQuery/baseApi';
+import { disconnectSocket } from '@/service/socket/socketService';
 
 
 const CustomDrawerContent = ({ navigation }: any) => {
@@ -105,6 +107,8 @@ const CustomDrawerContent = ({ navigation }: any) => {
                     activeOpacity={0.7}
                     onPress={async () => {
                         dispatch(resetUser());
+                        dispatch(baseApi.util.resetApiState());
+                        disconnectSocket();
                         try {
                             await GoogleSignin.revokeAccess();
                             await GoogleSignin.signOut();

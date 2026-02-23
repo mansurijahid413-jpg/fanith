@@ -24,6 +24,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { SocialIcon } from '@/assets/svg/DrawerIcon';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { baseApi } from '@/service/rtkQuery/baseApi';
+import { disconnectSocket } from '@/service/socket/socketService';
 
 const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -89,12 +90,14 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
       setShowDeleteModal(true);
     }
     if (item?.id === 'help-centre') {
-      Linking.openURL('https://fanith.com/contact');
+      Linking.openURL('https://www.fanith.com/contact');
     }
   };
 
   const handleLogout = async () => {
     dispatch(resetUser());
+    dispatch(baseApi.util.resetApiState());
+    disconnectSocket();
     try {
       await GoogleSignin.revokeAccess();
       await GoogleSignin.signOut();
