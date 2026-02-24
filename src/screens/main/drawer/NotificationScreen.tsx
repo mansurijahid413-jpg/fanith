@@ -13,6 +13,7 @@ import FastImage from '@d11/react-native-fast-image'
 import { AppLogo } from '@/assets/svg/AuthSvg'
 import moment from 'moment'
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal'
+import { useLazyGetMatchByIdQuery } from '@/service/rtkQuery/endpoints/matchEndpoints'
 
 type NotificationCategory = 'MATCH_ALERT' | 'ENGAGEMENT' | undefined;
 
@@ -29,7 +30,7 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
     const [isFetchingRoom, setIsFetchingRoom] = useState(false);
     const limit = 20;
 
-    const [getRoomInfo] = useLazyGetRoomInfoQuery();
+    const [getRoomInfo] = useLazyGetMatchByIdQuery();
 
     const { data, isLoading, isFetching, refetch } = useGetNotificationsQuery({
         page,
@@ -146,41 +147,42 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
         setIsFetchingRoom(true);
         try {
             const roomData = await getRoomInfo(idToUse).unwrap();
-            console.log("roomData----->", roomData);
+            console.log("roomData----------->", roomData);
+            const finalRoomData = roomData[0];
 
 
             const teamA = {
-                id: roomData?.homeTeam?.id || 'home',
-                name: roomData?.homeTeam?.name || homeTeamName || 'Home Team',
-                shortName: roomData?.homeTeam?.shortName || homeTeamName || 'Home',
-                logo: roomData?.homeTeam?.logoUrl ? { uri: roomData?.homeTeam?.logoUrl } : (homeTeamLogo ? { uri: homeTeamLogo } : null),
+                id: finalRoomData?.homeTeam?.id || 'home',
+                name: finalRoomData?.homeTeam?.name || homeTeamName || 'Home Team',
+                shortName: finalRoomData?.homeTeam?.shortName || homeTeamName || 'Home',
+                logo: finalRoomData?.homeTeam?.logoUrl ? { uri: finalRoomData?.homeTeam?.logoUrl } : (homeTeamLogo ? { uri: homeTeamLogo } : null),
             };
 
             const teamB = {
-                id: roomData?.awayTeam?.id || 'away',
-                name: roomData?.awayTeam?.name || awayTeamName || 'Away Team',
-                shortName: roomData?.awayTeam?.shortName || awayTeamName || 'Away',
-                logo: roomData?.awayTeam?.logoUrl ? { uri: roomData?.awayTeam?.logoUrl } : (awayTeamLogo ? { uri: awayTeamLogo } : null),
+                id: finalRoomData?.awayTeam?.id || 'away',
+                name: finalRoomData?.awayTeam?.name || awayTeamName || 'Away Team',
+                shortName: finalRoomData?.awayTeam?.shortName || awayTeamName || 'Away',
+                logo: finalRoomData?.awayTeam?.logoUrl ? { uri: finalRoomData?.awayTeam?.logoUrl } : (awayTeamLogo ? { uri: awayTeamLogo } : null),
             };
 
             const matchTitleValue = (teamA.name && teamB.name) ? `${teamA.shortName} Vs ${teamB.shortName}` : 'Match Chat';
 
-            if (roomData?.myParticipation?.supportedTeamId) {
-                const team = roomData.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
+            if (finalRoomData?.myParticipation?.supportedTeamId) {
+                const team = finalRoomData.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
                 navigation.navigate('LiveChat', {
-                    matchId: roomData.id || idToUse,
+                    matchId: finalRoomData.id || idToUse,
                     team: team,
                     teamA: teamA,
                     teamB: teamB,
                     matchTitle: matchTitleValue,
-                    supportedTeamId: roomData.myParticipation.supportedTeamId,
+                    supportedTeamId: finalRoomData.myParticipation.supportedTeamId,
                     isFromNotification: true,
                 } as any);
                 return;
             }
 
             setSelectedMatch({
-                id: roomData.id || idToUse,
+                id: finalRoomData.id || idToUse,
                 teamA,
                 teamB,
                 matchTitle: matchTitleValue,

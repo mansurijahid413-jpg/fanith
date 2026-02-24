@@ -20,11 +20,11 @@ import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { SocialIcon } from '@/assets/svg/DrawerIcon';
 import { resetUser, setGuest } from '@/store/AuthSlice';
-import { setAsyncStorage } from '@/utils/helper.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { baseApi } from '@/service/rtkQuery/baseApi';
 import { disconnectSocket } from '@/service/socket/socketService';
+import { logoutUser } from '@/utils/logout.utils';
 
 
 const CustomDrawerContent = ({ navigation }: any) => {
@@ -105,22 +105,7 @@ const CustomDrawerContent = ({ navigation }: any) => {
                 <TouchableOpacity
                     style={styles.menuItem}
                     activeOpacity={0.7}
-                    onPress={async () => {
-                        dispatch(resetUser());
-                        dispatch(baseApi.util.resetApiState());
-                        disconnectSocket();
-                        try {
-                            await GoogleSignin.revokeAccess();
-                            await GoogleSignin.signOut();
-                        } catch (error) {
-                            console.log('Google Sign-In logout error:', error);
-                        }
-                        await setAsyncStorage(
-                            ASYNC_KEYS.ACCESS_TOKEN,
-                            '',
-                        );
-                        navigateAndSimpleReset('AuthStack')
-                    }}
+                    onPress={() => logoutUser(dispatch)}
                 >
                     <View style={styles.iconContainer}>
                         <SocialIcon

@@ -11,7 +11,7 @@ import {
   SettingItem,
 } from '@/utils/content.utils';
 import SettingItemRow from '@/components/layout/profileCopmponent/SettingItemRow';
-import { fontSizes, useShareReferral, setAsyncStorage } from '@/utils/helper.utils';
+import { fontSizes, useShareReferral } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import { Alert, Modal, TouchableOpacity, Pressable, Linking } from 'react-native';
@@ -25,6 +25,7 @@ import { SocialIcon } from '@/assets/svg/DrawerIcon';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { baseApi } from '@/service/rtkQuery/baseApi';
 import { disconnectSocket } from '@/service/socket/socketService';
+import { logoutUser } from '@/utils/logout.utils';
 
 const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -94,40 +95,15 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     }
   };
 
-  const handleLogout = async () => {
-    dispatch(resetUser());
-    dispatch(baseApi.util.resetApiState());
-    disconnectSocket();
-    try {
-      await GoogleSignin.revokeAccess();
-      await GoogleSignin.signOut();
-    } catch (error) {
-      console.log('Google Sign-In logout error:', error);
-    }
-    await setAsyncStorage(
-      ASYNC_KEYS.ACCESS_TOKEN,
-      '',
-    );
-    navigateAndSimpleReset('AuthStack')
+  const handleLogout = () => {
+    logoutUser(dispatch);
   };
 
   const handleConfirmDelete = async () => {
     try {
       await deleteAccount().unwrap();
       setShowDeleteModal(false);
-
-      // Perform logout actions
-      dispatch(resetUser());
-      dispatch(baseApi.util.resetApiState());
-      try {
-        await GoogleSignin.revokeAccess();
-        await GoogleSignin.signOut();
-      } catch (error) {
-        console.log('Google Sign-In logout error:', error);
-      }
-      await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, '');
-      await setAsyncStorage(ASYNC_KEYS.IS_LOGGEDIN, false);
-      navigateAndSimpleReset('AuthStack');
+      await logoutUser(dispatch);
     } catch (error: any) {
       console.error('Delete account error:', error);
       Alert.alert('Error', error?.data?.message || 'Failed to delete account. Please try again.');

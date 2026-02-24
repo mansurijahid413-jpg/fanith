@@ -72,9 +72,14 @@ export const getMaxDateForAdult = (): string => {
 };
 
 export const getAsyncStorage = async (key: string) => {
-  const data: any = await AsyncStorage.getItem(key);
-  const parsedData = JSON.parse(data);
-  return parsedData;
+  try {
+    const data = await AsyncStorage.getItem(key);
+    if (data === null || data === undefined || data === '') return null;
+    return JSON.parse(data);
+  } catch {
+    // Corrupted or non-JSON value — treat as empty
+    return null;
+  }
 };
 
 export const setAsyncStorage = async (key: string, value: any) => {

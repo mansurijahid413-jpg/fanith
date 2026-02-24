@@ -5,10 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootState } from '../../../store';
 import { themeType } from '../../../interface/theme.type';
 import { width } from '../../../utils/helper.utils';
+import { useNetworkStatus } from '../../../hooks/useNetworkStatus';
 
 import Animated, {
   useSharedValue,
   withTiming,
+  withRepeat,
+  withSequence,
   useAnimatedStyle,
   Easing,
 } from 'react-native-reanimated';
@@ -34,6 +37,9 @@ export default function CustomTabBar({ state, navigation }: any) {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { bottom } = useSafeAreaInsets();
 
+  /* ------------------- Network status ------------------- */
+  const { isOnline } = useNetworkStatus();
+
   const currentRoute = state?.routes[state?.index]?.name;
 
   const isFanPediaMode =
@@ -42,6 +48,8 @@ export default function CustomTabBar({ state, navigation }: any) {
   /* ------------------- Animation ------------------- */
   const slideX = useSharedValue(0);
   const translateY = useSharedValue(0);
+  // Pulse the offline dot
+  const dotOpacity = useSharedValue(1);
 
   useEffect(() => {
     slideX.value = withTiming(isFanPediaMode ? -width : 0, {
@@ -57,17 +65,35 @@ export default function CustomTabBar({ state, navigation }: any) {
     });
   }, [isTabBarVisible]);
 
-  const animatedTabsStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateX: slideX.value }],
-    };
-  });
+  /* Pulse animation for the offline indicator dot.
+   * withRepeat + withSequence run fully on the UI thread — no JS callbacks,
+   * so no Worklets "non-worklet function" error. */
+  useEffect(() => {
+    if (!isOnline) {
+      dotOpacity.value = withRepeat(
+        withSequence(
+          withTiming(0.3, { duration: 700, easing: Easing.inOut(Easing.ease) }),
+          withTiming(1, { duration: 700, easing: Easing.inOut(Easing.ease) }),
+        ),
+        -1,   // -1 = repeat forever
+        false, // don't reverse (sequence handles it)
+      );
+    } else {
+      dotOpacity.value = withTiming(1, { duration: 200 });
+    }
+  }, [isOnline]);
 
-  const animatedContainerStyle = useAnimatedStyle(() => {
-    return {
-      transform: [{ translateY: translateY.value }],
-    };
-  });
+  const animatedTabsStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: slideX.value }],
+  }));
+
+  const animatedContainerStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
+
+  const animatedDotStyle = useAnimatedStyle(() => ({
+    opacity: dotOpacity.value,
+  }));
 
   /* ------------------- Tab Lists ------------------- */
   const mainTabs = [
@@ -113,7 +139,21 @@ export default function CustomTabBar({ state, navigation }: any) {
   };
 
   return (
-    <Animated.View style={[styles.container, animatedContainerStyle, { marginBottom: -bottom, paddingBottom: bottom * 1.5 }]}>
+    <Animated.View
+      style={[
+        styles.container,
+        animatedContainerStyle,
+        { marginBottom: -bottom, paddingBottom: bottom * 1.5 },
+      ]}
+    >
+      {/* ---- Offline indicator pill inside the tab bar ---- */}
+      {!isOnline && (
+        <Animated.View style={[styles.offlinePill, animatedDotStyle]}>
+          <View style={styles.offlineDot} />
+          <Text style={styles.offlineLabel}>Offline</Text>
+        </Animated.View>
+      )}
+
       <Animated.View style={[styles.sliderWrapper, animatedTabsStyle]}>
         {/* ---------- MAIN TABS ---------- */}
         <View style={styles.tabRow}>
@@ -145,7 +185,9 @@ export default function CustomTabBar({ state, navigation }: any) {
         </View>
 
         {/* ---------- FANPEDIA TABS ---------- */}
-        <View style={[styles.tabRow, { columnGap: 5, justifyContent: 'space-evenly' }]}>
+        <View
+          style={[styles.tabRow, { columnGap: 5, justifyContent: 'space-evenly' }]}
+        >
           <Pressable onPress={handleBackPress} style={styles.fixedButton}>
             <BackIcon width={24} height={24} />
           </Pressable>
@@ -241,6 +283,35 @@ const createStyle = (theme: themeType) =>
       height: 60,
       backgroundColor: theme.white,
       opacity: 0.8,
-      marginRight: 20
+      marginRight: 20,
+    },
+
+    /* ---- Offline pill styles ---- */
+    offlinePill: {
+      position: 'absolute',
+      top: 6,
+      alignSelf: 'center',
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: 'rgba(192, 57, 43, 0.92)',
+      borderRadius: 20,
+      paddingHorizontal: 10,
+      paddingVertical: 3,
+      zIndex: 10,
+      gap: 5,
+    },
+
+    offlineDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: '#FF6B6B',
+    },
+
+    offlineLabel: {
+      color: '#FFFFFF',
+      fontSize: 10,
+      fontWeight: '700',
+      letterSpacing: 0.5,
     },
   });

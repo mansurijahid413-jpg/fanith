@@ -1249,7 +1249,7 @@ const FeedUploadScreen = () => {
     const renderDurationSheet = () => (
         <CustomBottomSheet
             ref={durationSheetRef}
-            snapPoints={['60%']}
+            snapPoints={['80%']}
             title={`${uploadType.endsWith('s') ? uploadType.slice(0, -1) : uploadType} Duration`}
         >
             <BottomSheetScrollView
@@ -1403,7 +1403,7 @@ const FeedUploadScreen = () => {
             {showDatePicker && Platform.OS === 'ios' && (
                 <CustomBottomSheet
                     ref={iosDatePickerSheetRef}
-                    snapPoints={['45%']}
+                    snapPoints={['60%']}
                     title="Select Date & Time"
                     onClose={() => setShowDatePicker(false)}
                 >

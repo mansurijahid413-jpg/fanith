@@ -50,7 +50,14 @@ export const matchEndpoints = baseApi.injectEndpoints({
                 return currentArg !== previousArg;
             },
         }),
+        getMatchById: builder.query<any, string>({
+            query: (roomId) => ({
+                url: ENDPOINTS.matches.GET_MATCH_BY_ID(roomId),
+                method: 'GET',
+            }),
+            providesTags: ['Matches'],
+        }),
     }),
 });
 
-export const { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery, useGetTeamPediaStandingsQuery, useGetAllMatchesQuery } = matchEndpoints;
+export const { useGetLiveMatchesQuery, useGetUpcomingMatchesQuery, useGetTeamPediaStandingsQuery, useGetAllMatchesQuery, useGetMatchByIdQuery, useLazyGetMatchByIdQuery } = matchEndpoints;

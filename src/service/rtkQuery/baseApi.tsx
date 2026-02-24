@@ -1,33 +1,107 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { BASE_URL } from '../config';
-import { getAsyncStorage } from '../../utils/helper.utils';
+import { getAsyncStorage, setAsyncStorage } from '../../utils/helper.utils';
 import { ASYNC_KEYS } from '../../utils/content.utils';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import NetInfo from '@react-native-community/netinfo';
 
+/** Prefix for RTK Query offline response cache */
+const RTK_CACHE_PREFIX = '@rtk_offline:';
+
+/** How long RTK-level cache entries stay valid (ms) — 10 minutes */
+const RTK_CACHE_TTL_MS = 10 * 60 * 1000;
+
+/** Build a deterministic storage key from the request args */
+function buildCacheKey(args: any): string {
+  try {
+    const str = typeof args === 'string' ? args : JSON.stringify(args);
+    return `${RTK_CACHE_PREFIX}${str}`;
+  } catch {
+    return `${RTK_CACHE_PREFIX}unknown`;
+  }
+}
+
+/**
+ * Enhanced base query with offline-first caching:
+ *
+ * ONLINE  → fetch from network → persist response to AsyncStorage → return data
+ * OFFLINE → return last cached AsyncStorage response (stale-while-revalidate)
+ *
+ * This sits below RTK Query's in-memory cache, providing persistence across
+ * app restarts so screens always have data when the device is offline.
+ */
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: BASE_URL,
+  prepareHeaders: async headers => {
+    const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
+    if (token) {
+      headers.set('authorization', `Bearer ${token}`);
+    }
+    return headers;
+  },
+});
+
+const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOptions) => {
+  const cacheKey = buildCacheKey(args);
+
+  // Check network state
+  const netState = await NetInfo.fetch();
+  const isOnline = netState.isConnected && netState.isInternetReachable !== false;
+
+  if (!isOnline) {
+    // --- OFFLINE PATH: serve from AsyncStorage cache ---
+    try {
+      const raw = await AsyncStorage.getItem(cacheKey);
+      if (raw) {
+        const { data, expiresAt } = JSON.parse(raw);
+        const isExpired = Date.now() > expiresAt;
+        console.log(
+          `[OfflineCache] OFFLINE — serving ${isExpired ? 'STALE' : 'fresh'} cache for:`,
+          typeof args === 'string' ? args : (args as any)?.url,
+        );
+        // Return cached data — RTK Query treats this as a successful response
+        return { data };
+      }
+    } catch (err) {
+      console.warn('[OfflineCache] Failed to read RTK cache:', err);
+    }
+
+    // No cache at all offline
+    return {
+      error: {
+        status: 'CUSTOM_ERROR',
+        error: 'No internet connection and no cached data available.',
+      } as FetchBaseQueryError,
+    };
+  }
+
+  // --- ONLINE PATH: fetch from network ---
+  const result = await rawBaseQuery(args, api, extraOptions);
+  console.log('API ENDPOINTS: ', (result?.meta?.request as any)?.url);
+
+  // Persist a successful response to AsyncStorage
+  if (result.data && !result.error) {
+    try {
+      const payload = {
+        data: result.data,
+        storedAt: Date.now(),
+        expiresAt: Date.now() + RTK_CACHE_TTL_MS,
+      };
+      await AsyncStorage.setItem(cacheKey, JSON.stringify(payload));
+    } catch (err) {
+      console.warn('[OfflineCache] Failed to persist RTK cache:', err);
+    }
+  }
+
+  return result;
+};
 
 export const baseApi = createApi({
   reducerPath: 'api',
-  baseQuery: async (args, api, extraOptions) => {
-    const baseQuery = fetchBaseQuery({
-      baseUrl: BASE_URL,
-
-      prepareHeaders: async headers => {
-        const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
-
-        if (token) {
-          headers.set('authorization', `Bearer ${token}`);
-        }
-        return headers;
-      },
-    });
-
-    const result: any = await baseQuery(args, api, extraOptions);
-    console.log('API ENDPOINTS: ', result?.meta?.request?.url);
-
-    return result;
-  },
-
+  baseQuery: baseQueryWithOfflineCache,
   endpoints: () => ({}),
   refetchOnMountOrArgChange: true,
+  refetchOnReconnect: true,
   tagTypes: [
     'Posts',
     'Comments',
