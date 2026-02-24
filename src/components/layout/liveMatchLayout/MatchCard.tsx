@@ -125,7 +125,7 @@ const MatchCard = ({
             <View style={styles.buttonWrapper}>
               <View style={styles.actionButton}>
                 <Text style={styles.actionButtonText}>
-                  {isLive ? 'Enter Fan Room' : `Starts in ${moment(startTime).fromNow(true)}`}
+                  {isLive ? 'Enter Fan Room' : `Starts in ${moment(startTime?.replace('Z', '')).fromNow(true)}`}
                 </Text>
               </View>
             </View>

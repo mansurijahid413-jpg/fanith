@@ -32,7 +32,7 @@ import { KeyboardAvoidingView, KeyboardBackgroundView } from 'react-native-keybo
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import TopThreeFandomPlayer from '@/components/layout/fanithComponent/TopThreeFandomPlayer';
-import { fontSizes, useShareLiveChat } from '@/utils/helper.utils';
+import { fontSizes, useShareLiveChat, hasSeenLeaderboardModal, markLeaderboardModalSeen } from '@/utils/helper.utils';
 import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { navigate } from '@/utils/navigation.utils';
 import DoublePointsBanner, { DoublePointsHourData } from '@/components/layout/liveChatComponent/DoublePointsBanner';
@@ -266,7 +266,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
         if (roomInfoResult.finalLeaderboard) {
           setFinalLeaderboard(roomInfoResult.finalLeaderboard);
-          setShowFinalLeaderboard(true);
+          // Only show modal if user hasn't dismissed it for this room before
+          const alreadySeen = await hasSeenLeaderboardModal(String(roomInfoResult.id));
+          if (!alreadySeen) {
+            setShowFinalLeaderboard(true);
+          }
         }
 
         if (roomInfoResult.activeDoublePointsHour) {
@@ -498,11 +502,19 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     };
 
     // Listen for final leaderboard
-    const handleFinalLeaderboard = (data: FinalLeaderboard) => {
+    const handleFinalLeaderboard = async (data: FinalLeaderboard) => {
       if (!mountedRef.current) return;
       console.log('📩 Final Leaderboard:', data);
       setFinalLeaderboard(data);
-      setShowFinalLeaderboard(true);
+      // Only show if user hasn't already dismissed this room's leaderboard
+      if (roomInfo?.id) {
+        const alreadySeen = await hasSeenLeaderboardModal(String(roomInfo.id));
+        if (!alreadySeen) {
+          setShowFinalLeaderboard(true);
+        }
+      } else {
+        setShowFinalLeaderboard(true);
+      }
     };
 
     // Listen for double points hour
@@ -1093,18 +1105,25 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       profileImage: player.profilePhoto || '',
     }));
 
+    const dismissModal = async () => {
+      if (roomInfo?.id) {
+        await markLeaderboardModalSeen(String(roomInfo.id));
+      }
+      setShowFinalLeaderboard(false);
+    };
+
     return (
       <Modal
         visible={showFinalLeaderboard}
         transparent
         animationType="fade"
-        onRequestClose={() => setShowFinalLeaderboard(false)}
+        onRequestClose={dismissModal}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.leaderboardModalContent}>
             <TouchableOpacity
               style={styles.closeButton}
-              onPress={() => setShowFinalLeaderboard(false)}
+              onPress={dismissModal}
             >
               <CloseIcon color={themeColor.text} />
             </TouchableOpacity>
@@ -1118,7 +1137,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
             <TouchableOpacity
               style={styles.viewFullLeaderboardButton}
-              onPress={() => {
+              onPress={async () => {
+                if (roomInfo?.id) {
+                  await markLeaderboardModalSeen(String(roomInfo.id));
+                }
                 setShowFinalLeaderboard(false);
                 setActiveTab(1);
               }}

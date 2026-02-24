@@ -86,6 +86,39 @@ export const setAsyncStorage = async (key: string, value: any) => {
   await AsyncStorage.setItem(key, JSON.stringify(value));
 };
 
+const SEEN_LEADERBOARD_ROOMS_KEY = 'SEEN_LEADERBOARD_ROOMS';
+
+/**
+ * Check if the user has already seen/dismissed the final leaderboard modal for a given room.
+ */
+export const hasSeenLeaderboardModal = async (roomId: string): Promise<boolean> => {
+  try {
+    const raw = await AsyncStorage.getItem(SEEN_LEADERBOARD_ROOMS_KEY);
+    if (!raw) return false;
+    const ids: string[] = JSON.parse(raw);
+    return ids.includes(String(roomId));
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Mark the final leaderboard modal as seen/dismissed for a given room so it won't show again.
+ */
+export const markLeaderboardModalSeen = async (roomId: string): Promise<void> => {
+  try {
+    const raw = await AsyncStorage.getItem(SEEN_LEADERBOARD_ROOMS_KEY);
+    const ids: string[] = raw ? JSON.parse(raw) : [];
+    const roomIdStr = String(roomId);
+    if (!ids.includes(roomIdStr)) {
+      ids.push(roomIdStr);
+      await AsyncStorage.setItem(SEEN_LEADERBOARD_ROOMS_KEY, JSON.stringify(ids));
+    }
+  } catch {
+    // fail silently — worst-case: modal re-appears once more
+  }
+};
+
 export const { width, height } = Dimensions.get('screen');
 
 export const getToken = async () => {

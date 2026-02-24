@@ -61,16 +61,10 @@ function ThemeInitializer() {
 
     if (url.includes('room')) {
       const matchIdMatch = url.match(/\/room\/([^/?]+)/);
-      console.log("matchIdMatch-------->", matchIdMatch);
       const matchIdFromQuery = url.match(/[?&]matchId=([^&]+)/)?.[1];
-      console.log("matchIdFromQuery-------->", matchIdFromQuery);
       const matchId = matchIdFromQuery || matchIdMatch?.[1];
       const team = url.match(/[?&]team=([^&]+)/)?.[1];
       const supportedTeamId = url.match(/[?&]supportedTeamId=([^&]+)/)?.[1];
-      console.log("matchId-------->", matchId);
-      console.log("team-------->", team);
-      console.log("supportedTeamId-------->", supportedTeamId);
-
       if (matchId) {
         roomIdParams = { matchId, team: team || '', supportedTeamId: supportedTeamId || '' };
       }
