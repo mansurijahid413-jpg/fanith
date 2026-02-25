@@ -123,6 +123,8 @@ export const ENDPOINTS = {
     MARK_ALL_READ: 'notifications/mark-all-read',
     GET_WEEKLY_CHALLENGE: (category: string) => `challenges/active?category=${category}`,
     GET_PREDICTIONS_TODAY: 'streaks/predictions/today',
+    BLOCK_USER: (userId: string) => `users/${userId}/block`,
+    UNBLOCK_USER: (userId: string) => `users/${userId}/block`,
   },
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',

@@ -8,6 +8,7 @@ import {
     TouchableOpacity,
 } from 'react-native';
 import React, { useMemo, useState } from 'react';
+import { Modal } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -29,14 +30,16 @@ interface OtherUserProfileHeaderProps {
     onStatsPress?: (type: 'Followers' | 'Following' | 'Posts') => void;
     onChatPress?: () => void;
     onBackPress?: () => void;
+    onUnblockPress?: () => void;
 }
 
-const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, followLoading, onStatsPress, onChatPress, onBackPress }: OtherUserProfileHeaderProps) => {
+const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, followLoading, onStatsPress, onChatPress, onBackPress, onUnblockPress }: OtherUserProfileHeaderProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [imageViewerVisible, setImageViewerVisible] = useState(false);
     const [imageViewerIndex, setImageViewerIndex] = useState(0);
     const [isBioExpanded, setIsBioExpanded] = useState(false);
+    const [isBlockModalVisible, setIsBlockModalVisible] = useState(false);
 
     const isSelf = userData?.id === currentUserId;
 
@@ -173,7 +176,13 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                         {userData?.id !== undefined && ( // Show message button if it's not the current user and profile is public or followed
                             <CustomButton
                                 title="Chat"
-                                onPress={() => onChatPress?.()}
+                                onPress={() => {
+                                    if (userData?.isBlocked) {
+                                        setIsBlockModalVisible(true);
+                                    } else {
+                                        onChatPress?.();
+                                    }
+                                }}
                                 mainStyle={styles.messageButton}
                                 textStyle={styles.messageButtonText}
                             />
@@ -181,6 +190,37 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                     </View>
                 )}
             </View>
+
+            {/* Block Alert Modal */}
+            <Modal
+                visible={isBlockModalVisible}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={() => setIsBlockModalVisible(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={styles.modalContent}>
+                        <Text style={styles.modalTitle}>Unlock this user to chat</Text>
+                        <View style={styles.modalButtonRow}>
+                            <TouchableOpacity
+                                style={[styles.modalButton, { backgroundColor: themeColor.primaryLight }]}
+                                onPress={() => setIsBlockModalVisible(false)}
+                            >
+                                <Text style={[styles.modalButtonText, { color: themeColor.text }]}>Cancel</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.modalButton, { backgroundColor: themeColor.secondery }]}
+                                onPress={() => {
+                                    setIsBlockModalVisible(false);
+                                    onUnblockPress?.();
+                                }}
+                            >
+                                <Text style={[styles.modalButtonText, { color: themeColor.white }]}>Unblock</Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                </View>
+            </Modal>
 
             {/* Image Viewer */}
             <ImageViewing
@@ -350,5 +390,43 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.white,
             fontFamily: fontFamily.mediumfont,
             fontSize: 16,
+        },
+        modalOverlay: {
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.5)',
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        modalContent: {
+            width: '80%',
+            backgroundColor: themeColor.primary,
+            borderRadius: 16,
+            padding: 20,
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: themeColor.text + '20',
+        },
+        modalTitle: {
+            fontSize: 18,
+            fontFamily: fontFamily.semifont,
+            color: themeColor.text,
+            textAlign: 'center',
+            marginBottom: 20,
+        },
+        modalButtonRow: {
+            flexDirection: 'row',
+            gap: 12,
+            width: '100%',
+        },
+        modalButton: {
+            flex: 1,
+            height: 48,
+            borderRadius: 12,
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        modalButtonText: {
+            fontSize: 16,
+            fontFamily: fontFamily.mediumfont,
         },
     });

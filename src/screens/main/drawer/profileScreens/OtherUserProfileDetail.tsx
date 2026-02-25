@@ -19,7 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import CustomButton from '@/components/buttons/CustomButton';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { useGetOtherUserProfileQuery, useFollowUserMutation, useUnfollowUserMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useGetOtherUserProfileQuery, useFollowUserMutation, useUnfollowUserMutation, useBlockUserMutation, useUnblockUserMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import OtherUserProfileHeader from '@/components/headers/OtherUserProfileHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
@@ -31,6 +31,7 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { navigate } from '@/utils/navigation.utils';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
 const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -166,9 +167,11 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const { data: userResponse } = useGetOtherUserProfileQuery(userId);
     const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: userId });
     const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: userId, hasMentions: true });
-
     const [followUser, { isLoading: isFollowingLoading }] = useFollowUserMutation();
     const [unfollowUser, { isLoading: isUnfollowingLoading }] = useUnfollowUserMutation();
+    const [blockUser, { isLoading: isBlockingLoading }] = useBlockUserMutation();
+    const [unblockUser, { isLoading: isUnblockingLoading }] = useUnblockUserMutation();
+    const [showReportButton, setShowReportButton] = useState(false);
 
     const userData = userResponse?.data;
     const userPostsData = postsResponse?.data;
@@ -252,6 +255,25 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
         setActiveTab(index);
     }, []);
 
+    const handleBlockPress = async () => {
+        if (isGuest) {
+            handleGuestAction();
+            return;
+        }
+        try {
+            if (userData?.isBlocked) {
+                const res = await unblockUser(userId).unwrap();
+                console.log("unblock res", res)
+            } else {
+                const res = await blockUser(userId).unwrap();
+                console.log("block res", res)
+            }
+            setShowReportButton(false);
+        } catch (error) {
+            console.error('Block/Unblock error:', error);
+        }
+    };
+
     if (!userResponse || !postsResponse) {
         return (
             <SafeAreaWrapper
@@ -329,6 +351,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                         }
                         navigate('OneToOneChatScreen', { user: userData })
                     }}
+                    onUnblockPress={handleBlockPress}
                     onBackPress={() => {
                         if (isFromHome) {
                             navigation.navigate('DrawerStack', {
@@ -340,7 +363,30 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                         }
                     }}
                 />
-
+                <View style={{ position: 'absolute', top: 20, right: 10 }}>
+                    <TouchableOpacity
+                        activeOpacity={0.7}
+                        onPress={() => {
+                            if (isGuest) {
+                                // onGuestAction?.()
+                                return
+                            }
+                            setShowReportButton(!showReportButton)
+                        }}
+                    >
+                        <FEEDICONS.ThreeDotIcon width={24} height={24} fill={themeColor.text} />
+                    </TouchableOpacity>
+                    {showReportButton && (
+                        <View style={styles.reportButton}>
+                            <TouchableOpacity
+                                onPress={handleBlockPress}
+                                disabled={isBlockingLoading || isUnblockingLoading}
+                            >
+                                <Text style={styles.reportText}>{userData?.isBlocked ? 'Unblock' : 'Block'}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
+                </View>
                 <Animated.View
                     style={{
                         opacity: staticTabsOpacity,
@@ -489,9 +535,28 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
             fontFamily: fontFamily.mediumfont,
             color: themeColor.white,
         },
+        reportButton: {
+            position: 'absolute',
+            top: 30,
+            right: 1,
+            width: 100,
+            backgroundColor: themeColor.primary,
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+            borderRadius: 8,
+            borderWidth: 1,
+            borderColor: themeColor.text,
+            zIndex: 1000,
+        },
+        reportText: {
+            color: themeColor.text,
+            fontSize: 14,
+            fontFamily: fontFamily.normalfont,
+            textAlign: 'center',
+        },
         stickyTabs: {
             position: 'absolute',
-            top: safeAreaTop + 64, // Adjusted for OtherUserProfileDetail sticky header height
+            top: safeAreaTop + 64,
             left: 0,
             right: 0,
             zIndex: 999,

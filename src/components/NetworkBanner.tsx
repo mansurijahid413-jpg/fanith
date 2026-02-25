@@ -97,7 +97,7 @@ const NetworkBanner = memo(() => {
     }));
 
     const label = !isOnline
-        ? '⚡ No internet connection — showing cached data'
+        ? '⚡ No internet connection'
         : '✓ Back online';
 
     return (

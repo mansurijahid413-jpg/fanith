@@ -30,4 +30,5 @@ export interface User {
   currentStreak?: number;
   emailUpdatedAt?: string;
   mobileUpdatedAt?: string;
+  isBlocked?: boolean;
 }

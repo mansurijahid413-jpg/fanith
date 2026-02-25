@@ -257,6 +257,20 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'DELETE',
             }),
         }),
+        blockUser: builder.mutation<any, string>({
+            query: (userId) => ({
+                url: ENDPOINTS.user.BLOCK_USER(userId),
+                method: 'POST',
+            }),
+            invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
+        }),
+        unblockUser: builder.mutation<any, string>({
+            query: (userId) => ({
+                url: ENDPOINTS.user.UNBLOCK_USER(userId),
+                method: 'DELETE',
+            }),
+            invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
+        }),
     }),
 });
 
@@ -298,6 +312,8 @@ export const {
     useMarkAllAsReadMutation,
     useLazyGetAllConversationsQuery,
     useDeleteDMMessageMutation,
-    useDeleteAccountMutation
+    useDeleteAccountMutation,
+    useBlockUserMutation,
+    useUnblockUserMutation
 } = userEndpoints;
 
