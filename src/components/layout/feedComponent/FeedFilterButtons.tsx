@@ -44,8 +44,8 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
     const [postTypeButtonLayout, setPostTypeButtonLayout] = useState<ButtonLayout | null>(null);
     const [eventTagButtonLayout, setEventTagButtonLayout] = useState<ButtonLayout | null>(null);
 
-    const postTypeButtonRef = useRef<TouchableOpacity>(null);
-    const eventTagButtonRef = useRef<TouchableOpacity>(null);
+    const postTypeButtonRef = useRef<any>(null);
+    const eventTagButtonRef = useRef<any>(null);
 
     // Animations
     const filtersOpacity = useRef(new Animated.Value(1)).current;
@@ -167,6 +167,8 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                                         'Memes': FEEDICONS.MemeIcon,
                                         'Polls': FEEDICONS.PollIcon,
                                         'Trivia': FEEDICONS.TriviaIcon,
+                                        'News': FEEDICONS.GenralIcon,
+                                        'Analysis': FEEDICONS.GenralIcon,
                                     }[selectedPostType as string];
                                     return Icon ? <Icon fill={themeColor.text} width={16} height={16} /> : null;
                                 })()}

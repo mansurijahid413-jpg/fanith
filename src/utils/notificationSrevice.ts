@@ -157,8 +157,8 @@ export async function onMessageReceived(remoteMessage: any) {
  * @param notificationData - The notification data object
  */
 export function handleNotificationPress(notificationData: any) {
-    console.log("-----><",notificationData);
-    
+    console.log("-----><", notificationData);
+
     try {
         console.log('🔔 Handling notification press:', notificationData);
 
@@ -173,6 +173,14 @@ export function handleNotificationPress(notificationData: any) {
             console.warn('⚠️ Navigation not ready, storing notification for later');
             AsyncStorage.setItem('PENDING_NOTIFICATION', JSON.stringify(navigationRoute));
             return;
+        }
+
+        if (typeof globalThis !== 'undefined') {
+            (globalThis as any).__isDeepLinkHandling = true;
+            // Reset after 5 seconds to allow normal navigation logic to resume
+            setTimeout(() => {
+                (globalThis as any).__isDeepLinkHandling = false;
+            }, 5000);
         }
 
         console.log('✅ Navigating to:', navigationRoute.screen, navigationRoute.params);
@@ -192,8 +200,8 @@ export async function checkInitialNotification() {
     try {
         // 1. Check Notifee (Standard for Android background/quit clicks)
         const notifeeInitial = await notifee.getInitialNotification();
-        console.log('handleNotificationPress---------->',notifeeInitial);
-        
+        console.log('handleNotificationPress---------->', notifeeInitial);
+
         if (notifeeInitial) {
             console.log('🚀 Initial Notifee notification:', notifeeInitial.notification.id);
             if (notifeeInitial.notification.data) {
@@ -204,7 +212,7 @@ export async function checkInitialNotification() {
 
         // 2. Check FCM (Fallback/iOS standard)
         const fcmInitial = await messaging().getInitialNotification();
-        console.log('fcmInitial---------->',fcmInitial);
+        console.log('fcmInitial---------->', fcmInitial);
 
         if (fcmInitial) {
             console.log('🚀 Initial FCM notification:', fcmInitial.messageId);
@@ -233,6 +241,13 @@ export async function processPendingNotification() {
             await AsyncStorage.removeItem('PENDING_NOTIFICATION');
 
             if (isNavigationReady()) {
+                if (typeof globalThis !== 'undefined') {
+                    (globalThis as any).__isDeepLinkHandling = true;
+                    // Reset after 5 seconds to allow normal navigation logic to resume
+                    setTimeout(() => {
+                        (globalThis as any).__isDeepLinkHandling = false;
+                    }, 5000);
+                }
                 navigationRef.navigate('MainStack', {
                     screen: navigationRoute.screen,
                     params: navigationRoute.params,

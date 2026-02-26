@@ -92,16 +92,18 @@ export default function GameRoomScreen() {
             const liveScore = item.liveScore;
 
             // If liveScore is available, use it as priority
-            const homeTeamScore = liveScore ? `${liveScore.homeTeam.score}/${liveScore.homeTeam.wickets}` : (homeScore ? `${homeScore.score}/${homeScore.wickets}` : (selectedTab === 'UPCOMING' ? '' : '0/0'));
-            const homeTeamOvers = liveScore ? `(${liveScore.homeTeam.overs})` : (homeScore ? `(${homeScore.overs})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
-            const awayTeamScore = liveScore ? `${liveScore.awayTeam.score}/${liveScore.awayTeam.wickets}` : (awayScore ? `${awayScore.score}/${awayScore.wickets}` : (selectedTab === 'UPCOMING' ? '' : '0/0'));
-            const awayTeamOvers = liveScore ? `(${liveScore.awayTeam.overs})` : (awayScore ? `(${awayScore.overs})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
-            const isFuture = moment(item.startTime).isAfter(moment()) && item?.status === 'UPCOMING';
+            const homeTeamScore = liveScore?.homeTeam ? `${liveScore.homeTeam.score || 0}/${liveScore.homeTeam.wickets || 0}` : (homeScore ? `${homeScore.score || 0}/${homeScore.wickets || 0}` : (selectedTab === 'UPCOMING' ? '' : '0/0'));
+            const homeTeamOvers = liveScore?.homeTeam ? `(${liveScore.homeTeam.overs || 0})` : (homeScore ? `(${homeScore.overs || 0})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
+            const awayTeamScore = liveScore?.awayTeam ? `${liveScore.awayTeam.score || 0}/${liveScore.awayTeam.wickets || 0}` : (awayScore ? `${awayScore.score || 0}/${awayScore.wickets || 0}` : (selectedTab === 'UPCOMING' ? '' : '0/0'));
+            const awayTeamOvers = liveScore?.awayTeam ? `(${liveScore.awayTeam.overs || 0})` : (awayScore ? `(${awayScore.overs || 0})` : (selectedTab === 'UPCOMING' ? '' : '(0)'));
+            const itemStatus = (item.status || selectedTab).toUpperCase();
+            const normalizedStatus = itemStatus === 'SCHEDULED' ? 'UPCOMING' : (itemStatus === 'COMPLETED' ? 'PREVIOUS' : itemStatus);
+            const isFuture = moment(item.startTime).isAfter(moment()) && normalizedStatus === 'UPCOMING';
 
 
             return {
                 id: item.id,
-                status: item.status || selectedTab,
+                status: normalizedStatus,
                 statusReason: item.statusReason,
                 teamA: {
                     id: item.homeTeam.id,

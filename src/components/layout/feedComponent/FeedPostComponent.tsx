@@ -29,7 +29,7 @@ import ImageViewing from 'react-native-image-viewing';
 interface PostProps {
     item: {
         id: string;
-        postType: 'REGULAR' | 'MEME' | 'POLL' | 'TRIVIA' | 'STATS';
+        postType: 'REGULAR' | 'MEME' | 'POLL' | 'TRIVIA' | 'STATS' | 'NEWS' | 'ANALYSIS';
         mediaType?: 'IMAGE' | 'VIDEO';
         author?: {
             id: string;
@@ -524,7 +524,9 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
             item.postType === 'POLL' ? FEEDICONS.PollIcon :
                 item.postType === 'TRIVIA' ? FEEDICONS.TriviaIcon :
                     item.postType === 'STATS' ? FEEDICONS.StatsIcon :
-                        FEEDICONS.GenralIcon;
+                        item.postType === 'NEWS' ? FEEDICONS.GenralIcon :
+                            item.postType === 'ANALYSIS' ? FEEDICONS.GenralIcon :
+                                FEEDICONS.GenralIcon;
     }, [item.postType]);
 
     const [localLikeCount, setLocalLikeCount] = useState(

@@ -36,6 +36,8 @@ import {
   useGetTeamPostsQuery,
   useGetPlayerStatesQuery,
 } from '@/service/rtkQuery/endpoints/commonENdpoints';
+import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import TeamPediaLeaderBoard from './TeamPediaLeaderBoard';
 import TeamPlayerDetailScreen from '@/components/layout/profileCopmponent/TeamPlayerDetailScreen';
 import PlayerStatsScreen from '@/components/layout/profileCopmponent/PlayerStatsScreen';
 import { skipToken } from '@reduxjs/toolkit/query';
@@ -44,8 +46,10 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 import { ms, s, vs } from '@/utils/responsive.utils';
+import TeamTribeComponent from '@/components/layout/profileCopmponent/TeamTribeComponent';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
+const teamTabsArray = ['PROFILE', 'BOARD', 'TRIBE'];
 const STICKY_HEADER_THRESHOLD = 260;
 
 /* ---------------- Sticky Header ---------------- */
@@ -106,12 +110,16 @@ const StickyTabs = memo(({ activeTab, setActiveTab, styles, tabs }: any) => (
 StickyTabs.displayName = 'StickyTabs';
 
 /* ---------------- Tab Content ---------------- */
-const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading, playerStats }: any) => {
+const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading, playerStats, teamLeaderboardData }: any) => {
   if (activeTab === 0)
     return <TeamPlayerDetailScreen playerData={playerData} />;
   if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
-  if (activeTab === 2)
+  if (activeTab === 2) {
+    if (playerData?.isTeam) {
+      return <TeamTribeComponent teamData={playerData} />
+    }
     return <PlayerStatsScreen playerData={playerData} stats={playerStats} />;
+  }
   return null;
 });
 
@@ -143,9 +151,10 @@ const TeamPediaDetailScreen = ({
   const { data: playerPostsResponse, isLoading: isPlayerPostsLoading } = useGetPlayerPostsQuery(playerId ? { playerId: playerId as string } : skipToken);
   const { data: teamPostsResponse, isLoading: isTeamPostsLoading, refetch } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string } : skipToken);
   const { data: playerStatesResponse, isLoading: isPlayerStatesLoading } = useGetPlayerStatesQuery(playerId ? (playerId as string) : skipToken);
+  const { data: teamLeaderboardData } = useGetTeamLeaderboardQuery(teamId ? undefined : skipToken);
 
   const currentTabs = useMemo(() => {
-    return teamId ? tabsArray.filter(tab => tab !== 'STATS') : tabsArray;
+    return teamId ? teamTabsArray : tabsArray;
   }, [teamId]);
 
 
@@ -379,6 +388,7 @@ const TeamPediaDetailScreen = ({
           isGuest={isGuest}
           isPostsLoading={isPostsLoading}
           playerStats={playerStatesResponse}
+          teamLeaderboardData={teamLeaderboardData}
         />
       </ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

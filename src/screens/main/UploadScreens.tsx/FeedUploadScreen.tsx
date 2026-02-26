@@ -314,6 +314,8 @@ const FeedUploadScreen = () => {
             case 'Trivia': return 'New Trivia';
             case 'Memes': return 'New Meme';
             case 'Stats': return 'New Stats';
+            case 'News': return 'New News';
+            case 'Analysis': return 'New Analysis';
             default: return 'New Post';
         }
     };
@@ -323,12 +325,14 @@ const FeedUploadScreen = () => {
     const isStats = uploadType === 'Stats';
 
     // Maps the upload type to the matching FeedScreen filter
-    const getFilterForUploadType = (): 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' => {
+    const getFilterForUploadType = (): 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis' => {
         switch (uploadType) {
             case 'Polls': return 'Polls';
             case 'Trivia': return 'Trivia';
             case 'Memes': return 'Memes';
             case 'Stats': return 'Stats';
+            case 'News': return 'News';
+            case 'Analysis': return 'Analysis';
             default: return 'All Post';
         }
     };
@@ -672,8 +676,8 @@ const FeedUploadScreen = () => {
                 return;
             }
 
-            if (uploadType === 'General Post' || uploadType === 'Memes') {
-                const postType = uploadType === 'Memes' ? 'MEME' : 'REGULAR';
+            if (uploadType === 'General Post' || uploadType === 'Memes' || uploadType === 'News' || uploadType === 'Analysis') {
+                const postType: 'REGULAR' | 'MEME' | 'STATS' | 'NEWS' | 'ANALYSIS' = uploadType === 'Memes' ? 'MEME' : (uploadType === 'News' ? 'NEWS' : (uploadType === 'Analysis' ? 'ANALYSIS' : 'REGULAR'));
 
                 try {
                     // If NO media is selected and NO sticker URL

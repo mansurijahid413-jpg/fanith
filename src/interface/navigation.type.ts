@@ -93,6 +93,7 @@ export type TMainStack = {
     teamB?: any;
     matchTitle?: string;
   };
+  ContributorsList: { teamId: string };
 };
 
 export type TAuthStack = {

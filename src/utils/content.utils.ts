@@ -1402,6 +1402,8 @@ export const UPLOAD_OPTIONS: UploadOption[] = [
   { id: '3', label: 'Polls', icon: 'PollIcon' },
   { id: '4', label: 'Trivia', icon: 'TriviaIcon' },
   { id: '5', label: 'Memes', icon: 'MemeIcon' },
+  { id: '6', label: 'News', icon: 'GenralIcon' },
+  { id: '7', label: 'Analysis', icon: 'GenralIcon' },
 ];
 export const feedData = [
   {

@@ -15,7 +15,7 @@ import FanTribeLeaderBoardComponent from '@/components/layout/liveMatchLayout/Fa
 import TopFanithComponent from '@/components/layout/liveMatchLayout/TopFanithComponent';
 import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/TrendingPlayerComponent';
 import { MatchStatusFilter, useGetAllMatchesQuery, useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
-import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useGetFeedQuery, useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
 import { LeaderboardPeriod } from '@/service/config';
@@ -49,12 +49,16 @@ const HomeScreen = () => {
   });
 
 
-  const {
-    data: userPostsData,
-    isLoading: userPostsLoading,
-    isFetching: userPostsFetching,
-    refetch: refetchUserPosts
-  } = useGetUserPostsQuery({});
+  // const {
+  //   data: userPostsData,
+  //   isLoading: userPostsLoading,
+  //   isFetching: userPostsFetching,
+  //   refetch: refetchUserPosts
+  // } = useGetUserPostsQuery({});
+
+  const { data: userPostsData, isLoading: userPostsLoading, isFetching: userPostsFetching, refetch: refetchUserPosts } = useGetFeedQuery({
+    feedType: 'TRENDING',
+  });
 
   const {
     data: teamLeaderboardData,

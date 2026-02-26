@@ -15,7 +15,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
         createPost: builder.mutation<any, {
             uploadKey?: string;
             mediaUrl?: string;
-            postType: 'REGULAR' | 'MEME' | 'STATS';
+            postType: 'REGULAR' | 'MEME' | 'STATS' | 'NEWS' | 'ANALYSIS';
             caption?: string;
             contentType: string;
             statValue?: number;
@@ -28,7 +28,7 @@ export const feedEndpoints = baseApi.injectEndpoints({
             invalidatesTags: ['Posts', 'User', 'Leaderboard'],
         }),
         createTextPost: builder.mutation<any, {
-            postType: 'REGULAR' | 'MEME' | 'STATS';
+            postType: 'REGULAR' | 'MEME' | 'STATS' | 'NEWS' | 'ANALYSIS';
             caption?: string;
             statValue?: number;
         }>({

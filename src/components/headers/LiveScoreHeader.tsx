@@ -12,6 +12,7 @@ import { themeType } from '@/interface/theme.type';
 import { ms, s, vs } from '@/utils/responsive.utils';
 import { LiveIcon } from '@/assets/svg/GameRoomComponentSvg';
 import MarqueeText from '@/components/common/MarqueeText';
+import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 
 interface LiveScoreHeaderProps {
     scoreText?: string;
@@ -78,9 +79,17 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
             <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={onBackPress}
-                style={styles.iconWrapper}
+                style={{
+                    justifyContent: 'center',
+                    alignItems: 'flex-start',
+                    marginRight: 8,
+                    padding: 8,
+                    borderWidth: 1,
+                    borderRadius: 50,
+                    borderColor: themeColor.secondery,
+                }}
             >
-                <BackIcon width={24} height={24} fill={themeColor.text} />
+                <HeaderNavBackIcon width={12} height={12} fill={themeColor.text} />
             </TouchableOpacity>
 
             {/* ---------- SCORE SECTION ---------- */}

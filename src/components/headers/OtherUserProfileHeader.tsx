@@ -83,7 +83,7 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
         <View style={styles.container}>
             <TouchableOpacity onPress={handleCoverImagePress} activeOpacity={0.9}>
                 <ImageBackground
-                    source={userData?.coverPhoto ? { uri: userData.coverPhoto } : IMAGES.teamBackgroundImg}
+                    source={userData?.coverPhoto ? { uri: userData.coverPhoto } : ''}
                     style={styles.bannerImage}
                     resizeMode="cover"
                 >
@@ -244,7 +244,7 @@ const createStyle = (themeColor: themeType) =>
         bannerImage: {
             width: width,
             height: 120,
-            backgroundColor: themeColor.primaryLight,
+            backgroundColor: themeColor.primary,
         },
         headerOverlay: {
             flexDirection: 'row',

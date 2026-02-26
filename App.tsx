@@ -79,8 +79,12 @@ function ThemeInitializer() {
     }
 
     if (postId || referralCode || roomIdParams) {
-      if (typeof global !== 'undefined') {
-        (global as any).__isDeepLinkHandling = true;
+      if (typeof globalThis !== 'undefined') {
+        (globalThis as any).__isDeepLinkHandling = true;
+        // Reset after 5 seconds to allow normal navigation logic to resume
+        setTimeout(() => {
+          (globalThis as any).__isDeepLinkHandling = false;
+        }, 5000);
       }
       const navigateToDestination = () => {
         if (!navigationRef.isReady()) {

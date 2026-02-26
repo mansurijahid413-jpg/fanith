@@ -53,7 +53,7 @@ export default function Application() {
     const handleNavigation = async () => {
       // If a deep link is being handled by App.tsx, skip the default navigation
       // to avoid resetting the stack to the home screen.
-      if ((global as any).__isDeepLinkHandling) {
+      if ((globalThis as any).__isDeepLinkHandling) {
         console.log('📍 Deep link handling detected, skipping default navigation');
         navigationHandledRef.current = true;
         return;
@@ -122,6 +122,12 @@ export default function Application() {
       handleNavigation();
     }
   }, [user, isLoadingUser, isGuest, reduxToken, navReady]);
+
+  useEffect(() => {
+    if (navReady) {
+      processPendingNotification();
+    }
+  }, [navReady]);
 
 
   return (

@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { ms, s, vs } from '@/utils/responsive.utils';
 import FastImage from '@d11/react-native-fast-image';
+import { navigate } from '@/utils/navigation.utils';
 
 interface Team {
   id: string;
@@ -12,6 +13,8 @@ interface Team {
   logoUrl: string;
   lifetimePoints: number;
   teamColor?: string; // secondary color
+  externalTeamId: string;
+  colorCode: string;
 }
 
 interface Props {
@@ -40,7 +43,9 @@ const TopThreeLeaderboard = ({ data }: Props) => {
   return (
     <View style={styles.wrapper}>
       {/* 🥈 SECOND */}
-      <View style={styles.column}>
+      <TouchableOpacity style={styles.column} onPress={() => {
+        navigate('TeamPediaDetailScreen', { teamId: second.externalTeamId, item: second });
+      }}>
         <Text style={[styles.points, { color: themeColor.text }]}>
           2nd
         </Text>
@@ -56,10 +61,12 @@ const TopThreeLeaderboard = ({ data }: Props) => {
           <FastImage source={{ uri: second.logoUrl }} style={styles.logoSmall} />
 
         </View>
-      </View>
+      </TouchableOpacity>
 
       {/* 🥇 FIRST */}
-      <View style={styles.column}>
+      <TouchableOpacity style={styles.column} onPress={() => {
+        navigate('TeamPediaDetailScreen', { teamId: first.externalTeamId, item: first });
+      }}>
         <Text style={[styles.points, { color: themeColor.text }]}>
           1st
         </Text>
@@ -76,10 +83,12 @@ const TopThreeLeaderboard = ({ data }: Props) => {
 
 
         </View>
-      </View>
+      </TouchableOpacity>
 
       {/* 🥉 THIRD */}
-      <View style={styles.column}>
+      <TouchableOpacity style={styles.column} onPress={() => {
+        navigate('TeamPediaDetailScreen', { teamId: third.externalTeamId, item: third });
+      }}>
         <Text style={[styles.points, { color: themeColor.text }]}>
           3rd
         </Text>
@@ -94,7 +103,7 @@ const TopThreeLeaderboard = ({ data }: Props) => {
           </Text>
           <FastImage source={{ uri: third.logoUrl }} style={styles.logoSmall} />
         </View>
-      </View>
+      </TouchableOpacity>
     </View>
   );
 };

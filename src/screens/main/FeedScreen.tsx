@@ -190,6 +190,12 @@ const FeedScreen = () => {
         } else if (type === 'Stats') {
             setSelectedPostType('STATS');
             setSelectedFeedType(undefined);
+        } else if (type === 'News') {
+            setSelectedPostType('NEWS');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Analysis') {
+            setSelectedPostType('ANALYSIS');
+            setSelectedFeedType(undefined);
         }
     };
 

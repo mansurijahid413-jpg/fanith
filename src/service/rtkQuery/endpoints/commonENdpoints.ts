@@ -179,6 +179,19 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getTeamContributors: builder.query<any, { teamId: string; limit?: number; page?: number }>({
+            query: ({ teamId, limit, page }) => ({
+                url: ENDPOINTS.common.GET_TEAM_CONTRIBUTORS(teamId),
+                method: 'GET',
+                params: { limit, page },
+            }),
+        }),
+        getTeamPostCounts: builder.query<any, string>({
+            query: (teamId) => ({
+                url: ENDPOINTS.common.GET_TEAM_POST_COUNTS(teamId),
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -204,4 +217,6 @@ export const {
     useGetInternationalTeamsRankingQuery,
     useGetTermsAndConditionsQuery,
     useGetPrivacyPolicyQuery,
+    useGetTeamContributorsQuery,
+    useGetTeamPostCountsQuery,
 } = commonEndpoints;

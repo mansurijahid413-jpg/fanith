@@ -141,6 +141,8 @@ export const ENDPOINTS = {
     GET_TEAM_DETAIL: (teamId: string) => `teams/${teamId}`,
     SEARCH_TEAMS: 'teams/search',
     GET_TEAM_POSTS: (teamId: string) => `teams/${teamId}/posts`,
+    GET_TEAM_CONTRIBUTORS: (teamId: string) => `teams/${teamId}/contributors`,
+    GET_TEAM_POST_COUNTS: (teamId: string) => `teams/${teamId}/post-counts`,
     FOLLOW_ENTITY: 'follow/entity',
     UNFOLLOW_ENTITY: 'follow/entity',
     SEARCH_TAGGING: 'posts/tagging/search',

@@ -105,11 +105,14 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
     };
 
     const handleNotificationPress = (item: any) => {
-        switch (item.type) {
+        switch (item.type || item.category) {
             case 'NEW_FOLLOWER':
                 navigation.navigate('OtherUserProfileDetail', { userId: item.data?.followerId });
                 break;
             case 'POST_LIKE':
+                navigation.navigate('PostDetailScreen', { postId: item.post?.id });
+                break;
+            case 'MOST_ENGAGED_POST':
                 navigation.navigate('PostDetailScreen', { postId: item.post?.id });
                 break;
             case 'POST_COMMENT':
