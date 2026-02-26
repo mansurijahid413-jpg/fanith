@@ -113,8 +113,8 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
 
   return (
     <AuthWrapper
-      title="Welcome to your own Stadium"
-      subtitle="Where the fans are louder than the commentary"
+      title="Create Your Profile"
+      subtitle="Tell us a few details to get started."
       titleStyle={{ width: '95%', textAlign: 'center' }}
       onBack={() => navigation.goBack()}
     >

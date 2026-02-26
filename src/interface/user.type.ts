@@ -33,4 +33,5 @@ export interface User {
   isBlocked?: boolean;
   emailNotificationEnabled?: boolean;
   matchNotificationEnabled?: boolean;
+  registrationMethod?: boolean;
 }

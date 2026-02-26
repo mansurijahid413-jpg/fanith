@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text, Pressable, ActivityIndicator, Platform } from 'react-native';
 import Video from 'react-native-video';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import CustomButton from '../../components/buttons/CustomButton';
 import { VIDEOS } from '../../assets';
@@ -10,10 +10,19 @@ import { TInitialAuthScreenStackProps } from '../../interface/navigation.type';
 import { themeType } from '../../interface/theme.type';
 import { fontFamily } from '../../utils/fontIcon.utils';
 import FastImage from '@d11/react-native-fast-image';
+import { useGuestOnboardingMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { setUserData, setGuest } from '@/store/AuthSlice';
+import { setAsyncStorage } from '@/utils/helper.utils';
+import { ASYNC_KEYS } from '@/utils/content.utils';
+import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { useToastMessage } from '@/hooks/useToastMessage';
 
 const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const [guestSignIn, guestSignInres] = useGuestOnboardingMutation();
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
+  const { showError } = useToastMessage();
+  const dispatch = useDispatch();
 
   const onPressSignUp = useCallback(() => {
     navigation.navigate('MainAuthScreen');
@@ -22,6 +31,27 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
   const onPressLogin = useCallback(() => {
     navigation.navigate('LoginScreen');
   }, []);
+
+  const guestLogin = async () => {
+    const payload = {
+      platform: Platform.OS,
+      deviceId: '',
+      deviceModel: '',
+    };
+
+    try {
+      const res = await guestSignIn(payload).unwrap();
+      if (res?.success && res?.data) {
+        dispatch(setUserData(res?.data));
+        await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+        dispatch(setGuest(true));
+        navigateAndSimpleReset('MainStack');
+      }
+    } catch (error: any) {
+      console.log('Login error:', error);
+      showError(error?.data?.message || 'Something went wrong');
+    }
+  };
 
   return (
     <SafeAreaWrapper
@@ -37,19 +67,31 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
         />
 
         <View style={styles.bottomContainer}>
-          <CustomButton
-            title="Sign Up"
-            onPress={onPressSignUp}
-            mainStyle={styles.btn}
-            textStyle={styles.btnText}
-          />
+          <View style={styles.btnRow}>
+            <CustomButton
+              title="Sign Up"
+              onPress={onPressSignUp}
+              mainStyle={styles.btn}
+              textStyle={styles.btnText}
+            />
 
-          <CustomButton
-            title="Login"
-            onPress={onPressLogin}
-            mainStyle={styles.btnSecondary}
-            textStyle={styles.btnSecondaryText}
-          />
+            <CustomButton
+              title="Login"
+              onPress={onPressLogin}
+              mainStyle={styles.btnSecondary}
+              textStyle={styles.btnSecondaryText}
+            />
+          </View>
+
+          <Pressable onPress={guestLogin} style={styles.guestButton}>
+            {guestSignInres.isLoading ? (
+              <ActivityIndicator size="small" color={themeColor.secondery} />
+            ) : (
+              <Text style={styles.link}>
+                Continue as Guest
+              </Text>
+            )}
+          </Pressable>
         </View>
       </View>
     </SafeAreaWrapper>
@@ -72,11 +114,17 @@ const createStyles = (theme: themeType) =>
 
     bottomContainer: {
       position: 'absolute',
-      bottom: 30,
+      bottom: 40,
       left: 15,
       right: 15,
+      alignItems: 'center',
+    },
+
+    btnRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
+      width: '100%',
+      marginBottom: 25,
     },
 
     btn: {
@@ -97,5 +145,15 @@ const createStyles = (theme: themeType) =>
     btnSecondaryText: {
       color: theme.text,
       fontFamily: fontFamily.semifont,
+    },
+
+    guestButton: {
+      marginTop: 10,
+    },
+
+    link: {
+      color: theme.secondery,
+      fontWeight: '600',
+      fontSize: 14,
     },
   });

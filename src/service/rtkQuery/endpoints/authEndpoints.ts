@@ -219,6 +219,7 @@ export const {
   useGoogleSignInMutation,
   useGetTeamDataQuery,
   useGetUserQuery,
+  useLazyGetUserQuery,
   useSelectTeamMutation,
   useSkipStepMutation,
   useGetSelectedTeamQuery,

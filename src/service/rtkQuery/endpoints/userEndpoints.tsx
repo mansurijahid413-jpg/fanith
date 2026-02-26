@@ -149,6 +149,7 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
                 body,
             }),
+            invalidatesTags: ['User'],
         }),
         getAllFollowing: builder.query<any, void>({
             query: () => ({

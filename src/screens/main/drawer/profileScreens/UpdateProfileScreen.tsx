@@ -46,6 +46,7 @@ import {
   useGetCoverPhotoPresignedUrlMutation,
   useConfirmCoverPhotoMutation,
 } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { useLazyGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { updateUser } from '@/store/AuthSlice';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
@@ -75,6 +76,9 @@ const UpdateProfileScreen = () => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { user } = useSelector((state: RootState) => state.AuthManager);
 
+  console.log("user----->", user);
+
+
   const dispatch = useDispatch();
   const { showSuccess, showError, showInfo, showToast } = useToastMessage();
 
@@ -85,6 +89,7 @@ const UpdateProfileScreen = () => {
   const [confirmCoverPhoto] = useConfirmCoverPhotoMutation();
   const [sendOtp] = useSendContactOtpMutation();
   const [verifyOtp] = useVerifyContactOtpMutation();
+  const [triggerGetUser] = useLazyGetUserQuery();
 
   const [selectedProfileImage, setSelectedProfileImage] = useState<ImagePickerResult | null>(null);
   const [selectedCoverImage, setSelectedCoverImage] = useState<ImagePickerResult | null>(null);
@@ -119,12 +124,14 @@ const UpdateProfileScreen = () => {
   };
 
   const isEmailEditable = useMemo(() => {
+    if (user?.registrationMethod === 'email') return false;
     return canUpdateField(user?.emailUpdatedAt);
-  }, [user?.emailUpdatedAt]);
+  }, [user?.emailUpdatedAt, user?.registrationMethod]);
 
   const isMobileEditable = useMemo(() => {
+    if (user?.registrationMethod === 'mobile') return false;
     return canUpdateField(user?.mobileUpdatedAt);
-  }, [user?.mobileUpdatedAt]);
+  }, [user?.mobileUpdatedAt, user?.registrationMethod]);
 
   // Format the date from ISO to DD/MM/YYYY
   const formatDate = (dateString: string | null) => {
@@ -219,6 +226,7 @@ const UpdateProfileScreen = () => {
         }
         setOtpModal({ ...otpModal, visible: false });
         showSuccess('Contact verified successfully');
+        triggerGetUser(null);
       } else {
         showError('Invalid OTP. Please try again.');
         setOtpKey(prev => prev + 1); // resets OTP input
@@ -296,12 +304,12 @@ const UpdateProfileScreen = () => {
         }
       }
 
-      if (values.email !== user?.email && values.email) updateData.email = values.email;
+      // if (values.email !== user?.email && values.email) updateData.email = values.email;
 
-      const currentMobile = values.countryCode + values.mobile;
-      if (currentMobile !== user?.mobile && values.mobile) {
-        updateData.mobile = currentMobile;
-      }
+      // const currentMobile = values.countryCode + values.mobile;
+      // if (currentMobile !== user?.mobile && values.mobile) {
+      //   updateData.mobile = currentMobile;
+      // 
 
       console.log("updateData--------->", updateData);
 

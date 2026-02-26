@@ -129,8 +129,9 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
 
   return (
     <AuthWrapper
-      title="Join the FanTribe"
-      subtitle="Build your tribe. Earn your place."
+      title="Welcome to your own Stadium"
+      subtitle="Where the fans are louder than the commentary"
+      titleStyle={{ width: '95%', textAlign: 'center' }}
       onBack={() => navigation.goBack()}
     >
       <Text style={[styles.subtitle, { color: themeColor.white }]}>
