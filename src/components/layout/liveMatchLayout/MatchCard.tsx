@@ -27,6 +27,7 @@ interface MatchCardProps {
   weekday: string;
   isLive?: boolean;
   status?: string;
+  statusReason?: string;
   startTime?: string;
   isActive?: boolean;
   onPress?: () => void;
@@ -42,6 +43,7 @@ const MatchCard = ({
   isActive = false,
   onPress,
   status,
+  statusReason,
 }: MatchCardProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
@@ -80,10 +82,16 @@ const MatchCard = ({
                     <Text style={styles.teamNamePlaceholder}>{teamA?.shortName}</Text>
                   )}
                 </View>
-                <Text style={styles.scoreText}>
-                  {teamA.runs}/{teamA.wickets}
-                </Text>
-                <Text style={styles.oversText}>({teamA.oversPlayed})</Text>
+                <View style={styles.scoreContainer}>
+                  {!statusReason && status !== 'COMPLETED' && status !== 'PREVIOUS' && (
+                    <>
+                      <Text style={styles.scoreText}>
+                        {teamA.runs}/{teamA.wickets}
+                      </Text>
+                      <Text style={styles.oversText}>({teamA.oversPlayed})</Text>
+                    </>
+                  )}
+                </View>
               </View>
 
               <View style={styles.middleCol}>
@@ -96,9 +104,21 @@ const MatchCard = ({
                     <Text style={styles.badgeText}>🕒 UPCOMING</Text>
                   </View>
                 )}
-                <View style={styles.vsBox}>
-                  <Text style={styles.vsText}>V/s</Text>
-                </View>
+                {statusReason || status === 'COMPLETED' || status === 'PREVIOUS' ? (
+                  statusReason ? (
+                    <Text style={[styles.statusText, { textAlign: 'center', width: s(80), fontSize: ms(10) }]} numberOfLines={3}>
+                      {statusReason}
+                    </Text>
+                  ) : (
+                    <View style={styles.vsBox}>
+                      <Text style={styles.vsText}>V/s</Text>
+                    </View>
+                  )
+                ) : (
+                  <View style={styles.vsBox}>
+                    <Text style={styles.vsText}>V/s</Text>
+                  </View>
+                )}
               </View>
 
               <View style={styles.teamSide}>
@@ -109,16 +129,22 @@ const MatchCard = ({
                     <Text style={styles.teamNamePlaceholder}>{teamB?.shortName}</Text>
                   )}
                 </View>
-                <Text style={styles.scoreText}>
-                  {teamB.runs}/{teamB.wickets}
-                </Text>
-                <Text style={styles.oversText}>({teamB.oversPlayed})</Text>
+                <View style={styles.scoreContainer}>
+                  {!statusReason && status !== 'COMPLETED' && status !== 'PREVIOUS' && (
+                    <>
+                      <Text style={styles.scoreText}>
+                        {teamB.runs}/{teamB.wickets}
+                      </Text>
+                      <Text style={styles.oversText}>({teamB.oversPlayed})</Text>
+                    </>
+                  )}
+                </View>
               </View>
             </View>
 
             <View style={styles.statusContainer}>
               <Text style={styles.statusText}>
-                {isLive ? (status || ``) : (status || `${moment(startTime).format('DD MMM, h:mm a')}`)}
+                {statusReason ? statusReason : (isLive ? (status || ``) : (status || `${moment(startTime).format('DD MMM, h:mm a')}`))}
               </Text>
             </View>
 
@@ -149,9 +175,10 @@ const createStyle = (themeColor: themeType) =>
       elevation: 0,
     },
     glowActive: {
-      shadowColor: '#ff2d2d',
+      shadowColor: themeColor.secondery,
+      borderColor: "#FFFFFF",
       shadowOffset: { width: 0, height: vs(4) },
-      shadowOpacity: 0.3,
+      shadowOpacity: 0.5,
       shadowRadius: s(10),
     },
     borderWrapper: {
@@ -163,7 +190,7 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: 'transparent',
     },
     borderActive: {
-      borderColor: 'rgba(255, 255, 255, 0.9)',
+      borderColor: '#F02424',
       shadowColor: '#DC3545',
       shadowOffset: { width: 0, height: vs(1) },
       shadowOpacity: 0.8,
@@ -205,6 +232,11 @@ const createStyle = (themeColor: themeType) =>
     teamSide: {
       alignItems: 'center',
       flex: 1,
+    },
+    scoreContainer: {
+      height: vs(35),
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     logoCircle: {
       width: s(42),

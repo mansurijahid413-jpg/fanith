@@ -120,7 +120,8 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       weekday: new Date(item.startTime).toLocaleDateString('en-US', { weekday: 'short' }),
       isLive: item.isLive,
       startTime: item.startTime,
-      status: item.note,
+      status: item.status || item.note,
+      statusReason: item.statusReason,
     };
 
     return (

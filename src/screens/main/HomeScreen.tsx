@@ -154,7 +154,7 @@ const HomeScreen = () => {
         <FanTribeLeaderBoardComponent
           data={teamLeaderboardData?.data?.teams || []}
           isLoading={isTeamLeaderboardLoading}
-          onSeeAll={() => navigate('TeamPediaScreen')}
+          onSeeAll={() => navigate('TeamPediaScreen', { isFromHome: true })}
         />
         <TrendingPlayerComponent
           playerLeaderboardData={playerLeaderboardData}

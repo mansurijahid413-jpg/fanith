@@ -363,12 +363,21 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         setActiveTab(0);
         return true; // Prevent default back behaviour
       }
+
+      if (isHome || isFromNotification) {
+        navigation.navigate('DrawerStack', {
+          screen: 'TabStack',
+          params: { screen: 'GameRoomScreen' }
+        } as any);
+        return true;
+      }
+
       return false; // Let default back behaviour happen
     };
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
     return () => backHandler.remove();
-  }, [activeTab]);
+  }, [activeTab, isHome, isFromNotification, navigation]);
 
   // Setup real-time socket listeners
   useEffect(() => {

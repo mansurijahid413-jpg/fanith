@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Image, TouchableOpacity, ActivityIndicator, FlatList, TextInput, Platform, Alert } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, ActivityIndicator, FlatList, TextInput, Platform, Alert, BackHandler } from 'react-native';
 import React, { useMemo, useState, useCallback, memo, useRef } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
@@ -487,6 +487,23 @@ const PostDetailScreen = () => {
     const [isS3Uploading, setIsS3Uploading] = useState(false);
 
     const isSending = isSendingComment || isUploadingMedia || isUpdatingComment || isS3Uploading;
+
+    // Hardware back handler
+    React.useEffect(() => {
+        const backAction = () => {
+            if (isHome) {
+                navigation.navigate('DrawerStack', {
+                    screen: 'TabStack',
+                    params: { screen: 'FeedScreen' }
+                } as any);
+                return true;
+            }
+            return false;
+        };
+
+        const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+        return () => backHandler.remove();
+    }, [isHome, navigation]);
 
     const handlePickMedia = useCallback(async (isGif: boolean = false) => {
         try {

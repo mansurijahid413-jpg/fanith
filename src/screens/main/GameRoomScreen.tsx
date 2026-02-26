@@ -101,7 +101,7 @@ export default function GameRoomScreen() {
 
             return {
                 id: item.id,
-                status: selectedTab,
+                status: item.status || selectedTab,
                 statusReason: item.statusReason,
                 teamA: {
                     id: item.homeTeam.id,

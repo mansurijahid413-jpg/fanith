@@ -138,7 +138,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
       supportedTeamId: team === 'teamA' ? item.teamA.id : item.teamB.id,
     });
   };
-  console.log("itemmmmmmm----->", item);
+  console.log("itemmmmmmm----->12345678", item);
 
 
   return (
@@ -175,7 +175,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
                 resizeMode="contain"
               />
               <Text style={styles.teamName}>{item.teamA.shortName}</Text>
-              {item.status !== 'UPCOMING' && item.status !== 'PREVIOUS' && (
+              {item.status !== 'UPCOMING' && item.status !== 'PREVIOUS' && item.status !== 'COMPLETED' && !item.statusReason && (
                 <>
                   <Text style={styles.score}>{item.teamA.score}</Text>
                   <Text style={styles.overs}>{item.teamA.overs}</Text>
@@ -190,10 +190,20 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
                   {timeLeft ? <Text style={styles.countdownText}>{timeLeft}</Text> : null}
                 </View>
               )}
-              <VSIcon
-                fill={isDarkTheme ? themeColor.white : themeColor.secondery}
-              />
-              {(item.status === 'UPCOMING' || item.showTimer || item.status === 'PREVIOUS') && (
+              {(item.status === 'COMPLETED' || item.status === 'PREVIOUS' || item.statusReason) ? (
+                item.statusReason ? (
+                  <Text style={[styles.statusReasonText, { marginTop: 0, width: s(100) }]} numberOfLines={2}>
+                    {item.statusReason}
+                  </Text>
+                ) : (
+                  <VSIcon fill={isDarkTheme ? themeColor.white : themeColor.secondery} />
+                )
+              ) : (
+                <VSIcon
+                  fill={isDarkTheme ? themeColor.white : themeColor.secondery}
+                />
+              )}
+              {(item.status === 'UPCOMING' || item.showTimer) && (
                 <Text style={styles.startTimeText}>
                   {moment(item.timer).format('DD MMM, h:mm A')}
                 </Text>
@@ -207,7 +217,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
                 resizeMode="contain"
               />
               <Text style={styles.teamName}>{item.teamB.shortName}</Text>
-              {item.status !== 'UPCOMING' && item.status !== 'PREVIOUS' && (
+              {item.status !== 'UPCOMING' && item.status !== 'PREVIOUS' && item.status !== 'COMPLETED' && !item.statusReason && (
                 <>
                   <Text style={styles.score}>{item.teamB.score}</Text>
                   <Text style={styles.overs}>{item.teamB.overs}</Text>
@@ -215,9 +225,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
               )}
             </View>
           </View>
-          {item.status === 'PREVIOUS' && item.statusReason && (
-            <Text style={styles.statusReasonText}>{item.statusReason}</Text>
-          )}
+
           <RedDivider color={themeColor.secondery} />
 
           <GameRoomButton

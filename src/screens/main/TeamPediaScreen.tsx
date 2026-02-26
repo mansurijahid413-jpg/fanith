@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, BackHandler } from 'react-native';
+import React, { useMemo, useState, useEffect } from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { themeType } from '../../interface/theme.type';
@@ -20,10 +21,30 @@ const TeamPediaScreen = () => {
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const { isFromHome } = route.params || {};
   const [activeTab, setActiveTab] = useState(0);
   const { data: teamLeaderboardData, isLoading: isTeamLeaderboardLoading, isFetching: isTeamLeaderboardFetching } = useGetTeamLeaderboardQuery();
 
-  console.log("teamLeaderboardData--->", teamLeaderboardData);
+  // Hardware back handler
+  useEffect(() => {
+    const backAction = () => {
+      if (isFromHome) {
+        navigation.navigate('DrawerStack', {
+          screen: 'TabStack',
+          params: { screen: 'HomeScreen' }
+        });
+        return true;
+      }
+      return false;
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [isFromHome, navigation]);
+
+  console.log("isFromHome", isFromHome);
 
 
   return (
@@ -37,6 +58,16 @@ const TeamPediaScreen = () => {
         title="Tribe Pedia"
         titleColor={themeColor.text}
         titleStyle={{ textAlign: 'left' }}
+        onBackPress={() => {
+          if (isFromHome) {
+            navigation.navigate('DrawerStack', {
+              screen: 'TabStack',
+              params: { screen: 'HomeScreen' }
+            } as any);
+          } else {
+            navigation.goBack();
+          }
+        }}
       />
       <View style={styles.stickyTabsContainer}>
         <CustomTopTabs tabs={tabsArray} onTabChange={i => setActiveTab(i)} textStyle={{ color: fontFamily.semifont }} />

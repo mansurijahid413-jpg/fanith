@@ -7,6 +7,7 @@ import {
   Image,
   TouchableOpacity,
   ImageBackground,
+  BackHandler,
 } from 'react-native';
 import React, { memo, useState, useRef, useCallback } from 'react';
 import { useSelector } from 'react-redux';
@@ -160,6 +161,23 @@ const TeamPediaDetailScreen = ({
   const [activePostId, setActivePostId] = useState<string | null>(null);
   const commentSheetRef = useRef<BottomSheet>(null);
   const guestAuthSheetRef = useRef<BottomSheet>(null);
+
+  // Hardware back handler
+  React.useEffect(() => {
+    const backAction = () => {
+      if (isFromHome) {
+        navigation.navigate('DrawerStack', {
+          screen: 'TabStack',
+          params: { screen: playerId ? 'UserPediaScreen' : 'TeamPediaScreen' }
+        } as any);
+        return true;
+      }
+      return false;
+    };
+
+    const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+    return () => backHandler.remove();
+  }, [isFromHome, navigation, playerId]);
 
   const handleCommentPress = (postId: string) => {
     setActivePostId(postId);

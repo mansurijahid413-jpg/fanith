@@ -117,11 +117,10 @@ const MainHeader: React.FC<MainHeaderProps> = ({
                 </View>
 
                 <View style={styles.statsRow}>
-                  <Text style={styles.statsText}>
-                    🔥 Rank  <Text style={styles.statsValue}>#{user?.leaderboardPosition || '0'}</Text>
-                    {' • '}
-                    <Text style={styles.statsValue}>{user?.currentStreak || 0}-day streak</Text>
-                  </Text>
+                  <Text style={styles.statsText}>🔥 Rank </Text>
+                  <Text style={styles.statsValue}>#{user?.leaderboardPosition || '0'}</Text>
+                  <Text style={styles.statsText}> • </Text>
+                  <Text style={styles.statsValue}>{user?.currentStreak || 0}-day streak</Text>
                 </View>
               </View>
             )}
@@ -246,14 +245,13 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.text,
       fontSize: ms(13),
       fontFamily: fontFamily.boldfont,
-      // fontStyle: 'italic',
-      // fontWeight: '400'
-    },
-    statsValue: {
-      fontFamily: fontFamily.boldfont,
-      color: themeColor.lightBlack,
       fontStyle: 'italic',
       fontWeight: '400'
+    },
+    statsValue: {
+      color: themeColor.lightBlack,
+      fontStyle: 'italic',
+      fontWeight: '700'
     },
     guestTitle: {
       fontSize: ms(18),

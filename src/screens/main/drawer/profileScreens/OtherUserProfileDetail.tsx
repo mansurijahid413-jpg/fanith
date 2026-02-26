@@ -7,6 +7,7 @@ import {
     Image,
     TouchableOpacity,
     ImageBackground,
+    BackHandler,
 } from 'react-native';
 import React, { memo, useState, useRef, useCallback, useMemo } from 'react';
 import { useSelector } from 'react-redux';
@@ -215,6 +216,23 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const [activePostId, setActivePostId] = useState<string | null>(null);
     const commentSheetRef = useRef<BottomSheet>(null);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
+
+    // Hardware back handler
+    React.useEffect(() => {
+        const backAction = () => {
+            if (isFromHome) {
+                navigation.navigate('DrawerStack', {
+                    screen: 'TabStack',
+                    params: { screen: 'FanithScreen' }
+                } as any);
+                return true;
+            }
+            return false;
+        };
+
+        const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
+        return () => backHandler.remove();
+    }, [isFromHome, navigation]);
 
     const handleCommentPress = (postId: string) => {
         setActivePostId(postId);
