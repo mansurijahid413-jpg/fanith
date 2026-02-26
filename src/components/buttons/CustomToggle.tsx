@@ -7,9 +7,10 @@ import { useSelector } from 'react-redux';
 interface Props {
   value: boolean;
   onChange: (val: boolean) => void;
+  disabled?: boolean;
 }
 
-const CustomToggle: React.FC<Props> = ({ value, onChange }) => {
+const CustomToggle: React.FC<Props> = ({ value, onChange, disabled }) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
@@ -34,8 +35,9 @@ const CustomToggle: React.FC<Props> = ({ value, onChange }) => {
   return (
     <TouchableOpacity
       activeOpacity={0.9}
-      onPress={() => onChange(!value)}
-      style={styles.container}
+      onPress={() => !disabled && onChange(!value)}
+      disabled={disabled}
+      style={[styles.container, disabled && { opacity: 0.5 }]}
     >
       <Animated.View style={[styles.knob, { transform: [{ translateX }] }]}>
         <View style={styles.innerCircle} />

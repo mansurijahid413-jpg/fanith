@@ -28,6 +28,7 @@ const HomeScreen = () => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   // const { isGuest, user, token } = useSelector((state: RootState) => state.AuthManager);
 
+
   const guestAuthSheetRef = useRef<BottomSheet>(null);
   const {
     data: liveData,
@@ -92,6 +93,9 @@ const HomeScreen = () => {
   }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser, refetchLeaderboard, refetchTeamLeaderboard, refetchPlayerLeaderboard]);
 
   const isRefreshing = isLiveFetching || upcomingFetching;
+
+  console.log("teamLeaderboardData---->", teamLeaderboardData);
+
 
   const mergedMatches = useMemo(() => {
     const live = Array.isArray(liveData) ? liveData.map(m => ({ ...m, isLive: true })) : [];

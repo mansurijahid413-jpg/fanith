@@ -121,6 +121,7 @@ export const ENDPOINTS = {
     GET_NOTIFICATION: 'notifications',
     UNREAD_COUNT: 'notifications/unread-count',
     MARK_ALL_READ: 'notifications/mark-all-read',
+    PATCH_NOTIFICATION_PREFERENCES: 'notifications/preferences',
     GET_WEEKLY_CHALLENGE: (category: string) => `challenges/active?category=${category}`,
     GET_PREDICTIONS_TODAY: 'streaks/predictions/today',
     BLOCK_USER: (userId: string) => `users/${userId}/block`,

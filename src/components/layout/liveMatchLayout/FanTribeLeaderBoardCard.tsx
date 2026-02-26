@@ -13,6 +13,7 @@ interface Team {
   logoUrl: string;
   lifetimePoints: number;
   externalTeamId?: string;
+  shortName?: string;
 }
 
 interface FanTribeLeaderBoardCardProps {
@@ -22,13 +23,6 @@ interface FanTribeLeaderBoardCardProps {
 const FanTribeLeaderBoardCard = ({ item }: FanTribeLeaderBoardCardProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-
-  // optional → show short name like SRH
-  const shortName = item.name
-    ?.split(' ')
-    ?.map(w => w[0])
-    ?.join('')
-    ?.toUpperCase();
 
   return (
     <TouchableOpacity
@@ -48,7 +42,7 @@ const FanTribeLeaderBoardCard = ({ item }: FanTribeLeaderBoardCardProps) => {
       </View>
 
       {/* Team Short Name */}
-      <Text style={styles.teamName}>{shortName}</Text>
+      <Text style={styles.teamName}>{item?.shortName}</Text>
 
       {/* Points Pill */}
       <View style={styles.pointsPill}>

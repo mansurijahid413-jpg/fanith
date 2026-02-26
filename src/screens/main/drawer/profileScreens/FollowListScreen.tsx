@@ -41,7 +41,7 @@ const FollowListScreen = ({ route, navigation }: TFollowListStackProps) => {
     const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
     const currentUserId = currentUser?.id;
 
-    console.log('followersData', followersData);
+    console.log('followingData', followingData);
     console.log('allFollowingData', allFollowingData);
     console.log("userid======-->", userId);
 

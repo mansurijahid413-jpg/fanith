@@ -118,14 +118,14 @@ const MatchCard = ({
 
             <View style={styles.statusContainer}>
               <Text style={styles.statusText}>
-                {isLive ? (status || ``) : (status || `${moment.utc(startTime).format('DD MMM, h:mm a')}`)}
+                {isLive ? (status || ``) : (status || `${moment(startTime).format('DD MMM, h:mm a')}`)}
               </Text>
             </View>
 
             <View style={styles.buttonWrapper}>
               <View style={styles.actionButton}>
                 <Text style={styles.actionButtonText}>
-                  {isLive ? 'Enter Fan Room' : `Starts in ${moment(startTime?.replace('Z', '')).fromNow(true)}`}
+                  {isLive ? 'Enter Fan Room' : `Starts in ${moment(startTime).fromNow(true)}`}
                 </Text>
               </View>
             </View>

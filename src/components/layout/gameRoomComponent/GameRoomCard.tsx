@@ -195,7 +195,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
               />
               {(item.status === 'UPCOMING' || item.showTimer || item.status === 'PREVIOUS') && (
                 <Text style={styles.startTimeText}>
-                  {moment.utc(item.timer).format('DD MMM, h:mm A')}
+                  {moment(item.timer).format('DD MMM, h:mm A')}
                 </Text>
               )}
             </View>

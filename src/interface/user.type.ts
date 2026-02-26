@@ -31,4 +31,6 @@ export interface User {
   emailUpdatedAt?: string;
   mobileUpdatedAt?: string;
   isBlocked?: boolean;
+  emailNotificationEnabled?: boolean;
+  matchNotificationEnabled?: boolean;
 }

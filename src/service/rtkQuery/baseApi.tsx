@@ -76,8 +76,10 @@ const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOp
   }
 
   // --- ONLINE PATH: fetch from network ---
+  const startTime = Date.now();
   const result = await rawBaseQuery(args, api, extraOptions);
-  console.log('API ENDPOINTS: ', (result?.meta?.request as any)?.url);
+  const duration = Date.now() - startTime;
+  console.log(`API ENDPOINTS: ${(result?.meta?.request as any)?.url} | Duration: ${duration}ms`);
 
   // Persist a successful response to AsyncStorage
   if (result.data && !result.error) {

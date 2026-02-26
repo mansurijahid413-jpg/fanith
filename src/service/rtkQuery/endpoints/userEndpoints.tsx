@@ -271,6 +271,39 @@ export const userEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
         }),
+        updateNotificationPreferences: builder.mutation<any, { emailNotificationEnabled?: boolean; matchNotificationEnabled?: boolean }>({
+            query: (body) => ({
+                url: ENDPOINTS.user.PATCH_NOTIFICATION_PREFERENCES,
+                method: 'PATCH',
+                body,
+            }),
+            async onQueryStarted(body, { dispatch, queryFulfilled }) {
+                const patchResult1 = dispatch(
+                    (baseApi.util as any).updateQueryData('getOtherUserProfile', 'me', (draft: any) => {
+                        Object.assign(draft, body);
+                    })
+                );
+                const patchResult2 = dispatch(
+                    (baseApi.util as any).updateQueryData('getUser', undefined, (draft: any) => {
+                        if (draft?.data) {
+                            Object.assign(draft.data, body);
+                        } else {
+                            Object.assign(draft, body);
+                        }
+                    })
+                );
+                // Also update the AuthManager state for real-time reflect in Redux
+                dispatch({ type: 'auth/updateUser', payload: body });
+
+                try {
+                    await queryFulfilled;
+                } catch {
+                    patchResult1.undo();
+                    patchResult2.undo();
+                    // We might need a way to undo Redux update if needed, but usually updateUser will be overwritten by next fetch
+                }
+            },
+        }),
     }),
 });
 
@@ -314,6 +347,7 @@ export const {
     useDeleteDMMessageMutation,
     useDeleteAccountMutation,
     useBlockUserMutation,
-    useUnblockUserMutation
+    useUnblockUserMutation,
+    useUpdateNotificationPreferencesMutation
 } = userEndpoints;
 

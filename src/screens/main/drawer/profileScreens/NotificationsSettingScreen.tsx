@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, FlatList } from 'react-native';
-import React, { useMemo, useState } from 'react';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator } from 'react-native';
+import React, { useMemo } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -12,31 +12,27 @@ import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import CustomToggle from '@/components/buttons/CustomToggle';
+import { useUpdateNotificationPreferencesMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
 
 const NotificationsSettingScreen = () => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { user } = useSelector((state: RootState) => state.AuthManager);
 
-  // State to manage toggle values
-  const [notificationStates, setNotificationStates] = useState<{
-    [key: string]: boolean;
-  }>(
-    notificationSettingsData.reduce(
-      (acc, item) => ({
-        ...acc,
-        [item.id]: item.enabled,
-      }),
-      {},
-    ),
-  );
+  const [updatePreferences, { isLoading }] = useUpdateNotificationPreferencesMutation();
 
-  const handleToggle = (id: string, value: boolean) => {
-    setNotificationStates(prev => ({
-      ...prev,
-      [id]: value,
-    }));
+  const handleToggle = async (id: string, value: boolean) => {
+    try {
+      if (id === 'email-notifications') {
+        await updatePreferences({ emailNotificationEnabled: value }).unwrap();
+      } else if (id === 'game-start-notifications') {
+        await updatePreferences({ matchNotificationEnabled: value }).unwrap();
+      }
+    } catch (error) {
+      console.error('Failed to update notification preferences:', error);
+    }
   };
 
   const renderNotificationItem = ({
@@ -45,6 +41,11 @@ const NotificationsSettingScreen = () => {
     item: NotificationSettingItem;
   }) => {
     const IconComponent = item.icon;
+
+    // Map static data IDs to user object properties
+    const isEnabled = item.id === 'email-notifications'
+      ? user?.emailNotificationEnabled
+      : user?.matchNotificationEnabled;
 
     return (
       <View style={styles.notificationCard}>
@@ -56,8 +57,9 @@ const NotificationsSettingScreen = () => {
         </View>
 
         <CustomToggle
-          value={notificationStates[item.id] || false}
+          value={isEnabled || false}
           onChange={value => handleToggle(item.id, value)}
+          disabled={isLoading}
         />
       </View>
     );
