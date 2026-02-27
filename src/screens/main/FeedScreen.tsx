@@ -64,18 +64,37 @@ const FeedScreen = () => {
     const { data: ongoingMatches, refetch: refetchOngoing } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
     const { data: upcomingMatches, refetch: refetchUpcoming } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.SCHEDULED });
 
+    const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
 
-    const activeMatchData = useMemo(() => {
+    const allActiveMatches = useMemo(() => {
         if (ongoingMatches && ongoingMatches.length > 0) {
-            return { type: 'LIVE', data: ongoingMatches[0] };
+            return ongoingMatches.map((m: any) => ({ type: 'LIVE', data: m }));
         }
         if (upcomingMatches && upcomingMatches.length > 0) {
-            // Find the immediate next match
+            // Find the immediate next matches sorted by time
             const sortedUpcoming = [...upcomingMatches].sort((a: any, b: any) => moment(a.startTime).diff(moment(b.startTime)));
-            return { type: 'UPCOMING', data: sortedUpcoming[0] };
+            return sortedUpcoming.map((m: any) => ({ type: 'UPCOMING', data: m }));
         }
-        return null;
+        return [];
     }, [ongoingMatches, upcomingMatches]);
+
+    useEffect(() => {
+        if (allActiveMatches.length <= 1) {
+            setCurrentMatchIndex(0);
+            return;
+        }
+
+        const interval = setInterval(() => {
+            setCurrentMatchIndex((prev) => (prev + 1) % allActiveMatches.length);
+        }, 7000); // Cycle every 7 seconds
+
+        return () => clearInterval(interval);
+    }, [allActiveMatches.length]);
+
+    const activeMatchData = useMemo(() => {
+        if (allActiveMatches.length === 0) return null;
+        return allActiveMatches[currentMatchIndex % allActiveMatches.length];
+    }, [allActiveMatches, currentMatchIndex]);
 
 
     const scoreText = useMemo(() => {
@@ -89,12 +108,9 @@ const FeedScreen = () => {
             const liveScore = item.liveScore;
 
             const homeTeamScore = liveScore ? `${liveScore.homeTeam.score}/${liveScore.homeTeam.wickets}` : (homeScore ? `${homeScore.score}/${homeScore.wickets}` : '0/0');
-            const homeTeamOvers = liveScore ? `(${liveScore.homeTeam.overs})` : (homeScore ? `(${homeScore.overs})` : '(0)');
-
             const awayTeamScore = liveScore ? `${liveScore.awayTeam.score}/${liveScore.awayTeam.wickets}` : (awayScore ? `${awayScore.score}/${awayScore.wickets}` : '0/0');
-            const awayTeamOvers = liveScore ? `(${liveScore.awayTeam.overs})` : (awayScore ? `(${awayScore.overs})` : '(0)');
 
-            return `${item.homeTeam.shortName} ${homeTeamScore} ${homeTeamOvers} vs ${item.awayTeam.shortName} ${awayTeamScore} ${awayTeamOvers}`;
+            return `${item.homeTeam.shortName} ${homeTeamScore} vs ${item.awayTeam.shortName} ${awayTeamScore}`;
         } else {
             return `Next: ${item.homeTeam.shortName} vs ${item.awayTeam.shortName} ${moment(item.startTime).format('ddd hh:mm A')}`;
         }

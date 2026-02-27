@@ -18,6 +18,8 @@ import { BellIcon } from '@/assets/svg/MainSvg';
 import { useSetReminderMutation } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { ms, s, vs } from '@/utils/responsive.utils';
 
+import SponsorBanner, { Sponsor } from '../SponsorBanner';
+
 interface GameRoomCardProps {
   item: {
     id: string;
@@ -47,6 +49,7 @@ interface GameRoomCardProps {
       supportedTeamId: string;
       joinedAt: string;
     };
+    activeSponsor?: Sponsor | null;
   };
 }
 
@@ -150,8 +153,10 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
           />
         </View>
 
+        {item.activeSponsor && <SponsorBanner sponsor={item.activeSponsor} />}
+
         <View style={styles.contentContainer}>
-          <View style={styles.header}>
+          <View style={[styles.header, item.activeSponsor && { marginTop: vs(12) }]}>
             <Text style={styles.matchTitle}>{item.teamA.shortName} V/s {item.teamB.shortName}</Text>
           </View>
 
@@ -278,14 +283,14 @@ const createStyle = (themeColor: themeType) =>
     matchTitle: {
       color: themeColor.text,
       fontFamily: fontFamily.mediumfont,
-      fontSize: ms(13),
+      fontSize: ms(12),
       textTransform: 'uppercase',
     },
     teamsContainer: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
-      marginTop: 10,
+      marginTop: vs(4),
     },
     teamSection: {
       alignItems: 'center',

@@ -137,6 +137,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       startTime: item.startTime,
       status: item.status || item.note,
       statusReason: item.statusReason,
+      activeSponsor: item.activeSponsor,
     };
 
     return (

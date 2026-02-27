@@ -81,7 +81,7 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
                         numberOfLines={1}
                         style={styles.scoreText}
                         onLayout={(e) =>
-                            !textWidth && setTextWidth(e.nativeEvent.layout.width)
+                            setTextWidth(e.nativeEvent.layout.width)
                         }
                         ellipsizeMode='clip'
                     >

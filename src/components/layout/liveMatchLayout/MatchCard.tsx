@@ -4,13 +4,15 @@ import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { fontSizes } from '@/utils/helper.utils';
 import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
-import React, { useMemo } from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useMemo, useEffect, useRef } from 'react';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { useSelector } from 'react-redux';
 import FastImage from '@d11/react-native-fast-image';
 
 import moment from 'moment';
 import { IMAGES } from '@/assets';
+
+import SponsorBanner, { Sponsor } from '../SponsorBanner';
 
 interface TeamInfo {
   logo: any;
@@ -30,6 +32,7 @@ interface MatchCardProps {
   startTime?: string;
   isActive?: boolean;
   onPress?: () => void;
+  activeSponsor?: Sponsor | null;
 }
 
 const MatchCard = ({
@@ -43,11 +46,35 @@ const MatchCard = ({
   onPress,
   status,
   statusReason,
+  activeSponsor,
 }: MatchCardProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  const blinkAnim = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (isLive) {
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(blinkAnim, {
+            toValue: 0.3,
+            duration: 800,
+            useNativeDriver: true,
+          }),
+          Animated.timing(blinkAnim, {
+            toValue: 1,
+            duration: 800,
+            useNativeDriver: true,
+          }),
+        ]),
+      ).start();
+    } else {
+      blinkAnim.setValue(1);
+    }
+  }, [isLive, blinkAnim]);
 
   // Handle score display logic like GameRoomCard
   const showScore = isLive || status === 'ONGOING' || status === 'LIVE';
@@ -98,9 +125,9 @@ const MatchCard = ({
 
               <View style={styles.middleCol}>
                 {isLive ? (
-                  <View style={styles.liveBadge}>
+                  <Animated.View style={[styles.liveBadge, { opacity: blinkAnim }]}>
                     <Text style={styles.badgeText}>🔥 LIVE</Text>
-                  </View>
+                  </Animated.View>
                 ) : (
                   <View style={styles.upcomingBadge}>
                     <Text style={styles.badgeText}>🕒 UPCOMING</Text>
@@ -109,8 +136,13 @@ const MatchCard = ({
 
                 <View style={styles.vsBox}>
                   <Text style={styles.vsText}>V/s</Text>
+                  {activeSponsor && <SponsorBanner sponsor={activeSponsor} containerStyle={{
+                    top: vs(22),
+                  }} />}
                 </View>
+
               </View>
+
 
               <View style={styles.teamSide}>
                 <View style={styles.logoCircle}>
@@ -132,6 +164,7 @@ const MatchCard = ({
                 </View>
               </View>
             </View>
+
 
             <View style={styles.statusContainer}>
               <Text style={styles.statusText}>

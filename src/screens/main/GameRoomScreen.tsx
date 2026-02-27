@@ -126,6 +126,7 @@ export default function GameRoomScreen() {
                 showTimer: isFuture,
                 reminderEnabled: item.reminderEnabled,
                 myParticipation: item.myParticipation,
+                activeSponsor: item.activeSponsor,
             };
         }) : [];
     }, [selectedTab, allData]);
