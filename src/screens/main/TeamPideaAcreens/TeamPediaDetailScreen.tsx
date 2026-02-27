@@ -177,7 +177,7 @@ const TeamPediaDetailScreen = ({
       if (isFromHome) {
         navigation.navigate('DrawerStack', {
           screen: 'TabStack',
-          params: { screen: playerId ? 'UserPediaScreen' : 'TeamPediaScreen' }
+          params: { screen: 'FanPediaScreen' }
         } as any);
         return true;
       }
@@ -321,7 +321,7 @@ const TeamPediaDetailScreen = ({
           if (isFromHome) {
             navigation.navigate('DrawerStack', {
               screen: 'TabStack',
-              params: { screen: playerId ? 'UserPediaScreen' : 'TeamPediaScreen' }
+              params: { screen: 'FanPediaScreen' }
             } as any);
           } else {
             navigation.goBack();

@@ -25,7 +25,7 @@ export const matchEndpoints = baseApi.injectEndpoints({
         }),
         getTeamPediaStandings: builder.query<any, string | undefined>({
             query: (seasonId) => ({
-                url: `${ENDPOINTS.matches.TEAM_PEDIA_STANDINGS(seasonId ?? '1730')}`,
+                url: `${ENDPOINTS.matches.TEAM_PEDIA_STANDINGS(seasonId ?? '')}`,
                 method: 'GET',
             }),
         }),

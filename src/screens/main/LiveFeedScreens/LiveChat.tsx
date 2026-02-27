@@ -39,6 +39,7 @@ import DoublePointsBanner, { DoublePointsHourData } from '@/components/layout/li
 import FirstShoutBanner, { FirstShoutData } from '@/components/layout/liveChatComponent/FirstShoutBanner';
 import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
 import { ShareIcon } from '@/assets/svg/FeedSvg';
+import ReactionsBottomSheet from '@/components/modals/ReactionsBottomSheet';
 
 const tabsArray = ['DISCUSSION', 'F POINT'];
 
@@ -87,6 +88,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [activeDoublePointsHour, setActiveDoublePointsHour] = useState<DoublePointsHourData | null>(null);
   const [activeFirstShout, setActiveFirstShout] = useState<FirstShoutData | null>(null);
   const joinedRoomIdRef = useRef<string | null>(null);
+  const reactionsSheetRef = useRef<BottomSheet>(null);
+  const [selectedMessageId, setSelectedMessageId] = useState<string>('');
 
   const { data: roomStickers } = useGetGameRoomStickersQuery();
   // API hooks
@@ -795,6 +798,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     setIsBottomSheetVisible(false);
   }, []);
 
+  const handleShowReactions = useCallback((messageId: string) => {
+    setSelectedMessageId(messageId);
+    reactionsSheetRef.current?.expand();
+  }, []);
+
   const handleGuestAction = useCallback(() => {
     guestAuthSheetRef.current?.expand();
   }, []);
@@ -989,9 +997,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         onProfilePress={handleProfilePress}
         onReplyPress={handleScrollToMessage}
         senderTeamColor={senderTeamColor}
+        onShowReactions={handleShowReactions}
       />
     );
-  }, [supportedTeamId, roomInfo, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact, handleScrollToMessage, handleProfilePress]);
+  }, [supportedTeamId, roomInfo, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact, handleScrollToMessage, handleProfilePress, handleShowReactions]);
 
   const keyExtractor = useCallback((item: Message, index: number) =>
     item.id || index.toString(),
@@ -1241,6 +1250,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       />
       <GuestAuthBottomSheet
         ref={guestAuthSheetRef}
+      />
+      <ReactionsBottomSheet
+        ref={reactionsSheetRef}
+        messageId={selectedMessageId}
       />
       {renderFinalLeaderboardModal()}
     </SafeAreaWrapper>

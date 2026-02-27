@@ -163,7 +163,7 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.semifont,
         },
         closedText: {
-            color: themeColor.text,
+            color: themeColor.red,
             fontSize: 12,
             fontFamily: fontFamily.normalfont,
         },

@@ -15,9 +15,7 @@ export type TBottomTabStack = {
   HomeScreen: undefined;
   FeedScreen: { initialPost?: any; activeFilter?: 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' };
   GameRoomScreen: undefined;
-  FanPediaScreen: undefined;
-  TeamPediaScreen: undefined;
-  UserPediaScreen: undefined;
+  FanPediaScreen: { isFromHome?: boolean } | undefined;
   FanithScreen: undefined;
 };
 

@@ -5,8 +5,6 @@ import HomeScreen from '../HomeScreen';
 import FeedScreen from '../FeedScreen';
 import GameRoomScreen from '../GameRoomScreen';
 import FanPediaScreen from '../FanPediaScreen';
-import TeamPediaScreen from '../TeamPediaScreen';
-import UserPediaScreen from '../UserPediaScreen';
 import { TBottomTabStack } from '../../../interface/navigation.type';
 import CustomTabBar from './CustomTabBar';
 import FanithScreen from '../FanithScreen';
@@ -39,8 +37,6 @@ export default function TabStack() {
         <Tab.Screen name="FeedScreen" component={FeedScreen} />
         <Tab.Screen name="GameRoomScreen" component={GameRoomScreen} />
         <Tab.Screen name="FanPediaScreen" component={FanPediaScreen} />
-        <Tab.Screen name="TeamPediaScreen" component={TeamPediaScreen} />
-        <Tab.Screen name="UserPediaScreen" component={UserPediaScreen} />
         <Tab.Screen name="FanithScreen" component={FanithScreen} />
       </Tab.Navigator>
     </View>

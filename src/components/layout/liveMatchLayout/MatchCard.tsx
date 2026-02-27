@@ -14,9 +14,8 @@ import { IMAGES } from '@/assets';
 
 interface TeamInfo {
   logo: any;
-  runs: number;
-  wickets: number;
-  oversPlayed: string;
+  score: string;
+  overs: string;
   shortName?: string;
 }
 
@@ -49,6 +48,9 @@ const MatchCard = ({
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+
+  // Handle score display logic like GameRoomCard
+  const showScore = isLive || status === 'ONGOING' || status === 'LIVE';
 
   return (
     <View style={styles.container}>
@@ -83,12 +85,12 @@ const MatchCard = ({
                   )}
                 </View>
                 <View style={styles.scoreContainer}>
-                  {!statusReason && status !== 'COMPLETED' && status !== 'PREVIOUS' && (
+                  {showScore && (
                     <>
                       <Text style={styles.scoreText}>
-                        {teamA.runs}/{teamA.wickets}
+                        {teamA.score}
                       </Text>
-                      <Text style={styles.oversText}>({teamA.oversPlayed})</Text>
+                      <Text style={styles.oversText}>{teamA.overs}</Text>
                     </>
                   )}
                 </View>
@@ -104,21 +106,10 @@ const MatchCard = ({
                     <Text style={styles.badgeText}>🕒 UPCOMING</Text>
                   </View>
                 )}
-                {statusReason || status === 'COMPLETED' || status === 'PREVIOUS' ? (
-                  statusReason ? (
-                    <Text style={[styles.statusText, { textAlign: 'center', width: s(80), fontSize: ms(10) }]} numberOfLines={3}>
-                      {statusReason}
-                    </Text>
-                  ) : (
-                    <View style={styles.vsBox}>
-                      <Text style={styles.vsText}>V/s</Text>
-                    </View>
-                  )
-                ) : (
-                  <View style={styles.vsBox}>
-                    <Text style={styles.vsText}>V/s</Text>
-                  </View>
-                )}
+
+                <View style={styles.vsBox}>
+                  <Text style={styles.vsText}>V/s</Text>
+                </View>
               </View>
 
               <View style={styles.teamSide}>
@@ -130,12 +121,12 @@ const MatchCard = ({
                   )}
                 </View>
                 <View style={styles.scoreContainer}>
-                  {!statusReason && status !== 'COMPLETED' && status !== 'PREVIOUS' && (
+                  {showScore && (
                     <>
                       <Text style={styles.scoreText}>
-                        {teamB.runs}/{teamB.wickets}
+                        {teamB.score}
                       </Text>
-                      <Text style={styles.oversText}>({teamB.oversPlayed})</Text>
+                      <Text style={styles.oversText}>{teamB.overs}</Text>
                     </>
                   )}
                 </View>

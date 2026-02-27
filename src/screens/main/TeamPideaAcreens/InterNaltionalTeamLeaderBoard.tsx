@@ -129,7 +129,7 @@ const InterNaltionalTeamLeaderBoard = () => {
                     <Text style={styles.headerText}>Rank</Text>
                     <Text style={[styles.headerText, { flex: 1.5, textAlign: 'left', paddingLeft: 45 }]}>Team</Text>
                     <Text style={styles.headerText}>M</Text>
-                    <Text style={styles.headerText}>Rate</Text>
+                    <Text style={styles.headerText}>Rating</Text>
                     {/* <Text style={styles.headerText}>Pts</Text> */}
                 </View>
                 <FlatList

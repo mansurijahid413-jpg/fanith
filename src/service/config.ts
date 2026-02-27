@@ -54,7 +54,9 @@ export const ENDPOINTS = {
   matches: {
     LIVE_MATCHES: 'sports/matches/live',
     UPCOMING_MATCHES: (id: string) => `sports/leagues/${id}/matches/upcoming`,
-    TEAM_PEDIA_STANDINGS: (seasonId: string) => `sports/seasons/${seasonId}/standings`,
+    // TEAM_PEDIA_STANDINGS: (seasonId: string) => `sports/seasons/${seasonId}/standings`,
+    TEAM_PEDIA_STANDINGS: (seasonId: string) => `sports/leagues/${seasonId}/standings`,
+
     ALL_MATCHES: 'rooms',
     GET_MATCH_BY_ID: (roomId: string) => `rooms?roomId=${roomId}`,
   },
@@ -69,6 +71,7 @@ export const ENDPOINTS = {
     GAME_ROOM_STICKERS: 'stickers',
     GET_TAGS: 'rooms/event-tags/search',
     ROOM_REMINDER: (roomId: string) => `rooms/${roomId}/reminder`,
+    GET_MESSAGE_REACTIONS: (messageId: string) => `rooms/messages/${messageId}/reactions`,
   },
   feedUpload: {
     GET_AND_UPDATE_PRESIGNED_URL: 'posts/upload/presigned-url',
@@ -94,6 +97,7 @@ export const ENDPOINTS = {
     UPDATE_COMMENT: (commentId: string) => `posts/comments/${commentId}`,
     DELETE_COMMENT: (commentId: string) => `posts/comments/${commentId}`,
     LIKE_COMMENT: (commentId: string) => `posts/comments/${commentId}/like`,
+    GET_POST_LIKES: (postId: string) => `posts/${postId}/likes`,
   },
   user: {
     GET_OTHER_USER_PROFILE: (userId: string) => `users/${userId}`,

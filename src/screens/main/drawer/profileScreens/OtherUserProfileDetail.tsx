@@ -28,6 +28,7 @@ import ProfileFanithComponent from '@/components/layout/profileCopmponent/Profil
 import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
 import { IMAGES } from '@/assets';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
+import LikesBottomSheet from '@/components/modals/LikesBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
@@ -152,11 +153,11 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress }: any) => {
     if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
+    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} />;
     if (activeTab === 2)
-        return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} />;
+        return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} />;
     return null;
 });
 
@@ -214,7 +215,9 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
         { useNativeDriver: true }
     ), [scrollY]);
     const [activePostId, setActivePostId] = useState<string | null>(null);
+    const [selectedPostIdForLikes, setSelectedPostIdForLikes] = useState<string | null>(null);
     const commentSheetRef = useRef<BottomSheet>(null);
+    const likesBottomSheetRef = useRef<BottomSheet>(null);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
 
     // Hardware back handler
@@ -237,6 +240,11 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const handleCommentPress = (postId: string) => {
         setActivePostId(postId);
         commentSheetRef.current?.expand();
+    };
+
+    const handleLikesCountPress = (postId: string) => {
+        setSelectedPostIdForLikes(postId);
+        likesBottomSheetRef.current?.expand();
     };
 
     const handleFollowPress = async () => {
@@ -434,9 +442,11 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     userId={userId}
                     isPostsLoading={isPostsLoading}
                     isMentionedPostsLoading={isMentionedPostsLoading}
+                    onLikesCountPress={handleLikesCountPress}
                 />
             </Animated.ScrollView>
             <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
+            <LikesBottomSheet ref={likesBottomSheetRef} postId={selectedPostIdForLikes || ''} />
             <GuestAuthBottomSheet ref={guestAuthSheetRef} />
         </SafeAreaWrapper>
     );

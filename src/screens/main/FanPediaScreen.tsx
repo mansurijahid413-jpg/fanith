@@ -1,30 +1,213 @@
-import { StyleSheet, Text, View } from 'react-native';
-import React, { useMemo } from 'react';
+import {
+    StyleSheet,
+    Text,
+    View,
+    TouchableOpacity,
+    BackHandler,
+} from 'react-native';
+import React, { useMemo, useState, useEffect } from 'react';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { themeType } from '../../interface/theme.type';
+import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
+import CustomTopTabs from '@/components/headers/CustomTopTabs';
+import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
+import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScreen';
+import InterNaltionalTeamLeaderBoard from './TeamPideaAcreens/InterNaltionalTeamLeaderBoard';
+import PlayerPediaList from '@/components/layout/playerPediaComponent/PlayerPediaList';
+import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { fontFamily } from '@/utils/fontIcon.utils';
+import { TeamIcon, UserIcon } from '@/assets/svg/MainSvg';
+
+const teamTabsArray = ['FANTRIBE', 'LEAGUES', 'TEAMS'];
+
+type PediaMode = 'team' | 'player';
 
 export default function FanPediaScreen() {
-    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+    const { themeColor, isDarkTheme } = useSelector(
+        (state: RootState) => state.ThemeManager,
+    );
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const navigation = useNavigation<any>();
+    const route = useRoute<any>();
+    const { isFromHome } = route.params || {};
+
+    const [pediaMode, setPediaMode] = useState<PediaMode>('team');
+    const [activeTeamTab, setActiveTeamTab] = useState(0);
+
+    const {
+        data: teamLeaderboardData,
+        isLoading: isTeamLeaderboardLoading,
+    } = useGetTeamLeaderboardQuery();
+
+    // Hardware back handler
+    useEffect(() => {
+        const backAction = () => {
+            if (isFromHome) {
+                navigation.navigate('DrawerStack', {
+                    screen: 'TabStack',
+                    params: { screen: 'HomeScreen' },
+                });
+                return true;
+            }
+            return false;
+        };
+
+        const backHandler = BackHandler.addEventListener(
+            'hardwareBackPress',
+            backAction,
+        );
+        return () => backHandler.remove();
+    }, [isFromHome, navigation]);
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.text}>FanPedia Screen</Text>
-        </View>
+        <SafeAreaWrapper
+            useSafeArea
+            StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+            style={styles.mainContainer}
+            statusBarColor={themeColor.primary}
+        >
+            {/* ─── HEADER ─── */}
+            <View style={styles.header}>
+                <Text style={styles.headerTitle}>
+                    {pediaMode === 'team' ? 'Tribe Pedia' : 'Player Pedia'}
+                </Text>
+
+                {/* Toggle Pill */}
+                <View style={styles.togglePill}>
+                    <TouchableOpacity
+                        onPress={() => setPediaMode('team')}
+                        style={[
+                            styles.toggleBtn,
+                            pediaMode === 'team' && styles.toggleBtnActive,
+                        ]}
+                        activeOpacity={0.8}
+                    >
+                        <TeamIcon
+                            width={16}
+                            height={16}
+                            fill={pediaMode === 'team' ? themeColor.white : themeColor.white}
+                            opacity={pediaMode === 'team' ? 1 : 0.55}
+                        />
+                        <Text
+                            style={[
+                                styles.toggleLabel,
+                                pediaMode === 'team' && styles.toggleLabelActive,
+                            ]}
+                        >
+                            Team
+                        </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                        onPress={() => setPediaMode('player')}
+                        style={[
+                            styles.toggleBtn,
+                            pediaMode === 'player' && styles.toggleBtnActive,
+                        ]}
+                        activeOpacity={0.8}
+                    >
+                        <UserIcon
+                            width={16}
+                            height={16}
+                            fill={pediaMode === 'player' ? themeColor.white : themeColor.white}
+                            opacity={pediaMode === 'player' ? 1 : 0.55}
+                        />
+                        <Text
+                            style={[
+                                styles.toggleLabel,
+                                pediaMode === 'player' && styles.toggleLabelActive,
+                            ]}
+                        >
+                            Player
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+
+            {/* ─── TEAM PEDIA ─── */}
+            {pediaMode === 'team' && (
+                <>
+                    <View style={styles.stickyTabsContainer}>
+                        <CustomTopTabs
+                            tabs={teamTabsArray}
+                            onTabChange={i => setActiveTeamTab(i)}
+                        />
+                    </View>
+                    <View style={{ flex: 1, marginBottom: 60 }}>
+                        {activeTeamTab === 0 && (
+                            <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />
+                        )}
+                        {activeTeamTab === 1 && <TeamPediaPointTableScreen />}
+                        {activeTeamTab === 2 && <InterNaltionalTeamLeaderBoard />}
+                    </View>
+                </>
+            )}
+
+            {/* ─── PLAYER PEDIA ─── */}
+            {pediaMode === 'player' && (
+                <View style={{ flex: 1, marginBottom: 60 }}>
+                    <PlayerPediaList />
+                </View>
+            )}
+        </SafeAreaWrapper>
     );
 }
 
-const createStyle = (theme: themeType) =>
+const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
-        container: {
+        mainContainer: {
             flex: 1,
-            backgroundColor: theme.backgroundColor,
-            justifyContent: 'center',
-            alignItems: 'center',
+            backgroundColor: themeColor.primary,
         },
-        text: {
-            color: theme.white,
+
+        /* ── Header ── */
+        header: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: 16,
+            height: 56,
+            backgroundColor: themeColor.primary,
+        },
+        headerTitle: {
             fontSize: 20,
+            fontFamily: fontFamily.boldfont,
+            color: themeColor.text,
+            flex: 1,
+        },
+
+        /* ── Toggle pill ── */
+        togglePill: {
+            flexDirection: 'row',
+            backgroundColor: themeColor.primaryLight,
+            borderRadius: 30,
+            gap: 2,
+        },
+        toggleBtn: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 5,
+            paddingVertical: 10,
+            paddingHorizontal: 12,
+            borderRadius: 30,
+        },
+        toggleBtnActive: {
+            backgroundColor: themeColor.secondery,
+        },
+        toggleLabel: {
+            fontSize: 13,
+            fontFamily: fontFamily.semifont,
+            color: themeColor.white,
+            opacity: 0.55,
+        },
+        toggleLabelActive: {
+            opacity: 1,
+        },
+
+        stickyTabsContainer: {
+            zIndex: 10,
+            backgroundColor: themeColor.primary,
         },
     });

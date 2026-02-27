@@ -45,7 +45,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
 
 
   const seasonId =
-    selectedLeague?.seasonId || undefined;
+    selectedLeague?.leagueId || undefined;
 
   const {
     data: standingsData,
@@ -56,6 +56,9 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
   });
 
   const standings = standingsData?.standings || [];
+
+  console.log("standingsData---->", standingsData);
+
 
 
 

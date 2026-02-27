@@ -25,6 +25,7 @@ import moment from 'moment';
 import { IMAGES } from '@/assets';
 import { BannerAdSize } from 'react-native-google-mobile-ads';
 import ImageViewing from 'react-native-image-viewing';
+import LikesBottomSheet from '../../modals/LikesBottomSheet';
 
 interface PostProps {
     item: {
@@ -98,6 +99,7 @@ interface PostProps {
     onGuestAction?: () => void;
     isGuest?: boolean;
     isDetailView?: boolean;
+    onLikesCountPress?: (postId: string) => void;
 }
 
 // Memoized sub-components for better performance
@@ -480,20 +482,25 @@ const PostStats = memo(({
     themeColor,
     onLike,
     onCommentPress,
-    onShare
+    onShare,
+    onLikesCountPress
 }: any) => (
     <View style={styles.statsContainer}>
-        <TouchableOpacity style={styles.statItem} onPress={onLike}>
-            <FEEDICONS.FireIcon
-                width={20}
-                height={20}
-                fill={localIsLiked ? '#C51A1A' : undefined}
-                stroke={localIsLiked ? '#C51A1A' : themeColor.text}
-            />
-            <Text style={[styles.statText, localIsLiked && { color: '#C51A1A' }]}>
-                {localLikeCount}
-            </Text>
-        </TouchableOpacity>
+        <View style={styles.statItem}>
+            <TouchableOpacity onPress={onLike}>
+                <FEEDICONS.FireIcon
+                    width={20}
+                    height={20}
+                    fill={localIsLiked ? '#C51A1A' : undefined}
+                    stroke={localIsLiked ? '#C51A1A' : themeColor.text}
+                />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={onLikesCountPress}>
+                <Text style={[styles.statText, localIsLiked && { color: '#C51A1A' }]}>
+                    {localLikeCount}
+                </Text>
+            </TouchableOpacity>
+        </View>
         <TouchableOpacity style={styles.statItem} onPress={onCommentPress}>
             <FEEDICONS.CommentIcon width={20} height={20} />
             <Text style={styles.statText}>{localCommentCount}</Text>
@@ -511,8 +518,8 @@ const PostStats = memo(({
 
 PostStats.displayName = 'PostStats';
 
-const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest, isDetailView }) => {
-    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest, isDetailView, onLikesCountPress }: PostProps) => {
+    const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const { toggleLike } = useFeedActions();
@@ -540,6 +547,7 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
     const [showReportButton, setShowReportButton] = useState(false);
 
     const bottomSheetRef = useRef<BottomSheet>(null);
+    const likesBottomSheetRef = useRef<BottomSheet>(null);
     const [flagPost] = useFlagPostMutation();
     const [votePoll] = useVotePollMutation();
     const [voteTrivia] = useVoteTriviaMutation();
@@ -776,9 +784,11 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     shares={stats.shares}
                     styles={styles}
                     themeColor={themeColor}
-                    onLike={handleLike}
+                    onLikePress={handleLike}
                     onCommentPress={handleCommentPress}
                     onShare={handleShare}
+                    onLikesCountPress={onLikesCountPress ? () => onLikesCountPress(item.id) : () => likesBottomSheetRef.current?.expand()}
+                    isDetailView={isDetailView}
                 />
             </View>
 
@@ -791,6 +801,13 @@ const FeedPostComponent: React.FC<PostProps> = memo(({ item, cardHeight, onComme
                     )
                 }
             </View>
+
+            {!onLikesCountPress && (
+                <LikesBottomSheet
+                    ref={likesBottomSheetRef}
+                    postId={item.id}
+                />
+            )}
 
             <CustomBottomSheet
                 ref={bottomSheetRef}
@@ -1203,7 +1220,7 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     },
 
     pollClosed: {
-        color: themeColor.lightBlack, // optional (red / muted)
+        color: themeColor.red, // optional (red / muted)
     },
     verticalStatsContainer: {
         position: 'absolute',

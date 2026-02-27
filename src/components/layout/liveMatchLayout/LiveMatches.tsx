@@ -97,23 +97,38 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   };
 
   const renderMatchItem = ({ item, index }: { item: any; index: number }) => {
-    const homeRuns = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
-    const awayRuns = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
+    const homeScore = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
+    const awayScore = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
     const liveScore = item.liveScore;
+
+    // Use consistency with GameRoomScreen logic
+    const homeTeamScore = liveScore?.homeTeam
+      ? `${liveScore.homeTeam.score || 0}/${liveScore.homeTeam.wickets || 0}`
+      : (homeScore ? `${homeScore.score || 0}/${homeScore.wickets || 0}` : '0/0');
+
+    const homeTeamOvers = liveScore?.homeTeam
+      ? `(${liveScore.homeTeam.overs || 0})`
+      : (homeScore ? `(${homeScore.overs || 0})` : '(0)');
+
+    const awayTeamScore = liveScore?.awayTeam
+      ? `${liveScore.awayTeam.score || 0}/${liveScore.awayTeam.wickets || 0}`
+      : (awayScore ? `${awayScore.score || 0}/${awayScore.wickets || 0}` : '0/0');
+
+    const awayTeamOvers = liveScore?.awayTeam
+      ? `(${liveScore.awayTeam.overs || 0})`
+      : (awayScore ? `(${awayScore.overs || 0})` : '(0)');
 
     const matchProps = {
       teamA: {
         logo: item.homeTeam.logoUrl ? { uri: item.homeTeam.logoUrl } : null,
-        runs: liveScore ? liveScore.homeTeam.score : (homeRuns?.score || 0),
-        wickets: liveScore ? liveScore.homeTeam.wickets : (homeRuns?.wickets || 0),
-        oversPlayed: liveScore ? liveScore.homeTeam.overs : (homeRuns?.overs || '0'),
+        score: homeTeamScore,
+        overs: homeTeamOvers,
         shortName: item?.homeTeam?.shortName
       },
       teamB: {
         logo: item.awayTeam.logoUrl ? { uri: item.awayTeam.logoUrl } : null,
-        runs: liveScore ? liveScore.awayTeam.score : (awayRuns?.score || 0),
-        wickets: liveScore ? liveScore.awayTeam.wickets : (awayRuns?.wickets || 0),
-        oversPlayed: liveScore ? liveScore.awayTeam.overs : (awayRuns?.overs || '0'),
+        score: awayTeamScore,
+        overs: awayTeamOvers,
         shortName: item?.awayTeam?.shortName
       },
       leagueName: item.leagueName,

@@ -20,6 +20,7 @@ import { fontSizes, useSharePost } from '@/utils/helper.utils';
 import FastImage from '@d11/react-native-fast-image';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { IMAGES } from '@/assets';
+import LikesBottomSheet from '../../modals/LikesBottomSheet';
 
 interface PostCardProps {
   post: ProfilePost;
@@ -27,9 +28,10 @@ interface PostCardProps {
   onGuestAction?: () => void;
   isGuest?: boolean;
   onPress?: () => void;
+  onLikesCountPress?: (postId: string) => void;
 }
 
-const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction, isGuest, onPress }) => {
+const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction, isGuest, onPress, onLikesCountPress }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -73,6 +75,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [editCaption, setEditCaption] = useState('');
   const bottomSheetRef = useRef<BottomSheet>(null);
+  const likesBottomSheetRef = useRef<BottomSheet>(null);
 
   const isOwner = user?.id === author?.id;
 
@@ -393,17 +396,21 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
 
       {/* Stats/Engagement Row */}
       <View style={styles.statsContainer}>
-        <TouchableOpacity style={styles.statItem} onPress={handleLike}>
-          <FEEDICONS.FireIcon
-            width={20}
-            height={20}
-            fill={localIsLiked ? '#C51A1A' : undefined}
-            stroke={localIsLiked ? '#C51A1A' : themeColor.text}
-          />
-          <Text style={[styles.statText, localIsLiked ? { color: '#C51A1A' } : {}]}>
-            {formatNumber(localLikeCount)}
-          </Text>
-        </TouchableOpacity>
+        <View style={styles.statItem}>
+          <TouchableOpacity onPress={handleLike}>
+            <FEEDICONS.FireIcon
+              width={20}
+              height={20}
+              fill={localIsLiked ? '#C51A1A' : undefined}
+              stroke={localIsLiked ? '#C51A1A' : themeColor.text}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={onLikesCountPress ? () => onLikesCountPress(post.id) : () => likesBottomSheetRef.current?.expand()}>
+            <Text style={[styles.statText, localIsLiked ? { color: '#C51A1A' } : {}]}>
+              {formatNumber(localLikeCount)}
+            </Text>
+          </TouchableOpacity>
+        </View>
 
         <TouchableOpacity
           style={styles.statItem}
@@ -438,6 +445,13 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
           <Text style={styles.statText}>{formatNumber(shares)}</Text>
         </TouchableOpacity>
       </View>
+
+      {!onLikesCountPress && (
+        <LikesBottomSheet
+          ref={likesBottomSheetRef}
+          postId={post.id}
+        />
+      )}
 
       <CustomBottomSheet
         ref={bottomSheetRef}
@@ -518,7 +532,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </TouchableOpacity>
+    </TouchableOpacity >
   );
 };
 

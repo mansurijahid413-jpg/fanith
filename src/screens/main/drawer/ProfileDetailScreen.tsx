@@ -28,6 +28,7 @@ import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileF
 import { navigate } from '@/utils/navigation.utils';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
+import LikesBottomSheet from '@/components/modals/LikesBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
@@ -146,11 +147,11 @@ StickyTabs.displayName = 'StickyTabs';
 
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading }: any) => {
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} />;
   if (activeTab === 2)
-    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} />;
+    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} />;
   return null;
 });
 
@@ -206,12 +207,19 @@ const ProfileDetailScreen = ({
   const userMentionedPostsData = mentionedPostsResponse?.data;
 
   const [activePostId, setActivePostId] = useState<string | null>(null);
+  const [selectedPostIdForLikes, setSelectedPostIdForLikes] = useState<string | null>(null);
   const commentSheetRef = useRef<BottomSheet>(null);
+  const likesBottomSheetRef = useRef<BottomSheet>(null);
   const guestAuthSheetRef = useRef<BottomSheet>(null);
 
   const handleCommentPress = (postId: string) => {
     setActivePostId(postId);
     commentSheetRef.current?.expand();
+  };
+
+  const handleLikesCountPress = (postId: string) => {
+    setSelectedPostIdForLikes(postId);
+    likesBottomSheetRef.current?.expand();
   };
 
   const handleGuestAction = useCallback(() => {
@@ -368,9 +376,11 @@ const ProfileDetailScreen = ({
           userId={user?.id}
           isPostsLoading={isPostsLoading}
           isMentionedPostsLoading={isMentionedPostsLoading}
+          onLikesCountPress={handleLikesCountPress}
         />
       </Animated.ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
+      <LikesBottomSheet ref={likesBottomSheetRef} postId={selectedPostIdForLikes || ''} />
       <GuestAuthBottomSheet ref={guestAuthSheetRef} />
     </SafeAreaWrapper>
   );

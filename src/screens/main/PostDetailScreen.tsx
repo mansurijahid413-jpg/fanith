@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
+import LikesBottomSheet from '@/components/modals/LikesBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { height } from '@/utils/helper.utils';
 import StackHeader from '@/components/headers/StackHeader';
@@ -42,7 +43,8 @@ const CommentItem = memo(({
     level = 0,
     themeColor,
     styles,
-    userId
+    userId,
+    onLikesCountPress
 }: {
     item: any;
     postId: string;
@@ -56,6 +58,7 @@ const CommentItem = memo(({
     themeColor: themeType;
     styles: any;
     userId?: string;
+    onLikesCountPress: (id: string) => void;
 }) => {
     const [extraReplies, setExtraReplies] = useState<any[]>([]);
     const [deletedReplyIds, setDeletedReplyIds] = useState<Set<string>>(new Set());
@@ -233,6 +236,7 @@ const CommentItem = memo(({
                                 onDelete={onDelete}
                                 onDeleteSuccess={handleDeleteReply}
                                 onProfilePress={onProfilePress}
+                                onLikesCountPress={onLikesCountPress}
                             />
                         ))}
                     </View>
@@ -294,7 +298,8 @@ const PostHeader = memo(({
     isGuest,
     commentsCount,
     themeColor,
-    styles
+    styles,
+    onLikesCountPress
 }: any) => {
     if (isLoading) {
         return (
@@ -323,6 +328,7 @@ const PostHeader = memo(({
                 onGuestAction={onGuestAction}
                 isGuest={isGuest}
                 isDetailView={true}
+                onLikesCountPress={onLikesCountPress}
             />
             <View style={styles.commentsSectionHeader}>
                 <Text style={styles.commentsSectionTitle}>
@@ -337,7 +343,8 @@ const PostHeader = memo(({
         prevProps.error === nextProps.error &&
         prevProps.postData?.id === nextProps.postData?.id &&
         prevProps.isGuest === nextProps.isGuest &&
-        prevProps.commentsCount === nextProps.commentsCount
+        prevProps.commentsCount === nextProps.commentsCount &&
+        prevProps.onLikesCountPress === nextProps.onLikesCountPress
     );
 });
 
@@ -456,6 +463,7 @@ const PostDetailScreen = () => {
     const route = useRoute<any>();
     const { postId, isHome } = route.params || {};
     const guestAuthSheetRef = useRef<BottomSheet>(null);
+    const likesBottomSheetRef = useRef<BottomSheet>(null);
     const flatListRef = useRef<FlatList>(null);
     const navigation = useNavigation()
     const [commentText, setCommentText] = useState('');
@@ -463,10 +471,14 @@ const PostDetailScreen = () => {
     const [selectedMedia, setSelectedMedia] = useState<any>(null);
     const [isEditing, setIsEditing] = useState(false);
     const [editingComment, setEditingComment] = useState<any>(null);
+    const [selectedPostIdForLikes, setSelectedPostIdForLikes] = useState<string | null>(null);
 
     const { showSuccess, showError } = useToastMessage();
 
-    // Fetch post data
+    const handleLikesCountPress = useCallback((id: string) => {
+        setSelectedPostIdForLikes(id);
+        likesBottomSheetRef.current?.expand();
+    }, []);
     const { data: postData, isLoading: isLoadingPost, error: postError } = useGetPostByIdQuery(postId, {
         skip: !postId
     });
@@ -665,8 +677,9 @@ const PostDetailScreen = () => {
             styles={styles}
             userId={user?.id}
             onProfilePress={handleProfilePress}
+            onLikesCountPress={handleLikesCountPress}
         />
-    ), [handleReply, handleEdit, handleDelete, themeColor, styles, user?.id, handleProfilePress, postId]);
+    ), [handleReply, handleEdit, handleDelete, themeColor, styles, user?.id, handleProfilePress, postId, handleLikesCountPress]);
 
     const renderHeader = useCallback(() => (
         <PostHeader
@@ -678,8 +691,9 @@ const PostDetailScreen = () => {
             commentsCount={commentsData?.length || 0}
             themeColor={themeColor}
             styles={styles}
+            onLikesCountPress={handleLikesCountPress}
         />
-    ), [isLoadingPost, postError, postData, handleGuestAction, isGuest, commentsData, themeColor, styles]);
+    ), [isLoadingPost, postError, postData, handleGuestAction, isGuest, commentsData, themeColor, styles, handleLikesCountPress]);
 
     const renderEmpty = useCallback(() => {
         if (isLoadingPost || isLoadingComments) return null;
@@ -757,6 +771,10 @@ const PostDetailScreen = () => {
             </KeyboardAvoidingView>
 
             <GuestAuthBottomSheet ref={guestAuthSheetRef} />
+            <LikesBottomSheet
+                ref={likesBottomSheetRef}
+                postId={selectedPostIdForLikes || ''}
+            />
         </SafeAreaWrapper>
     );
 };

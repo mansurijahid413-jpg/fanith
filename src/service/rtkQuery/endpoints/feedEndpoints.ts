@@ -274,6 +274,13 @@ export const feedEndpoints = baseApi.injectEndpoints({
                 { type: 'Comments', id: `LIST_${postId}` }
             ],
         }),
+        getPostLikes: builder.query<any, { postId: string; page?: number; limit?: number }>({
+            query: ({ postId, ...params }) => ({
+                url: ENDPOINTS.feedUpload.GET_POST_LIKES(postId),
+                method: 'GET',
+                params,
+            }),
+        }),
     }),
 });
 
@@ -307,4 +314,5 @@ export const {
     useGetEventTagsQuery,
     useLikeCommentMutation,
     useUnlikeCommentMutation,
+    useGetPostLikesQuery,
 } = feedEndpoints;

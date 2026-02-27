@@ -98,7 +98,6 @@ const HomeScreen = () => {
 
   const isRefreshing = isLiveFetching || upcomingFetching;
 
-  console.log("teamLeaderboardData---->", teamLeaderboardData);
 
 
   const mergedMatches = useMemo(() => {
@@ -118,6 +117,9 @@ const HomeScreen = () => {
       refetchUpcoming();
     }, [refetchLive, refetchUpcoming])
   );
+
+  console.log("mergedMatches---->", mergedMatches);
+
 
   return (
     <SafeAreaWrapper
@@ -158,7 +160,7 @@ const HomeScreen = () => {
         <FanTribeLeaderBoardComponent
           data={teamLeaderboardData?.data?.teams || []}
           isLoading={isTeamLeaderboardLoading}
-          onSeeAll={() => navigate('TeamPediaScreen', { isFromHome: true })}
+          onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true })}
         />
         <TrendingPlayerComponent
           playerLeaderboardData={playerLeaderboardData}

@@ -279,6 +279,12 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'POST',
             }),
         }),
+        getMessageReactions: builder.query<{ data: any[] }, { messageId: string; page?: number; limit?: number }>({
+            query: ({ messageId, page = 1, limit = 20 }) => ({
+                url: `${ENDPOINTS.gameRoom.GET_MESSAGE_REACTIONS(messageId)}?page=${page}&limit=${limit}`,
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -303,4 +309,6 @@ export const {
     useGetCategoryPointBreakdownQuery,
     useGetWeeklyChallengeQuery,
     useSetReminderMutation,
+    useGetMessageReactionsQuery,
+    useLazyGetMessageReactionsQuery,
 } = gameRoomEndpoints;

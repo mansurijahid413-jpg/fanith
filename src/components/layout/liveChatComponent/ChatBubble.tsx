@@ -41,6 +41,7 @@ interface ChatBubbleProps {
   onProfilePress?: (userId: string) => void;
   onReplyPress?: (messageId: string) => void;
   senderTeamColor?: string;
+  onShowReactions?: (messageId: string) => void;
 }
 
 const ChatBubble: React.FC<ChatBubbleProps> = ({
@@ -56,6 +57,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
   onProfilePress,
   onReplyPress,
   senderTeamColor,
+  onShowReactions,
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -246,14 +248,19 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     if (reactionCounts.length === 0) return null;
 
     return (
-      <View style={[
-        styles.reactionContainer,
-        {
-          position: 'absolute',
-          bottom: -18,
-          [isOwnTeam ? 'right' : 'left']: 0,
-        }
-      ]}>
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => onShowReactions?.(message.id)}
+        style={[
+          styles.reactionContainer,
+          {
+            position: 'absolute',
+            bottom: -18,
+            [isOwnTeam ? 'right' : 'left']: 0,
+            zIndex: 10,
+          }
+        ]}
+      >
         {reactionCounts.map((r, index) => (
           <View key={index} style={[styles.reactionItem, { marginLeft: index === 0 ? 0 : 4 }]}>
             <Text style={styles.reactionEmoji}>{r.emoji}</Text>
@@ -262,7 +269,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
             </Text>
           </View>
         ))}
-      </View>
+      </TouchableOpacity>
     );
   };
 

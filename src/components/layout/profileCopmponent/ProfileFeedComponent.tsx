@@ -15,7 +15,7 @@ import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigateInMain } from '@/utils/navigation.utils';
 
-const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGuest, isLoading }: { postsData?: any[], onCommentPress?: (postId: string) => void, onGuestAction?: () => void, isGuest?: boolean, isLoading?: boolean }) => {
+const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGuest, isLoading, onLikesCountPress }: { postsData?: any[], onCommentPress?: (postId: string) => void, onGuestAction?: () => void, isGuest?: boolean, isLoading?: boolean, onLikesCountPress?: (postId: string) => void }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
@@ -66,6 +66,7 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
         onGuestAction={onGuestAction}
         isGuest={isGuest}
         onPress={() => handlePostPress(item.id)}
+        onLikesCountPress={onLikesCountPress}
       />
     );
   };
