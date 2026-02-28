@@ -21,6 +21,7 @@ import { CameraIcon } from '../../assets/svg/AuthSvg';
 import { useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetProfilePhotoPresignedUrlMutation, useConfirmProfilePhotoMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const UpdateProfilePhotoScreen = ({
   navigation,
@@ -39,8 +40,8 @@ const UpdateProfilePhotoScreen = ({
     profilePhoto
       ? {
         uri: profilePhoto,
-        width: 0,
-        height: 0,
+        width: s(0),
+        height: vs(0),
         mime: 'image/jpeg',
         size: 0,
       }
@@ -59,8 +60,8 @@ const UpdateProfilePhotoScreen = ({
 
   const handleUploadPhoto = async () => {
     const result = await openGallery({
-      width: 500,
-      height: 500,
+      width: s(500),
+      height: vs(500),
       cropping: true,
       cropperCircleOverlay: true,
       compressImageQuality: 0.8,
@@ -73,8 +74,8 @@ const UpdateProfilePhotoScreen = ({
 
   const handleTakePhoto = async () => {
     const result = await openCamera({
-      width: 500,
-      height: 500,
+      width: s(500),
+      height: vs(500),
       cropping: true,
       cropperCircleOverlay: true,
       compressImageQuality: 0.8,
@@ -178,8 +179,8 @@ const UpdateProfilePhotoScreen = ({
             onPress={handleUploadPhoto}
             mainStyle={{
               backgroundColor: themeColor.secondery,
-              borderRadius: 20,
-              marginBottom: 15,
+              borderRadius: s(20),
+              marginBottom: vs(15),
             }}
           />
 
@@ -188,8 +189,8 @@ const UpdateProfilePhotoScreen = ({
             onPress={handleTakePhoto}
             mainStyle={{
               backgroundColor: themeColor.gray,
-              borderRadius: 20,
-              marginBottom: 20,
+              borderRadius: s(20),
+              marginBottom: vs(20),
             }}
             textStyle={{
               color: themeColor.white,
@@ -202,8 +203,8 @@ const UpdateProfilePhotoScreen = ({
               onPress={handleContinue}
               mainStyle={{
                 backgroundColor: themeColor.secondery,
-                borderRadius: 20,
-                marginBottom: 15,
+                borderRadius: s(20),
+                marginBottom: vs(15),
               }}
               loading={isUploading}
             />
@@ -225,21 +226,21 @@ const createStyle = (theme: themeType) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      paddingHorizontal: 15,
-      paddingTop: 40,
+      paddingHorizontal: s(15),
+      paddingTop: vs(40),
       alignItems: 'center',
     },
     photoCircle: {
-      borderRadius: 105,
-      marginBottom: 60,
+      borderRadius: s(105),
+      marginBottom: vs(60),
       borderWidth: 2,
-      padding: 5,
+      padding: s(5),
       borderColor: theme.primaryLight,
     },
     photoCircleSmall: {
-      width: 190,
-      height: 190,
-      borderRadius: 95,
+      width: s(190),
+      height: vs(190),
+      borderRadius: s(95),
       backgroundColor: theme.primaryLight,
       justifyContent: 'center',
       alignItems: 'center',
@@ -247,39 +248,39 @@ const createStyle = (theme: themeType) =>
     profileImage: {
       width: '100%',
       height: '100%',
-      borderRadius: 100,
+      borderRadius: s(100),
     },
     cameraIconContainer: {
       justifyContent: 'center',
       alignItems: 'center',
     },
     cameraIcon: {
-      width: 80,
-      height: 80,
+      width: s(80),
+      height: vs(80),
       justifyContent: 'center',
       alignItems: 'center',
     },
     cameraBody: {
-      width: 60,
-      height: 45,
+      width: s(60),
+      height: vs(45),
       backgroundColor: theme.lightGray,
-      borderRadius: 8,
+      borderRadius: s(8),
       justifyContent: 'center',
       alignItems: 'center',
     },
     cameraLens: {
-      width: 24,
-      height: 24,
-      borderRadius: 12,
+      width: s(24),
+      height: vs(24),
+      borderRadius: s(12),
       backgroundColor: theme.gray,
       borderWidth: 2,
       borderColor: theme.white,
     },
     cameraTop: {
       position: 'absolute',
-      top: 0,
-      width: 30,
-      height: 10,
+      top: vs(0),
+      width: s(30),
+      height: vs(10),
       backgroundColor: theme.lightGray,
       borderTopLeftRadius: 4,
       borderTopRightRadius: 4,
@@ -289,9 +290,9 @@ const createStyle = (theme: themeType) =>
     },
     skipText: {
       color: theme.secondery,
-      fontSize: 16,
+      fontSize: ms(16),
       fontWeight: '600',
       textAlign: 'center',
-      marginTop: 10,
+      marginTop: vs(10),
     },
   });

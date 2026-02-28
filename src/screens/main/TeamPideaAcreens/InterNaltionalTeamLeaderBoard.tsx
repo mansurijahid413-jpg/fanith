@@ -17,7 +17,7 @@ import { useGetInternationalTeamsRankingQuery } from '@/service/rtkQuery/endpoin
 import FastImage from '@d11/react-native-fast-image';
 import { fontSizes } from '@/utils/helper.utils';
 import { navigate } from '@/utils/navigation.utils';
-import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const { width } = Dimensions.get('window');
 
@@ -186,7 +186,7 @@ const createStyle = (themeColor: themeType) =>
         activeFormatLogoWrapper: {
             borderColor: themeColor.secondery,
             shadowColor: themeColor.secondery,
-            shadowOffset: { width: 0, height: 0 },
+            shadowOffset: { width: s(0), height: vs(0) },
             shadowOpacity: 0.1,
             shadowRadius: s(10),
             elevation: 10,

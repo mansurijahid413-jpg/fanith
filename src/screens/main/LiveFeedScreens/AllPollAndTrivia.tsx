@@ -16,6 +16,7 @@ import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import { width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const tabsArray = ['POLLS', 'TRIVIA'];
 
@@ -196,7 +197,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
                         keyExtractor={item => item.id}
                         onEndReached={loadMorePolls}
                         onEndReachedThreshold={0.5}
-                        ListFooterComponent={isPollsFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: 10 }} /> : null}
+                        ListFooterComponent={isPollsFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: s(10) }} /> : null}
                         contentContainerStyle={styles.listContent}
                         ListEmptyComponent={!isPollsLoading ? <Text style={styles.emptyText}>No polls found</Text> : null}
                     />
@@ -207,7 +208,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
                         keyExtractor={item => item.id}
                         onEndReached={loadMoreTrivia}
                         onEndReachedThreshold={0.5}
-                        ListFooterComponent={isTriviaFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: 10 }} /> : null}
+                        ListFooterComponent={isTriviaFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: s(10) }} /> : null}
                         contentContainerStyle={styles.listContent}
                         ListEmptyComponent={!isTriviaLoading ? <Text style={styles.emptyText}>No trivia found</Text> : null}
                     />
@@ -229,26 +230,26 @@ const createStyle = (themeColor: any) =>
             width: width,
             alignSelf: 'center',
             borderBottomWidth: 0,
-            marginTop: 10,
+            marginTop: vs(10),
         },
         contentContainer: {
             flex: 1,
-            paddingTop: 10,
+            paddingTop: vs(10),
         },
         listContent: {
-            padding: 16,
-            paddingBottom: 40,
+            padding: s(16),
+            paddingBottom: vs(40),
         },
         cardContainer: {
             backgroundColor: themeColor.primaryLight || '#121212', // Fallback
-            borderRadius: 16,
-            marginBottom: 16,
+            borderRadius: s(16),
+            marginBottom: vs(16),
             // Add shadow/elevation if needed
         },
         emptyText: {
             color: themeColor.text,
             textAlign: 'center',
-            marginTop: 20,
+            marginTop: vs(20),
             fontFamily: fontFamily.normalfont,
         }
     });

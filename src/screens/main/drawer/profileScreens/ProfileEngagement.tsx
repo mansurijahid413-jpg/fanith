@@ -28,6 +28,7 @@ import StreakComponent from '@/components/layout/profileCopmponent/StreakCompone
 import PredictionStreakComponent from '@/components/layout/profileCopmponent/PredictionStreakComponent';
 import { useToast } from 'react-native-toast-notifications';
 import { useGetCategoryPointBreakdownQuery, useGetOtherUserStreakInfoQuery, useGetWeeklyChallengeQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const formatCategory = (cat: string) => {
   if (!cat) return '';
@@ -194,7 +195,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
           <ActivityIndicator
             size="small"
             color={themeColor.secondery}
-            style={{ marginVertical: 20 }}
+            style={{ marginVertical: vs(20) }}
           />
         ) : (
           <MyBadges badges={mappedBadges} />

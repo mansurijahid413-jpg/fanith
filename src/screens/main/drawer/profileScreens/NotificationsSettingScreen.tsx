@@ -13,6 +13,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import CustomToggle from '@/components/buttons/CustomToggle';
 import { useUpdateNotificationPreferencesMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const NotificationsSettingScreen = () => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -94,9 +95,9 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
     },
     listContent: {
-      paddingHorizontal: 16,
-      paddingTop: 20,
-      paddingBottom: 20,
+      paddingHorizontal: s(16),
+      paddingTop: vs(20),
+      paddingBottom: vs(20),
     },
     notificationCard: {
       flexDirection: 'row',
@@ -105,10 +106,10 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
       borderWidth: 1,
       borderColor: themeColor.lightBlack + '40',
-      borderRadius: 12,
-      paddingHorizontal: 16,
-      paddingVertical: 16,
-      marginBottom: 16,
+      borderRadius: s(12),
+      paddingHorizontal: s(16),
+      paddingVertical: vs(16),
+      marginBottom: vs(16),
     },
     leftContent: {
       flexDirection: 'row',

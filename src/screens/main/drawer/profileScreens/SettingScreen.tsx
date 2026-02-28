@@ -26,6 +26,7 @@ import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { baseApi } from '@/service/rtkQuery/baseApi';
 import { disconnectSocket } from '@/service/socket/socketService';
 import { logoutUser } from '@/utils/logout.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -121,7 +122,7 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   );
 
   const renderFooter = () => (
-    <View style={{ marginTop: 20 }}>
+    <View style={{ marginTop: vs(20) }}>
       <SettingItemRow
         item={{
           id: 'logout',
@@ -211,8 +212,8 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
     },
     headerContainer: {
-      paddingHorizontal: 16,
-      paddingVertical: 16,
+      paddingHorizontal: s(16),
+      paddingVertical: vs(16),
       borderBottomWidth: 1,
       borderBottomColor: themeColor.lightBlack + '20',
     },
@@ -222,13 +223,13 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.boldfont,
     },
     listContent: {
-      paddingHorizontal: 16,
-      paddingTop: 20,
-      paddingBottom: 20,
+      paddingHorizontal: s(16),
+      paddingTop: vs(20),
+      paddingBottom: vs(20),
     },
     sectionHeaderContainer: {
-      marginBottom: 12,
-      marginTop: 8,
+      marginBottom: vs(12),
+      marginTop: vs(8),
     },
     sectionHeaderText: {
       color: themeColor.text,
@@ -240,36 +241,36 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: 'rgba(0,0,0,0.6)',
       justifyContent: 'center',
       alignItems: 'center',
-      paddingHorizontal: 20,
+      paddingHorizontal: s(20),
     },
     modalContent: {
       width: '100%',
       backgroundColor: themeColor.primary,
-      borderRadius: 16,
-      padding: 24,
+      borderRadius: s(16),
+      padding: s(24),
       alignItems: 'center',
       borderWidth: 1,
       borderColor: themeColor.lightBlack + '20',
     },
     closeButton: {
       position: 'absolute',
-      right: 16,
-      top: 16,
+      right: s(16),
+      top: vs(16),
     },
     modalTitle: {
       color: themeColor.secondery,
       fontSize: fontSizes.FONT20,
       fontFamily: fontFamily.boldfont,
-      marginTop: 8,
-      marginBottom: 12,
+      marginTop: vs(8),
+      marginBottom: vs(12),
     },
     modalSubtitle: {
       color: themeColor.text,
       fontSize: fontSizes.FONT14,
       fontFamily: fontFamily.normalfont,
       textAlign: 'center',
-      marginBottom: 24,
-      lineHeight: 20,
+      marginBottom: vs(24),
+      lineHeight: ms(20),
     },
     modalFooter: {
       flexDirection: 'row',
@@ -278,8 +279,8 @@ const createStyle = (themeColor: themeType) =>
     },
     modalButton: {
       flex: 1,
-      height: 48,
-      borderRadius: 8,
+      height: vs(48),
+      borderRadius: s(8),
       justifyContent: 'center',
       alignItems: 'center',
     },

@@ -14,6 +14,7 @@ import { setAsyncStorage } from '../../utils/helper.utils';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const SetPasswordScreen = ({
   route,
@@ -128,7 +129,7 @@ const SetPasswordScreen = ({
       <KeyboardAwareScrollView
         showsVerticalScrollIndicator={false}
         style={{
-          flex: 1, paddingHorizontal: 15,
+          flex: 1, paddingHorizontal: s(15),
         }}
       >
         {/* PASSWORD INPUT */}
@@ -138,7 +139,7 @@ const SetPasswordScreen = ({
           mode="password"
           value={password}
           onChangeText={setPassword}
-          style={{ marginTop: 20 }}
+          style={{ marginTop: vs(20) }}
         />
 
         {/* CONFIRM PASSWORD */}
@@ -148,7 +149,7 @@ const SetPasswordScreen = ({
           mode="password"
           value={confirmPassword}
           onChangeText={setConfirmPassword}
-          style={{ marginTop: 20 }}
+          style={{ marginTop: vs(20) }}
         />
 
         {/* VALIDATION SECTION */}
@@ -175,8 +176,8 @@ const SetPasswordScreen = ({
           onPress={isForgot ? resetPasswordHandler : passwordSet}
           mainStyle={{
             backgroundColor: allValid ? themeColor.secondery : '#ADADAD',
-            marginTop: 30,
-            borderRadius: 20,
+            marginTop: vs(30),
+            borderRadius: s(20),
             opacity: allValid ? 1 : 0.5,
           }}
           loading={isLoading}
@@ -191,20 +192,20 @@ export default SetPasswordScreen;
 /** Requirement Row Component */
 const renderRequirement = (label: any, isValid: any, themeColor: any) => (
   <View
-    style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 4 }}
+    style={{ flexDirection: 'row', alignItems: 'center', marginVertical: vs(4) }}
   >
     <View
       style={{
-        height: 18,
-        width: 18,
-        borderRadius: 9,
+        height: vs(18),
+        width: s(18),
+        borderRadius: s(9),
         backgroundColor: isValid ? 'green' : '#D0D0D0',
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 10,
       }}
     >
-      <Text style={{ color: '#fff', fontSize: 12 }}>✓</Text>
+      <Text style={{ color: '#fff', fontSize: ms(12) }}>✓</Text>
     </View>
     <Text style={{ color: isValid ? themeColor.text : '#8A8A8A' }}>
       {label}
@@ -215,12 +216,12 @@ const renderRequirement = (label: any, isValid: any, themeColor: any) => (
 const createStyle = (theme: themeType) =>
   StyleSheet.create({
     reqTitle: {
-      marginTop: 20,
-      fontSize: 14,
+      marginTop: vs(20),
+      fontSize: ms(14),
       fontWeight: '600',
       color: theme.text,
     },
     requirementWrapper: {
-      marginTop: 10,
+      marginTop: vs(10),
     },
   });

@@ -26,7 +26,7 @@ import { height } from '@/utils/helper.utils';
 import StackHeader from '@/components/headers/StackHeader';
 import FastImage from '@d11/react-native-fast-image';
 import { navigate } from '@/utils/navigation.utils';
-import { vs } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 dayjs.extend(relativeTime);
 
@@ -195,7 +195,7 @@ const CommentItem = memo(({
                         <TouchableOpacity
                             style={styles.replyButton}
                             onPress={handleReplyPress}
-                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            hitSlop={{ top: vs(10), bottom: vs(10), left: s(10), right: s(10) }}
                         >
                             <Text style={styles.replyText}>Reply</Text>
                         </TouchableOpacity>
@@ -247,7 +247,7 @@ const CommentItem = memo(({
                     <TouchableOpacity
                         style={styles.loadMoreButton}
                         onPress={toggleReplies}
-                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        hitSlop={{ top: vs(10), bottom: vs(10), left: s(10), right: s(10) }}
                     >
                         <View style={styles.loadMoreLine} />
                         <Text style={styles.loadMoreText}>
@@ -262,7 +262,7 @@ const CommentItem = memo(({
                         style={styles.loadMoreButton}
                         onPress={handleLoadMore}
                         disabled={isFetchingReplies}
-                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        hitSlop={{ top: vs(10), bottom: vs(10), left: s(10), right: s(10) }}
                     >
                         <View style={styles.loadMoreLine} />
                         <Text style={styles.loadMoreText}>
@@ -276,7 +276,7 @@ const CommentItem = memo(({
                     <TouchableOpacity
                         style={styles.loadMoreButton}
                         onPress={toggleReplies}
-                        hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                        hitSlop={{ top: vs(10), bottom: vs(10), left: s(10), right: s(10) }}
                     >
                         <View style={styles.loadMoreLine} />
                         <Text style={styles.loadMoreText}>Hide replies</Text>
@@ -393,7 +393,7 @@ const CommentInput = memo(({
                     <Text style={styles.replyBarText}>
                         Replying to <Text style={styles.replyBarUser}>@{replyingTo.author?.fullName || 'User'}</Text>
                     </Text>
-                    <TouchableOpacity onPress={onCancelReply} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+                    <TouchableOpacity onPress={onCancelReply} hitSlop={{ top: vs(10), bottom: vs(10), left: s(10), right: s(10) }}>
                         <Text style={styles.cancelReplyText}>Cancel</Text>
                     </TouchableOpacity>
                 </View>
@@ -440,7 +440,7 @@ const CommentInput = memo(({
                     ]}
                     onPress={onSendComment}
                     disabled={(!commentText.trim() && !selectedMedia) || isSending}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    hitSlop={{ top: vs(10), bottom: vs(10), left: s(10), right: s(10) }}
                 >
                     {isSending ? (
                         <ActivityIndicator size="small" color={themeColor.secondery} />
@@ -791,39 +791,39 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
         },
         postWithMediaContainer: {
-            marginBottom: 20,
+            marginBottom: vs(20),
         },
         loadingContainer: {
             justifyContent: 'center',
             alignItems: 'center',
-            paddingVertical: 100,
+            paddingVertical: vs(100),
         },
         loadingText: {
-            marginTop: 12,
+            marginTop: vs(12),
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.normalfont,
         },
         errorContainer: {
             justifyContent: 'center',
             alignItems: 'center',
-            paddingVertical: 100,
+            paddingVertical: vs(100),
         },
         errorText: {
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.normalfont,
         },
         commentsSectionHeader: {
-            marginTop: 16,
-            paddingHorizontal: 16,
-            paddingVertical: 16,
+            marginTop: vs(16),
+            paddingHorizontal: s(16),
+            paddingVertical: vs(16),
             borderTopWidth: 1,
             borderTopColor: themeColor.borderColor,
             backgroundColor: themeColor.primary,
         },
         commentsSectionTitle: {
-            fontSize: 18,
+            fontSize: ms(18),
             fontWeight: '600',
             color: themeColor.text,
             fontFamily: fontFamily.semifont,
@@ -834,33 +834,33 @@ const createStyle = (themeColor: themeType) =>
         emptyText: {
             textAlign: 'center',
             color: themeColor.gray,
-            marginTop: 20,
-            paddingHorizontal: 20,
-            fontSize: 14,
+            marginTop: vs(20),
+            paddingHorizontal: s(20),
+            fontSize: ms(14),
             fontFamily: fontFamily.normalfont,
         },
         commentItem: {
             flexDirection: 'row',
-            marginBottom: 20,
-            paddingHorizontal: 16,
+            marginBottom: vs(20),
+            paddingHorizontal: s(16),
         },
         replyCommentItem: {
-            marginTop: 12,
+            marginTop: vs(12),
             marginLeft: vs(0),
         },
         repliesList: {
-            marginTop: 8,
+            marginTop: vs(8),
         },
         commentAvatar: {
-            width: 36,
-            height: 36,
-            borderRadius: 18,
+            width: s(36),
+            height: vs(36),
+            borderRadius: s(18),
             marginRight: 12,
         },
         replyAvatar: {
-            width: 28,
-            height: 28,
-            borderRadius: 14,
+            width: s(28),
+            height: vs(28),
+            borderRadius: s(14),
             marginRight: 10,
         },
         commentContentContainer: {
@@ -869,10 +869,10 @@ const createStyle = (themeColor: themeType) =>
         commentHeader: {
             flexDirection: 'row',
             alignItems: 'center',
-            marginBottom: 4,
+            marginBottom: vs(4),
         },
         commentfullName: {
-            fontSize: 14,
+            fontSize: ms(14),
             fontWeight: '600',
             color: themeColor.text,
             marginRight: 8,
@@ -880,21 +880,21 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
         },
         commentTime: {
-            fontSize: 12,
+            fontSize: ms(12),
             color: themeColor.gray,
             fontFamily: fontFamily.normalfont,
         },
         commentText: {
-            fontSize: 14,
+            fontSize: ms(14),
             color: themeColor.text,
-            lineHeight: 18,
+            lineHeight: ms(18),
             fontFamily: fontFamily.normalfont,
         },
         replyButton: {
-            marginTop: 4,
+            marginTop: vs(4),
         },
         replyText: {
-            fontSize: 12,
+            fontSize: ms(12),
             color: themeColor.gray,
             fontWeight: '500',
             fontFamily: fontFamily.normalfont,
@@ -902,24 +902,24 @@ const createStyle = (themeColor: themeType) =>
         loadMoreButton: {
             flexDirection: 'row',
             alignItems: 'center',
-            marginTop: 8,
+            marginTop: vs(8),
             gap: 8,
         },
         loadMoreLine: {
-            width: 20,
-            height: 1,
+            width: s(20),
+            height: vs(1),
             backgroundColor: themeColor.gray,
             opacity: 0.5,
         },
         loadMoreText: {
-            fontSize: 12,
+            fontSize: ms(12),
             color: themeColor.gray,
             fontWeight: '600',
             fontFamily: fontFamily.normalfont,
         },
         inputContainer: {
-            paddingHorizontal: 16,
-            paddingVertical: 12,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(12),
             borderTopWidth: 1,
             borderTopColor: themeColor.borderColor,
             backgroundColor: themeColor.primary,
@@ -929,13 +929,13 @@ const createStyle = (themeColor: themeType) =>
             justifyContent: 'space-between',
             alignItems: 'center',
             backgroundColor: themeColor.primaryLight,
-            paddingHorizontal: 12,
-            paddingVertical: 8,
-            borderRadius: 8,
-            marginBottom: 8,
+            paddingHorizontal: s(12),
+            paddingVertical: vs(8),
+            borderRadius: s(8),
+            marginBottom: vs(8),
         },
         replyBarText: {
-            fontSize: 12,
+            fontSize: ms(12),
             color: themeColor.gray,
             fontFamily: fontFamily.normalfont,
         },
@@ -945,7 +945,7 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.semifont,
         },
         cancelReplyText: {
-            fontSize: 12,
+            fontSize: ms(12),
             color: '#C51A1A',
             fontWeight: '600',
             fontFamily: fontFamily.semifont,
@@ -954,28 +954,28 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: themeColor.primaryLight,
-            borderRadius: 16,
-            paddingHorizontal: 8,
+            borderRadius: s(16),
+            paddingHorizontal: s(8),
         },
         inputAvatar: {
-            width: 32,
-            height: 32,
-            borderRadius: 16,
+            width: s(32),
+            height: vs(32),
+            borderRadius: s(16),
             marginRight: 12,
         },
         input: {
             flex: 1,
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
             maxHeight: 100,
-            paddingTop: 8,
+            paddingTop: vs(8),
             fontFamily: fontFamily.normalfont,
         },
         sendButton: {
             marginLeft: 12,
-            paddingHorizontal: 12,
-            paddingVertical: 6,
-            borderRadius: 16,
+            paddingHorizontal: s(12),
+            paddingVertical: vs(6),
+            borderRadius: s(16),
         },
         sendButtonDisabled: {
             opacity: 0.5,
@@ -984,7 +984,7 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             gap: 16,
-            marginTop: 4,
+            marginTop: vs(4),
         },
         likeContainer: {
             flexDirection: 'row',
@@ -992,46 +992,46 @@ const createStyle = (themeColor: themeType) =>
             gap: 4,
         },
         likeText: {
-            fontSize: 12,
+            fontSize: ms(12),
             color: themeColor.gray,
             fontWeight: '600',
             fontFamily: fontFamily.normalfont,
         },
         commentImage: {
             width: '50%',
-            height: 100,
-            borderRadius: 12,
-            marginTop: 8,
+            height: vs(100),
+            borderRadius: s(12),
+            marginTop: vs(8),
             backgroundColor: themeColor.primary,
         },
         mediaButtons: {
             flexDirection: 'row',
             gap: 8,
-            marginHorizontal: 8,
+            marginHorizontal: s(8),
         },
         mediaIconButton: {
-            padding: 4,
+            padding: s(4),
         },
         mediaPreviewContainer: {
             flexDirection: 'row',
             alignItems: 'center',
-            padding: 8,
+            padding: s(8),
             backgroundColor: themeColor.primaryLight,
-            borderRadius: 8,
-            marginBottom: 8,
+            borderRadius: s(8),
+            marginBottom: vs(8),
             position: 'relative',
         },
         mediaPreview: {
-            width: 60,
-            height: 60,
-            borderRadius: 8,
+            width: s(60),
+            height: vs(60),
+            borderRadius: s(8),
         },
         removeMediaButton: {
             position: 'absolute',
-            top: 0,
-            right: 0,
+            top: vs(0),
+            right: s(0),
             backgroundColor: 'rgba(0,0,0,0.5)',
-            borderRadius: 10,
-            padding: 2,
+            borderRadius: s(10),
+            padding: s(2),
         },
     });

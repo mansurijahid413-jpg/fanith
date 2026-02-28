@@ -22,6 +22,7 @@ import { useSelectPlayersMutation, useGetSelectedPlayersQuery } from '@/service/
 import { useNavigation } from '@react-navigation/native';
 import { SearchIcon } from '@/assets/svg/UploadSvg';
 import { CheckIcon, CheckIconCopy } from '@/assets/svg/AuthSvg';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const { width, height } = Dimensions.get('window');
 
@@ -187,7 +188,7 @@ const PlayerSelectionScreen = () => {
     const renderFooter = useCallback(() => {
         if (isFetching && !isSearching) {
             return (
-                <View style={{ paddingVertical: 20 }}>
+                <View style={{ paddingVertical: vs(20) }}>
                     <ActivityIndicator size="small" color={themeColor.secondery} />
                 </View>
             );
@@ -253,7 +254,7 @@ const PlayerSelectionScreen = () => {
                 ) : (
                     <View style={styles.emptyContainer}>
                         <Text style={styles.emptyText}>No selected players yet</Text>
-                        <Text style={[styles.emptyText, { fontSize: 14, marginTop: 8 }]}>Search for players to add</Text>
+                        <Text style={[styles.emptyText, { fontSize: ms(14), marginTop: vs(8) }]}>Search for players to add</Text>
                     </View>
                 )}
 
@@ -283,17 +284,17 @@ const createStyle = (theme: themeType) =>
         },
         container: {
             flex: 1,
-            paddingHorizontal: 16,
+            paddingHorizontal: s(16),
         },
         searchContainer: {
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: theme.primaryLight,
-            borderRadius: 12,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            marginTop: 16,
-            marginBottom: 12,
+            borderRadius: s(12),
+            paddingHorizontal: s(16),
+            paddingVertical: vs(12),
+            marginTop: vs(16),
+            marginBottom: vs(12),
             borderWidth: 1,
             borderColor: theme.borderColor,
         },
@@ -301,33 +302,33 @@ const createStyle = (theme: themeType) =>
             flex: 1,
             marginLeft: 12,
             color: theme.text,
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.normalfont,
         },
         selectedCountContainer: {
-            paddingVertical: 8,
-            paddingHorizontal: 12,
+            paddingVertical: vs(8),
+            paddingHorizontal: s(12),
             backgroundColor: theme.secondery + '20',
-            borderRadius: 8,
+            borderRadius: s(8),
             alignSelf: 'flex-start',
-            marginBottom: 12,
+            marginBottom: vs(12),
         },
         selectedCountText: {
             color: theme.secondery,
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.semifont,
         },
         listContent: {
-            paddingBottom: 100,
+            paddingBottom: vs(100),
         },
         playerItem: {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
             backgroundColor: theme.primary,
-            borderRadius: 12,
-            padding: 12,
-            marginBottom: 12,
+            borderRadius: s(12),
+            padding: s(12),
+            marginBottom: vs(12),
             borderWidth: 1,
             borderColor: theme.lightBlack,
         },
@@ -343,9 +344,9 @@ const createStyle = (theme: themeType) =>
             marginRight: 12,
         },
         playerImage: {
-            width: 40,
-            height: 40,
-            borderRadius: 25,
+            width: s(40),
+            height: vs(40),
+            borderRadius: s(25),
         },
         placeholderImage: {
             backgroundColor: theme.secondery,
@@ -354,7 +355,7 @@ const createStyle = (theme: themeType) =>
         },
         placeholderText: {
             color: theme.white,
-            fontSize: 20,
+            fontSize: ms(20),
             fontFamily: fontFamily.boldfont,
         },
         playerDetails: {
@@ -362,25 +363,25 @@ const createStyle = (theme: themeType) =>
         },
         playerName: {
             color: theme.text,
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.semifont,
-            marginBottom: 2,
+            marginBottom: vs(2),
         },
         playerTeam: {
             color: theme.gray,
-            fontSize: 13,
+            fontSize: ms(13),
             fontFamily: fontFamily.normalfont,
-            marginBottom: 2,
+            marginBottom: vs(2),
         },
         playerRole: {
             color: theme.gray,
-            fontSize: 12,
+            fontSize: ms(12),
             fontFamily: fontFamily.normalfont,
         },
         checkbox: {
-            width: 24,
-            height: 24,
-            borderRadius: 12,
+            width: s(24),
+            height: vs(24),
+            borderRadius: s(12),
             borderWidth: 2,
             borderColor: theme.gray,
             justifyContent: 'center',
@@ -399,22 +400,22 @@ const createStyle = (theme: themeType) =>
             flex: 1,
             justifyContent: 'center',
             alignItems: 'center',
-            paddingTop: 60,
+            paddingTop: vs(60),
         },
         emptyText: {
             color: theme.gray,
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.normalfont,
         },
         buttonContainer: {
             position: 'absolute',
-            bottom: 20,
-            left: 16,
-            right: 16,
+            bottom: vs(20),
+            left: s(16),
+            right: s(16),
         },
         confirmButton: {
             backgroundColor: theme.secondery,
-            borderRadius: 20,
-            marginTop: 0,
+            borderRadius: s(20),
+            marginTop: vs(0),
         },
     });

@@ -8,6 +8,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import { setThemeMode } from '@/store/ThemeSlice';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const ThemeScreen = () => {
     const { themeColor, isDarkTheme, themeMode } = useSelector(
@@ -63,14 +64,14 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
         },
         content: {
-            paddingHorizontal: 16,
-            paddingTop: 20,
+            paddingHorizontal: s(16),
+            paddingTop: vs(20),
         },
         optionRow: {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingVertical: 16,
+            paddingVertical: vs(16),
             borderBottomWidth: 1,
             borderBottomColor: themeColor.lightBlack + '20',
         },
@@ -80,9 +81,9 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.mediumfont,
         },
         radioOuter: {
-            width: 20,
-            height: 20,
-            borderRadius: 10,
+            width: s(20),
+            height: vs(20),
+            borderRadius: s(10),
             borderWidth: 2,
             borderColor: themeColor.lightBlack,
             alignItems: 'center',
@@ -92,9 +93,9 @@ const createStyle = (themeColor: themeType) =>
             borderColor: themeColor.secondery,
         },
         radioInner: {
-            width: 10,
-            height: 10,
-            borderRadius: 5,
+            width: s(10),
+            height: vs(10),
+            borderRadius: s(5),
             backgroundColor: themeColor.secondery,
         },
     });

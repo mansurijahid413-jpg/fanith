@@ -19,6 +19,7 @@ import { setAsyncStorage } from '@/utils/helper.utils';
 import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
   const { identifier, type } = route.params || {};
@@ -159,7 +160,7 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
           onPress={handleVerify}
           mainStyle={{
             backgroundColor: themeColor.secondery,
-            borderRadius: 20,
+            borderRadius: s(20),
           }}
           loading={isLoading || isVerifyLoginLoading}
         />
@@ -192,17 +193,17 @@ const createStyle = (theme: themeType) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      paddingHorizontal: 20,
-      paddingTop: 40,
+      paddingHorizontal: s(20),
+      paddingTop: vs(40),
     },
     otpContainer: {
-      marginBottom: 40,
+      marginBottom: vs(40),
       alignItems: 'center',
     },
     pinCodeContainer: {
-      width: 50,
-      height: 50,
-      borderRadius: 16,
+      width: s(50),
+      height: vs(50),
+      borderRadius: s(16),
       borderWidth: 1.5,
       borderColor: theme.primaryLight,
       backgroundColor: theme.primaryLight,
@@ -212,25 +213,25 @@ const createStyle = (theme: themeType) =>
       backgroundColor: theme.primaryLight,
     },
     pinCodeText: {
-      fontSize: 24,
+      fontSize: ms(24),
       fontWeight: '600',
       color: theme.text,
     },
     focusStick: {
       backgroundColor: theme.secondery,
-      height: 30,
+      height: vs(30),
     },
     verifyButton: {
       backgroundColor: theme.primary || '#8B2D2D',
-      borderRadius: 28,
-      paddingVertical: 18,
+      borderRadius: s(28),
+      paddingVertical: vs(18),
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: 24,
+      marginBottom: vs(24),
       shadowColor: theme.primary || '#8B2D2D',
       shadowOffset: {
-        width: 0,
-        height: 4,
+        width: s(0),
+        height: vs(4),
       },
       shadowOpacity: 0.3,
       shadowRadius: 8,
@@ -238,22 +239,22 @@ const createStyle = (theme: themeType) =>
     },
     verifyButtonText: {
       color: '#FFFFFF',
-      fontSize: 16,
+      fontSize: ms(16),
       fontWeight: '600',
       letterSpacing: 0.5,
     },
     resendContainer: {
       alignItems: 'center',
       gap: 8,
-      marginTop: 20,
+      marginTop: vs(20),
     },
     didntReceiveText: {
-      fontSize: 14,
+      fontSize: ms(14),
       color: theme.lightText || '#666666',
       fontWeight: '400',
     },
     resendText: {
-      fontSize: 14,
+      fontSize: ms(14),
       color: theme.secondery,
       fontWeight: '600',
     },

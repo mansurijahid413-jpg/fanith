@@ -33,6 +33,7 @@ import CustomButton from '../../components/buttons/CustomButton';
 import { useRegisterMutation, useSuggestUsernameMutation } from '../../service/rtkQuery/endpoints/authEndpoints';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -207,7 +208,7 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
                       setFieldValue('phoneNumber', '');
                       setApiError('');
                     }}
-                    style={[styles.toggleButton, { marginTop: 5 }]}
+                    style={[styles.toggleButton, { marginTop: vs(5) }]}
                   >
                     <Text style={styles.toggleText}>Use email instead</Text>
                   </Pressable>
@@ -263,7 +264,7 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
                 onPress={() => handleSubmit()}
                 mainStyle={{
                   backgroundColor: themeColor.secondery,
-                  borderRadius: 20,
+                  borderRadius: s(20),
                 }}
                 loading={isLoading}
               />
@@ -294,13 +295,13 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
                         }}
                         mainStyle={{
                           backgroundColor: themeColor.secondery,
-                          borderRadius: 20,
-                          marginTop: 10,
+                          borderRadius: s(20),
+                          marginTop: vs(10),
                         }}
                       />
                       <TouchableOpacity
                         onPress={() => setShowDatePicker(false)}
-                        style={{ marginTop: 15, alignItems: 'center' }}
+                        style={{ marginTop: vs(15), alignItems: 'center' }}
                       >
                         <Text style={{ color: themeColor.secondery, fontWeight: '600' }}>Cancel</Text>
                       </TouchableOpacity>
@@ -345,38 +346,38 @@ export default SignUpScreen;
 const createStyle = (theme: themeType) =>
   StyleSheet.create({
     scrollContainer: {
-      paddingBottom: 30,
+      paddingBottom: vs(30),
     },
     container: {
-      paddingHorizontal: 15,
-      marginTop: 10,
+      paddingHorizontal: s(15),
+      marginTop: vs(10),
       flex: 1,
     },
     inputWrapper: {
-      marginBottom: 16,
+      marginBottom: vs(16),
     },
     toggleButton: {
       alignSelf: 'flex-end',
-      marginBottom: 20,
+      marginBottom: vs(20),
     },
     toggleText: {
       color: theme.secondery,
       fontFamily: fontFamily.semifont,
-      fontSize: 13,
+      fontSize: ms(13),
       textDecorationLine: 'underline',
     },
     continueButton: {
       backgroundColor: theme.secondery,
-      borderRadius: 20,
-      height: 52,
+      borderRadius: s(20),
+      height: vs(52),
       justifyContent: 'center',
       alignItems: 'center',
-      marginTop: 20,
+      marginTop: vs(20),
     },
     continueButtonText: {
       color: theme.white,
       fontFamily: fontFamily.semifont,
-      fontSize: 16,
+      fontSize: ms(16),
     },
     modalOverlay: {
       flex: 1,
@@ -386,29 +387,29 @@ const createStyle = (theme: themeType) =>
     },
     calendarContainer: {
       backgroundColor: theme.primary,
-      borderRadius: 20,
-      padding: 20,
+      borderRadius: s(20),
+      padding: s(20),
       width: '90%',
       maxWidth: 400,
     },
     calendarTitle: {
-      fontSize: 18,
+      fontSize: ms(18),
       fontFamily: fontFamily.semifont,
       color: theme.text,
-      marginBottom: 15,
+      marginBottom: vs(15),
       textAlign: 'center',
     },
     closeButton: {
       backgroundColor: theme.primary,
-      borderRadius: 15,
-      height: 45,
+      borderRadius: s(15),
+      height: vs(45),
       justifyContent: 'center',
       alignItems: 'center',
-      marginTop: 15,
+      marginTop: vs(15),
     },
     closeButtonText: {
       color: theme.white,
       fontFamily: fontFamily.semifont,
-      fontSize: 14,
+      fontSize: ms(14),
     },
   });

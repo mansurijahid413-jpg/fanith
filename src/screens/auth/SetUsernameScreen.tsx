@@ -13,6 +13,7 @@ import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { setUserData } from '@/store/AuthSlice';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const SetUsernameScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -132,7 +133,7 @@ const SetUsernameScreen = () => {
                     value={username}
                     onChangeText={handleUsernameChange}
                     errorMsg={error}
-                    style={{ marginTop: 20 }}
+                    style={{ marginTop: vs(20) }}
                     maxLength={20}
                 />
 
@@ -148,8 +149,8 @@ const SetUsernameScreen = () => {
                     onPress={handleSetUsername}
                     mainStyle={{
                         backgroundColor: username.trim().length >= 3 ? themeColor.secondery : '#ADADAD',
-                        marginTop: 30,
-                        borderRadius: 20,
+                        marginTop: vs(30),
+                        borderRadius: s(20),
                         opacity: username.trim().length >= 3 ? 1 : 0.5,
                     }}
                     loading={isLoading}
@@ -166,33 +167,33 @@ const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         scrollView: {
             flex: 1,
-            paddingHorizontal: 16,
+            paddingHorizontal: s(16),
         },
         contentContainer: {
-            paddingTop: 20,
-            paddingBottom: 40,
+            paddingTop: vs(20),
+            paddingBottom: vs(40),
         },
         infoText: {
             color: themeColor.lightBlack,
             fontSize: fontSizes.FONT14,
-            marginBottom: 10,
+            marginBottom: vs(10),
             fontFamily: fontFamily.normalfont,
             textAlign: 'center',
         },
         reqTitle: {
-            marginTop: 20,
+            marginTop: vs(20),
             fontSize: fontSizes.FONT14,
             fontFamily: fontFamily.semifont,
             color: themeColor.text,
-            marginBottom: 8,
+            marginBottom: vs(8),
         },
         requirementWrapper: {
-            marginTop: 10,
+            marginTop: vs(10),
         },
         reqItem: {
             color: themeColor.lightBlack,
             fontSize: fontSizes.FONT12,
             fontFamily: fontFamily.normalfont,
-            marginVertical: 2,
+            marginVertical: vs(2),
         },
     });

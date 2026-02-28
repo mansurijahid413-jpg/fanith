@@ -19,6 +19,7 @@ import PlayerPediaList from '@/components/layout/playerPediaComponent/PlayerPedi
 import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { TeamIcon, UserIcon } from '@/assets/svg/MainSvg';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const teamTabsArray = ['FANTRIBE', 'LEAGUES', 'TEAMS'];
 
@@ -135,7 +136,7 @@ export default function FanPediaScreen() {
                             onTabChange={i => setActiveTeamTab(i)}
                         />
                     </View>
-                    <View style={{ flex: 1, marginBottom: 60 }}>
+                    <View style={{ flex: 1, marginBottom: vs(60) }}>
                         {activeTeamTab === 0 && (
                             <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />
                         )}
@@ -147,7 +148,7 @@ export default function FanPediaScreen() {
 
             {/* ─── PLAYER PEDIA ─── */}
             {pediaMode === 'player' && (
-                <View style={{ flex: 1, marginBottom: 60 }}>
+                <View style={{ flex: 1, marginBottom: vs(60) }}>
                     <PlayerPediaList />
                 </View>
             )}
@@ -167,12 +168,12 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingHorizontal: 16,
-            height: 56,
+            paddingHorizontal: s(16),
+            height: vs(56),
             backgroundColor: themeColor.primary,
         },
         headerTitle: {
-            fontSize: 20,
+            fontSize: ms(20),
             fontFamily: fontFamily.boldfont,
             color: themeColor.text,
             flex: 1,
@@ -182,22 +183,22 @@ const createStyle = (themeColor: themeType) =>
         togglePill: {
             flexDirection: 'row',
             backgroundColor: themeColor.primaryLight,
-            borderRadius: 30,
+            borderRadius: s(30),
             gap: 2,
         },
         toggleBtn: {
             flexDirection: 'row',
             alignItems: 'center',
             gap: 5,
-            paddingVertical: 10,
-            paddingHorizontal: 12,
-            borderRadius: 30,
+            paddingVertical: vs(10),
+            paddingHorizontal: s(12),
+            borderRadius: s(30),
         },
         toggleBtnActive: {
             backgroundColor: themeColor.secondery,
         },
         toggleLabel: {
-            fontSize: 13,
+            fontSize: ms(13),
             fontFamily: fontFamily.semifont,
             color: themeColor.white,
             opacity: 0.55,

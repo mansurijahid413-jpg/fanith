@@ -6,7 +6,7 @@ import { themeType } from '@/interface/theme.type';
 import TopThreeLeaderboard from '@/components/layout/teamPediaComponent/TopThreeLeaderboard';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
-import { ms, s, vs } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import FastImage from '@d11/react-native-fast-image';
 
 interface Team {

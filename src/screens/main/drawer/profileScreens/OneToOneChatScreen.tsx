@@ -19,6 +19,7 @@ import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import FastImage from '@d11/react-native-fast-image';
 import { BackIcon, HeaderNavBackIcon } from '@/assets/svg/MainSvg';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const OneToOneChatScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -540,36 +541,36 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            height: 60,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(12),
+            height: vs(60),
         },
         headerLeft: {
             flexDirection: 'row',
             alignItems: 'center',
         },
         backButton: {
-            padding: 5,
+            padding: s(5),
             marginRight: 10,
             borderWidth: 1,
             borderColor: themeColor.secondery,
-            borderRadius: 49,
+            borderRadius: s(49),
         },
         avatar: {
-            width: 40,
-            height: 40,
-            borderRadius: 20,
+            width: s(40),
+            height: vs(40),
+            borderRadius: s(20),
             marginRight: 10,
             backgroundColor: '#ccc',
         },
         headerTitle: {
             color: themeColor.text,
-            fontSize: 18,
+            fontSize: ms(18),
             fontWeight: 'bold',
         },
         typingText: {
             color: themeColor.text,
-            fontSize: 10,
+            fontSize: ms(10),
             opacity: 0.8,
         },
         keyboardAvoidingView: {
@@ -577,13 +578,13 @@ const createStyle = (themeColor: themeType) =>
         },
         chatContent: {
             flexGrow: 1,
-            paddingBottom: 20,
+            paddingBottom: vs(20),
         },
         dateSeparator: {
             textAlign: 'center',
             color: themeColor.text,
-            fontSize: 12,
-            marginVertical: 15,
+            fontSize: ms(12),
+            marginVertical: vs(15),
             opacity: 0.7,
         },
         sendButtonText: {
@@ -592,9 +593,9 @@ const createStyle = (themeColor: themeType) =>
         },
         inputContainerMain: {
             backgroundColor: themeColor.primary,
-            margin: 16,
-            borderRadius: 25,
-            marginBottom: 20,
+            margin: s(16),
+            borderRadius: s(25),
+            marginBottom: vs(20),
             borderWidth: 1,
             borderColor: themeColor.text,
             overflow: 'hidden'
@@ -602,14 +603,14 @@ const createStyle = (themeColor: themeType) =>
         inputContainer: {
             flexDirection: 'row',
             alignItems: 'center',
-            paddingHorizontal: 10,
-            paddingVertical: 10,
+            paddingHorizontal: s(10),
+            paddingVertical: vs(10),
         },
         replyPreviewContainer: {
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: 'rgba(0,0,0,0.05)',
-            padding: 10,
+            padding: s(10),
             borderBottomWidth: 1,
             borderBottomColor: 'rgba(0,0,0,0.1)',
         },
@@ -617,26 +618,26 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
         },
         replyingToText: {
-            fontSize: 12,
+            fontSize: ms(12),
             color: themeColor.secondery,
             fontWeight: 'bold',
         },
         replyMessageText: {
-            fontSize: 14,
+            fontSize: ms(14),
             color: themeColor.text,
-            marginTop: 2,
+            marginTop: vs(2),
         },
         cancelReplyButton: {
-            padding: 4,
+            padding: s(4),
         },
         iconButton: {
-            padding: 8,
+            padding: s(8),
         },
         input: {
             flex: 1,
             color: themeColor.text,
-            fontSize: 16,
-            paddingHorizontal: 10,
+            fontSize: ms(16),
+            paddingHorizontal: s(10),
             maxHeight: 100,
         },
     })

@@ -10,6 +10,7 @@ import CustomTopTabs from '@/components/headers/CustomTopTabs';
 import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScreen';
 import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
 import PlayerPediaList from '@/components/layout/playerPediaComponent/PlayerPediaList';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const UserPediaScreen = () => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -59,7 +60,7 @@ const UserPediaScreen = () => {
           }
         }}
       />
-      <View style={{ flex: 1, marginBottom: 60 }}>
+      <View style={{ flex: 1, marginBottom: vs(60) }}>
         <PlayerPediaList />
       </View>
     </SafeAreaWrapper>

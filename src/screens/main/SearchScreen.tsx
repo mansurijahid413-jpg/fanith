@@ -24,6 +24,7 @@ import { navigate } from '@/utils/navigation.utils';
 import SearchPlayerItem from '@/components/layout/SearchScreen/SearchPlayerItem';
 import SearchSectionHeader from '@/components/layout/SearchScreen/SectionHeader';
 import SearchPostItem from '@/components/layout/SearchScreen/SearchPostItem';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const SearchScreen = () => {
     const { themeColor, isDarkTheme } = useSelector(
@@ -139,7 +140,7 @@ const SearchScreen = () => {
                 </View>
 
                 {/* Results */}
-                {isLoading && <ActivityIndicator style={{ marginTop: 20 }} />}
+                {isLoading && <ActivityIndicator style={{ marginTop: vs(20) }} />}
 
                 <FlatList
                     data={[1]} // dummy for single scroll
@@ -171,16 +172,16 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
         },
         contentContainer: {
-            padding: 16,
+            padding: s(16),
         },
         searchBarContainer: {
             flexDirection: 'row',
             alignItems: 'center',
             borderWidth: 1,
             borderColor: themeColor.gray,
-            borderRadius: 25,
-            paddingHorizontal: 16,
-            height: 45,
+            borderRadius: s(25),
+            paddingHorizontal: s(16),
+            height: vs(45),
         },
         input: {
             flex: 1,

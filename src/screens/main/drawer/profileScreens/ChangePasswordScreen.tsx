@@ -14,6 +14,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const ChangePasswordScreen = () => {
     const navigation = useNavigation();
@@ -91,7 +92,7 @@ const ChangePasswordScreen = () => {
                     mode="password"
                     value={oldPassword}
                     onChangeText={setOldPassword}
-                    style={{ marginTop: 20 }}
+                    style={{ marginTop: vs(20) }}
                 />
 
                 <Pressable
@@ -112,7 +113,7 @@ const ChangePasswordScreen = () => {
                     mode="password"
                     value={newPassword}
                     onChangeText={setNewPassword}
-                    style={{ marginTop: 20 }}
+                    style={{ marginTop: vs(20) }}
                 />
 
                 {/* CONFIRM NEW PASSWORD */}
@@ -122,7 +123,7 @@ const ChangePasswordScreen = () => {
                     mode="password"
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
-                    style={{ marginTop: 20 }}
+                    style={{ marginTop: vs(20) }}
                 />
 
                 {/* VALIDATION SECTION */}
@@ -149,8 +150,8 @@ const ChangePasswordScreen = () => {
                     onPress={handleChangePassword}
                     mainStyle={{
                         backgroundColor: allValid ? themeColor.secondery : '#ADADAD',
-                        marginTop: 30,
-                        borderRadius: 20,
+                        marginTop: vs(30),
+                        borderRadius: s(20),
                         opacity: allValid ? 1 : 0.5,
                     }}
                     loading={isLoading}
@@ -166,20 +167,20 @@ export default ChangePasswordScreen;
 /** Requirement Row Component */
 const renderRequirement = (label: string, isValid: boolean, themeColor: themeType) => (
     <View
-        style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 4 }}
+        style={{ flexDirection: 'row', alignItems: 'center', marginVertical: vs(4) }}
     >
         <View
             style={{
-                height: 18,
-                width: 18,
-                borderRadius: 9,
+                height: vs(18),
+                width: s(18),
+                borderRadius: s(9),
                 backgroundColor: isValid ? 'green' : '#D0D0D0',
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginRight: 10,
             }}
         >
-            <Text style={{ color: '#fff', fontSize: 12 }}>✓</Text>
+            <Text style={{ color: '#fff', fontSize: ms(12) }}>✓</Text>
         </View>
         <Text style={{ color: isValid ? themeColor.text : '#8A8A8A' }}>
             {label}
@@ -197,34 +198,34 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
         },
         contentContainer: {
-            paddingHorizontal: 16,
-            paddingTop: 20,
-            paddingBottom: 40,
+            paddingHorizontal: s(16),
+            paddingTop: vs(20),
+            paddingBottom: vs(40),
         },
         subtitle: {
             color: themeColor.lightBlack,
             fontSize: fontSizes.FONT14,
-            marginBottom: 10,
+            marginBottom: vs(10),
             fontFamily: fontFamily.normalfont,
         },
         reqTitle: {
-            marginTop: 20,
+            marginTop: vs(20),
             fontSize: fontSizes.FONT14,
             fontFamily: fontFamily.semifont,
             color: themeColor.text,
         },
         requirementWrapper: {
-            marginTop: 10,
+            marginTop: vs(10),
         },
         forgotPasswordButton: {
             alignSelf: 'flex-end',
-            marginTop: 8,
-            marginBottom: 15,
+            marginTop: vs(8),
+            marginBottom: vs(15),
         },
         forgotLinkText: {
             color: themeColor.secondery,
             fontFamily: fontFamily.semifont,
-            fontSize: 13,
+            fontSize: ms(13),
             textDecorationLine: 'underline',
         },
     });

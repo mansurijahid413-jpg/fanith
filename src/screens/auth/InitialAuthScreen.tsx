@@ -16,6 +16,7 @@ import { setAsyncStorage } from '@/utils/helper.utils';
 import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -104,8 +105,8 @@ const createStyles = (theme: themeType) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      paddingHorizontal: 15,
-      paddingVertical: 10,
+      paddingHorizontal: s(15),
+      paddingVertical: vs(10),
     },
 
     video: {
@@ -114,9 +115,9 @@ const createStyles = (theme: themeType) =>
 
     bottomContainer: {
       position: 'absolute',
-      bottom: 40,
-      left: 15,
-      right: 15,
+      bottom: vs(40),
+      left: s(15),
+      right: s(15),
       alignItems: 'center',
     },
 
@@ -124,17 +125,17 @@ const createStyles = (theme: themeType) =>
       flexDirection: 'row',
       justifyContent: 'space-between',
       width: '100%',
-      marginBottom: 25,
+      marginBottom: vs(25),
     },
 
     btn: {
       width: '45%',
-      borderRadius: 20,
+      borderRadius: s(20),
     },
 
     btnSecondary: {
       width: '45%',
-      borderRadius: 20,
+      borderRadius: s(20),
       backgroundColor: theme.primaryLight,
     },
 
@@ -148,12 +149,12 @@ const createStyles = (theme: themeType) =>
     },
 
     guestButton: {
-      marginTop: 10,
+      marginTop: vs(10),
     },
 
     link: {
       color: theme.secondery,
       fontWeight: '600',
-      fontSize: 14,
+      fontSize: ms(14),
     },
   });

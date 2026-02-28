@@ -14,6 +14,7 @@ import {
   SettingSection,
 } from '@/utils/content.utils';
 import SettingItemRow from '@/components/layout/profileCopmponent/SettingItemRow';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const Personalization = ({ navigation }: TPersonalizationStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -65,8 +66,8 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
     },
     headerContainer: {
-      paddingHorizontal: 16,
-      paddingVertical: 16,
+      paddingHorizontal: s(16),
+      paddingVertical: vs(16),
       borderBottomWidth: 1,
       borderBottomColor: themeColor.lightBlack + '20',
     },
@@ -76,13 +77,13 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.boldfont,
     },
     listContent: {
-      paddingHorizontal: 16,
-      paddingTop: 20,
-      paddingBottom: 20,
+      paddingHorizontal: s(16),
+      paddingTop: vs(20),
+      paddingBottom: vs(20),
     },
     sectionHeaderContainer: {
-      marginBottom: 12,
-      marginTop: 8,
+      marginBottom: vs(12),
+      marginTop: vs(8),
     },
     sectionHeaderText: {
       color: themeColor.text,

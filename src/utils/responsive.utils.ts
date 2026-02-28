@@ -44,18 +44,18 @@ export const verticalScale = (size: number) => (SCREEN_HEIGHT / guidelineBaseHei
  * Moderately scale value based on screen width.
  * Useful for font sizes, padding, etc. where you don't want extreme scaling.
  * @param size The value to scale.
- * @param factor Default is 0.5.
+ * @param factor Default is 0.5. For small devices like Samsung Flip, scales down more aggressively.
  * @return number Scaled value.
  */
-export const moderateScale = (size: number, factor = 0.5) => size + (scale(size) - size) * factor;
+export const moderateScale = (size: number, factor = (SCREEN_WIDTH < 380 || SCREEN_HEIGHT < 700) ? 0.8 : 0.5) => size + (scale(size) - size) * factor;
 
 /**
  * Moderately scale value based on screen height.
  * @param size The value to scale.
- * @param factor Default is 0.5.
+ * @param factor Default is 0.5. For small devices like Samsung Flip, scales down more aggressively.
  * @return number Scaled value.
  */
-export const moderateVerticalScale = (size: number, factor = 0.5) => size + (verticalScale(size) - size) * factor;
+export const moderateVerticalScale = (size: number, factor = (SCREEN_WIDTH < 380 || SCREEN_HEIGHT < 700) ? 0.8 : 0.5) => size + (verticalScale(size) - size) * factor;
 
 export const s = scale;
 export const vs = verticalScale;

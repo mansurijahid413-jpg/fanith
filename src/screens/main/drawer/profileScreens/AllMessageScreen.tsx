@@ -15,6 +15,7 @@ import { RootState } from '@/store';
 import { onDMNew, connectDMSocket, offDMEvent, onReadConfirmed } from '@/service/socket/dmSocketService';
 import BannerAdView from '@/components/ads/BannerAdView';
 import { BannerAdSize } from 'react-native-google-mobile-ads';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const AllMessageScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -241,7 +242,7 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
         },
         listContent: {
-            paddingBottom: 20,
+            paddingBottom: vs(20),
             flexGrow: 1,
         },
         loaderContainer: {
@@ -253,25 +254,25 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
             justifyContent: 'center',
             alignItems: 'center',
-            marginTop: 100,
+            marginTop: vs(100),
         },
         emptyText: {
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
             opacity: 0.6,
         },
         searchContainer: {
-            paddingHorizontal: 16,
-            paddingVertical: 10,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(10),
             backgroundColor: themeColor.primary,
         },
         searchInputWrapper: {
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: themeColor.primaryLight,
-            borderRadius: 10,
-            paddingHorizontal: 12,
-            height: 45,
+            borderRadius: s(10),
+            paddingHorizontal: s(12),
+            height: vs(45),
             borderWidth: 1,
             borderColor: themeColor.gray,
         },
@@ -279,7 +280,7 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
             marginLeft: 10,
             color: themeColor.text,
-            fontSize: 15,
-            paddingVertical: 0,
+            fontSize: ms(15),
+            paddingVertical: vs(0),
         }
     })

@@ -1,17 +1,16 @@
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
     View,
     Text,
     StyleSheet,
-    Animated,
-    Easing,
     TouchableOpacity,
 } from 'react-native';
 import { useSelector } from 'react-redux';
 import { ms, s, vs } from '@/utils/responsive.utils';
+import TextTicker from 'react-native-text-ticker';
 
 interface LiveScoreTickerProps {
     scoreText: string;
@@ -26,35 +25,10 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
     isLocked,
     matchType = 'LIVE',
 }) => {
-    const translateX = useRef(new Animated.Value(0)).current;
-    const [textWidth, setTextWidth] = useState(0);
-
-
-
     const { themeColor } = useSelector(
         (state: RootState) => state.ThemeManager
     );
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-
-    useEffect(() => {
-        if (!textWidth) return;
-
-        translateX.setValue(0);
-
-        const duration = textWidth * 20;
-
-        const animation = Animated.loop(
-            Animated.timing(translateX, {
-                toValue: -textWidth,
-                duration,
-                easing: Easing.linear,
-                useNativeDriver: true,
-            })
-        );
-
-        animation.start();
-        return () => animation.stop();
-    }, [textWidth, scoreText]);
 
     return (
         <View style={styles.wrapper}>
@@ -63,36 +37,22 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
                 {matchType === 'LIVE' ? (
                     <FEEDICONS.LiveSCore width={24} height={24} />
                 ) : (
-                    // <FEEDICONS.StatsIcon width={20} height={20} />
                     <></>
                 )}
             </View>
 
             {/* MARQUEE */}
             <View style={styles.marqueeContainer}>
-                <Animated.View
-                    style={[
-                        styles.marqueeRow,
-                        { transform: [{ translateX }] },
-                    ]}
+                <TextTicker
+                    style={styles.scoreText}
+                    duration={3000}
+                    loop
+                    // bounce
+                    repeatSpacer={50}
+                    marqueeDelay={1000}
                 >
-                    {/* FIRST TEXT (measured) */}
-                    <Text
-                        numberOfLines={1}
-                        style={styles.scoreText}
-                        onLayout={(e) =>
-                            setTextWidth(e.nativeEvent.layout.width)
-                        }
-                        ellipsizeMode='clip'
-                    >
-                        {scoreText}
-                    </Text>
-
-                    {/* SECOND TEXT (for seamless loop) */}
-                    <Text numberOfLines={1} style={styles.scoreText}>
-                        {scoreText}
-                    </Text>
-                </Animated.View>
+                    {scoreText}
+                </TextTicker>
             </View>
 
             {/* RIGHT BUTTON */}
@@ -131,11 +91,6 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
             overflow: 'hidden',
             justifyContent: 'center',
-        },
-
-        marqueeRow: {
-            flexDirection: 'row',
-            alignItems: 'center',
         },
 
         scoreText: {

@@ -14,6 +14,7 @@ import { AppLogo } from '@/assets/svg/AuthSvg'
 import moment from 'moment'
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal'
 import { useLazyGetMatchByIdQuery } from '@/service/rtkQuery/endpoints/matchEndpoints'
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 type NotificationCategory = 'MATCH_ALERT' | 'ENGAGEMENT' | undefined;
 
@@ -434,41 +435,41 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
         },
         headerActions: {
-            paddingHorizontal: 16,
-            paddingVertical: 12,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(12),
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
         },
         unreadText: {
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
         },
         highlightText: {
             color: themeColor.secondery,
             fontWeight: '600',
         },
         markReadButton: {
-            paddingHorizontal: 12,
-            paddingVertical: 6,
-            borderRadius: 6,
+            paddingHorizontal: s(12),
+            paddingVertical: vs(6),
+            borderRadius: s(6),
             backgroundColor: themeColor.secondery + '20',
         },
         markReadText: {
             color: themeColor.secondery,
-            fontSize: 13,
+            fontSize: ms(13),
             fontWeight: '500',
         },
         filterContainer: {
             flexDirection: 'row',
-            paddingHorizontal: 16,
-            paddingVertical: 12,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(12),
             gap: 8,
         },
         filterButton: {
-            paddingHorizontal: 16,
-            paddingVertical: 8,
-            borderRadius: 20,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(8),
+            borderRadius: s(20),
             backgroundColor: themeColor.secondery + '20',
             borderWidth: 1,
             borderColor: themeColor.secondery + '40',
@@ -478,21 +479,21 @@ const createStyle = (themeColor: themeType) =>
         },
         filterText: {
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
             fontWeight: '500',
         },
         activeFilterText: {
             color: '#FFFFFF',
         },
         listContainer: {
-            paddingHorizontal: 16,
-            paddingBottom: 20,
+            paddingHorizontal: s(16),
+            paddingBottom: vs(20),
         },
         notificationCard: {
             backgroundColor: themeColor.secondery + '10',
-            borderRadius: 12,
-            padding: 16,
-            marginBottom: 12,
+            borderRadius: s(12),
+            padding: s(16),
+            marginBottom: vs(12),
             borderLeftWidth: 4,
             borderLeftColor: themeColor.secondery,
         },
@@ -501,26 +502,26 @@ const createStyle = (themeColor: themeType) =>
         },
         notificationTitle: {
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
             fontWeight: '600',
-            marginBottom: 4,
+            marginBottom: vs(4),
         },
         notificationMessage: {
             color: themeColor.text + 'CC',
-            fontSize: 14,
-            lineHeight: 20,
-            marginBottom: 8,
+            fontSize: ms(14),
+            lineHeight: ms(20),
+            marginBottom: vs(8),
         },
         notificationTime: {
             color: themeColor.text + '80',
-            fontSize: 12,
+            fontSize: ms(12),
         },
         categoryBadge: {
             alignSelf: 'flex-start',
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            borderRadius: 12,
-            marginTop: 8,
+            paddingHorizontal: s(10),
+            paddingVertical: vs(4),
+            borderRadius: s(12),
+            marginTop: vs(8),
         },
         matchAlertBadge: {
             backgroundColor: '#FF6B6B',
@@ -530,7 +531,7 @@ const createStyle = (themeColor: themeType) =>
         },
         categoryText: {
             color: '#FFFFFF',
-            fontSize: 11,
+            fontSize: ms(11),
             fontWeight: '600',
         },
         loaderContainer: {
@@ -539,24 +540,24 @@ const createStyle = (themeColor: themeType) =>
             alignItems: 'center',
         },
         footerLoader: {
-            paddingVertical: 20,
+            paddingVertical: vs(20),
             alignItems: 'center',
         },
         emptyContainer: {
             flex: 1,
             justifyContent: 'center',
             alignItems: 'center',
-            paddingVertical: 60,
+            paddingVertical: vs(60),
         },
         emptyText: {
             color: themeColor.text + '80',
-            fontSize: 16,
+            fontSize: ms(16),
         },
         instaRow: {
             flexDirection: 'row',
             alignItems: 'center',
-            paddingVertical: 12,
-            paddingHorizontal: 16,
+            paddingVertical: vs(12),
+            paddingHorizontal: s(16),
         },
 
         unreadRow: {
@@ -564,9 +565,9 @@ const createStyle = (themeColor: themeType) =>
         },
 
         avatar: {
-            width: 44,
-            height: 44,
-            borderRadius: 22,
+            width: s(44),
+            height: vs(44),
+            borderRadius: s(22),
             marginRight: 12,
         },
 
@@ -576,8 +577,8 @@ const createStyle = (themeColor: themeType) =>
 
         notificationText: {
             color: themeColor.text,
-            fontSize: 14,
-            lineHeight: 20,
+            fontSize: ms(14),
+            lineHeight: ms(20),
         },
 
         username: {
@@ -585,34 +586,34 @@ const createStyle = (themeColor: themeType) =>
         },
 
         timeText: {
-            fontSize: 12,
+            fontSize: ms(12),
             color: themeColor.text + '80',
-            marginTop: 2,
+            marginTop: vs(2),
         },
 
         followButton: {
-            paddingHorizontal: 14,
-            paddingVertical: 6,
-            borderRadius: 6,
+            paddingHorizontal: s(14),
+            paddingVertical: vs(6),
+            borderRadius: s(6),
             backgroundColor: themeColor.secondery,
         },
 
         followText: {
             color: '#fff',
-            fontSize: 13,
+            fontSize: ms(13),
             fontWeight: '600',
         },
 
         postThumb: {
-            width: 44,
-            height: 44,
-            borderRadius: 6,
+            width: s(44),
+            height: vs(44),
+            borderRadius: s(6),
             marginLeft: 10,
         },
         avatarPlaceholder: {
-            width: 44,
-            height: 44,
-            borderRadius: 22,
+            width: s(44),
+            height: vs(44),
+            borderRadius: s(22),
             marginRight: 12,
             justifyContent: 'center',
             alignItems: 'center',
@@ -620,7 +621,7 @@ const createStyle = (themeColor: themeType) =>
         },
         avatarText: {
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
             fontWeight: '600',
         },
         globalLoader: {

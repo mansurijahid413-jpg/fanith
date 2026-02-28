@@ -11,7 +11,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { ms, s, vs } from '@/utils/responsive.utils';
 import { LiveIcon } from '@/assets/svg/GameRoomComponentSvg';
-import MarqueeText from '@/components/common/MarqueeText';
+import TextTicker from 'react-native-text-ticker';
 import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 
 interface LiveScoreHeaderProps {
@@ -44,7 +44,7 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     /**
-     * Build a flat string from the score data so MarqueeText can measure it.
+     * Build a flat string from the score data so TextTicker can display it.
      * We keep it as a single string to guarantee single-line behaviour.
      */
     const scoreString = useMemo(() => {
@@ -96,14 +96,15 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
             <View style={styles.scoreWrapper}>
                 <LiveIcon />
 
-                {/* MarqueeText handles measurement + scroll internally */}
-                <MarqueeText
-                    text={scoreString}
-                    speed={45}
-                    gap={60}
-                    containerStyle={styles.marqueeContainer}
-                    textStyle={styles.scoreText}
-                />
+                <TextTicker
+                    style={styles.scoreText}
+                    duration={scoreString.length * 200}
+                    loop
+                    bounce={false}
+                    repeatSpacer={60}
+                >
+                    {scoreString}
+                </TextTicker>
             </View>
 
             {/* ---------- POLL BUTTON ---------- */}
@@ -161,39 +162,9 @@ const createStyle = (themeColor: themeType) =>
             overflow: 'hidden',
         },
 
-        marqueeContainer: {
-            flex: 1,
-            height: s(40),
-            justifyContent: 'center',
-        },
-
         scoreText: {
             color: themeColor.text,
             fontSize: ms(13),
             fontWeight: '400',
-        },
-
-        teamCode: {
-            fontWeight: '800',
-            fontSize: ms(14),
-        },
-
-        separator: {
-            opacity: 0.6,
-            marginHorizontal: s(8),
-        },
-
-        targetText: {
-            fontSize: ms(13),
-            fontWeight: '400',
-            color: themeColor.text,
-        },
-
-        liveDot: {
-            width: s(8),
-            height: s(8),
-            borderRadius: s(4),
-            backgroundColor: 'red',
-            marginRight: s(8),
         },
     });

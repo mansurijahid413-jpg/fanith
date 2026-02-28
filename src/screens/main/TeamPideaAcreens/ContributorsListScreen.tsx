@@ -14,7 +14,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { useGetTeamContributorsQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import FastImage from '@d11/react-native-fast-image';
 import { navigate } from '@/utils/navigation.utils';
-import { ms, s, vs } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import { IMAGES } from '@/assets';

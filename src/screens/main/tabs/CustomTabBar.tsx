@@ -27,6 +27,7 @@ import {
   FanithIcon,
   FanithActiveIcon,
 } from '../../../assets/svg/MainSvg';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
 export default function CustomTabBar({ state, navigation }: any) {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -158,7 +159,7 @@ const createStyle = (theme: themeType) =>
   StyleSheet.create({
     container: {
       position: 'absolute',
-      bottom: 0,
+      bottom: vs(0),
       width: width,
       backgroundColor: theme.secondery,
       borderTopLeftRadius: 30,
@@ -172,27 +173,27 @@ const createStyle = (theme: themeType) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 10,
-      height: 60,
+      paddingHorizontal: s(10),
+      height: vs(60),
     },
 
     tabItem: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      height: 60,
+      height: vs(60),
     },
 
     tabLabel: {
       color: theme.white,
-      fontSize: 12,
-      marginTop: 4,
+      fontSize: ms(12),
+      marginTop: vs(4),
     },
 
     bottomLine: {
       position: 'absolute',
-      top: 0,
-      height: 3,
+      top: vs(0),
+      height: vs(3),
       width: '60%',
       backgroundColor: theme.white,
     },
@@ -200,28 +201,28 @@ const createStyle = (theme: themeType) =>
     /* ---- Offline pill styles ---- */
     offlinePill: {
       position: 'absolute',
-      top: 6,
+      top: vs(6),
       alignSelf: 'center',
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: 'rgba(192, 57, 43, 0.92)',
-      borderRadius: 20,
-      paddingHorizontal: 10,
-      paddingVertical: 3,
+      borderRadius: s(20),
+      paddingHorizontal: s(10),
+      paddingVertical: vs(3),
       zIndex: 10,
       gap: 5,
     },
 
     offlineDot: {
-      width: 6,
-      height: 6,
-      borderRadius: 3,
+      width: s(6),
+      height: vs(6),
+      borderRadius: s(3),
       backgroundColor: '#FF6B6B',
     },
 
     offlineLabel: {
       color: '#FFFFFF',
-      fontSize: 10,
+      fontSize: ms(10),
       fontWeight: '700',
       letterSpacing: 0.5,
     },

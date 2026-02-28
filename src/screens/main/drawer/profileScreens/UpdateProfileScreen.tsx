@@ -52,6 +52,7 @@ import { useToastMessage } from '@/hooks/useToastMessage';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 
 import { useNavigation } from '@react-navigation/native';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const updateProfileValidationSchema = Yup.object().shape({
   fullName: Yup.string()
@@ -165,7 +166,7 @@ const UpdateProfileScreen = () => {
   const handleImagePick = async (pickType: 'camera' | 'gallery') => {
     const options = {
       width: showPickerModal.type === 'profile' ? 500 : 1000,
-      height: 500,
+      height: vs(500),
       cropping: true,
       cropperCircleOverlay: showPickerModal.type === 'profile',
       compressImageQuality: 0.8,
@@ -426,7 +427,7 @@ const UpdateProfileScreen = () => {
                     label="Full name"
                     placeholder="Enter full name"
                     value={values.fullName}
-                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8) }}
                     onChangeText={handleChange('fullName')}
                     errorMsg={touched.fullName ? errors.fullName : ''}
                     maxLength={50}
@@ -442,7 +443,7 @@ const UpdateProfileScreen = () => {
                     onChangeText={handleChange('username')}
                     errorMsg={touched.username ? errors.username : ''}
                     maxLength={15}
-                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8) }}
 
                   />
                   <Text style={styles.charCounter}>{values.username.length}/15</Text>
@@ -457,8 +458,8 @@ const UpdateProfileScreen = () => {
                     errorMsg={touched.bio ? errors.bio : ''}
                     maxLength={180}
                     multiline
-                    InputStyle={{ height: 100, textAlignVertical: 'top', paddingTop: 10 }}
-                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8, height: 120, alignItems: 'flex-start' }}
+                    InputStyle={{ height: vs(100), textAlignVertical: 'top', paddingTop: vs(10) }}
+                    containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8), height: vs(120), alignItems: 'flex-start' }}
 
                   />
                   <Text style={styles.charCounter}>{values.bio.length}/180</Text>
@@ -483,7 +484,7 @@ const UpdateProfileScreen = () => {
                             }}
                             activeOpacity={0.7}
                           >
-                            <View style={{ padding: 5 }}>
+                            <View style={{ padding: s(5) }}>
                               <InfoIcon color={themeColor.gray} />
                             </View>
                           </TouchableOpacity>
@@ -495,7 +496,7 @@ const UpdateProfileScreen = () => {
                         setFieldValue('email', text);
                         if (isVerified) setIsVerified(false);
                       }}
-                      containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                      containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8) }}
 
                       errorMsg={touched.email ? errors.email : ''}
                       isEditable={isEmailEditable}
@@ -532,7 +533,7 @@ const UpdateProfileScreen = () => {
                               }}
                               activeOpacity={0.7}
                             >
-                              <View style={{ padding: 5 }}>
+                              <View style={{ padding: s(5) }}>
                                 <InfoIcon color={themeColor.gray} />
                               </View>
                             </TouchableOpacity>
@@ -551,7 +552,7 @@ const UpdateProfileScreen = () => {
                           // For now, let's assume the component helps us
                         }}
                         errorMsg={touched.mobile ? errors.mobile : ''}
-                        containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                        containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8) }}
                       />
                     ) : (
                       <CustomTextInput
@@ -567,7 +568,7 @@ const UpdateProfileScreen = () => {
                               }}
                               activeOpacity={0.7}
                             >
-                              <View style={{ padding: 5 }}>
+                              <View style={{ padding: s(5) }}>
                                 <InfoIcon color={themeColor.gray} />
                               </View>
                             </TouchableOpacity>
@@ -577,7 +578,7 @@ const UpdateProfileScreen = () => {
                         value={user?.mobile || values.mobile}
                         onChangeText={() => { }}
                         isEditable={false}
-                        containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                        containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8) }}
                       />
                     )}
                   </View>
@@ -608,7 +609,7 @@ const UpdateProfileScreen = () => {
                         }}
                         activeOpacity={0.7}
                       >
-                        <View style={{ padding: 5 }}>
+                        <View style={{ padding: s(5) }}>
                           <InfoIcon color={themeColor.gray} />
                         </View>
                       </TouchableOpacity>
@@ -639,7 +640,7 @@ const UpdateProfileScreen = () => {
                   }}
                   errorMsg={touched.dob ? errors.dob : ''}
                   style={styles.inputWrapper}
-                  containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                  containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8) }}
 
                 />
 
@@ -650,7 +651,7 @@ const UpdateProfileScreen = () => {
                   value={values.createdAt}
                   style={styles.inputWrapper}
                   isEditable={false}
-                  containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: 8 }}
+                  containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8) }}
 
                 />
 
@@ -661,9 +662,9 @@ const UpdateProfileScreen = () => {
                   disable={isSaveDisabled}
                   mainStyle={{
                     backgroundColor: isSaveDisabled ? themeColor.gray : themeColor.secondery,
-                    borderRadius: 15,
-                    marginTop: 20,
-                    height: 50,
+                    borderRadius: s(15),
+                    marginTop: vs(20),
+                    height: vs(50),
                   }}
                 />
               </View>
@@ -696,7 +697,7 @@ const UpdateProfileScreen = () => {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
           <View style={styles.modalOverlay}>
-            <View style={[styles.modalContent, { paddingBottom: 50 }]}>
+            <View style={[styles.modalContent, { paddingBottom: vs(50) }]}>
               <Text style={styles.modalTitle}>Verify {otpModal.contactType === 'email' ? 'Email' : 'Phone'}</Text>
               <Text style={styles.modalSubTitle}>Enter the OTP sent to {otpModal.contactValue}</Text>
 
@@ -711,7 +712,7 @@ const UpdateProfileScreen = () => {
                 }}
               />
 
-              <TouchableOpacity onPress={() => setOtpModal({ ...otpModal, visible: false })} style={{ marginTop: 20 }}>
+              <TouchableOpacity onPress={() => setOtpModal({ ...otpModal, visible: false })} style={{ marginTop: vs(20) }}>
                 <Text style={styles.cancelText}>Cancel</Text>
               </TouchableOpacity>
             </View>
@@ -736,7 +737,7 @@ const UpdateProfileScreen = () => {
             <CustomButton
               title="Cancel"
               onPress={() => setShowPickerModal({ visible: false, type: null })}
-              mainStyle={{ borderRadius: 15 }}
+              mainStyle={{ borderRadius: s(15) }}
             />
           </View>
         </Pressable>
@@ -792,10 +793,10 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
     },
     scrollContainer: {
-      paddingBottom: 40,
+      paddingBottom: vs(40),
     },
     coverContainer: {
-      height: 180,
+      height: vs(180),
       backgroundColor: '#7D7D7D',
       width: '100%',
     },
@@ -813,9 +814,9 @@ const createStyle = (themeColor: themeType) =>
       marginTop: -60,
     },
     photoCircle: {
-      width: 120,
-      height: 120,
-      borderRadius: 60,
+      width: s(120),
+      height: vs(120),
+      borderRadius: s(60),
       borderWidth: 4,
       borderColor: themeColor.primary,
       backgroundColor: themeColor.primary,
@@ -824,77 +825,77 @@ const createStyle = (themeColor: themeType) =>
     profileImage: {
       width: '100%',
       height: '100%',
-      borderRadius: 60,
+      borderRadius: s(60),
     },
     placeholderCircle: {
       width: '100%',
       height: '100%',
-      borderRadius: 60,
+      borderRadius: s(60),
       backgroundColor: themeColor.primaryLight,
       justifyContent: 'center',
       alignItems: 'center',
     },
     placeholderText: {
-      fontSize: 40,
+      fontSize: ms(40),
       fontFamily: fontFamily.boldfont,
       color: themeColor.text,
     },
     editIconCircle: {
       position: 'absolute',
-      bottom: 2,
-      right: 2,
+      bottom: vs(2),
+      right: s(2),
       backgroundColor: 'white',
-      width: 26,
-      height: 26,
-      borderRadius: 13,
+      width: s(26),
+      height: vs(26),
+      borderRadius: s(13),
       justifyContent: 'center',
       alignItems: 'center',
     },
     formContainer: {
-      paddingHorizontal: 20,
-      marginTop: 20,
+      paddingHorizontal: s(20),
+      marginTop: vs(20),
     },
     inputWrapper: {
-      marginBottom: 8,
+      marginBottom: vs(8),
     },
     charCounter: {
-      fontSize: 10,
+      fontSize: ms(10),
       color: themeColor.gray,
       textAlign: 'right',
       fontFamily: fontFamily.normalfont,
-      marginTop: 2,
+      marginTop: vs(2),
       marginRight: 10,
-      marginBottom: 10,
+      marginBottom: vs(10),
     },
     rowInput: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: 16,
+      marginBottom: vs(16),
     },
     verifyBtn: {
       backgroundColor: themeColor.secondery,
-      paddingHorizontal: 15,
-      paddingVertical: 8,
-      borderRadius: 8,
+      paddingHorizontal: s(15),
+      paddingVertical: vs(8),
+      borderRadius: s(8),
       marginLeft: 10,
-      marginTop: 15,
+      marginTop: vs(15),
     },
     verifyBtnText: {
       color: 'white',
       fontFamily: fontFamily.boldfont,
-      fontSize: 12,
+      fontSize: ms(12),
     },
     verifiedBadge: {
       backgroundColor: '#4CAF50',
-      paddingHorizontal: 10,
-      paddingVertical: 10,
-      borderRadius: 5,
+      paddingHorizontal: s(10),
+      paddingVertical: vs(10),
+      borderRadius: s(5),
       marginLeft: 10,
-      marginTop: 15,
+      marginTop: vs(15),
     },
     verifiedText: {
       color: 'white',
-      fontSize: 10,
+      fontSize: ms(10),
       fontFamily: fontFamily.boldfont,
     },
     modalOverlay: {
@@ -906,32 +907,32 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
       borderTopLeftRadius: 30,
       borderTopRightRadius: 30,
-      paddingHorizontal: 25,
-      paddingVertical: 30,
+      paddingHorizontal: s(25),
+      paddingVertical: vs(30),
     },
     modalTitle: {
-      fontSize: 20,
+      fontSize: ms(20),
       fontFamily: fontFamily.boldfont,
       color: themeColor.text,
       textAlign: 'center',
-      marginBottom: 10,
+      marginBottom: vs(10),
     },
     modalSubTitle: {
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.normalfont,
       color: themeColor.gray,
       textAlign: 'center',
-      marginBottom: 30,
+      marginBottom: vs(30),
     },
     modalButton: {
       backgroundColor: themeColor.primaryLight,
-      borderRadius: 15,
-      paddingVertical: 16,
-      marginBottom: 12,
+      borderRadius: s(15),
+      paddingVertical: vs(16),
+      marginBottom: vs(12),
       alignItems: 'center',
     },
     modalButtonText: {
-      fontSize: 16,
+      fontSize: ms(16),
       fontFamily: fontFamily.semifont,
       color: themeColor.text,
     },
@@ -940,15 +941,15 @@ const createStyle = (themeColor: themeType) =>
       justifyContent: 'space-between',
     },
     otpPinCodeContainer: {
-      width: 45,
-      height: 50,
-      borderRadius: 10,
+      width: s(45),
+      height: vs(50),
+      borderRadius: s(10),
       borderWidth: 1,
       borderColor: themeColor.gray,
     },
     otpPinCodeText: {
       color: themeColor.text,
-      fontSize: 18,
+      fontSize: ms(18),
       fontFamily: fontFamily.boldfont,
     },
     cancelText: {
@@ -961,21 +962,21 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: 'rgba(0, 0, 0, 0.5)',
       justifyContent: 'center',
       alignItems: 'center',
-      paddingHorizontal: 40,
+      paddingHorizontal: s(40),
     },
     tooltipContainer: {
       backgroundColor: themeColor.primaryLight,
-      padding: 10,
-      borderRadius: 10,
+      padding: s(10),
+      borderRadius: s(10),
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
+      shadowOffset: { width: s(0), height: vs(4) },
       shadowOpacity: 0.3,
       shadowRadius: 5,
       elevation: 8,
     },
     tooltipTextContent: {
       color: themeColor.text,
-      fontSize: 14,
+      fontSize: ms(14),
       fontFamily: fontFamily.mediumfont,
       textAlign: 'center',
     },

@@ -15,7 +15,7 @@ import { useGetLeaguesQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetTeamPediaStandingsQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import TeamPediaSkeleton from '@/components/skelotens/TeamPediaSkeleton';
 import FastImage from '@d11/react-native-fast-image';
-import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 
 const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | any) => {
@@ -202,7 +202,7 @@ const TeamPediaPointTableScreen = ({ }: TTeamPediaPointTableScreenStackProps | a
             backgroundColor: themeColor.primary,
             borderWidth: 1,
             borderColor: themeColor.lightBlack + '40',
-            borderRadius: 25
+            borderRadius: s(25)
 
           }}
           mode='search'
@@ -257,7 +257,7 @@ const createStyle = (themeColor: themeType) =>
       height: s(82),
       borderRadius: s(41),
       shadowColor: themeColor.secondery,
-      shadowOffset: { width: 2, height: 2 },
+      shadowOffset: { width: s(2), height: vs(2) },
       shadowOpacity: 1,
       shadowRadius: s(6),
       elevation: 4,

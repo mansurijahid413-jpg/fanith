@@ -29,6 +29,7 @@ import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { fontSizes, width } from '@/utils/helper.utils';
 import FeedFilterButtons from '@/components/layout/feedComponent/FeedFilterButtons';
 import { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 
 const FeedScreen = () => {
@@ -425,14 +426,14 @@ const createStyle = (themeColor: themeType) =>
         },
         text: {
             color: themeColor.white,
-            fontSize: 20,
+            fontSize: ms(20),
         },
         mainContainer: {
             flex: 1,
             backgroundColor: themeColor.primary,
         },
         feedListContent: {
-            paddingBottom: 20,
+            paddingBottom: vs(20),
             alignItems: 'flex-start',
         },
         emptyText: {
@@ -445,6 +446,6 @@ const createStyle = (themeColor: themeType) =>
             justifyContent: 'center',
             width: width,
             alignItems: 'center',
-            height: 400,
+            height: vs(400),
         },
     });

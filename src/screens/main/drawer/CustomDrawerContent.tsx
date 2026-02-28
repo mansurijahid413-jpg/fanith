@@ -25,6 +25,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { baseApi } from '@/service/rtkQuery/baseApi';
 import { disconnectSocket } from '@/service/socket/socketService';
 import { logoutUser } from '@/utils/logout.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 
 const CustomDrawerContent = ({ navigation }: any) => {
@@ -134,55 +135,55 @@ const createStyle = (themeColor: themeType) =>
             borderBottomRightRadius: 20,
         },
         scrollContent: {
-            paddingHorizontal: 20,
-            paddingBottom: 20,
+            paddingHorizontal: s(20),
+            paddingBottom: vs(20),
         },
         headerBackButton: {
-            marginTop: 10,
-            marginBottom: 20,
-            width: 40,
-            height: 40,
+            marginTop: vs(10),
+            marginBottom: vs(20),
+            width: s(40),
+            height: vs(40),
             justifyContent: 'center',
         },
         section: {
-            marginBottom: 25,
+            marginBottom: vs(25),
         },
         sectionTitle: {
-            fontSize: 12,
+            fontSize: ms(12),
             fontWeight: '600',
             color: themeColor.text,
-            marginBottom: 15,
+            marginBottom: vs(15),
             letterSpacing: 0.5,
             textTransform: 'uppercase',
         },
         menuItem: {
             flexDirection: 'row',
             alignItems: 'center',
-            paddingVertical: 12,
-            paddingHorizontal: 15,
-            borderRadius: 25,
-            marginBottom: 5,
+            paddingVertical: vs(12),
+            paddingHorizontal: s(15),
+            borderRadius: s(25),
+            marginBottom: vs(5),
         },
         selectedMenuItem: {
             backgroundColor: themeColor.primaryLight,
         },
         iconContainer: {
             marginRight: 15,
-            width: 24,
+            width: s(24),
             alignItems: 'center',
         },
         menuItemText: {
-            fontSize: 14,
+            fontSize: ms(14),
             color: themeColor.text,
             fontFamily: fontFamily.semifont,
-            lineHeight: 16,
+            lineHeight: ms(16),
         },
         selectedMenuItemText: {
             color: themeColor.text,
         },
         footer: {
-            paddingHorizontal: 20,
-            paddingVertical: 10,
+            paddingHorizontal: s(20),
+            paddingVertical: vs(10),
             borderTopWidth: 1,
             borderTopColor: themeColor.primaryLight,
         },

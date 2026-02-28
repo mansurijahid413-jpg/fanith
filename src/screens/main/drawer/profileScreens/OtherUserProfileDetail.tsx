@@ -34,6 +34,7 @@ import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton'
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { navigate } from '@/utils/navigation.utils';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -389,7 +390,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                         }
                     }}
                 />
-                <View style={{ position: 'absolute', top: 20, right: 10 }}>
+                <View style={{ position: 'absolute', top: vs(20), right: s(10) }}>
                     <TouchableOpacity
                         activeOpacity={0.7}
                         onPress={() => {
@@ -465,27 +466,27 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
             backgroundColor: themeColor.primary,
         },
         contentContainer: {
-            paddingTop: 0,
-            paddingBottom: 20,
+            paddingTop: vs(0),
+            paddingBottom: vs(20),
         },
         contentContainerWithSticky: {
-            paddingTop: 0,
+            paddingTop: vs(0),
         },
         stickyHeader: {
             position: 'absolute',
             top: safeAreaTop,
-            left: 0,
-            right: 0,
+            left: s(0),
+            right: s(0),
             zIndex: 1,
             backgroundColor: themeColor.primary,
-            paddingTop: 12,
+            paddingTop: vs(12),
         },
         stickyHeaderContent: {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingHorizontal: 15,
-            paddingVertical: 5
+            paddingHorizontal: s(15),
+            paddingVertical: vs(5)
         },
         stickyLeftSection: {
             flexDirection: 'row',
@@ -493,36 +494,36 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
             flex: 1,
         },
         stickyProfileImageWrapper: {
-            width: 44,
-            height: 44,
-            borderRadius: 22,
+            width: s(44),
+            height: vs(44),
+            borderRadius: s(22),
             overflow: 'hidden',
             borderWidth: 2,
             borderColor: themeColor.text,
             marginRight: 10,
         },
         stickyBadgeWrapper: {
-            width: 54,
-            height: 54,
+            width: s(54),
+            height: vs(54),
             justifyContent: 'center',
             alignItems: 'center',
             marginRight: 6,
         },
         stickyBadgeContainer: {
-            width: 54,
-            height: 54,
+            width: s(54),
+            height: vs(54),
             justifyContent: 'center',
             alignItems: 'center',
         },
         stickyBadgeFrame: {
-            width: 54,
-            height: 54,
+            width: s(54),
+            height: vs(54),
             position: 'absolute',
         },
         stickyProfileImageInsideBadge: {
-            width: 40,
-            height: 40,
-            borderRadius: 20,
+            width: s(40),
+            height: vs(40),
+            borderRadius: s(20),
         },
         stickyProfileImage: {
             width: '100%',
@@ -538,60 +539,60 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
             gap: 6,
         },
         stickyNameBadge: {
-            width: 22,
-            height: 22,
+            width: s(22),
+            height: vs(22),
         },
         stickyNameText: {
-            fontSize: 15,
+            fontSize: ms(15),
             fontFamily: fontFamily.mediumfont,
             color: themeColor.text,
         },
         stickyUsernameText: {
-            fontSize: 12,
+            fontSize: ms(12),
             fontFamily: fontFamily.normalfont,
             color: themeColor.lightBlack || '#888',
         },
         stickyFollowButton: {
-            height: 38,
-            borderRadius: 10,
-            paddingHorizontal: 18,
+            height: vs(38),
+            borderRadius: s(10),
+            paddingHorizontal: s(18),
             backgroundColor: themeColor.secondery,
-            marginTop: 0
+            marginTop: vs(0)
         },
         stickyFollowButtonText: {
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
             color: themeColor.white,
         },
         reportButton: {
             position: 'absolute',
-            top: 30,
-            right: 1,
-            width: 100,
+            top: vs(30),
+            right: s(1),
+            width: s(100),
             backgroundColor: themeColor.primary,
-            paddingHorizontal: 16,
-            paddingVertical: 8,
-            borderRadius: 8,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(8),
+            borderRadius: s(8),
             borderWidth: 1,
             borderColor: themeColor.text,
             zIndex: 1000,
         },
         reportText: {
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.normalfont,
             textAlign: 'center',
         },
         stickyTabs: {
             position: 'absolute',
             top: safeAreaTop + 64,
-            left: 0,
-            right: 0,
+            left: s(0),
+            right: s(0),
             zIndex: 999,
             backgroundColor: themeColor.primary,
             elevation: 3,
             shadowColor: '#000',
-            shadowOffset: { width: 0, height: 1 },
+            shadowOffset: { width: s(0), height: vs(1) },
             shadowOpacity: 0.08,
             shadowRadius: 2,
         },

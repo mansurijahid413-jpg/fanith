@@ -9,6 +9,7 @@ import { TBottomTabStack } from '../../../interface/navigation.type';
 import CustomTabBar from './CustomTabBar';
 import FanithScreen from '../FanithScreen';
 import NetworkBanner from '../../../components/NetworkBanner';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const Tab = createBottomTabNavigator<TBottomTabStack>();
 
@@ -28,7 +29,7 @@ export default function TabStack() {
             borderTopWidth: 0,
           },
           tabBarItemStyle: {
-            paddingVertical: 5,
+            paddingVertical: vs(5),
           },
           tabBarHideOnKeyboard: true,
         }}

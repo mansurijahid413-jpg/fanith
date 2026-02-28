@@ -26,6 +26,7 @@ import {
 } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import { IMAGES } from '@/assets';
 import CustomButton from '@/components/buttons/CustomButton';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const FollowListScreen = ({ route, navigation }: TFollowListStackProps) => {
     const { userId, initialTab, username } = route.params;
@@ -170,7 +171,7 @@ const createStyle = (themeColor: themeType) =>
         },
         tab: {
             flex: 1,
-            paddingVertical: 15,
+            paddingVertical: vs(15),
             alignItems: 'center',
             borderBottomWidth: 2,
             borderBottomColor: 'transparent',
@@ -179,7 +180,7 @@ const createStyle = (themeColor: themeType) =>
             borderBottomColor: themeColor.secondery,
         },
         tabText: {
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.mediumfont,
             color: themeColor.lightBlack || '#888',
         },
@@ -187,17 +188,17 @@ const createStyle = (themeColor: themeType) =>
             color: themeColor.text,
         },
         listContent: {
-            padding: 20,
+            padding: s(20),
         },
         userItem: {
             flexDirection: 'row',
             alignItems: 'center',
-            marginBottom: 20,
+            marginBottom: vs(20),
         },
         profileImage: {
-            width: 50,
-            height: 50,
-            borderRadius: 25,
+            width: s(50),
+            height: vs(50),
+            borderRadius: s(25),
             backgroundColor: themeColor.primaryLight,
         },
         userInfo: {
@@ -205,22 +206,22 @@ const createStyle = (themeColor: themeType) =>
             marginLeft: 15,
         },
         fullName: {
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.semifont,
             color: themeColor.text,
         },
         username: {
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.normalfont,
             color: themeColor.lightBlack || '#888',
-            marginTop: 2,
+            marginTop: vs(2),
         },
         followButton: {
-            width: 100,
-            height: 35,
-            borderRadius: 8,
+            width: s(100),
+            height: vs(35),
+            borderRadius: s(8),
             backgroundColor: themeColor.secondery,
-            marginTop: 0,
+            marginTop: vs(0),
         },
         followingButton: {
             backgroundColor: themeColor.primaryLight,
@@ -228,7 +229,7 @@ const createStyle = (themeColor: themeType) =>
             borderColor: themeColor.secondery,
         },
         followButtonText: {
-            fontSize: 14,
+            fontSize: ms(14),
             fontFamily: fontFamily.mediumfont,
             color: themeColor.white,
         },
@@ -239,10 +240,10 @@ const createStyle = (themeColor: themeType) =>
             flex: 1,
             alignItems: 'center',
             justifyContent: 'center',
-            marginTop: 50,
+            marginTop: vs(50),
         },
         emptyText: {
-            fontSize: 16,
+            fontSize: ms(16),
             fontFamily: fontFamily.normalfont,
             color: themeColor.lightBlack || '#888',
         },

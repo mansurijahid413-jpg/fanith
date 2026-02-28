@@ -10,6 +10,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import { fontSizes, width } from '@/utils/helper.utils';
 import RenderHtml from 'react-native-render-html';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 
 const CmsScreen = ({ route }: TCmsScreenStackProps) => {
@@ -55,44 +56,44 @@ const CmsScreen = ({ route }: TCmsScreenStackProps) => {
                             fontFamily: fontFamily.normalfont,
                             color: themeColor.text,
                             fontSize: fontSizes.FONT14,
-                            marginBottom: 8,
-                            lineHeight: 20,
+                            marginBottom: vs(8),
+                            lineHeight: ms(20),
                         },
                         h1: {
                             fontFamily: fontFamily.semifont,
                             fontSize: fontSizes.FONT24,
                             color: themeColor.text,
-                            marginBottom: 12,
+                            marginBottom: vs(12),
                         },
                         h2: {
                             fontSize: fontSizes.FONT22,
                             fontFamily: fontFamily.semifont,
                             color: themeColor.text,
-                            marginBottom: 12,
+                            marginBottom: vs(12),
                         },
                         h3: {
                             fontSize: fontSizes.FONT20,
                             fontFamily: fontFamily.semifont,
                             color: themeColor.text,
-                            marginBottom: 12,
+                            marginBottom: vs(12),
                         },
                         h4: {
                             fontSize: fontSizes.FONT18,
                             fontFamily: fontFamily.semifont,
                             color: themeColor.text,
-                            marginBottom: 10,
+                            marginBottom: vs(10),
                         },
                         h5: {
                             fontSize: fontSizes.FONT16,
                             fontFamily: fontFamily.semifont,
                             color: themeColor.text,
-                            marginBottom: 8,
+                            marginBottom: vs(8),
                         },
                         h6: {
                             fontSize: fontSizes.FONT14,
                             fontFamily: fontFamily.semifont,
                             color: themeColor.text,
-                            marginBottom: 8,
+                            marginBottom: vs(8),
                         },
                         a: {
                             color: '#007AFF',
@@ -104,19 +105,19 @@ const CmsScreen = ({ route }: TCmsScreenStackProps) => {
                             fontWeight: 'bold',
                         },
                         ol: {
-                            marginBottom: 12,
+                            marginBottom: vs(12),
                             paddingLeft: 20,
                         },
                         ul: {
-                            marginBottom: 16,
+                            marginBottom: vs(16),
                             paddingLeft: 20,
                         },
                         li: {
                             fontFamily: fontFamily.normalfont,
                             color: themeColor.text,
                             fontSize: fontSizes.FONT14,
-                            marginBottom: 8,
-                            lineHeight: 20,
+                            marginBottom: vs(8),
+                            lineHeight: ms(20),
                         },
                     }}
                     systemFonts={[fontFamily.normalfont, fontFamily.semifont]}
@@ -135,6 +136,6 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
             rowGap: 10,
         },
-        scrollContainer: { paddingHorizontal: 16, paddingBottom: 50 },
+        scrollContainer: { paddingHorizontal: s(16), paddingBottom: vs(50) },
 
     })

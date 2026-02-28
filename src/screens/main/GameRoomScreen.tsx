@@ -16,7 +16,7 @@ import { TouchableOpacity } from 'react-native';
 import { fontFamily } from '@/utils/fontIcon.utils';
 
 import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
-import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import MainHeader from '@/components/headers/MainHeader';
 import CustomTextInput from '@/components/input/CustomTextInput';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -267,7 +267,7 @@ const createStyle = (themeColor: themeType) =>
             paddingVertical: vs(12),
             borderRadius: s(25),
             shadowColor: themeColor.secondery,
-            shadowOffset: { width: 0, height: vs(4) },
+            shadowOffset: { width: s(0), height: vs(4) },
             shadowOpacity: 0.3,
             shadowRadius: s(5),
             elevation: 5,

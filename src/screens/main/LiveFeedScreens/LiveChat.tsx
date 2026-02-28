@@ -7,7 +7,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import StackHeader from '@/components/headers/StackHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
-import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs, SCREEN_WIDTH } from '@/utils/responsive.utils';
 import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
 import { useSocket } from '@/service/socket/SocketContext';
 import ChatBubble from '@/components/layout/liveChatComponent/ChatBubble';
@@ -1375,7 +1375,7 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.normalfont,
     },
     scrollContainer: {
-      // paddingBottom: 30,
+      // paddingBottom: vs(30),
       flexGrow: 1,
     },
     scrollToBottomButton: {
@@ -1390,7 +1390,7 @@ const createStyle = (themeColor: themeType) =>
       alignItems: 'center',
       elevation: 5,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: vs(2) },
+      shadowOffset: { width: s(0), height: vs(2) },
       shadowOpacity: 0.25,
       shadowRadius: s(3.84),
       zIndex: 10,

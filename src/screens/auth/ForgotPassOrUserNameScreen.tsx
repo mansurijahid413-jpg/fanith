@@ -21,6 +21,7 @@ import { OtpInput } from 'react-native-otp-entry'
 import { useToastMessage } from '@/hooks/useToastMessage'
 import { CheckIcon, CheckIconCopy, CopyIcon } from '@/assets/svg/AuthSvg'
 import ReactNativeHapticFeedback from 'react-native-haptic-feedback'
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserNameScreenStackProps) => {
     const { type } = route.params || {}; // username / password
@@ -289,7 +290,7 @@ const ForgotPassOrUserNameScreen = ({ route, navigation }: TForgotPassOrUserName
                     )}
                     {/* ---------------- STEP 3 : SHOW USERNAME ---------------- */}
                     {step === 'username' && (
-                        <View style={{ width: '100%', alignItems: 'center', marginTop: 30 }}>
+                        <View style={{ width: '100%', alignItems: 'center', marginTop: vs(30) }}>
 
                             <TouchableOpacity
                                 style={styles.usernameBox}
@@ -368,65 +369,65 @@ const createStyle = (themeColor: themeType) =>
             flexGrow: 1,
         },
         container: {
-            paddingHorizontal: 15,
-            marginTop: 20,
+            paddingHorizontal: s(15),
+            marginTop: vs(20),
             flex: 1,
 
         },
         inputWrapper: {
-            marginBottom: 20,
+            marginBottom: vs(20),
         },
         button: {
             backgroundColor: themeColor.secondery,
-            borderRadius: 20,
+            borderRadius: s(20),
         },
         otpContainer: {
             width: '100%',
-            marginBottom: 20,
+            marginBottom: vs(20),
         },
         pinCodeContainer: {
             backgroundColor: themeColor.primary,
             borderColor: themeColor.primaryLight,
-            borderRadius: 10,
-            width: 45,
-            height: 50,
+            borderRadius: s(10),
+            width: s(45),
+            height: vs(50),
         },
         pinCodeText: {
             color: themeColor.text,
         },
         resendLink: {
             color: themeColor.secondery,
-            marginTop: 10,
-            marginBottom: 20,
+            marginTop: vs(10),
+            marginBottom: vs(20),
         },
         verifyButton: {
             backgroundColor: themeColor.secondery,
             width: '100%',
-            borderRadius: 20,
+            borderRadius: s(20),
         },
         modalTitle: {
-            fontSize: 24,
+            fontSize: ms(24),
             fontWeight: 'bold',
             color: themeColor.text,
-            marginBottom: 10,
+            marginBottom: vs(10),
         },
         modalSubtitle: {
             color: '#AAAAAA',
-            marginBottom: 20,
+            marginBottom: vs(20),
         },
         usernameBox: {
             backgroundColor: '#D5D5D5',
             width: '100%',
-            padding: 15,
-            borderRadius: 12,
+            padding: s(15),
+            borderRadius: s(12),
             alignItems: 'center',
-            marginBottom: 20,
+            marginBottom: vs(20),
             flexDirection: 'row',
             justifyContent: 'space-between',
         },
         usernameText: {
             color: '#000',
-            fontSize: 18,
+            fontSize: ms(18),
             fontWeight: '600',
         },
         modalOverlay: {
@@ -439,7 +440,7 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
             borderTopRightRadius: 20,
             borderTopLeftRadius: 20,
-            padding: 20,
+            padding: s(20),
             alignItems: 'center',
             rowGap: 20,
             borderTopWidth: 1,
@@ -449,7 +450,7 @@ const createStyle = (themeColor: themeType) =>
         },
         resendText: {
             color: themeColor.text,
-            marginBottom: 5,
+            marginBottom: vs(5),
         },
         copyIconContainer: {
         },

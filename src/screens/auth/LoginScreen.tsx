@@ -40,7 +40,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { getFCMToken } from '@/utils/notificationSrevice';
 import { OtpInput } from 'react-native-otp-entry';
-import { vs } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -508,75 +508,75 @@ export default LoginScreen;
 const createStyle = (theme: themeType) =>
   StyleSheet.create({
     container: {
-      paddingHorizontal: 20,
+      paddingHorizontal: s(20),
       flex: 1,
       marginTop: vs(25)
     },
     scrollContainer: {
-      paddingBottom: 40,
+      paddingBottom: vs(40),
     },
     inputSection: {
-      marginBottom: 10,
+      marginBottom: vs(10),
     },
     forgotUsernameButton: {
       alignSelf: 'flex-end',
-      marginTop: 8,
+      marginTop: vs(8),
     },
     forgotPasswordButton: {
       alignSelf: 'flex-end',
-      marginTop: 8,
-      marginBottom: 15,
+      marginTop: vs(8),
+      marginBottom: vs(15),
     },
     forgotLinkText: {
       color: theme.secondery,
       fontFamily: fontFamily.semifont,
-      fontSize: 13,
+      fontSize: ms(13),
       textDecorationLine: 'underline',
     },
     selectionContainer: {
-      marginTop: 20,
+      marginTop: vs(20),
     },
     selectionButton: {
       backgroundColor: theme.secondery,
-      borderRadius: 20,
+      borderRadius: s(20),
       height: vs(50),
-      marginTop: 0
+      marginTop: vs(0)
     },
     orDivider: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginVertical: 10,
+      marginVertical: vs(10),
     },
     orText: {
-      marginHorizontal: 10,
+      marginHorizontal: s(10),
       color: theme.text,
       fontFamily: fontFamily.boldfont,
-      fontSize: 14,
+      fontSize: ms(14),
     },
     modeTransitionContainer: {
-      marginTop: 10,
+      marginTop: vs(10),
     },
     mainActionButton: {
       backgroundColor: theme.secondery,
-      borderRadius: 20,
-      marginTop: 20,
-      height: 56,
+      borderRadius: s(20),
+      marginTop: vs(20),
+      height: vs(56),
     },
     otpLabel: {
       color: theme.text,
       fontFamily: fontFamily.semifont,
-      fontSize: 14,
-      marginBottom: 15,
+      fontSize: ms(14),
+      marginBottom: vs(15),
       marginLeft: 5,
     },
     otpContainer: {
-      marginBottom: 10,
+      marginBottom: vs(10),
       justifyContent: 'space-between',
     },
     pinCodeContainer: {
       width: '14%',
-      height: 50,
-      borderRadius: 12,
+      height: vs(50),
+      borderRadius: s(12),
       borderWidth: 0,
       backgroundColor: theme.primaryLight,
     },
@@ -585,7 +585,7 @@ const createStyle = (theme: themeType) =>
       borderColor: theme.secondery,
     },
     pinCodeText: {
-      fontSize: 20,
+      fontSize: ms(20),
       fontFamily: fontFamily.boldfont,
       color: theme.text,
     },
@@ -595,12 +595,12 @@ const createStyle = (theme: themeType) =>
     otpFooter: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      marginTop: 10,
+      marginTop: vs(10),
     },
     otpFooterLink: {
       color: theme.secondery,
       fontFamily: fontFamily.semifont,
-      fontSize: 13,
+      fontSize: ms(13),
       textDecorationLine: 'underline',
     },
     disabledText: {
@@ -609,21 +609,21 @@ const createStyle = (theme: themeType) =>
     dividerContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginVertical: 25,
+      marginVertical: vs(25),
     },
     dividerLine: {
       flex: 1,
-      height: 1,
+      height: vs(1),
       backgroundColor: theme.primaryLight,
     },
     dividerText: {
-      marginHorizontal: 15,
+      marginHorizontal: s(15),
       color: theme.gray,
       fontFamily: fontFamily.normalfont,
-      fontSize: 13,
+      fontSize: ms(13),
     },
     socialSection: {
-      marginTop: 10,
+      marginTop: vs(10),
     },
     socialIconsRow: {
       flexDirection: 'row',
@@ -631,25 +631,25 @@ const createStyle = (theme: themeType) =>
       gap: 20,
     },
     socialIconWrapper: {
-      width: 56,
-      height: 56,
-      borderRadius: 16,
+      width: s(56),
+      height: vs(56),
+      borderRadius: s(16),
       alignItems: 'center',
       justifyContent: 'center',
     },
     signUpContainer: {
       flexDirection: 'row',
       justifyContent: 'center',
-      marginTop: 30,
+      marginTop: vs(30),
     },
     signUpText: {
       color: theme.text,
       fontFamily: fontFamily.normalfont,
-      fontSize: 14,
+      fontSize: ms(14),
     },
     signUpLink: {
       color: theme.secondery,
       fontFamily: fontFamily.boldfont,
-      fontSize: 14,
+      fontSize: ms(14),
     },
   });

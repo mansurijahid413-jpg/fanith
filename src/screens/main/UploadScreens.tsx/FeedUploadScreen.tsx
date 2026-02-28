@@ -38,6 +38,7 @@ import { useToastMessage } from '@/hooks/useToastMessage';
 import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { useSearchTaggingQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import { hideLoading, showLoading } from '@/store/ConfigSlice';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 
 const { width } = Dimensions.get('window');
@@ -834,10 +835,10 @@ const FeedUploadScreen = () => {
                             </Text>
                             <TouchableOpacity
                                 onPress={removeSelectedTag}
-                                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                                hitSlop={{ top: vs(8), bottom: vs(8), left: s(8), right: s(8) }}
                                 style={{ position: 'absolute', right: -15, top: -15 }}
                             >
-                                <Text style={{ color: themeColor.text, fontSize: 16, fontWeight: '600' }}>×</Text>
+                                <Text style={{ color: themeColor.text, fontSize: ms(16), fontWeight: '600' }}>×</Text>
                             </TouchableOpacity>
                         </View>
                     ) : (
@@ -995,7 +996,7 @@ const FeedUploadScreen = () => {
                 </TouchableOpacity>
             )}
 
-            <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Duration :</Text>
+            <Text style={[styles.sectionLabel, { marginTop: vs(24) }]}>Duration :</Text>
             <TouchableOpacity
                 style={[styles.durationSelector, customDurationDate && { width: 'auto', minWidth: 120 }]}
                 onPress={() => durationSheetRef.current?.expand()}
@@ -1059,7 +1060,7 @@ const FeedUploadScreen = () => {
                 </TouchableOpacity>
             )}
 
-            <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Correct answer :</Text>
+            <Text style={[styles.sectionLabel, { marginTop: vs(24) }]}>Correct answer :</Text>
 
             <View style={styles.correctAnswerOptions}>
                 {pollOptions.map((option, index) => (
@@ -1083,7 +1084,7 @@ const FeedUploadScreen = () => {
                 ))}
             </View>
 
-            <Text style={[styles.sectionLabel, { marginTop: 24 }]}>Duration :</Text>
+            <Text style={[styles.sectionLabel, { marginTop: vs(24) }]}>Duration :</Text>
             <TouchableOpacity
                 style={[styles.durationSelector, customDurationDate && { width: 'auto', minWidth: 120 }]}
                 onPress={() => durationSheetRef.current?.expand()}
@@ -1176,17 +1177,17 @@ const FeedUploadScreen = () => {
             }}
         >
             <BottomSheetScrollView
-                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+                contentContainerStyle={{ paddingHorizontal: s(20), paddingBottom: vs(40) }}
                 keyboardShouldPersistTaps="handled"
             >
                 <View style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     backgroundColor: themeColor.primary,
-                    borderRadius: 12,
-                    paddingHorizontal: 12,
-                    marginBottom: 20,
-                    height: 50,
+                    borderRadius: s(12),
+                    paddingHorizontal: s(12),
+                    marginBottom: vs(20),
+                    height: vs(50),
                     borderWidth: 1,
                     borderColor: themeColor.borderColor
                 }}>
@@ -1197,7 +1198,7 @@ const FeedUploadScreen = () => {
                             flex: 1,
                             marginLeft: 10,
                             color: themeColor.text,
-                            fontSize: 16,
+                            fontSize: ms(16),
                             height: '100%'
                         }}
                         placeholder="Search"
@@ -1221,15 +1222,15 @@ const FeedUploadScreen = () => {
                                 key={index}
                                 style={{
                                     backgroundColor: themeColor.primary + '80',
-                                    paddingHorizontal: 16,
-                                    paddingVertical: 8,
-                                    borderRadius: 100,
-                                    marginBottom: 4,
+                                    paddingHorizontal: s(16),
+                                    paddingVertical: vs(8),
+                                    borderRadius: s(100),
+                                    marginBottom: vs(4),
                                 }}
                                 onPress={() => handleTagSelect(tagName)}
                             >
                                 <Text style={{
-                                    fontSize: 14,
+                                    fontSize: ms(14),
                                     fontWeight: '500',
                                     color: themeColor.text
                                 }}>{displayTagName}</Text>
@@ -1241,9 +1242,9 @@ const FeedUploadScreen = () => {
                 {filteredTags.length === 0 && (
                     <Text style={{
                         textAlign: 'center',
-                        marginTop: 20,
+                        marginTop: vs(20),
                         color: themeColor.gray,
-                        fontSize: 16
+                        fontSize: ms(16)
                     }}>No tags found</Text>
                 )}
             </BottomSheetScrollView>
@@ -1257,13 +1258,13 @@ const FeedUploadScreen = () => {
             title={`${uploadType.endsWith('s') ? uploadType.slice(0, -1) : uploadType} Duration`}
         >
             <BottomSheetScrollView
-                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+                contentContainerStyle={{ paddingHorizontal: s(20), paddingBottom: vs(40) }}
             >
                 {DURATION_OPTIONS.map((opt, index) => (
                     <TouchableOpacity
                         key={index}
                         style={{
-                            paddingVertical: 16,
+                            paddingVertical: vs(16),
                             borderBottomWidth: index === DURATION_OPTIONS.length - 1 ? 0 : 1,
                             borderBottomColor: themeColor.borderColor,
                             flexDirection: 'row',
@@ -1284,12 +1285,12 @@ const FeedUploadScreen = () => {
                         }}
                     >
                         <Text style={{
-                            fontSize: 16,
+                            fontSize: ms(16),
                             fontWeight: (opt.label === pollDuration || (opt.label === 'Custom' && !!customDurationDate)) ? '700' : '400',
                             color: themeColor.text
                         }}>{opt.label === 'Custom' && customDurationDate ? `Custom: ${moment(customDurationDate).format('MMM D, h:mm a')}` : opt.label}</Text>
                         {(opt.label === pollDuration || (opt.label === 'Custom' && !!customDurationDate)) && (
-                            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: themeColor.secondery }} />
+                            <View style={{ width: s(8), height: vs(8), borderRadius: s(4), backgroundColor: themeColor.secondery }} />
                         )}
                     </TouchableOpacity>
                 ))}
@@ -1309,17 +1310,17 @@ const FeedUploadScreen = () => {
             }}
         >
             <BottomSheetScrollView
-                contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+                contentContainerStyle={{ paddingHorizontal: s(20), paddingBottom: vs(40) }}
                 keyboardShouldPersistTaps="handled"
             >
                 <View style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     backgroundColor: themeColor.primary,
-                    borderRadius: 12,
-                    paddingHorizontal: 12,
-                    marginBottom: 20,
-                    height: 50,
+                    borderRadius: s(12),
+                    paddingHorizontal: s(12),
+                    marginBottom: vs(20),
+                    height: vs(50),
                     borderWidth: 1,
                     borderColor: themeColor.borderColor
                 }}>
@@ -1330,7 +1331,7 @@ const FeedUploadScreen = () => {
                             flex: 1,
                             marginLeft: 10,
                             color: themeColor.text,
-                            fontSize: 16,
+                            fontSize: ms(16),
                             height: '100%'
                         }}
                         placeholder="Search Player or Team"
@@ -1344,7 +1345,7 @@ const FeedUploadScreen = () => {
                     <TouchableOpacity
                         key={item.id}
                         style={{
-                            paddingVertical: 12,
+                            paddingVertical: vs(12),
                             borderBottomWidth: index === filteredMentions.length - 1 ? 0 : 1,
                             borderBottomColor: themeColor.borderColor,
                             flexDirection: 'row',
@@ -1355,30 +1356,30 @@ const FeedUploadScreen = () => {
                     >
                         <Image
                             source={{ uri: item.imageUrl || item.logoUrl }}
-                            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: themeColor.primaryLight }}
+                            style={{ width: s(40), height: vs(40), borderRadius: s(20), backgroundColor: themeColor.primaryLight }}
                         />
                         <View style={{ flex: 1 }}>
                             <Text style={{
-                                fontSize: 16,
+                                fontSize: ms(16),
                                 fontWeight: '600',
                                 color: themeColor.text
                             }}>{item.displayName}</Text>
                             <Text style={{
-                                fontSize: 12,
+                                fontSize: ms(12),
                                 color: themeColor.gray,
-                                marginTop: 2
+                                marginTop: vs(2)
                             }}>{item.displayType} • {item.currentTeamName || item.code || ''}</Text>
                         </View>
-                        <Text style={{ color: themeColor.gray, fontSize: 12 }}>@{item.mentionHandle}</Text>
+                        <Text style={{ color: themeColor.gray, fontSize: ms(12) }}>@{item.mentionHandle}</Text>
                     </TouchableOpacity>
                 ))}
 
                 {filteredMentions.length === 0 && (
                     <Text style={{
                         textAlign: 'center',
-                        marginTop: 20,
+                        marginTop: vs(20),
                         color: themeColor.gray,
-                        fontSize: 16
+                        fontSize: ms(16)
                     }}>No results found</Text>
                 )}
             </BottomSheetScrollView>
@@ -1411,7 +1412,7 @@ const FeedUploadScreen = () => {
                     title="Select Date & Time"
                     onClose={() => setShowDatePicker(false)}
                 >
-                    <View style={{ flex: 1, padding: 20 }}>
+                    <View style={{ flex: 1, padding: s(20) }}>
                         <DateTimePicker
                             value={customDurationDate || new Date(Date.now() + 3600000)}
                             mode="datetime"
@@ -1422,7 +1423,7 @@ const FeedUploadScreen = () => {
                             themeVariant={isDarkTheme ? 'dark' : 'light'}
                         />
                         <TouchableOpacity
-                            style={[styles.postButton, { marginTop: 20, alignSelf: 'center', width: '100%', alignItems: 'center' }]}
+                            style={[styles.postButton, { marginTop: vs(20), alignSelf: 'center', width: '100%', alignItems: 'center' }]}
                             onPress={handleIOSDone}
                         >
                             <Text style={styles.postButtonText}>Done</Text>
@@ -1463,14 +1464,14 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
         },
         scrollContent: {
-            padding: 16,
+            padding: s(16),
         },
         header: {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            paddingHorizontal: 16,
-            paddingVertical: 12,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(12),
         },
         headerLeft: {
             flexDirection: 'row',
@@ -1478,29 +1479,29 @@ const createStyle = (themeColor: themeType) =>
             gap: 16,
         },
         backButton: {
-            padding: 4,
+            padding: s(4),
         },
         headerTitle: {
-            fontSize: 20,
+            fontSize: ms(20),
             fontWeight: '600',
             color: themeColor.text,
         },
         postButton: {
             backgroundColor: '#C51A1A',
-            paddingHorizontal: 20,
-            paddingVertical: 8,
-            borderRadius: 20,
+            paddingHorizontal: s(20),
+            paddingVertical: vs(8),
+            borderRadius: s(20),
         },
         postButtonText: {
             color: 'white',
             fontWeight: '600',
-            fontSize: 16,
+            fontSize: ms(16),
         },
         userRow: {
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 20,
+            marginBottom: vs(20),
         },
         userInfo: {
             flexDirection: 'row',
@@ -1508,12 +1509,12 @@ const createStyle = (themeColor: themeType) =>
             gap: 12,
         },
         avatar: {
-            width: 40,
-            height: 40,
-            borderRadius: 20,
+            width: s(40),
+            height: vs(40),
+            borderRadius: s(20),
         },
         userName: {
-            fontSize: 16,
+            fontSize: ms(16),
             fontWeight: '600',
             color: themeColor.text,
         },
@@ -1521,54 +1522,54 @@ const createStyle = (themeColor: themeType) =>
             flexDirection: 'row',
             alignItems: 'center',
             backgroundColor: themeColor.primaryLight,
-            paddingHorizontal: 12,
-            paddingVertical: 6,
-            borderRadius: 16,
+            paddingHorizontal: s(12),
+            paddingVertical: vs(6),
+            borderRadius: s(16),
             gap: 6,
         },
         tagButtonText: {
             color: themeColor.text,
-            fontSize: 12,
+            fontSize: ms(12),
             fontWeight: '500',
         },
         contentContainer: {
             flexGrow: 1,
             gap: 16,
-            paddingBottom: 20,
+            paddingBottom: vs(20),
         },
         textInput: {
-            fontSize: 16,
+            fontSize: ms(16),
             color: themeColor.text,
             minHeight: 40,
             textAlignVertical: 'top',
         },
         inputWrapper: {
             backgroundColor: themeColor.primaryLight,
-            borderRadius: 24,
-            padding: 16,
+            borderRadius: s(24),
+            padding: s(16),
             minHeight: 90,
             justifyContent: 'space-between',
         },
         charCounter: {
             alignSelf: 'flex-end',
             color: themeColor.gray,
-            fontSize: 12,
-            marginTop: 8,
+            fontSize: ms(12),
+            marginTop: vs(8),
         },
         previewContainer: {
             backgroundColor: themeColor.primaryLight,
             height: height - height * 0.5,
-            borderRadius: 16,
+            borderRadius: s(16),
             justifyContent: 'center',
             alignItems: 'center',
-            marginTop: 10,
+            marginTop: vs(10),
         },
         mediaPreviewWrapper: {
             height: height - height * 0.5,
-            borderRadius: 16,
+            borderRadius: s(16),
             overflow: 'hidden',
             backgroundColor: 'black',
-            marginTop: 10,
+            marginTop: vs(10),
             position: 'relative',
         },
         mediaContent: {
@@ -1577,21 +1578,21 @@ const createStyle = (themeColor: themeType) =>
         },
         previewText: {
             color: themeColor.lightBlack,
-            fontSize: 16,
+            fontSize: ms(16),
         },
         removeMediaButton: {
             position: 'absolute',
-            top: 10,
-            right: 10,
+            top: vs(10),
+            right: s(10),
             zIndex: 10,
             backgroundColor: 'rgba(0,0,0,0.6)',
-            borderRadius: 20,
-            padding: 4,
+            borderRadius: s(20),
+            padding: s(4),
         },
         sectionLabel: {
-            fontSize: 16,
+            fontSize: ms(16),
             color: themeColor.text,
-            marginTop: 8,
+            marginTop: vs(8),
         },
         pollOptionRow: {
             flexDirection: 'row',
@@ -1600,63 +1601,63 @@ const createStyle = (themeColor: themeType) =>
         },
         pollInput: {
             backgroundColor: themeColor.primaryLight,
-            padding: 16,
-            borderRadius: 16,
+            padding: s(16),
+            borderRadius: s(16),
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
             flex: 1,
         },
         statsValueInput: {
             backgroundColor: themeColor.primaryLight,
-            padding: 16,
-            borderRadius: 16,
+            padding: s(16),
+            borderRadius: s(16),
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
         },
         pollInputWithRemove: {
             flex: 1,
         },
         removeOptionButton: {
             backgroundColor: themeColor.primaryLight,
-            padding: 12,
-            borderRadius: 12,
+            padding: s(12),
+            borderRadius: s(12),
             justifyContent: 'center',
             alignItems: 'center',
         },
         addOptionButton: {
             alignSelf: 'flex-end',
-            paddingVertical: 8,
-            paddingHorizontal: 16,
+            paddingVertical: vs(8),
+            paddingHorizontal: s(16),
         },
         addOptionText: {
             color: themeColor.text,
-            fontSize: 16,
+            fontSize: ms(16),
             fontWeight: '500',
         },
         durationSelector: {
             backgroundColor: themeColor.primaryLight,
-            padding: 12,
-            borderRadius: 12,
+            padding: s(12),
+            borderRadius: s(12),
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
-            width: 120,
+            width: s(120),
         },
         durationText: {
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
         },
         bottomToolbar: {
-            padding: 16,
+            padding: s(16),
             backgroundColor: themeColor.textReverse,
-            margin: 16,
-            borderRadius: 16,
+            margin: s(16),
+            borderRadius: s(16),
             width: '70%',
             alignSelf: 'center',
             shadowColor: '#000',
             shadowOffset: {
-                width: 0,
-                height: 4,
+                width: s(0),
+                height: vs(4),
             },
             shadowOpacity: 0.3,
             shadowRadius: 12,
@@ -1667,19 +1668,19 @@ const createStyle = (themeColor: themeType) =>
             justifyContent: 'space-between',
         },
         mediaButton: {
-            padding: 4,
+            padding: s(4),
         },
         correctAnswerOptions: {
             flexDirection: 'row',
             flexWrap: 'wrap',
             gap: 8,
-            marginTop: 12,
+            marginTop: vs(12),
         },
         correctAnswerOption: {
             backgroundColor: themeColor.primaryLight,
-            paddingHorizontal: 16,
-            paddingVertical: 10,
-            borderRadius: 12,
+            paddingHorizontal: s(16),
+            paddingVertical: vs(10),
+            borderRadius: s(12),
             borderWidth: 2,
             borderColor: 'transparent',
         },
@@ -1689,7 +1690,7 @@ const createStyle = (themeColor: themeType) =>
         },
         correctAnswerText: {
             color: themeColor.text,
-            fontSize: 14,
+            fontSize: ms(14),
         },
         selectedCorrectAnswerText: {
             fontWeight: '600',

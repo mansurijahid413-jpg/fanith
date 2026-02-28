@@ -207,7 +207,6 @@ const createStyle = (themeColor: themeType) =>
     },
     borderWrapper: {
       borderRadius: s(17),
-      padding: s(1),
       borderWidth: 1.2,
       borderColor: 'transparent',
       overflow: 'hidden',

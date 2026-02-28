@@ -7,6 +7,7 @@ import LivePoll from '@/components/layout/liveChatComponent/LivePoll';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const AllPredictionScreen = ({ navigation }: any) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -42,13 +43,13 @@ const AllPredictionScreen = ({ navigation }: any) => {
 
             <View style={styles.contentContainer}>
                 {isLoading ? (
-                    <ActivityIndicator color={themeColor.secondery} style={{ marginTop: 20 }} />
+                    <ActivityIndicator color={themeColor.secondery} style={{ marginTop: vs(20) }} />
                 ) : (
                     <FlatList
                         data={predictions}
                         renderItem={renderPollItem}
                         keyExtractor={item => item.id}
-                        ListFooterComponent={isFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: 10 }} /> : null}
+                        ListFooterComponent={isFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: s(10) }} /> : null}
                         contentContainerStyle={styles.listContent}
                         ListEmptyComponent={<Text style={styles.emptyText}>No corrected predictions found for today</Text>}
                     />
@@ -68,21 +69,21 @@ const createStyle = (themeColor: any) =>
         },
         contentContainer: {
             flex: 1,
-            paddingTop: 10,
+            paddingTop: vs(10),
         },
         listContent: {
-            padding: 16,
-            paddingBottom: 40,
+            padding: s(16),
+            paddingBottom: vs(40),
         },
         cardContainer: {
             backgroundColor: themeColor.primaryLight || '#121212',
-            borderRadius: 16,
-            marginBottom: 16,
+            borderRadius: s(16),
+            marginBottom: vs(16),
         },
         emptyText: {
             color: themeColor.text,
             textAlign: 'center',
-            marginTop: 20,
+            marginTop: vs(20),
             fontFamily: fontFamily.normalfont,
         }
     });

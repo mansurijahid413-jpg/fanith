@@ -45,7 +45,7 @@ import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
-import { ms, s, vs } from '@/utils/responsive.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import TeamTribeComponent from '@/components/layout/profileCopmponent/TeamTribeComponent';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
@@ -298,7 +298,7 @@ const TeamPediaDetailScreen = ({
         <StackHeader
           title={playerId ? "Player Pedia" : "Tribe Pedia"}
           titleStyle={{ textAlign: 'left' }}
-          style={{ height: 45 }}
+          style={{ height: vs(45) }}
           titleColor={themeColor.text}
         />
         <ProfileDetailSkeleton />
@@ -316,7 +316,7 @@ const TeamPediaDetailScreen = ({
       <StackHeader
         title={playerId ? "Player Pedia" : "Tribe Pedia"}
         titleStyle={{ textAlign: 'left' }}
-        style={{ height: 45 }}
+        style={{ height: vs(45) }}
         onBackPress={() => {
           if (isFromHome) {
             navigation.navigate('DrawerStack', {
@@ -415,13 +415,13 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       paddingBottom: vs(20),
     },
     contentContainerWithSticky: {
-      paddingTop: 0,
+      paddingTop: vs(0),
     },
     stickyHeader: {
       position: 'absolute',
       top: safeAreaTop,
-      left: 0,
-      right: 0,
+      left: s(0),
+      right: s(0),
       zIndex: 1000,
       backgroundColor: themeColor.primary,
       paddingVertical: vs(12),
@@ -429,13 +429,13 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
     stickyTabs: {
       position: 'absolute',
       top: safeAreaTop + vs(70),
-      left: 0,
-      right: 0,
+      left: s(0),
+      right: s(0),
       zIndex: 999,
       backgroundColor: themeColor.primary,
       elevation: 3,
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 1 },
+      shadowOffset: { width: s(0), height: vs(1) },
       shadowOpacity: 0.08,
       shadowRadius: s(2),
     },
@@ -483,7 +483,7 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       borderRadius: s(10),
       paddingHorizontal: s(18),
       backgroundColor: themeColor.secondery,
-      marginTop: 0
+      marginTop: vs(0)
     },
     stickyFollowButtonText: {
       fontSize: ms(14),

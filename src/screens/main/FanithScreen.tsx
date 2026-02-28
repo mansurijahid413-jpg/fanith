@@ -10,6 +10,7 @@ import { width } from '@/utils/helper.utils';
 import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
 import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
 import { LeaderboardPeriod } from '@/service/config';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const tabsArray = ['TODAY', 'OVERALL'];
 
@@ -92,9 +93,9 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
     },
     separator: {
-      height: 1,
+      height: vs(1),
       backgroundColor: themeColor.tertiary,
-      bottom: 2,
+      bottom: vs(2),
     },
     loader: {
       flex: 1,

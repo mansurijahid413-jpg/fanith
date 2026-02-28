@@ -23,6 +23,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { hideLoading, showLoading } from '@/store/ConfigSlice';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { TLoginWithOtpStackProps } from '../../interface/navigation.type';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const LoginWithOtpScreen = ({ navigation }: TLoginWithOtpStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -144,7 +145,7 @@ const LoginWithOtpScreen = ({ navigation }: TLoginWithOtpStackProps) => {
                       setFieldValue('phoneNumber', '');
                       setApiError('');
                     }}
-                    style={[styles.toggleButton, { marginTop: 5 }]}
+                    style={[styles.toggleButton, { marginTop: vs(5) }]}
                   >
                     <Text style={styles.toggleText}>Use email instead</Text>
                   </Pressable>
@@ -160,8 +161,8 @@ const LoginWithOtpScreen = ({ navigation }: TLoginWithOtpStackProps) => {
                 onPress={() => handleSubmit()}
                 mainStyle={{
                   backgroundColor: themeColor.secondery,
-                  borderRadius: 20,
-                  marginTop: 20,
+                  borderRadius: s(20),
+                  marginTop: vs(20),
                 }}
                 // loading={isLoading}
               />
@@ -178,27 +179,27 @@ export default LoginWithOtpScreen;
 const createStyle = (theme: themeType) =>
   StyleSheet.create({
     container: {
-      paddingHorizontal: 15,
-      marginTop: 10,
+      paddingHorizontal: s(15),
+      marginTop: vs(10),
       flex: 1,
     },
     scrollContainer: {
-      paddingBottom: 30,
+      paddingBottom: vs(30),
     },
     toggleButton: {
       alignSelf: 'flex-end',
-      marginBottom: 20,
+      marginBottom: vs(20),
     },
     toggleText: {
       color: theme.secondery,
       fontFamily: fontFamily.semifont,
-      fontSize: 13,
+      fontSize: ms(13),
       textDecorationLine: 'underline',
     },
     apiError: {
       color: theme.secondery,
       fontFamily: fontFamily.normalfont,
-      fontSize: 13,
-      marginTop: 4,
+      fontSize: ms(13),
+      marginTop: vs(4),
     },
   });

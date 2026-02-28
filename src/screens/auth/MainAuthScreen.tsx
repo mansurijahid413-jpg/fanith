@@ -25,6 +25,7 @@ import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { getFCMToken } from '@/utils/notificationSrevice';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -226,7 +227,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           {guestSignInres.isLoading ? (
             <ActivityIndicator size="small" color={themeColor.secondery} />
           ) : (
-            <Text style={[styles.link, { marginTop: 20 }]}>
+            <Text style={[styles.link, { marginTop: vs(20) }]}>
               Continue as Guest
             </Text>
           )}
@@ -241,47 +242,47 @@ export default MainAuthScreen;
 const createStyles = (theme: themeType) =>
   StyleSheet.create({
     subtitle: {
-      marginTop: 35,
+      marginTop: vs(35),
       color: theme.gray,
-      fontSize: 14,
+      fontSize: ms(14),
       textAlign: 'center',
     },
     btnContainer: {
-      paddingHorizontal: 20,
+      paddingHorizontal: s(20),
     },
     socialBtn: {
       backgroundColor: theme.primaryLight,
-      marginTop: 15,
-      borderRadius: 20,
+      marginTop: vs(15),
+      borderRadius: s(20),
     },
     dividerRow: {
-      marginTop: 25,
+      marginTop: vs(25),
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
     },
     line: {
       flex: 1,
-      height: 1,
+      height: vs(1),
       backgroundColor: theme.lightBlack,
     },
     orText: {
-      marginHorizontal: 10,
+      marginHorizontal: s(10),
       color: theme.lightBlack,
       fontWeight: '600',
     },
     createBtn: {
-      marginTop: 30,
+      marginTop: vs(30),
       backgroundColor: theme.secondery,
-      borderRadius: 20,
+      borderRadius: s(20),
     },
     bottomText: {
       alignItems: 'center',
-      marginTop: 25,
-      paddingHorizontal: 30,
+      marginTop: vs(25),
+      paddingHorizontal: s(30),
     },
     infoText: {
-      fontSize: 12,
+      fontSize: ms(12),
       color: theme.text,
       textAlign: 'center',
       width: '70%',
@@ -291,8 +292,8 @@ const createStyles = (theme: themeType) =>
       fontWeight: '600',
     },
     footerRow: {
-      marginTop: 30,
+      marginTop: vs(30),
       color: theme.text,
-      fontSize: 14,
+      fontSize: ms(14),
     },
   });
