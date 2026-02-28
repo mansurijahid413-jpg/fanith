@@ -191,7 +191,7 @@ const CommentItem = memo(({
                             <Text style={[styles.likeText, item.isLiked && { color: "#C51A1A" }]}>{item.likesCount}</Text>
                         )}
                     </TouchableOpacity>
-                    {level < 2 && (
+                    {level <= 2 && (
                         <TouchableOpacity
                             style={styles.replyButton}
                             onPress={handleReplyPress}
@@ -227,7 +227,12 @@ const CommentItem = memo(({
                                 item={reply}
                                 postId={postId}
                                 isReply={true}
-                                onReply={onReply}
+                                onReply={level === 1 ? (replyItem: any) => {
+                                    onReply({ ...replyItem, id: item.id }, (newComment: any) => {
+                                        setExtraReplies(prev => [newComment, ...prev]);
+                                        setShowReplies(true);
+                                    });
+                                } : onReply}
                                 level={level + 1}
                                 themeColor={themeColor}
                                 styles={styles}

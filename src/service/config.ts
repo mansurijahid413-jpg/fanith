@@ -140,7 +140,7 @@ export const ENDPOINTS = {
   common: {
     GLOBAL_SEARCH: 'posts/search',
     GET_PLAYER_DETAIL: (playerId: string) => `players/${playerId}`,
-    SEARCH_PLAYERS: 'players',
+    SEARCH_PLAYERS: 'players/search',
     GET_PLAYER_POSTS: (playerId: string) => `players/${playerId}/posts`,
     GET_TEAM_DETAIL: (teamId: string) => `teams/${teamId}`,
     SEARCH_TEAMS: 'teams/search',

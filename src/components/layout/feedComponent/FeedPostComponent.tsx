@@ -78,6 +78,7 @@ interface PostProps {
             hasVoted: boolean;
             userVote: number | null;
             isCorrect?: boolean;
+            correctAnswerPoints?: number;
         };
         likeCount: number;
         commentCount: number;
@@ -402,6 +403,7 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor, author, isCreator
                             }}
                             isCorrect={isCorrect}
                             isUserAnswer={isUserAnswer}
+                            correctAnswerPoints={trivia.correctAnswerPoints}
                         />
                     );
                 })}
@@ -409,7 +411,8 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor, author, isCreator
 
             <View style={styles.triviaFooter}>
                 <Text style={styles.triviaMeta}>
-                    {totalVotes} {totalVotes === 1 ? 'answer' : 'answers'}
+                    {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
+                    {trivia?.correctAnswerPoints ? ` • Get ${trivia.correctAnswerPoints} points for your insight!` : ''}
                     {` • Created by: ${creatorName}`}
                     {trivia.expiresAt && timeLeft > 0 && !trivia.isClosed ? (
                         <Text style={styles.pollTime}>

@@ -291,7 +291,6 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.primary,
     },
     headerText: {
-      // flex: 1,
       color: themeColor.text,
       fontSize: ms(13),
       fontWeight: '600',

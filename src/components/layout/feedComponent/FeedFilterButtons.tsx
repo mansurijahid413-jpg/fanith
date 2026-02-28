@@ -284,7 +284,8 @@ const createStyle = (themeColor: themeType) =>
         absoluteFill: {
             position: 'absolute',
             left: 16,
-            right: 60,
+            right: 10,
+            // right: 60,
             top: 12,
             bottom: 12,
         },

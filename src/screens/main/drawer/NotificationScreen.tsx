@@ -125,12 +125,13 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
             case 'TAG_APPROVED':
                 navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
                 break;
-            case 'POLL_WINNER':
-                navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
-                break;
+            // case 'POLL_WINNER':
+            //     navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
+            //     break;
             case 'MATCH_ALERT':
             case 'MATCH_WAITING_FOR_TOSS':
             case 'MATCH_LIVE':
+            case 'POLL_WINNER':
             case 'MATCH_REMINDER':
                 handleMatchNotificationPress(item);
                 break;

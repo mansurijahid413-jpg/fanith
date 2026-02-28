@@ -90,15 +90,14 @@ const UserRowItem = ({ item, isCurrentUser, isPlayer, bgColr, mainStyle }: UserR
             />
           )}
         </View>
-        <View style={{ flex: 1, marginRight: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ width: '78%' }}>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ marginRight: 8, width: '60%' }}>
             <Text style={styles.nameText} numberOfLines={1}>{isCurrentUser ? 'You' : (item.username || item?.fullName)}</Text>
             {item?.currentTeamName && (
               <Text style={styles.teamNameText} numberOfLines={1}>{item.currentTeamName}</Text>
             )}
           </View>
-          <Text style={styles.pointsText}>{item.points || item?.lifetimePoints} pts</Text>
-
+          <Text style={styles.pointsText} numberOfLines={1} adjustsFontSizeToFit>{item.points || item?.lifetimePoints} pts</Text>
         </View>
       </View>
     </TouchableOpacity>
@@ -150,7 +149,6 @@ const createStyle = (themeColor: themeType, isCurrentUser?: boolean) =>
       color: themeColor.text,
       fontSize: fontSizes.FONT14,
       fontWeight: isCurrentUser ? '700' : '400',
-      width: '78%',
     },
     pointsText: {
       color: themeColor.text,

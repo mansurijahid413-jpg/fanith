@@ -98,10 +98,13 @@ const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
 
                 <TextTicker
                     style={styles.scoreText}
-                    duration={scoreString.length * 200}
                     loop
                     bounce={false}
-                    repeatSpacer={60}
+                    scrollSpeed={60}      // 🔥 constant speed (px/sec)
+                    repeatSpacer={100}    // spacing between loops
+                    marqueeDelay={0}      // no delay
+                    numberOfLines={1}     // single line
+                    ellipsizeMode="clip"
                 >
                     {scoreString}
                 </TextTicker>
@@ -135,7 +138,9 @@ const createStyle = (themeColor: themeType) =>
         container: {
             flexDirection: 'row',
             alignItems: 'center',
+            justifyContent: 'space-between',
             backgroundColor: themeColor.primary,
+            paddingHorizontal: s(5),
             borderRadius: s(14),
             marginTop: Platform.OS === 'ios' ? vs(10) : vs(6),
         },
@@ -149,14 +154,13 @@ const createStyle = (themeColor: themeType) =>
 
         scoreWrapper: {
             flexDirection: 'row',
-            justifyContent: 'center',
             alignItems: 'center',
             paddingHorizontal: s(8),
             columnGap: s(5),
             backgroundColor: 'rgba(255, 255, 255, 0.1)',
             borderRadius: s(14),
             height: s(40),
-            width: '75%',
+            width: '72%',
             borderWidth: 1,
             borderColor: themeColor.gray + '40',
             overflow: 'hidden',

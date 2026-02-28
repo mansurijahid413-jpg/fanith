@@ -199,16 +199,18 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getTeamLeaderboard: builder.query<any, void>({
-            query: () => ({
+        getTeamLeaderboard: builder.query<any, { page?: number; limit?: number } | void>({
+            query: (params) => ({
                 url: ENDPOINTS.user.GET_TEAM_LEADERBOARD,
                 method: 'GET',
+                params: params ? { page: params.page, limit: params.limit } : undefined
             }),
         }),
-        getPlayerLeaderboard: builder.query<any, void>({
-            query: () => ({
+        getPlayerLeaderboard: builder.query<any, { page?: number; limit?: number } | void>({
+            query: (params) => ({
                 url: ENDPOINTS.user.GET_PLAYER_LEADERBOARD,
                 method: 'GET',
+                params: params ? { page: params.page, limit: params.limit } : undefined
             }),
         }),
         getPredictionsToday: builder.query<any, void>({
@@ -339,7 +341,9 @@ export const {
     useRecoverPostStreaksMutation,
     useGetPointsBreakdownQuery,
     useGetTeamLeaderboardQuery,
+    useLazyGetTeamLeaderboardQuery,
     useGetPlayerLeaderboardQuery,
+    useLazyGetPlayerLeaderboardQuery,
     useGetNotificationsQuery,
     useGetUnreadCountQuery,
     useGetPredictionsTodayQuery,

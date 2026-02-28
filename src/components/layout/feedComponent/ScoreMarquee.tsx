@@ -45,11 +45,13 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
             <View style={styles.marqueeContainer}>
                 <TextTicker
                     style={styles.scoreText}
-                    duration={3000}
                     loop
-                    // bounce
-                    repeatSpacer={50}
-                    marqueeDelay={1000}
+                    bounce={false}
+                    scrollSpeed={60}      // 🔥 constant speed (px/sec)
+                    repeatSpacer={100}    // spacing between loops
+                    marqueeDelay={0}      // no delay
+                    numberOfLines={1}     // single line
+                    ellipsizeMode="clip"  // 🚀 prevents ...
                 >
                     {scoreText}
                 </TextTicker>

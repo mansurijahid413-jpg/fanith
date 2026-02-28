@@ -23,7 +23,6 @@ import BottomSheet from '@gorhom/bottom-sheet';
 import FeedPostSkeleton from '@/components/skelotens/FeedPostSkeleton';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { MatchStatusFilter, useGetAllMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
-import moment from 'moment';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { fontSizes, width } from '@/utils/helper.utils';
@@ -63,7 +62,6 @@ const FeedScreen = () => {
     });
 
     const { data: ongoingMatches, refetch: refetchOngoing } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
-    const { data: upcomingMatches, refetch: refetchUpcoming } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.SCHEDULED });
 
     const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
 
@@ -71,13 +69,8 @@ const FeedScreen = () => {
         if (ongoingMatches && ongoingMatches.length > 0) {
             return ongoingMatches.map((m: any) => ({ type: 'LIVE', data: m }));
         }
-        if (upcomingMatches && upcomingMatches.length > 0) {
-            // Find the immediate next matches sorted by time
-            const sortedUpcoming = [...upcomingMatches].sort((a: any, b: any) => moment(a.startTime).diff(moment(b.startTime)));
-            return sortedUpcoming.map((m: any) => ({ type: 'UPCOMING', data: m }));
-        }
         return [];
-    }, [ongoingMatches, upcomingMatches]);
+    }, [ongoingMatches]);
 
     useEffect(() => {
         if (allActiveMatches.length <= 1) {
@@ -99,22 +92,17 @@ const FeedScreen = () => {
 
 
     const scoreText = useMemo(() => {
-        if (!activeMatchData) return "No live or upcoming matches";
+        if (!activeMatchData || activeMatchData.type !== 'LIVE') return "";
 
-        const { type, data: item } = activeMatchData;
+        const item = activeMatchData.data;
+        const homeScore = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
+        const awayScore = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
+        const liveScore = item.liveScore;
 
-        if (type === 'LIVE') {
-            const homeScore = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
-            const awayScore = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
-            const liveScore = item.liveScore;
+        const homeTeamScore = liveScore ? `${liveScore.homeTeam.score}/${liveScore.homeTeam.wickets}` : (homeScore ? `${homeScore.score}/${homeScore.wickets}` : '0/0');
+        const awayTeamScore = liveScore ? `${liveScore.awayTeam.score}/${liveScore.awayTeam.wickets}` : (awayScore ? `${awayScore.score}/${awayScore.wickets}` : '0/0');
 
-            const homeTeamScore = liveScore ? `${liveScore.homeTeam.score}/${liveScore.homeTeam.wickets}` : (homeScore ? `${homeScore.score}/${homeScore.wickets}` : '0/0');
-            const awayTeamScore = liveScore ? `${liveScore.awayTeam.score}/${liveScore.awayTeam.wickets}` : (awayScore ? `${awayScore.score}/${awayScore.wickets}` : '0/0');
-
-            return `${item.homeTeam.shortName} ${homeTeamScore} vs ${item.awayTeam.shortName} ${awayTeamScore}`;
-        } else {
-            return `Next: ${item.homeTeam.shortName} vs ${item.awayTeam.shortName} ${moment(item.startTime).format('ddd hh:mm A')}`;
-        }
+        return `${item.homeTeam.shortName} ${homeTeamScore} vs ${item.awayTeam.shortName} ${awayTeamScore}`;
     }, [activeMatchData]);
 
 
@@ -293,8 +281,7 @@ const FeedScreen = () => {
     useFocusEffect(
         useCallback(() => {
             refetchOngoing();
-            refetchUpcoming();
-        }, [refetchOngoing, refetchUpcoming])
+        }, [refetchOngoing])
     );
 
     // When returning from FeedUploadScreen, auto-select the filter matching

@@ -169,7 +169,7 @@ const CommentItem = memo(({
                         )}
                     </TouchableOpacity>
 
-                    {level < 2 && (
+                    {level <= 2 && (
                         <TouchableOpacity
                             style={styles.replyButton}
                             onPress={() => onReply(item, (newComment: any) => {
@@ -206,7 +206,12 @@ const CommentItem = memo(({
                                 item={reply}
                                 postId={postId}
                                 isReply={true}
-                                onReply={onReply}
+                                onReply={level === 1 ? (replyItem: any) => {
+                                    onReply({ ...replyItem, id: item.id }, (newComment: any) => {
+                                        setExtraReplies(prev => [newComment, ...prev]);
+                                        setShowReplies(true);
+                                    });
+                                } : onReply}
                                 onEdit={onEdit}
                                 onDelete={onDelete}
                                 onDeleteSuccess={handleDeleteReply}

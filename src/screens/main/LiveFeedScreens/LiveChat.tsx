@@ -305,6 +305,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           roomId,
           limit: INITIAL_MESSAGES_PAGE_SIZE,
         }).unwrap();
+        // console.log("messagesResult---->", messagesResult);
 
         if (!mountedRef.current) return;
 
@@ -1204,7 +1205,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         }}
         onInvitePress={() => {
           if (matchId && selectedTeam && supportedTeamId) {
-            shareLiveChat(matchId, selectedTeam, supportedTeamId);
+            shareLiveChat(
+              matchId,
+              selectedTeam,
+              supportedTeamId,
+              teamAData?.name || roomInfo?.homeTeam?.name || teamAData?.shortName,
+              teamBData?.name || roomInfo?.awayTeam?.name || teamBData?.shortName
+            );
           }
         }}
       />

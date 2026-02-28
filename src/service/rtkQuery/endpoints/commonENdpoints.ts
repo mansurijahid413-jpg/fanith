@@ -70,9 +70,9 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 params: { page, limit, beforeId },
             }),
         }),
-        searchTeams: builder.query<any, { query: string; limit?: number; leagueId?: string }>({
-            query: ({ query, limit = 10, leagueId }) => {
-                console.log('Fetching teams with:', { query, limit, leagueId });
+        searchTeams: builder.query<any, { query: string; limit?: number; leagueId?: string; page?: number }>({
+            query: ({ query, limit = 10, leagueId, page = 1 }) => {
+                console.log('Fetching teams with:', { query, limit, leagueId, page });
                 return {
                     url: `${ENDPOINTS.common.SEARCH_TEAMS}`,
                     method: 'GET',
@@ -80,6 +80,7 @@ export const commonEndpoints = baseApi.injectEndpoints({
                         query,
                         limit,
                         leagueId: leagueId || undefined,
+                        page,
                     },
                 };
             },

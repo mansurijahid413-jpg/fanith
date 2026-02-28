@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 interface GameRoomTabProps {
   tabs: string[];
@@ -75,10 +76,10 @@ const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       width: '100%',
-      height: 50,
+      height: vs(50),
       justifyContent: 'center',
       alignItems: 'center',
-      marginVertical: 10,
+      marginVertical: vs(10),
     },
     svgContainer: {
       position: 'absolute',
@@ -112,7 +113,7 @@ const createStyle = (themeColor: themeType) =>
       zIndex: 2,
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: 10,
+      paddingHorizontal: s(10),
     },
     tabItem: {
       flex: 1,
@@ -128,13 +129,13 @@ const createStyle = (themeColor: themeType) =>
     },
     tabText: {
       color: themeColor.text,
-      fontSize: 14,
+      fontSize: s(13),
       fontFamily: fontFamily.normalfont,
       textTransform: 'uppercase',
     },
     centerTabText: {
       color: themeColor.white,
       fontFamily: fontFamily.boldfont,
-      fontSize: 16,
+      fontSize: s(14),
     },
   });

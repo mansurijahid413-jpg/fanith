@@ -244,9 +244,9 @@ const createStyle = (themeColor: themeType) =>
     statsText: {
       color: themeColor.text,
       fontSize: ms(13),
-      fontFamily: fontFamily.boldfont,
+      // fontFamily: fontFamily.boldfont,
       fontStyle: 'italic',
-      fontWeight: '400'
+      fontWeight: '700'
     },
     statsValue: {
       color: themeColor.lightBlack,

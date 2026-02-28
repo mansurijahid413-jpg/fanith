@@ -72,7 +72,7 @@ const TrendingPlayerCard = ({ item }: TrendingPlayerCardProps) => {
 
                 <View style={styles.statItem}>
                     <Text style={styles.statValue}>{item.followersCount}</Text>
-                    <Text style={styles.statLabel}>Followers</Text>
+                    <Text style={styles.statLabel}>Fans</Text>
                 </View>
 
                 <View style={styles.statItem}>

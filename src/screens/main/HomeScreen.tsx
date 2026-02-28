@@ -29,6 +29,8 @@ const HomeScreen = () => {
   // const { isGuest, user, token } = useSelector((state: RootState) => state.AuthManager);
 
 
+
+
   const guestAuthSheetRef = useRef<BottomSheet>(null);
   const {
     data: liveData,
@@ -74,6 +76,9 @@ const HomeScreen = () => {
     refetch: refetchPlayerLeaderboard
   } = useGetPlayerLeaderboardQuery();
 
+  // console.log("playerLeaderboardData", playerLeaderboardData);
+
+
 
 
   const {
@@ -118,7 +123,6 @@ const HomeScreen = () => {
     }, [refetchLive, refetchUpcoming])
   );
 
-  console.log("mergedMatches---->", mergedMatches);
 
 
   return (
@@ -163,7 +167,7 @@ const HomeScreen = () => {
           onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true })}
         />
         <TrendingPlayerComponent
-          playerLeaderboardData={playerLeaderboardData}
+          playerLeaderboardData={playerLeaderboardData?.data || playerLeaderboardData || []}
           isLoading={isPlayerLeaderboardLoading}
         />
       </ScrollView>

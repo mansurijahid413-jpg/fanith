@@ -95,14 +95,18 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
                             }}
                             isCorrect={isCorrect}
                             isUserAnswer={isUserAnswer}
+                            correctAnswerPoints={trivia.correctAnswerPoints}
                         />
                     );
                 })}
             </View>
 
             <View style={styles.footer}>
-                <View style={{ flexDirection: 'row', columnGap: 10, alignItems: 'center' }}>
-                    <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'answer' : 'answers'}</Text>
+                <View style={{ justifyContent: 'center' }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                        <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'vote ' : 'votes '}</Text>
+                        {trivia?.correctAnswerPoints && <Text style={styles.votesText}>{`• Get ${trivia?.correctAnswerPoints} points for your insight!`}</Text>}
+                    </View>
                     {trivia?.creator?.username ? (
                         <Text style={[styles.triviaCreator,]} numberOfLines={2}>
                             Created by: {trivia?.creator?.username}
@@ -203,7 +207,7 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 12,
             fontFamily: fontFamily.normalfont,
             opacity: 0.7,
-            maxWidth: '50%'
+            // maxWidth: '50%'
         },
         timerBadge: {
             backgroundColor: 'rgba(255, 255, 255, 0.2)',

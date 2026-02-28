@@ -88,7 +88,7 @@ export default function FanPediaScreen() {
                         <TeamIcon
                             width={16}
                             height={16}
-                            fill={pediaMode === 'team' ? themeColor.white : themeColor.white}
+                            fill={pediaMode === 'team' ? themeColor.white : themeColor.lightBlack}
                             opacity={pediaMode === 'team' ? 1 : 0.55}
                         />
                         <Text
@@ -112,7 +112,7 @@ export default function FanPediaScreen() {
                         <UserIcon
                             width={16}
                             height={16}
-                            fill={pediaMode === 'player' ? themeColor.white : themeColor.white}
+                            fill={pediaMode === 'player' ? themeColor.white : themeColor.lightBlack}
                             opacity={pediaMode === 'player' ? 1 : 0.55}
                         />
                         <Text
@@ -200,11 +200,12 @@ const createStyle = (themeColor: themeType) =>
         toggleLabel: {
             fontSize: ms(13),
             fontFamily: fontFamily.semifont,
-            color: themeColor.white,
+            color: themeColor.lightBlack,
             opacity: 0.55,
         },
         toggleLabelActive: {
             opacity: 1,
+            color: themeColor.white,
         },
 
         stickyTabsContainer: {

@@ -20,6 +20,7 @@ interface TriviaOptionProps {
     onPress: () => void;
     isCorrect: boolean;
     isUserAnswer: boolean;
+    correctAnswerPoints?: number;
 }
 
 const TriviaOption: React.FC<TriviaOptionProps> = ({
@@ -29,6 +30,7 @@ const TriviaOption: React.FC<TriviaOptionProps> = ({
     onPress,
     isCorrect,
     isUserAnswer,
+    correctAnswerPoints,
 }) => {
     const animWidth = useRef(new Animated.Value(0)).current;
     const animOpacity = useRef(new Animated.Value(0)).current;
@@ -95,16 +97,25 @@ const TriviaOption: React.FC<TriviaOptionProps> = ({
             <View style={styles.contentWrapper}>
                 <Text style={[styles.label, revealed && styles.revealedText]}>
                     {label}
+                    {revealed && isCorrect && (
+                        <Text style={styles.correctAnswerText}> (Correct Answer)</Text>
+                    )}
                 </Text>
 
                 {revealed && (
-                    <View style={[styles.rightContent, { backgroundColor: getBackgroundColor(), padding: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 25 }]}>
-
-                        {getIcon() && (
-                            <>
-                                {getIcon()}
-                            </>
-                        )}
+                    <View style={styles.iconContainer}>
+                        <View style={[styles.rightContent, { backgroundColor: getBackgroundColor() }]}>
+                            {getIcon() && (
+                                <>
+                                    {getIcon()}
+                                </>
+                            )}
+                        </View>
+                        {isCorrect && isUserAnswer && correctAnswerPoints ? (
+                            <View style={styles.pointsBadge}>
+                                <Text style={styles.pointsText}>+{correctAnswerPoints}</Text>
+                            </View>
+                        ) : null}
                     </View>
                 )}
             </View>
@@ -138,10 +149,38 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.mediumfont,
             flex: 1,
         },
+        correctAnswerText: {
+            color: themeColor.text,
+            opacity: 0.6,
+            fontSize: 12,
+            fontFamily: fontFamily.normalfont,
+        },
+        iconContainer: {
+            position: 'relative',
+        },
         rightContent: {
-            // flexDirection: 'row',
-            // alignItems: 'center',
-            // gap: 8,
+            padding: 8,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 25,
+            width: 32,
+            height: 32,
+        },
+        pointsBadge: {
+            position: 'absolute',
+            top: -6,
+            right: -6,
+            backgroundColor: '#FFD700',
+            borderRadius: 12,
+            paddingHorizontal: 5,
+            paddingVertical: 2,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        pointsText: {
+            color: '#000000',
+            fontSize: 11,
+            fontFamily: fontFamily.boldfont,
         },
         percentText: {
             color: themeColor.lightBlack,

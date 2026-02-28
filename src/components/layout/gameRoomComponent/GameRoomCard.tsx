@@ -177,7 +177,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
                 resizeMode="contain"
               />
               <Text style={styles.teamName}>{item.teamA.shortName}</Text>
-              {(item.status === 'ONGOING' || item.status === 'LIVE') && (
+              {item.status !== 'UPCOMING' && (
                 <>
                   <Text style={styles.score}>{item.teamA.score}</Text>
                   <Text style={styles.overs}>{item.teamA.overs}</Text>
@@ -217,7 +217,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
                 resizeMode="contain"
               />
               <Text style={styles.teamName}>{item.teamB.shortName}</Text>
-              {(item.status === 'ONGOING' || item.status === 'LIVE') && (
+              {item.status !== 'UPCOMING' && (
                 <>
                   <Text style={styles.score}>{item.teamB.score}</Text>
                   <Text style={styles.overs}>{item.teamB.overs}</Text>
