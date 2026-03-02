@@ -35,6 +35,7 @@ import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { navigate } from '@/utils/navigation.utils';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 
 const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -57,7 +58,7 @@ const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowP
         >
             <View style={{ ...StyleSheet.absoluteFillObject, backgroundColor: themeColor.primary, opacity: 0.9 }} />
             <View style={styles.stickyLeftSection}>
-                <TouchableOpacity
+                {/* <TouchableOpacity
                     onPress={() => {
                         if (isFromHome) {
                             navigation.navigate('DrawerStack', {
@@ -72,6 +73,31 @@ const StickyHeader = memo(({ themeColor, navigation, styles, userData, onFollowP
                     activeOpacity={0.7}
                 >
                     <BackArrow fill={themeColor.text} />
+                </TouchableOpacity> */}
+                <TouchableOpacity
+                    onPress={() => {
+                        if (isFromHome) {
+                            navigation.navigate('DrawerStack', {
+                                screen: 'TabStack',
+                                params: { screen: 'FanithScreen' }
+                            } as any);
+                        } else {
+                            navigation.goBack();
+                        }
+                    }}
+                    style={{
+                        justifyContent: 'center',
+                        alignItems: 'flex-start',
+                        marginRight: 8,
+                        padding: 8,
+                        borderWidth: 1,
+                        borderRadius: 50,
+                        borderColor: themeColor.secondery,
+                    }}
+                    activeOpacity={0.7}
+                >
+                    <HeaderNavBackIcon fill={themeColor.text} height={14} width={14} />
+
                 </TouchableOpacity>
 
                 <View style={(userData as any)?.overallBadgeImageUrl ? styles.stickyBadgeWrapper : styles.stickyProfileImageWrapper}>

@@ -29,11 +29,11 @@ type ChatBubbleProps = {
 }
 
 const EMOJI_MAP: { [key: string]: string } = {
-    like: '👍',
-    love: '❤️',
-    laugh: '😂',
-    wow: '😮',
-    sad: '😢',
+    like: '🔥',
+    love: '💥',
+    laugh: '🎉',
+    wow: '😱',
+    sad: '😂',
 }
 
 const ChatBubble = ({

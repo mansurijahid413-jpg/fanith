@@ -157,7 +157,6 @@ export async function onMessageReceived(remoteMessage: any) {
  * @param notificationData - The notification data object
  */
 export function handleNotificationPress(notificationData: any) {
-    console.log("-----><", notificationData);
 
     try {
         console.log('🔔 Handling notification press:', notificationData);

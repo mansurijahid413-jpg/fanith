@@ -10,11 +10,11 @@ import FastImage from '@d11/react-native-fast-image';
 import { navigate } from '@/utils/navigation.utils';
 
 const EMOJI_MAP: { [key: string]: string } = {
-    like: '👍',
-    love: '❤️',
-    laugh: '😂',
-    wow: '😮',
-    sad: '😢',
+    like: '🔥',
+    love: '💥',
+    laugh: '🎉',
+    wow: '😱',
+    sad: '😂',
 };
 
 interface ReactionsBottomSheetProps {

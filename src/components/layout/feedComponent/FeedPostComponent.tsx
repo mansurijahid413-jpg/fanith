@@ -787,7 +787,7 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
                     shares={stats.shares}
                     styles={styles}
                     themeColor={themeColor}
-                    onLikePress={handleLike}
+                    onLike={handleLike}
                     onCommentPress={handleCommentPress}
                     onShare={handleShare}
                     onLikesCountPress={onLikesCountPress ? () => onLikesCountPress(item.id) : () => likesBottomSheetRef.current?.expand()}
@@ -799,9 +799,11 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
                 {
                     (item.postType === 'POLL' || item.postType === 'TRIVIA') ? (
                         <BannerAdView size={BannerAdSize.BANNER} />
-                    ) : (!item.mediaUrl && !(item as any).image) && (
+                    ) : (!item.mediaUrl && !(item as any).image) ? (
                         <BannerAdView size={BannerAdSize.MEDIUM_RECTANGLE} />
-                    )
+                    ) : (item.mediaUrl || (item as any).image) ? (
+                        <BannerAdView size={BannerAdSize.BANNER} />
+                    ) : null
                 }
             </View>
 

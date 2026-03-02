@@ -154,6 +154,24 @@ export interface Sticker {
     name: string;
 }
 
+export interface PaginatedStickersResponse {
+    success: boolean;
+    statusCode: number;
+    message: string;
+    data: {
+        data: Sticker[];
+        meta: {
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+            hasNext: boolean;
+            hasPrevious: boolean;
+        };
+    };
+    timestamp: string;
+}
+
 const gameRoomEndpoints = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // Get room info by matchId
@@ -223,11 +241,20 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 };
             },
         }),
-        getGameRoomStickers: builder.query<{ data: Sticker[] }, void>({
-            query: () => ({
-                url: ENDPOINTS.gameRoom.GAME_ROOM_STICKERS,
-                method: 'GET',
-            }),
+        getGameRoomStickers: builder.query<PaginatedStickersResponse, { search?: string; page?: number; limit?: number } | void>({
+            query: (params) => {
+                const queryParams = new URLSearchParams();
+                if (params) {
+                    if (params.search) queryParams.append('search', params.search);
+                    if (params.page) queryParams.append('page', String(params.page));
+                    if (params.limit) queryParams.append('limit', String(params.limit));
+                }
+                const queryString = queryParams.toString();
+                return {
+                    url: queryString ? `${ENDPOINTS.gameRoom.GAME_ROOM_STICKERS}?${queryString}` : ENDPOINTS.gameRoom.GAME_ROOM_STICKERS,
+                    method: 'GET',
+                };
+            },
         }),
         getEventTags: builder.query<{ data: any[] }, { search?: string; limit?: number }>({
             query: ({ search, limit }) => {

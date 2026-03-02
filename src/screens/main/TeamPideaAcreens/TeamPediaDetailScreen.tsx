@@ -47,6 +47,7 @@ import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import TeamTribeComponent from '@/components/layout/profileCopmponent/TeamTribeComponent';
+import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 
 const tabsArray = ['PROFILE', 'BOARD', 'STATS'];
 const teamTabsArray = ['PROFILE', 'BOARD', 'TRIBE'];
@@ -60,10 +61,19 @@ const StickyHeader = memo(({ themeColor, navigation, styles, playerData, onFollo
       <View style={styles.stickyLeftSection}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
-          style={{ marginRight: s(10) }}
+          style={{
+            justifyContent: 'center',
+            alignItems: 'flex-start',
+            marginRight: 8,
+            padding: 8,
+            borderWidth: 1,
+            borderRadius: 50,
+            borderColor: themeColor.secondery,
+          }}
           activeOpacity={0.7}
         >
-          <BackArrow fill={themeColor.text} width={s(24)} height={s(24)} />
+          <HeaderNavBackIcon fill={themeColor.text} height={14} width={14} />
+
         </TouchableOpacity>
 
         <View style={styles.stickyProfileImageWrapper}>

@@ -18,22 +18,40 @@ export default function GameRoomRedirectScreen({ route }: any) {
       try {
         const info = await getRoomInfo(matchId).unwrap();
         setFetchedRoomInfo(info);
+
+        const teamAObj = {
+          id: info?.homeTeam?.id || 'home',
+          name: info?.homeTeam?.name || teamA?.name || 'Home Team',
+          shortName: info?.homeTeam?.shortName || teamA?.shortName || 'Home',
+          logo: info?.homeTeam?.logoUrl ? { uri: info?.homeTeam?.logoUrl } : (teamA?.logo ? teamA.logo : null),
+        };
+
+        const teamBObj = {
+          id: info?.awayTeam?.id || 'away',
+          name: info?.awayTeam?.name || teamB?.name || 'Away Team',
+          shortName: info?.awayTeam?.shortName || teamB?.shortName || 'Away',
+          logo: info?.awayTeam?.logoUrl ? { uri: info?.awayTeam?.logoUrl } : (teamB?.logo ? teamB.logo : null),
+        };
+
+        const matchTitleValue = (teamAObj.name && teamBObj.name) ? `${teamAObj.shortName} Vs ${teamBObj.shortName}` : (matchTitle || 'Match Chat');
+
         if (info.myParticipation?.supportedTeamId) {
-          const infoTeamAId = info.homeTeam?.id;
-          const team = info.myParticipation.supportedTeamId === infoTeamAId ? 'teamA' : 'teamB';
+          const team = info.myParticipation.supportedTeamId === teamAObj.id ? 'teamA' : 'teamB';
 
           navigateAndSimpleReset('LiveChat', {
-            matchId: info.matchId || matchId,
+            matchId: matchId || info?.matchId || info?.id,
             team,
-            teamA: teamA || info.homeTeam,
-            teamB: teamB || info.awayTeam,
-            matchTitle: matchTitle,
-            supportedTeamId: info.myParticipation.supportedTeamId
-          }, 1);
+            teamA: teamAObj,
+            teamB: teamBObj,
+            matchTitle: matchTitleValue,
+            supportedTeamId: info.myParticipation.supportedTeamId,
+            isFromNotification: true
+          }, 0);
         } else {
           setShowModal(true);
         }
       } catch (err: any) {
+        console.error('Failed to load match info:', err);
         Alert.alert('Error', 'Failed to load match info.');
         navigateBack();
       }
@@ -48,18 +66,34 @@ export default function GameRoomRedirectScreen({ route }: any) {
 
   const handleTeamSelect = (team: 'teamA' | 'teamB') => {
     setShowModal(false);
-    const chosenTeamA = teamA || fetchedRoomInfo?.homeTeam;
-    const chosenTeamB = teamB || fetchedRoomInfo?.awayTeam;
-    const supportedTeamId = team === 'teamA' ? chosenTeamA?.id : chosenTeamB?.id;
+    const info = fetchedRoomInfo;
+
+    const teamAObj = {
+      id: info?.homeTeam?.id || 'home',
+      name: info?.homeTeam?.name || teamA?.name || 'Home Team',
+      shortName: info?.homeTeam?.shortName || teamA?.shortName || 'Home',
+      logo: info?.homeTeam?.logoUrl ? { uri: info?.homeTeam?.logoUrl } : (teamA?.logo ? teamA.logo : null),
+    };
+
+    const teamBObj = {
+      id: info?.awayTeam?.id || 'away',
+      name: info?.awayTeam?.name || teamB?.name || 'Away Team',
+      shortName: info?.awayTeam?.shortName || teamB?.shortName || 'Away',
+      logo: info?.awayTeam?.logoUrl ? { uri: info?.awayTeam?.logoUrl } : (teamB?.logo ? teamB.logo : null),
+    };
+
+    const matchTitleValue = (teamAObj.name && teamBObj.name) ? `${teamAObj.shortName} Vs ${teamBObj.shortName}` : (matchTitle || 'Match Chat');
+    const supportedTeamId = team === 'teamA' ? teamAObj.id : teamBObj.id;
 
     navigateAndSimpleReset('LiveChat', {
-      matchId: matchId,
+      matchId: matchId || info?.matchId || info?.id,
       team,
-      teamA: chosenTeamA,
-      teamB: chosenTeamB,
-      matchTitle: matchTitle,
-      supportedTeamId: supportedTeamId
-    }, 1);
+      teamA: teamAObj,
+      teamB: teamBObj,
+      matchTitle: matchTitleValue,
+      supportedTeamId: supportedTeamId,
+      isFromNotification: true
+    }, 0);
   };
 
   return (
@@ -68,8 +102,16 @@ export default function GameRoomRedirectScreen({ route }: any) {
       <TeamSelectionModal
         visible={showModal}
         onClose={() => navigateBack()}
-        teamA={teamA || fetchedRoomInfo?.homeTeam}
-        teamB={teamB || fetchedRoomInfo?.awayTeam}
+        teamA={teamA || {
+          id: fetchedRoomInfo?.homeTeam?.id,
+          name: fetchedRoomInfo?.homeTeam?.name,
+          logo: fetchedRoomInfo?.homeTeam?.logoUrl ? { uri: fetchedRoomInfo?.homeTeam?.logoUrl } : null
+        }}
+        teamB={teamB || {
+          id: fetchedRoomInfo?.awayTeam?.id,
+          name: fetchedRoomInfo?.awayTeam?.name,
+          logo: fetchedRoomInfo?.awayTeam?.logoUrl ? { uri: fetchedRoomInfo?.awayTeam?.logoUrl } : null
+        }}
         onSelectTeam={handleTeamSelect}
       />
     </View>

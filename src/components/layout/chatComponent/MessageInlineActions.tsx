@@ -13,11 +13,11 @@ type Props = {
 }
 
 const reactionList = [
-    { name: 'like', emoji: '👍' },
-    { name: 'love', emoji: '❤️' },
-    { name: 'laugh', emoji: '😂' },
-    { name: 'wow', emoji: '😮' },
-    { name: 'sad', emoji: '😢' },
+    { name: 'like', emoji: '🔥' },
+    { name: 'love', emoji: '💥' },
+    { name: 'laugh', emoji: '🎉' },
+    { name: 'wow', emoji: '😱' },
+    { name: 'sad', emoji: '😂' },
 ]
 
 const MessageInlineActions = ({

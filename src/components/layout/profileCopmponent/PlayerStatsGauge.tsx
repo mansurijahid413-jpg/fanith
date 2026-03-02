@@ -165,6 +165,13 @@ const PlayerStatsGauge: React.FC<Props> = ({
        Tooltip Position (Dynamic)
     ========================================================= */
 
+    const [tooltipSize, setTooltipSize] = useState({ width: 0, height: 0 });
+
+    const onTooltipLayout = useCallback((e: any) => {
+        const { width: w, height: h } = e.nativeEvent.layout;
+        setTooltipSize({ width: w, height: h });
+    }, []);
+
     const tooltipPos = useMemo(() => {
         if (selectedSegment === null) return null;
 
@@ -177,11 +184,39 @@ const PlayerStatsGauge: React.FC<Props> = ({
             arc.midAngle,
         );
 
+        const padding = 15;
+        const currentWidth = tooltipSize.width || 130;
+        let left = pos.x - currentWidth / 2;
+
+        // Clamp to screen edges
+        if (left < padding) {
+            left = padding;
+        } else if (left + currentWidth > width - padding) {
+            left = width - currentWidth - padding;
+        }
+
+        // Arrow position
+        let arrowLeft = pos.x - left;
+        const arrowMargin = 15;
+        if (arrowLeft < arrowMargin) arrowLeft = arrowMargin;
+        if (arrowLeft > currentWidth - arrowMargin) arrowLeft = currentWidth - arrowMargin;
+
+        let top = pos.y - (tooltipSize.height || 70) - 10;
+        let isBelow = false;
+
+        // Vertical clamp/flip
+        if (top < padding) {
+            top = pos.y + 10;
+            isBelow = true;
+        }
+
         return {
-            left: pos.x - 65,
-            top: pos.y - 70,
+            left,
+            top,
+            arrowLeft,
+            isBelow,
         };
-    }, [selectedSegment, arcs]);
+    }, [selectedSegment, arcs, tooltipSize]);
 
     const handlePress = useCallback((i: number) => {
         setSelectedSegment(prev => (prev === i ? null : i));
@@ -200,9 +235,25 @@ const PlayerStatsGauge: React.FC<Props> = ({
                 <Animated.View
                     entering={FadeIn}
                     exiting={FadeOut}
-                    style={[styles.tooltipContainer, tooltipPos]}
+                    onLayout={onTooltipLayout}
+                    style={[
+                        styles.tooltipContainer,
+                        { left: tooltipPos.left, top: tooltipPos.top },
+                    ]}
                 >
-                    <View style={styles.tooltipArrow} />
+                    <View
+                        style={[
+                            styles.tooltipArrow,
+                            { left: tooltipPos.arrowLeft },
+                            tooltipPos.isBelow && {
+                                bottom: undefined,
+                                top: -10,
+                                borderTopWidth: 0,
+                                borderBottomWidth: 10,
+                                borderBottomColor: '#900020',
+                            },
+                        ]}
+                    />
                     <View style={styles.tooltipContent}>
                         {/* ⭐ Segment Name */}
                         <Text style={styles.tooltipTitle}>
@@ -223,7 +274,8 @@ const PlayerStatsGauge: React.FC<Props> = ({
                         onPress={() => setSelectedSegment(null)}
                     />
                 </Animated.View>
-            )}
+            )
+            }
 
             {/* ================= Gauge ================= */}
             <Animated.View style={animatedStyle}>
@@ -284,7 +336,7 @@ const PlayerStatsGauge: React.FC<Props> = ({
                     </G>
                 </Svg>
             </Animated.View>
-        </View>
+        </View >
     );
 };
 

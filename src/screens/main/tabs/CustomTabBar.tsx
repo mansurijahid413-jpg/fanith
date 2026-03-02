@@ -22,6 +22,7 @@ import {
   GameRoomIcon,
   FanPidiaIcon,
   HomeActiveIcon,
+  FanPidiaActiveIcon,
   FeedActiveIcon,
   GameRoomActiveIcon,
   FanithIcon,
@@ -100,7 +101,7 @@ export default function CustomTabBar({ state, navigation }: any) {
       name: 'FanPediaScreen',
       label: 'Fan Pedia',
       Icon: FanPidiaIcon,
-      activeIcon: FanPidiaIcon,
+      activeIcon: FanPidiaActiveIcon,
     },
     {
       name: 'FanithScreen',

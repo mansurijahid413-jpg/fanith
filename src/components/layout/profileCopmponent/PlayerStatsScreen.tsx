@@ -26,7 +26,7 @@ const PlayerStatsScreen: React.FC<PlayerStatsScreenProps> = ({ playerData, stats
         if (!stats || stats.length === 0) return null;
 
         const categories = [
-            { key: 'TEST', label: 'TESTS', color: '#2E8B57', gradient: '#3CB371' },
+            { key: 'TEST', label: 'TESTS', color: '#58B2B2', gradient: '#264C4C' },
             { key: 'ODI', label: 'ODI', color: '#E67E22', gradient: '#F39C12' },
             { key: 'T20I', label: 'T20I', color: '#2ECC71', gradient: '#58D68D' },
             { key: 'Test/5day', label: 'Test/5day', color: '#2ECC71', gradient: '#58D68D' },

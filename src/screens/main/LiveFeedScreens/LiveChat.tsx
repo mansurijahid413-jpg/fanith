@@ -19,8 +19,8 @@ import {
   useJoinRoomMutation,
   RoomInfo,
   useLazyGetOldGameRoomMessagesQuery,
-  useGetGameRoomStickersQuery,
   useGetGameRoomLeaderboardQuery,
+  Sticker,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { Message } from '@/service/socket/socketService';
 import { Platform } from 'react-native';
@@ -77,6 +77,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const [matchScore, setMatchScore] = useState<any>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [newMessagesCount, setNewMessagesCount] = useState(0);
   const scrollOffset = useRef(0);
   const contentHeight = useRef(0);
   const layoutHeight = useRef(0);
@@ -91,7 +92,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const reactionsSheetRef = useRef<BottomSheet>(null);
   const [selectedMessageId, setSelectedMessageId] = useState<string>('');
 
-  const { data: roomStickers } = useGetGameRoomStickersQuery();
+
   // API hooks
   const [getRoomInfo, { isLoading: isRoomInfoLoading }] = useLazyGetRoomInfoQuery();
   const [joinRoom] = useJoinRoomMutation();
@@ -388,8 +389,58 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     if (!isConnected || !roomInfo?.id || !mountedRef.current) return;
 
     // Listen for new messages
+    // const handleNewMessage = (message: Message | any) => {
+    //   if (!mountedRef.current) return;
+
+    //   const transformedMessage = transformMessage(message);
+
+    //   setMessages((prev) => {
+    //     // Check for duplicates
+    //     const messageExists = prev.some((msg) =>
+    //       msg.id === transformedMessage.id ||
+    //       (msg.id.startsWith('temp-') &&
+    //         msg.userId === transformedMessage.userId &&
+    //         msg.content === transformedMessage.content)
+    //     );
+
+    //     if (messageExists) {
+    //       // Replace optimistic message with real message
+    //       return prev.map((msg) =>
+    //         msg.id === transformedMessage.id ||
+    //           (msg.id.startsWith('temp-') &&
+    //             msg.userId === transformedMessage.userId &&
+    //             msg.content === transformedMessage.content)
+    //           ? { ...transformedMessage, replyTo: transformedMessage.replyTo || msg.replyTo }
+    //           : msg
+    //       );
+    //     }
+
+    //     // Enrich with reply context
+    //     let enrichedMessage = transformedMessage;
+    //     if (enrichedMessage.replyToId && !enrichedMessage.replyTo) {
+    //       const repliedMsg = prev.find((m) => m.id === enrichedMessage.replyToId);
+    //       if (repliedMsg) {
+    //         enrichedMessage = { ...enrichedMessage, replyTo: repliedMsg };
+    //       }
+    //     }
+
+    //     // Newest first
+    //     return [enrichedMessage, ...prev];
+    //   });
+
+    //   // Auto-scroll only if already at bottom (offset ~ 0 in inverted list)
+    //   if (scrollOffset.current < 150 && initialScrollDone.current) {
+    //     requestAnimationFrame(() => scrollToLatest(true));
+    //   } else if (initialScrollDone.current) {
+    //     setNewMessagesCount(prev => prev + 1);
+    //   }
+    // };
+
     const handleNewMessage = (message: Message | any) => {
       if (!mountedRef.current) return;
+
+      // ✅ Capture scroll position BEFORE any state update
+      const isAtBottom = scrollOffset.current < 150;
 
       const transformedMessage = transformMessage(message);
 
@@ -427,9 +478,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         return [enrichedMessage, ...prev];
       });
 
-      // Auto-scroll only if already at bottom (offset ~ 0 in inverted list)
-      if (!showScrollToBottom && initialScrollDone.current) {
+      // ✅ Use the pre-captured isAtBottom value
+      if (isAtBottom && initialScrollDone.current) {
         requestAnimationFrame(() => scrollToLatest(true));
+      } else if (initialScrollDone.current) {
+        setNewMessagesCount(prev => prev + 1);
       }
     };
 
@@ -607,6 +660,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     // Scroll to bottom
     requestAnimationFrame(() => scrollToLatest(true));
     setShowScrollToBottom(false);
+    setNewMessagesCount(0);
 
     // Send message via socket
     socketSendMessage(roomInfo.id.toString(), content, tempId, replyToId, (response) => {
@@ -679,11 +733,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   }, [socketVoteTrivia, isGuest, user?.id]);
 
   // Send sticker handler
-  const handleSendSticker = useCallback((stickerId: string) => {
+  const handleSendSticker = useCallback((sticker: Sticker) => {
     if (!roomInfo?.id) return;
 
     const replyToId = replyingTo?.id;
-    const selectedSticker = roomStickers?.data?.find(s => s.id === stickerId);
+    const stickerId = sticker.id;
     const tempId = `temp-sticker-${Date.now()}-${Math.random()}`;
 
     const optimisticMessage: Message = {
@@ -691,13 +745,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       userId: user?.id || '',
       userName: user?.username || user?.name || 'You',
       userAvatar: user?.profilePhoto,
-      content: selectedSticker?.name || stickerId,
+      content: sticker.name || stickerId,
       team: selectedTeam,
       supportedTeamId: supportedTeamId,
       timestamp: new Date().toISOString(),
       type: 'sticker',
       stickerId: stickerId,
-      stickerUrl: selectedSticker?.imageUrl,
+      stickerUrl: sticker.imageUrl,
       replyToId: replyToId,
       replyTo: replyingTo || undefined,
     };
@@ -705,6 +759,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     setMessages((prev) => [optimisticMessage, ...prev]);
     requestAnimationFrame(() => scrollToLatest(true));
     setShowScrollToBottom(false);
+    setNewMessagesCount(0);
 
     socketSendSticker({
       stickerId: stickerId,
@@ -726,7 +781,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     });
 
     setReplyingTo(null);
-  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, roomStickers, transformMessage, scrollToLatest]);
+  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, transformMessage, scrollToLatest]);
 
   const handleReact = useCallback((messageId: string, emoji: string) => {
     if (!roomInfo?.id) return;
@@ -885,9 +940,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     layoutHeight.current = layoutMeasurement.height;
 
     // In inverted list, offset 0 == latest messages. Show button when user scrolls away from bottom.
-    const shouldShow = offset.y > 800;
+    const shouldShow = offset.y > 200;
     if (shouldShow !== showScrollToBottom) {
       setShowScrollToBottom(shouldShow);
+    }
+    if (offset.y < 100) {
+      setNewMessagesCount(0);
     }
   }, [showScrollToBottom]);
 
@@ -1026,6 +1084,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       );
     }
 
+    console.log("messages----------->", messages);
+
     return (
       <KeyboardAvoidingView
         style={styles.chatContainer}
@@ -1054,6 +1114,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             layoutHeight.current = e.nativeEvent.layout.height;
           }}
           scrollEventThrottle={16}
+          maintainVisibleContentPosition={
+            isInitialScrollDone ? { minIndexForVisible: 1, autoscrollToTopThreshold: 100 } : undefined
+          }
           ListFooterComponent={
             isOldMessagesLoading ? (
               <View style={styles.oldMessagesLoader}>
@@ -1081,9 +1144,19 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         {showScrollToBottom && (
           <TouchableOpacity
             style={styles.scrollToBottomButton}
-            onPress={() => scrollToLatest(true)}
+            onPress={() => {
+              scrollToLatest(true);
+              setNewMessagesCount(0);
+            }}
             activeOpacity={0.8}
           >
+            {newMessagesCount > 0 && (
+              <View style={styles.unreadBadge}>
+                <Text style={styles.unreadBadgeText}>
+                  {newMessagesCount > 99 ? '99+' : newMessagesCount}
+                </Text>
+              </View>
+            )}
             <BackArrow
               fill={themeColor.white}
               style={{ transform: [{ rotate: '270deg' }] }}
@@ -1095,7 +1168,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
         <ChatInput
           onSend={(text) => isGuest ? handleGuestAction() : handleSendMessage(text)}
-          onSendSticker={(id) => isGuest ? handleGuestAction() : handleSendSticker(id)}
+          onSendSticker={(sticker) => isGuest ? handleGuestAction() : handleSendSticker(sticker)}
           disabled={!isConnected}
           onOpenBottomSheet={isGuest ? handleGuestAction : handleOpenBottomSheet}
           replyingTo={replyingTo}
@@ -1401,6 +1474,24 @@ const createStyle = (themeColor: themeType) =>
       shadowOpacity: 0.25,
       shadowRadius: s(3.84),
       zIndex: 10,
+    },
+    unreadBadge: {
+      position: 'absolute',
+      top: -vs(8),
+      right: -s(5),
+      backgroundColor: '#E53E3E',
+      borderRadius: s(10),
+      minWidth: s(20),
+      height: vs(20),
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: s(4),
+      zIndex: 11,
+    },
+    unreadBadgeText: {
+      color: themeColor.white,
+      fontSize: ms(10),
+      fontFamily: fontFamily.boldfont,
     },
     modalOverlay: {
       flex: 1,

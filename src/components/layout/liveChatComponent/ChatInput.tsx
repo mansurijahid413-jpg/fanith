@@ -7,7 +7,10 @@ import {
   Text,
   Keyboard,
   ScrollView,
+  FlatList,
+  ActivityIndicator,
 } from 'react-native';
+import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -19,7 +22,7 @@ import { Message } from '@/service/socket/socketService';
 import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
 import { LockIcon } from '@/assets/svg/AuthSvg';
-import { useGetGameRoomStickersQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { useGetGameRoomStickersQuery, Sticker } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -28,7 +31,7 @@ interface ChatInputProps {
   onOpenBottomSheet?: () => void;
   replyingTo?: Message | null;
   onCancelReply?: () => void;
-  onSendSticker?: (stickerId: string) => void;
+  onSendSticker?: (sticker: Sticker) => void;
   isChatEnabled?: boolean;
 }
 
@@ -46,7 +49,56 @@ const ChatInput: React.FC<ChatInputProps> = ({
   const [showStickerPicker, setShowStickerPicker] = useState(false);
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const { data: roomStickers } = useGetGameRoomStickersQuery()
+
+  // Sticker search and pagination state
+  const [stickerSearch, setStickerSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [stickerPage, setStickerPage] = useState(1);
+  const [allStickers, setAllStickers] = useState<Sticker[]>([]);
+  const [hasMoreStickers, setHasMoreStickers] = useState(true);
+
+  const { data: currentStickers, isFetching } = useGetGameRoomStickersQuery({
+    search: debouncedSearch,
+    page: stickerPage,
+    limit: 20
+  }, { skip: !showStickerPicker });
+
+
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(stickerSearch);
+      setStickerPage(1); // Reset page on search
+    }, 500);
+    return () => clearTimeout(handler);
+  }, [stickerSearch]);
+
+  useEffect(() => {
+    const responseData = currentStickers?.data;
+    if (responseData?.data && !isFetching) {
+      // Check if this data corresponds to the requested page to avoid race conditions
+      if (responseData.meta.page !== stickerPage) return;
+
+      if (stickerPage === 1) {
+        setAllStickers(responseData.data);
+      } else {
+        setAllStickers(prev => {
+          // Deduplicate based on ID to be safe
+          const existingIds = new Set(prev.map(s => s.id));
+          const uniqueNew = responseData.data.filter(s => !existingIds.has(s.id));
+          return [...prev, ...uniqueNew];
+        });
+      }
+      setHasMoreStickers(responseData.meta.hasNext);
+    }
+  }, [currentStickers, stickerPage, isFetching]);
+
+  const loadMoreStickers = () => {
+    if (!isFetching && hasMoreStickers) {
+      setStickerPage(prev => prev + 1);
+    }
+  };
+
   const isTyping = message.trim().length > 0;
 
   const handleSend = () => {
@@ -56,9 +108,9 @@ const ChatInput: React.FC<ChatInputProps> = ({
     }
   };
 
-  const handleSendSticker = (stickerId: string) => {
+  const handleSendSticker = (sticker: Sticker) => {
     if (onSendSticker) {
-      onSendSticker(stickerId);
+      onSendSticker(sticker);
       toggleStickerPicker(); // Close picker after sending
     }
   };
@@ -160,23 +212,51 @@ const ChatInput: React.FC<ChatInputProps> = ({
       {/* Sticker Picker */}
       {showStickerPicker && (
         <View style={styles.stickerPickerContainer}>
-          <ScrollView contentContainerStyle={styles.stickerGrid}>
-            {roomStickers?.data?.map(sticker => (
+          <View style={styles.stickerSearchContainer}>
+            <TextInput
+              style={styles.stickerSearchInput}
+              value={stickerSearch}
+              onChangeText={setStickerSearch}
+              placeholder="Search stickers..."
+              placeholderTextColor={themeColor.lightBlack}
+            />
+          </View>
+          <FlatList
+            data={allStickers}
+            numColumns={4}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={({ item }) => (
               <TouchableOpacity
-                key={sticker.id}
                 style={styles.stickerItem}
                 onPress={() => {
-                  handleSendSticker(sticker.id);
+                  handleSendSticker(item);
                 }}
               >
                 <FastImage
-                  source={{ uri: sticker.imageUrl }}
+                  source={{ uri: item.imageUrl }}
                   style={styles.stickerImage}
                   resizeMode="contain"
                 />
               </TouchableOpacity>
-            ))}
-          </ScrollView>
+            )}
+            onEndReached={loadMoreStickers}
+            onEndReachedThreshold={0.2}
+            contentContainerStyle={styles.stickerGrid}
+            ListFooterComponent={() =>
+              isFetching ? (
+                <View style={styles.loaderContainer}>
+                  <ActivityIndicator color={themeColor.secondery} />
+                </View>
+              ) : null
+            }
+            ListEmptyComponent={() =>
+              !isFetching ? (
+                <View style={styles.emptyContainer}>
+                  <Text style={styles.emptyText}>No stickers found</Text>
+                </View>
+              ) : null
+            }
+          />
         </View>
       )}
     </View>
@@ -265,11 +345,38 @@ const createStyle = (themeColor: themeType) =>
       color: '#FFFFFF',
     },
     stickerPickerContainer: {
-      height: 250,
+      height: 300,
       backgroundColor: themeColor.primary,
       borderTopWidth: 1,
       borderTopColor: themeColor.gray,
       marginTop: 8,
+    },
+    stickerSearchContainer: {
+      padding: 8,
+      borderBottomWidth: 1,
+      borderBottomColor: themeColor.gray,
+    },
+    stickerSearchInput: {
+      height: 40,
+      backgroundColor: themeColor.primaryLight,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      color: themeColor.text,
+    },
+    loaderContainer: {
+      padding: 10,
+      alignItems: 'center',
+    },
+    emptyContainer: {
+      flex: 1,
+      padding: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    emptyText: {
+      color: themeColor.lightBlack,
+      fontFamily: fontFamily.normalfont,
+      fontSize: 14,
     },
     stickerGrid: {
       flexDirection: 'row',
@@ -278,14 +385,16 @@ const createStyle = (themeColor: themeType) =>
     },
     stickerItem: {
       width: '25%', // 4 columns
-      aspectRatio: 1,
-      padding: 8,
+      height: 80, // Fixed height for uniformity
+      padding: 6,
       justifyContent: 'center',
       alignItems: 'center',
     },
     stickerImage: {
-      width: '100%',
-      height: '100%',
+      width: 68,
+      height: 68,
+      // backgroundColor: themeColor.primaryLight, // Optional: add subtle background to see the box
+      borderRadius: 4,
     },
     liveChatLockedContainer: {
       flexDirection: 'row',

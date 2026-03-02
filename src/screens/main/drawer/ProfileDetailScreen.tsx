@@ -34,6 +34,7 @@ import ProfileDetailSkeleton from '@/components/skelotens/ProfileDetailSkeleton'
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 
 const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -66,7 +67,8 @@ const StickyHeader = memo(
             style={{ marginRight: 10 }}
             activeOpacity={0.7}
           >
-            <BackArrow fill={themeColor.text} />
+            <HeaderNavBackIcon fill={themeColor.text} height={14} width={14} />
+
           </TouchableOpacity>
           <View style={(user as any)?.overallBadgeImageUrl ? styles.stickyBadgeWrapper : styles.stickyProfileImageWrapper}>
             {(user as any)?.overallBadgeImageUrl ? (

@@ -18,6 +18,8 @@ const TeamPointRow: React.FC<Props> = ({ item, onPress }) => {
     [themeColor, item.isSelected],
   );
 
+  console.log('item------>', item);
+
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -25,28 +27,28 @@ const TeamPointRow: React.FC<Props> = ({ item, onPress }) => {
       style={styles.container}
     >
       {/* Sr */}
-      <Text style={styles.sr}>{item.position}</Text>
+      <Text style={styles.sr}>{item?.position}</Text>
 
       {/* Logo + Team */}
       <View style={styles.teamContainer}>
-        <Image source={{ uri: item.teamLogo }} style={styles.logo} />
-        <Text style={styles.teamShort}>{item.teamCode}</Text>
+        <Image source={{ uri: item?.teamLogo }} style={styles.logo} />
+        <Text style={styles.teamShort}>{item?.teamCode}</Text>
       </View>
 
       {/* M */}
-      <Text style={[styles.text]}>{item.played}</Text>
+      <Text style={[styles.text]}>{item?.played}</Text>
 
       {/* W */}
-      <Text style={styles.text}>{item.won}</Text>
+      <Text style={styles.text}>{item?.won}</Text>
 
       {/* L */}
-      <Text style={styles.text}>{item.lost}</Text>
+      <Text style={styles.text}>{item?.lost}</Text>
 
       {/* NRR */}
-      <Text style={styles.text}>{item.netRunRate.toFixed(2)}</Text>
+      <Text style={styles.text}>{item?.netRunRate?.toFixed(2) || ''}</Text>
 
       {/* Pts */}
-      <Text style={styles.pts}>{item.points} pts</Text>
+      <Text style={styles.pts}>{item?.points} pts</Text>
     </TouchableOpacity>
   );
 };
