@@ -1144,10 +1144,20 @@ const FeedUploadScreen = () => {
                     <VideoIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>
 
-                {/* Take Photo */}
+                {/* Take Photo or Video */}
                 <TouchableOpacity
                     style={styles.mediaButton}
-                    onPress={takePhoto}
+                    onPress={() => {
+                        Alert.alert(
+                            'Capture Media',
+                            'Select capture type',
+                            [
+                                { text: 'Cancel', style: 'cancel' },
+                                { text: 'Take Photo', onPress: () => takePhoto('photo') },
+                                { text: 'Record Video', onPress: () => takePhoto('video') },
+                            ]
+                        );
+                    }}
                 >
                     <CameraIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>

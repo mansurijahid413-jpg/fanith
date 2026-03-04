@@ -20,6 +20,7 @@ const EMOJI_MAP: { [key: string]: string } = {
 interface ReactionsBottomSheetProps {
     messageId: string;
     onClose?: () => void;
+    onChange?: (index: number) => void;
 }
 
 const ReactionUserItem = ({ item, themeColor, styles, onProfilePress }: { item: any, themeColor: themeType, styles: any, onProfilePress: (userId: string) => void }) => {
@@ -47,7 +48,7 @@ const ReactionUserItem = ({ item, themeColor, styles, onProfilePress }: { item: 
     );
 };
 
-const ReactionsBottomSheet = forwardRef<BottomSheet, ReactionsBottomSheetProps>(({ messageId, onClose }, ref) => {
+const ReactionsBottomSheet = forwardRef<BottomSheet, ReactionsBottomSheetProps>(({ messageId, onClose, onChange }, ref) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyles(themeColor), [themeColor]);
     const { data: reactionsData, isLoading } = useGetMessageReactionsQuery({ messageId, page: 1, limit: 50 }, { skip: !messageId });
@@ -93,6 +94,7 @@ const ReactionsBottomSheet = forwardRef<BottomSheet, ReactionsBottomSheetProps>(
             backgroundStyle={styles.background}
             handleIndicatorStyle={styles.indicator}
             style={{ zIndex: 99 }}
+            onChange={onChange}
         >
             <View style={styles.container}>
                 <View style={styles.header}>

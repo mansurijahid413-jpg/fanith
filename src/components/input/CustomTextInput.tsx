@@ -120,7 +120,9 @@ export default function CustomTextInput({
         </View>
       )}
 
-      <View
+      <Pressable
+        onPress={onRightPress}
+        disabled={isEditable || !onRightPress}
         style={[
           styles.container,
           {
@@ -162,7 +164,7 @@ export default function CustomTextInput({
 
         {/* Right icon */}
         <View style={styles.rightIcon}>{renderRightIcon()}</View>
-      </View>
+      </Pressable>
 
       {errorMsg ? <ErrorText errorMsg={errorMsg} /> : null}
     </View>

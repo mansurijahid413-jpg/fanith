@@ -54,6 +54,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const initialScrollDone = useRef(false);
   const [isInitialScrollDone, setIsInitialScrollDone] = useState(false);
   const [isBottomSheetVisible, setIsBottomSheetVisible] = useState(false);
+  const [isReactionsSheetOpen, setIsReactionsSheetOpen] = useState(false);
+  const [isGuestAuthSheetOpen, setIsGuestAuthSheetOpen] = useState(false);
   const guestAuthSheetRef = useRef<BottomSheet>(null);
   const mountedRef = useRef(true);
 
@@ -406,6 +408,21 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   // Hardware back handler: if on tab 1, go back to tab 0 instead of leaving the screen
   useEffect(() => {
     const backAction = () => {
+      if (isReactionsSheetOpen) {
+        reactionsSheetRef.current?.close();
+        return true;
+      }
+
+      if (isGuestAuthSheetOpen) {
+        guestAuthSheetRef.current?.close();
+        return true;
+      }
+
+      if (isBottomSheetVisible) {
+        setIsBottomSheetVisible(false);
+        return true;
+      }
+
       if (activeTab === 1) {
         setActiveTab(0);
         return true; // Prevent default back behaviour
@@ -424,7 +441,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
     return () => backHandler.remove();
-  }, [activeTab, isHome, isFromNotification, navigation]);
+  }, [activeTab, isHome, isFromNotification, navigation, isReactionsSheetOpen, isGuestAuthSheetOpen, isBottomSheetVisible]);
 
   // Setup real-time socket listeners
   useEffect(() => {
@@ -761,6 +778,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   // Vote poll handler
   const handleVotePoll = useCallback((messageId: string, optionNumber: number) => {
+    setActiveReplyId(null);
     if (isGuest) {
       guestAuthSheetRef.current?.expand();
       return;
@@ -779,6 +797,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   // Vote trivia handler
   const handleVoteTrivia = useCallback((messageId: string, optionNumber: number) => {
+    setActiveReplyId(null);
     if (isGuest) {
       guestAuthSheetRef.current?.expand();
       return;
@@ -918,6 +937,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   }, [roomInfo?.id, navigation, replyingTo]);
 
   const handleOpenBottomSheet = useCallback(() => {
+    setActiveReplyId(null);
     setIsBottomSheetVisible(true);
   }, []);
 
@@ -928,6 +948,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const handleShowReactions = useCallback((messageId: string) => {
     setSelectedMessageId(messageId);
     reactionsSheetRef.current?.expand();
+  }, []);
+
+  const handleReactionsSheetChange = useCallback((index: number) => {
+    setIsReactionsSheetOpen(index !== -1);
+  }, []);
+
+  const handleGuestAuthSheetChange = useCallback((index: number) => {
+    setIsGuestAuthSheetOpen(index !== -1);
   }, []);
 
   const handleGuestAction = useCallback(() => {
@@ -1162,54 +1190,60 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 190 : 190}
       >
-        <FlatList
-          ref={flatListRef}
-          data={messages}
-          keyExtractor={keyExtractor}
-          renderItem={renderChatBubble}
-          contentContainerStyle={styles.messagesList}
-          showsVerticalScrollIndicator={false}
-          inverted={true}
-          initialNumToRender={20}
-          maxToRenderPerBatch={10}
-          windowSize={5}
-          removeClippedSubviews={true}
-          onScroll={handleScroll}
-          viewabilityConfig={viewabilityConfig}
-          onViewableItemsChanged={onViewableItemsChanged}
-          onContentSizeChange={(_, height) => {
-            contentHeight.current = height;
-          }}
-          onLayout={(e) => {
-            layoutHeight.current = e.nativeEvent.layout.height;
-          }}
-          scrollEventThrottle={16}
-          maintainVisibleContentPosition={
-            isInitialScrollDone ? { minIndexForVisible: 1, autoscrollToTopThreshold: 100 } : undefined
-          }
-          ListFooterComponent={
-            isOldMessagesLoading ? (
-              <View style={styles.oldMessagesLoader}>
-                <ActivityIndicator size="small" color={themeColor.secondery} />
-                <Text style={styles.oldMessagesLoaderText}>Loading older messages...</Text>
+        <Pressable
+          style={{ flex: 1 }}
+          onPress={() => setActiveReplyId(null)}
+          pressRetentionOffset={0}
+        >
+          <FlatList
+            ref={flatListRef}
+            data={messages}
+            keyExtractor={keyExtractor}
+            renderItem={renderChatBubble}
+            contentContainerStyle={styles.messagesList}
+            showsVerticalScrollIndicator={false}
+            inverted={true}
+            initialNumToRender={20}
+            maxToRenderPerBatch={10}
+            windowSize={5}
+            removeClippedSubviews={true}
+            onScroll={handleScroll}
+            viewabilityConfig={viewabilityConfig}
+            onViewableItemsChanged={onViewableItemsChanged}
+            onContentSizeChange={(_, height) => {
+              contentHeight.current = height;
+            }}
+            onLayout={(e) => {
+              layoutHeight.current = e.nativeEvent.layout.height;
+            }}
+            scrollEventThrottle={16}
+            maintainVisibleContentPosition={
+              isInitialScrollDone ? { minIndexForVisible: 1, autoscrollToTopThreshold: 100 } : undefined
+            }
+            ListFooterComponent={
+              isOldMessagesLoading ? (
+                <View style={styles.oldMessagesLoader}>
+                  <ActivityIndicator size="small" color={themeColor.secondery} />
+                  <Text style={styles.oldMessagesLoaderText}>Loading older messages...</Text>
+                </View>
+              ) : null
+            }
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No messages yet</Text>
+                <Text style={styles.emptySubText}>Be the first to start the conversation!</Text>
               </View>
-            ) : null
-          }
-          ListEmptyComponent={
-            <View style={styles.emptyContainer}>
-              <Text style={styles.emptyText}>No messages yet</Text>
-              <Text style={styles.emptySubText}>Be the first to start the conversation!</Text>
-            </View>
-          }
-          onScrollBeginDrag={() => setActiveReplyId(null)}
-          onScrollToIndexFailed={(info) => {
-            // Fallback: scroll to offset instead
-            const wait = new Promise<void>(resolve => setTimeout(resolve, 500));
-            wait.then(() => {
-              flatListRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.3 });
-            });
-          }}
-        />
+            }
+            onScrollBeginDrag={() => setActiveReplyId(null)}
+            onScrollToIndexFailed={(info) => {
+              // Fallback: scroll to offset instead
+              const wait = new Promise<void>(resolve => setTimeout(resolve, 500));
+              wait.then(() => {
+                flatListRef.current?.scrollToIndex({ index: info.index, animated: true, viewPosition: 0.3 });
+              });
+            }}
+          />
+        </Pressable>
 
         {showScrollToBottom && (
           <TouchableOpacity
@@ -1244,6 +1278,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           replyingTo={replyingTo}
           onCancelReply={handleCancelReply}
           isChatEnabled={roomInfo?.chatEnabled || false}
+          onFocus={() => setActiveReplyId(null)}
         />
 
         {activeDoublePointsHour && (
@@ -1362,7 +1397,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       <CustomTopTabs
         tabs={tabsArray}
         activeIndex={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(index) => {
+          setActiveTab(index);
+          setActiveReplyId(null);
+        }}
         style={{
           width: SCREEN_WIDTH * 0.7,
           alignSelf: 'center',
@@ -1400,10 +1438,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       />
       <GuestAuthBottomSheet
         ref={guestAuthSheetRef}
+        onChange={handleGuestAuthSheetChange}
       />
       <ReactionsBottomSheet
         ref={reactionsSheetRef}
         messageId={selectedMessageId}
+        onChange={handleReactionsSheetChange}
       />
       {renderFinalLeaderboardModal()}
     </SafeAreaWrapper>

@@ -66,11 +66,11 @@ export const useMediaPicker = () => {
         }
     }, []);
 
-    const takePhoto = useCallback(async () => {
+    const takePhoto = useCallback(async (mediaType: 'photo' | 'video' = 'photo') => {
         setIsLoading(true);
         try {
             const media = await ImagePicker.openCamera({
-                mediaType: 'photo',
+                mediaType: mediaType,
                 compressImageQuality: 0.8,
                 cropping: false,
             });

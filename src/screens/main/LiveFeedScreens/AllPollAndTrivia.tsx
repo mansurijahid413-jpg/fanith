@@ -160,10 +160,11 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
     );
 
     const renderTriviaItem = ({ item }: { item: Trivia }) => (
+        console.log("item--->", item),
         <View style={styles.cardContainer}>
             <LiveTrivia
                 trivia={item}
-                messageId={item.messageId}
+                messageId={item.id}
                 onVote={handleVoteTrivia}
                 themeColor={themeColor}
             />

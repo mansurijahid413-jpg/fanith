@@ -15,10 +15,11 @@ import { ASYNC_KEYS } from '@/utils/content.utils';
 
 interface GuestAuthBottomSheetProps {
     onClose?: () => void;
+    onChange?: (index: number) => void;
 }
 
 const GuestAuthBottomSheet = forwardRef<BottomSheet, GuestAuthBottomSheetProps>(
-    ({ onClose }, ref) => {
+    ({ onClose, onChange }, ref) => {
         const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
         const styles = useMemo(() => createStyles(themeColor), [themeColor]);
         const dispatch = useDispatch();
@@ -35,6 +36,7 @@ const GuestAuthBottomSheet = forwardRef<BottomSheet, GuestAuthBottomSheetProps>(
                 ref={ref}
                 snapPoints={['70%']}
                 onClose={onClose}
+                onChange={onChange}
                 title="Join our Tribe!"
             >
                 <View style={styles.content}>

@@ -245,6 +245,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
       title="Resume the Roar"
       subtitle="Don't just watch. Get back in the conversation."
       topSectionStyle={{ rowGap: 10 }}
+      showBack={true}
       onBack={() => {
         if (loginMode !== 'selection') {
           setLoginMode('selection');

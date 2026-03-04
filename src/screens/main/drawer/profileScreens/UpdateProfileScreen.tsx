@@ -301,7 +301,7 @@ const UpdateProfileScreen = () => {
       if (values.dob && !user?.dob) {
         const [day, month, year] = values.dob.split('/');
         if (day && month && year) {
-          updateData.dob = `${year}-${month}-${day}`;
+          updateData.dateOfBirth = `${year}-${month}-${day}`;
         }
       }
 
@@ -343,6 +343,10 @@ const UpdateProfileScreen = () => {
 
   const profileImageUri = selectedProfileImage?.uri || user?.profilePhoto;
   const coverImageUri = selectedCoverImage?.uri || user?.coverPhoto;
+
+
+  console.log("ShowDatePicker------>", showDatePicker);
+
 
   return (
     <SafeAreaWrapper
@@ -599,6 +603,7 @@ const UpdateProfileScreen = () => {
                 </View>
 
                 <CustomTextInput
+                  mode="date"
                   label="Date of birth"
                   labelRight={
                     user?.dob ? (
@@ -670,7 +675,46 @@ const UpdateProfileScreen = () => {
               </View>
 
               {/* Date Picker */}
-              {showDatePicker && (
+              {showDatePicker && Platform.OS === 'ios' && (
+                <Modal transparent animationType="fade" visible={showDatePicker}>
+                  <View style={styles.modalOverlayCenter}>
+                    <View style={styles.calendarContainer}>
+                      <Text style={styles.calendarTitle}>Select Date of Birth</Text>
+                      <DateTimePicker
+                        value={pickerDate}
+                        mode="date"
+                        display="spinner"
+                        maximumDate={new Date(getMaxDate())}
+                        minimumDate={new Date(getMinDateForAdult())}
+                        textColor={themeColor.text}
+                        onChange={(event, selectedDate) => {
+                          if (selectedDate) setPickerDate(selectedDate);
+                        }}
+                      />
+                      <CustomButton
+                        title="Done"
+                        onPress={() => {
+                          setFieldValue('dob', formatDateDDMMYYYY(pickerDate));
+                          setShowDatePicker(false);
+                        }}
+                        mainStyle={{
+                          backgroundColor: themeColor.secondery,
+                          borderRadius: s(20),
+                          marginTop: vs(10),
+                        }}
+                      />
+                      <TouchableOpacity
+                        onPress={() => setShowDatePicker(false)}
+                        style={{ marginTop: vs(15), alignItems: 'center' }}
+                      >
+                        <Text style={{ color: themeColor.secondery, fontWeight: '600' }}>Cancel</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </Modal>
+              )}
+
+              {showDatePicker && Platform.OS === 'android' && (
                 <DateTimePicker
                   value={pickerDate}
                   mode="date"
@@ -978,6 +1022,26 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.text,
       fontSize: ms(14),
       fontFamily: fontFamily.mediumfont,
+      textAlign: 'center',
+    },
+    modalOverlayCenter: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    calendarContainer: {
+      backgroundColor: themeColor.primary,
+      borderRadius: s(20),
+      padding: s(20),
+      width: '90%',
+      maxWidth: 400,
+    },
+    calendarTitle: {
+      fontSize: ms(18),
+      fontFamily: fontFamily.semifont,
+      color: themeColor.text,
+      marginBottom: vs(15),
       textAlign: 'center',
     },
   });

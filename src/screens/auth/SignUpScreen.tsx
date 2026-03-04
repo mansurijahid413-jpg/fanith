@@ -116,6 +116,7 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
       title="Create Your Profile"
       subtitle="Tell us a few details to get started."
       titleStyle={{ width: '95%', textAlign: 'center' }}
+      showBack={true}
       onBack={() => navigation.goBack()}
     >
       <View style={styles.container}>

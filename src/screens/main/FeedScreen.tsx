@@ -29,6 +29,7 @@ import { fontSizes, width } from '@/utils/helper.utils';
 import FeedFilterButtons from '@/components/layout/feedComponent/FeedFilterButtons';
 import { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import AffiliateCardComponent from '@/components/layout/feedComponent/AffiliateCardComponent';
 
 
 const FeedScreen = () => {
@@ -60,6 +61,9 @@ const FeedScreen = () => {
         beforeId,
         eventTag: selectedEventTag && selectedEventTag !== 'All Tag' ? selectedEventTag : undefined,
     });
+
+    console.log("feedDataApi----->", feedDataApi);
+
 
     const { data: ongoingMatches, refetch: refetchOngoing } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
 
@@ -159,6 +163,34 @@ const FeedScreen = () => {
         }
         return baseData;
     }, [feedDataApi, initialPost, fetchedPost, isDeeplink]);
+
+    /**
+     * Build the mixed feed list:
+     * Every 5 feed posts, insert one affiliate card (cycling through available cards).
+     * Pattern: [post, post, post, post, post, affiliate, post, post, post, post, post, affiliate, ...]
+     */
+    const AFFILIATE_INTERVAL = 5;
+
+    const mixedFeedData = useMemo(() => {
+        const affiliateCards: any[] = feedDataApi?.affiliateCards || [];
+        if (!affiliateCards.length) return mergedFeedData;
+
+        const result: any[] = [];
+        let affiliateIdx = 0;
+
+        mergedFeedData.forEach((post: any, index: number) => {
+            result.push(post);
+            // After every 5th post, insert an affiliate card
+            if ((index + 1) % AFFILIATE_INTERVAL === 0) {
+                const card = affiliateCards[affiliateIdx % affiliateCards.length];
+                // Unique key prefix to avoid key collision with real posts
+                result.push({ ...card, _listKey: `affiliate-${affiliateIdx}-${card.id}` });
+                affiliateIdx++;
+            }
+        });
+
+        return result;
+    }, [mergedFeedData, feedDataApi?.affiliateCards]);
 
     const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -342,18 +374,28 @@ const FeedScreen = () => {
                     availableHeight > 0 && (
                         <FlatList
                             ref={flatListRef}
-                            data={mergedFeedData}
-                            keyExtractor={(item) => item.id}
+                            data={mixedFeedData}
+                            keyExtractor={(item) => item._listKey || item.id}
                             horizontal
-                            renderItem={({ item }) => (
-                                <FeedPostComponent
-                                    item={item as any}
-                                    cardHeight={cardHeight - 60}
-                                    onCommentPress={handleCommentPress}
-                                    onGuestAction={handleGuestAction}
-                                    isGuest={isGuest}
-                                />
-                            )}
+                            renderItem={({ item }) => {
+                                if (item.type === 'affiliate') {
+                                    return (
+                                        <AffiliateCardComponent
+                                            item={item}
+                                            cardHeight={cardHeight - 60}
+                                        />
+                                    );
+                                }
+                                return (
+                                    <FeedPostComponent
+                                        item={item as any}
+                                        cardHeight={cardHeight - 60}
+                                        onCommentPress={handleCommentPress}
+                                        onGuestAction={handleGuestAction}
+                                        isGuest={isGuest}
+                                    />
+                                );
+                            }}
                             contentContainerStyle={styles.feedListContent}
                             {...getFeedListProps()}
                             onViewableItemsChanged={onViewableItemsChanged}

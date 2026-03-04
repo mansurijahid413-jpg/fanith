@@ -52,8 +52,6 @@ export default function GameRoomScreen() {
         }, [refetch])
     );
 
-    console.log("allData------>", allData[1]);
-
     const isDataLoading = isAllLoading || (isAllFetching && page === 1);
 
     const handleTabChange = (tab: string) => {

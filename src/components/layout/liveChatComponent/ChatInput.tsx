@@ -33,6 +33,7 @@ interface ChatInputProps {
   onCancelReply?: () => void;
   onSendSticker?: (sticker: Sticker) => void;
   isChatEnabled?: boolean;
+  onFocus?: () => void;
 }
 
 const ChatInput: React.FC<ChatInputProps> = ({
@@ -44,6 +45,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   onCancelReply,
   onSendSticker,
   isChatEnabled = false,
+  onFocus,
 }) => {
   const [message, setMessage] = useState('');
   const [showStickerPicker, setShowStickerPicker] = useState(false);
@@ -140,6 +142,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
     if (showStickerPicker) {
       setShowStickerPicker(false);
     }
+    onFocus?.();
   };
 
   return (

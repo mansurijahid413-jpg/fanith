@@ -5,6 +5,7 @@ import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import PollOption from './PollOption';
 import moment from 'moment';
+import { formatDuration } from '@/utils/helper.utils';
 
 interface LivePollProps {
     poll: Poll;
@@ -107,7 +108,7 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
                 {poll.expiresAt && timeLeft > 0 && !poll.isClosed && (
                     <View style={styles.timerBadge}>
                         <Text style={styles.timerText}>
-                            Ends in: {moment.utc(timeLeft * 1000).format(timeLeft >= 60 ? 'mm[m] ss[s]' : 's[s]')}
+                            Ends in: {formatDuration(timeLeft)}
                         </Text>
                     </View>
                 )}

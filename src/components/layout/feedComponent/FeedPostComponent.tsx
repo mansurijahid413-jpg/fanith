@@ -5,7 +5,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import BannerAdView from '@/components/ads/BannerAdView';
-import { fontSizes, useSharePost, width } from '@/utils/helper.utils';
+import { fontSizes, useSharePost, width, formatDuration } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
@@ -260,9 +260,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor, author }: any) => {
     }, [poll.expiresAt]);
 
 
-    const formattedTime = moment
-        .utc(timeLeft * 1000)
-        .format('HH:mm:ss');
+    const formattedTime = formatDuration(timeLeft);
 
 
     const isExpired = poll.expiresAt ? timeLeft <= 0 || poll.isClosed : poll.isClosed;
@@ -416,7 +414,7 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor, author, isCreator
                     {` • Created by: ${creatorName}`}
                     {trivia.expiresAt && timeLeft > 0 && !trivia.isClosed ? (
                         <Text style={styles.pollTime}>
-                            {` • Ends in: ${moment.utc(timeLeft * 1000).format('HH:mm:ss')}`}
+                            {` • Ends in: ${formatDuration(timeLeft)}`}
                         </Text>
                     ) : ''}
                     {isExpired ? (

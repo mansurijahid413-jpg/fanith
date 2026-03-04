@@ -86,9 +86,11 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
   const [lastTap, setLastTap] = useState<number>(0);
 
   const handlePress = () => {
-    if (showReplyMenu) {
+    if (activeReplyId) {
       onShowReplyMenu?.(null);
-      return;
+      if (activeReplyId === message.id) {
+        return;
+      }
     }
 
     if (isMediaPost || isSticker) {
@@ -387,7 +389,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
           {/* OTHER TEAM AVATAR - Hide for polls and trivia */}
           {!isOwnTeam && !isPoll && !isTrivia && !isFirstShout && (
             <View style={styles.avatarWithNameContainer}>
-              <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
+              <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => {
+                onShowReplyMenu?.(null);
+                onProfilePress?.(message.userId);
+              }}>
                 {userAvatar ? (
                   <FastImage source={{ uri: userAvatar }} style={styles.avatar} />
                 ) : (
@@ -442,7 +447,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                 {message.replyTo && (message as any).type !== 'poll' && (
                   <TouchableOpacity
                     activeOpacity={0.7}
-                    onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
+                    onPress={() => {
+                      onShowReplyMenu?.(null);
+                      message.replyTo?.id && onReplyPress?.(message.replyTo.id);
+                    }}
                     style={styles.replyBubblePreview}
                   >
                     <View style={styles.replyHeader}>
@@ -501,7 +509,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                 {message.replyTo && (message as any).type !== 'poll' && (
                   <TouchableOpacity
                     activeOpacity={0.7}
-                    onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
+                    onPress={() => {
+                      onShowReplyMenu?.(null);
+                      message.replyTo?.id && onReplyPress?.(message.replyTo.id);
+                    }}
                     style={styles.replyBubblePreview}
                   >
                     <View style={styles.replyHeader}>
@@ -582,7 +593,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   {message.replyTo && (message as any).type !== 'poll' && (
                     <TouchableOpacity
                       activeOpacity={0.7}
-                      onPress={() => message.replyTo?.id && onReplyPress?.(message.replyTo.id)}
+                      onPress={() => {
+                        onShowReplyMenu?.(null);
+                        message.replyTo?.id && onReplyPress?.(message.replyTo.id);
+                      }}
                       style={styles.replyBubblePreview}
                     >
                       <View style={styles.replyHeader}>
@@ -647,7 +661,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
               >
                 {userName}
               </Text> */}
-              <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => onProfilePress?.(message.userId)}>
+              <TouchableOpacity style={styles.avatarContainer} activeOpacity={0.9} onPress={() => {
+                onShowReplyMenu?.(null);
+                onProfilePress?.(message.userId);
+              }}>
                 {userAvatar ? (
                   <FastImage source={{ uri: userAvatar }} style={styles.avatar} />
                 ) : (

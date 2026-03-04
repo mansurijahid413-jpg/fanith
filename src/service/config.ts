@@ -1,12 +1,12 @@
 
-// export const BASE_URL = 'https://live.fanith.com/api/v1/';
+export const BASE_URL = 'https://live.fanith.com/api/v1/';
 // export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
-export const BASE_URL = 'https://dev.fanith.com/api/v1/';
+// export const BASE_URL = 'https://dev.fanith.com/api/v1/';
 // export const BASE_URL = 'https://d1293v22-4000.inc1.devtunnels.ms/api/v1/';
 
 
-export const DEEP_LINK_URL = 'https://dev.fanith.com/';
-// export const DEEP_LINK_URL = 'https://live.fanith.com/';
+// export const DEEP_LINK_URL = 'https://dev.fanith.com/';
+export const DEEP_LINK_URL = 'https://live.fanith.com/';
 
 
 

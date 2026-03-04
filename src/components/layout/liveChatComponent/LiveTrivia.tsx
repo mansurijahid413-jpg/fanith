@@ -4,7 +4,7 @@ import { Trivia } from '@/service/socket/socketService';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import TriviaOption from './TriviaOption';
-import { fontSizes } from '@/utils/helper.utils';
+import { fontSizes, formatDuration } from '@/utils/helper.utils';
 import moment from 'moment';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -121,7 +121,7 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
                 {trivia.expiresAt && timeLeft > 0 && !trivia.isClosed && (
                     <View style={styles.timerBadge}>
                         <Text style={styles.timerText}>
-                            Ends in: {moment.utc(timeLeft * 1000).format(timeLeft >= 60 ? 'mm[m] ss[s]' : 's[s]')}
+                            Ends in: {formatDuration(timeLeft)}
                         </Text>
                     </View>
                 )}
