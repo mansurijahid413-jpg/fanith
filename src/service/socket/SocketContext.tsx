@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef, ReactNode } from 'react';
 import * as socketService from './socketService';
 import { Message, TeamCounts, PollData, MatchScore, FinalLeaderboard } from './socketService';
 
@@ -62,6 +62,8 @@ interface SocketContextType {
     onRoomJoined: (callback: (data: any) => void) => void;
     onErrorEvent: (callback: (data: any) => void) => void;
     offEvent: (event: string, callback?: (...args: any[]) => void) => void;
+    onReconnect: (callback: (attempt: number) => void) => void;
+    offReconnect: (callback?: (attempt: number) => void) => void;
     connectFlashSocket: () => Promise<void>;
 }
 
@@ -75,6 +77,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
     const [isConnected, setIsConnected] = useState(false);
     const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
     const [flashUpdates, setFlashUpdates] = useState<any[]>([]);
+    // Track last room join params so we can auto-rejoin on reconnect
+    const lastRoomIdRef = useRef<string | null>(null);
+    const lastSupportedTeamIdRef = useRef<string | undefined>(undefined);
 
     /**
      * Listen for connection changes
@@ -94,6 +99,22 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         return () => {
             s.off('connect', onConnect);
             s.off('disconnect', onDisconnect);
+        };
+    }, []);
+
+    // Auto-rejoin last room whenever socket reconnects
+    useEffect(() => {
+        const handleReconnect = () => {
+            const roomId = lastRoomIdRef.current;
+            const teamId = lastSupportedTeamIdRef.current;
+            if (roomId) {
+                console.log('🔄 Auto-rejoining room after reconnect:', roomId, teamId);
+                socketService.joinRoom(roomId, teamId);
+            }
+        };
+        socketService.onReconnect(handleReconnect);
+        return () => {
+            socketService.offReconnect(handleReconnect);
         };
     }, []);
 
@@ -187,6 +208,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
 
         console.log("supported team is---------->", supportedTeamId);
 
+        // Store for auto-rejoin on reconnect
+        lastRoomIdRef.current = roomId;
+        lastSupportedTeamIdRef.current = supportedTeamId;
 
         setCurrentRoomId(roomId);
         socketService.joinRoom(roomId, supportedTeamId);
@@ -199,6 +223,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         socketService.leaveRoom(roomId);
         console.log("leaving room ----->", roomId);
 
+        lastRoomIdRef.current = null;
+        lastSupportedTeamIdRef.current = undefined;
         setCurrentRoomId(null);
     }, []);
 
@@ -360,6 +386,14 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         socketService.offEvent(event, callback);
     }, []);
 
+    const onReconnect = useCallback((callback: (attempt: number) => void) => {
+        socketService.onReconnect(callback);
+    }, []);
+
+    const offReconnect = useCallback((callback?: (attempt: number) => void) => {
+        socketService.offReconnect(callback);
+    }, []);
+
     /**
      * Cleanup on unmount
      */
@@ -397,6 +431,8 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         onDoublePointsHourEnded,
         onFirstShoutEarned,
         offEvent,
+        onReconnect,
+        offReconnect,
         onRoomJoined,
         onErrorEvent,
         flashUpdates,

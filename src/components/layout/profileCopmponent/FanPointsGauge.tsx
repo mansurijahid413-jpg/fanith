@@ -170,29 +170,31 @@ const FanPointsGauge: React.FC<Props> = memo(({
 
     const maxPoints = useMemo(() => Math.max(...categoryPoints.map((i: CategoryPoint) => i.lifetimePoints), 1), [categoryPoints]);
     const totalAngle = 180
-    const MIN_ANGLE = useMemo(() => Math.min(22, totalAngle / (categoryPoints.length || 1)), [categoryPoints.length]);
 
     const arcs = useMemo(() => {
-        // 1. Calculate raw angles
-        const rawAngles = categoryPoints.map((item: CategoryPoint) =>
-            (item.lifetimePoints / (totalLifetimePoints || 1)) * totalAngle
-        )
+        // 1. Sort points by point values (small to big) for a "ascending heights" look
+        const sortedPoints = [...categoryPoints].sort((a, b) => a.lifetimePoints - b.lifetimePoints);
 
-        // 2. Adjust for MIN_ANGLE and normalize
-        const adjustedAngles = rawAngles.map((angle: number) => Math.max(angle, MIN_ANGLE))
-        const sumAdjusted = adjustedAngles.reduce((acc: number, curr: number) => acc + curr, 0)
-        const normalizedAngles = adjustedAngles.map(
-            (angle: number) => (angle / sumAdjusted) * totalAngle,
-        )
+        // 2. Use equal distribution for angles to maintain even UI spacing
+        const segmentAngle = totalAngle / (sortedPoints.length || 1);
+
+        // 3. Calculate heights based on rank for even distribution (Image 2 style)
+        const distinctValues = [...new Set(sortedPoints.map(p => p.lifetimePoints))].sort((a, b) => a - b);
 
         let currentAngle = -90 // Start from Left
 
-        return categoryPoints.map((item: CategoryPoint, index: number) => {
-            const angle = normalizedAngles[index]
+        return sortedPoints.map((item: CategoryPoint, index: number) => {
+            const angle = segmentAngle
 
-            // Ensure even 1 point has a visible "height" above the base
-            const radiusPercent = Math.max(0.12, item.lifetimePoints / maxPoints)
-            const radius = MIN_RADIUS + radiusPercent * (MAX_RADIUS - MIN_RADIUS)
+            // Map the value to a rank-based percent (0 to 1) to force even "steps"
+            const rank = distinctValues.indexOf(item.lifetimePoints);
+            const rankPercent = distinctValues.length > 1
+                ? rank / (distinctValues.length - 1)
+                : (item.lifetimePoints > 0 ? 1 : 0);
+
+            // Floor at 0.35, ceiling at 1.0 for a nice visual range
+            const radiusPercent = 0.35 + (rankPercent * 0.65);
+            const radius = MIN_RADIUS + radiusPercent * (MAX_RADIUS - MIN_RADIUS);
 
             const startAngle = currentAngle
             const endAngle = currentAngle + angle
@@ -208,7 +210,7 @@ const FanPointsGauge: React.FC<Props> = memo(({
                 colorDark: COLORS_DARK[index % COLORS_DARK.length],
             }
         })
-    }, [categoryPoints, totalLifetimePoints, maxPoints, MIN_ANGLE]);
+    }, [categoryPoints, maxPoints]);
 
     return (
         <View style={styles.container}>
@@ -259,6 +261,25 @@ const FanPointsGauge: React.FC<Props> = memo(({
                             fill="#E8ECF0"
                         />
 
+                        {/* 1. Draw all Paths first (so shadows don't cover text) */}
+                        {arcs.map((arc, idx) => (
+                            <Path
+                                key={`segment-${idx}`}
+                                d={describeSector(
+                                    CENTER,
+                                    CENTER,
+                                    SEGMENT_INNER_RADIUS,
+                                    arc.radius,
+                                    arc.startAngle,
+                                    arc.endAngle,
+                                )}
+                                fill={`url(#grad-${idx})`}
+                                filter="url(#segmentShadow)"
+                                onPress={() => onSegmentPress?.(arc.category)}
+                            />
+                        ))}
+
+                        {/* 2. Draw all Text elements second (always on top) */}
                         {arcs.map((arc, idx) => {
                             // Nudge midAngle slightly left (counter-clockwise) for better visual centering
                             const midAngle = (arc.startAngle + arc.endAngle) / 2 - 1;
@@ -268,10 +289,12 @@ const FanPointsGauge: React.FC<Props> = memo(({
                                 (SEGMENT_INNER_RADIUS + arc.radius) / 2,
                                 midAngle,
                             )
-                            const labelRadius = arc.radius + 15 + (idx % 2 === 0 ? 0 : 25);
+                            // const labelRadius = arc.radius + 15 + (idx % 2 === 0 ? 0 : 25);
+                            const labelRadius = arc.radius + 15;
+
 
                             return (
-                                <React.Fragment key={idx}>
+                                <React.Fragment key={`text-group-${idx}`}>
                                     <Defs>
                                         <Path
                                             id={`textPath-gauge-${idx}`}
@@ -284,20 +307,6 @@ const FanPointsGauge: React.FC<Props> = memo(({
                                             )}
                                         />
                                     </Defs>
-                                    {/* Filled Segment — shadow on all for depth */}
-                                    <Path
-                                        d={describeSector(
-                                            CENTER,
-                                            CENTER,
-                                            SEGMENT_INNER_RADIUS,
-                                            arc.radius,
-                                            arc.startAngle,
-                                            arc.endAngle,
-                                        )}
-                                        fill={`url(#grad-${idx})`}
-                                        filter="url(#segmentShadow)"
-                                        onPress={() => onSegmentPress?.(arc.category)}
-                                    />
 
                                     {/* Points Text inside segment */}
                                     <SvgText

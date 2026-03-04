@@ -43,7 +43,6 @@ interface FirstShoutBannerProps {
 const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvatar }: FirstShoutBannerProps) => {
     /* ---------------- Auto remove after 5s ---------------- */
 
-    console.log("data------->", data);
 
 
     useEffect(() => {

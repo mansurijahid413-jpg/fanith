@@ -169,7 +169,7 @@ const ProfileEngagement = ({ route, navigation }: TProfileEngagementStackProps) 
   );
 
 
-  console.log("weeklyChallengeData----->", weeklyChallengeData);
+  console.log("pointBreakdownData----->", pointBreakdownData);
 
 
 

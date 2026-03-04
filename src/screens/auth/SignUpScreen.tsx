@@ -99,8 +99,7 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
         setFieldError('email', msg);
       } else if (
         msg?.includes('Mobile') ||
-        msg?.includes('phone') ||
-        msg?.includes('number')
+        msg?.includes('phone')
       ) {
         setFieldError('phoneNumber', msg);
       } else if (msg?.includes('Username')) {

@@ -171,24 +171,25 @@ const PointsBreakdown: React.FC<Props> = ({ data }) => {
   const totalAngle = 180;
   const MIN_ANGLE = Math.min(22, totalAngle / (segments.length || 1));
 
-  // 1. Calculate raw angles
-  // Note: We use data.totalPoints for normalization base if available, else sum of segments
-  const validTotal = totalPoints > 0 ? totalPoints : segments.reduce((acc, c) => acc + c.value, 0);
+  // 1. Use equal distribution for angles to maintain even UI spacing
+  const segmentAngle = totalAngle / (segments.length || 1);
 
-  const rawAngles = segments.map(item => (item.value / (validTotal || 1)) * totalAngle);
-
-  // 2. Adjust for MIN_ANGLE and normalize
-  const adjustedAngles = rawAngles.map(angle => Math.max(angle, MIN_ANGLE));
-  const sumAdjusted = adjustedAngles.reduce((acc, curr) => acc + curr, 0);
-  const normalizedAngles = adjustedAngles.map(
-    angle => (angle / sumAdjusted) * totalAngle,
-  );
+  // 2. Calculate heights based on rank for even distribution (Image 2 style)
+  const distinctValues = [...new Set(segments.map(p => p.value))].sort((a, b) => a - b);
 
   let currentAngle = -90;
 
   const arcs = segments.map((item, index) => {
-    const angle = normalizedAngles[index];
-    const radiusPercent = Math.max(0.12, item.value / maxPoints);
+    const angle = segmentAngle;
+
+    // Map the value to a rank-based percent (0 to 1) to force even "steps"
+    const rank = distinctValues.indexOf(item.value);
+    const rankPercent = distinctValues.length > 1
+      ? rank / (distinctValues.length - 1)
+      : (item.value > 0 ? 1 : 0);
+
+    // Floor at 0.35, ceiling at 1.0 for a nice visual range
+    const radiusPercent = 0.35 + (rankPercent * 0.65);
     const radius = MIN_RADIUS + radiusPercent * (MAX_RADIUS - MIN_RADIUS);
 
     const startAngle = currentAngle;
@@ -270,6 +271,25 @@ const PointsBreakdown: React.FC<Props> = ({ data }) => {
                 fill="#E8ECF0"
               />
 
+              {/* 1. Draw all Paths first (so shadows don't cover text) */}
+              {arcs.map((arc, idx) => (
+                <Path
+                  key={`segment-${idx}`}
+                  d={describeSector(
+                    CENTER,
+                    CENTER,
+                    SEGMENT_INNER_RADIUS,
+                    arc.radius,
+                    arc.startAngle,
+                    arc.endAngle,
+                  )}
+                  fill={`url(#grad-${idx})`}
+                  filter="url(#segmentShadow)"
+                  onPress={() => handleSegmentPress(arc.key)}
+                />
+              ))}
+
+              {/* 2. Draw all Text elements second (always on top) */}
               {arcs.map((arc, idx) => {
                 const midAngle = (arc.startAngle + arc.endAngle) / 2;
                 const { x: px, y: py } = polarToCartesian(
@@ -285,7 +305,7 @@ const PointsBreakdown: React.FC<Props> = ({ data }) => {
                   : arc.radius + 25;
 
                 return (
-                  <React.Fragment key={idx}>
+                  <React.Fragment key={`text-group-${idx}`}>
                     <Defs>
                       <Path
                         id={`textPath-${idx}`}
@@ -298,19 +318,8 @@ const PointsBreakdown: React.FC<Props> = ({ data }) => {
                         )}
                       />
                     </Defs>
-                    <Path
-                      d={describeSector(
-                        CENTER,
-                        CENTER,
-                        SEGMENT_INNER_RADIUS,
-                        arc.radius,
-                        arc.startAngle,
-                        arc.endAngle,
-                      )}
-                      fill={`url(#grad-${idx})`}
-                      filter="url(#segmentShadow)"
-                      onPress={() => handleSegmentPress(arc.key)}
-                    />
+
+                    {/* Points Text inside segment */}
                     <SvgText
                       fill={themeColor.white}
                       fontSize="12"

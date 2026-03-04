@@ -135,6 +135,7 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
       title={isLoginFlow ? 'Verify Login' : 'Verify Your Account'}
       subtitle="Enter the 6-digit code sent to your Email/Phone."
       onBack={() => navigation.goBack()}
+      showBack={true}
     >
       <View style={styles.container}>
         {/* OTP Input */}

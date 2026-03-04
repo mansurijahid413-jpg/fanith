@@ -63,6 +63,9 @@ const ChatInput: React.FC<ChatInputProps> = ({
     limit: 20
   }, { skip: !showStickerPicker });
 
+  console.log("currentStickers--->", currentStickers);
+
+
 
 
   useEffect(() => {
@@ -353,8 +356,7 @@ const createStyle = (themeColor: themeType) =>
     },
     stickerSearchContainer: {
       padding: 8,
-      borderBottomWidth: 1,
-      borderBottomColor: themeColor.gray,
+      // borderBottomWidth: 1,
     },
     stickerSearchInput: {
       height: 40,
@@ -381,11 +383,12 @@ const createStyle = (themeColor: themeType) =>
     stickerGrid: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      padding: 8,
+      paddingHorizontal: 8,
+      alignItems: 'center',
     },
     stickerItem: {
-      width: '25%', // 4 columns
-      height: 80, // Fixed height for uniformity
+      width: '25%',
+      height: 80,
       padding: 6,
       justifyContent: 'center',
       alignItems: 'center',
@@ -393,7 +396,6 @@ const createStyle = (themeColor: themeType) =>
     stickerImage: {
       width: 68,
       height: 68,
-      // backgroundColor: themeColor.primaryLight, // Optional: add subtle background to see the box
       borderRadius: 4,
     },
     liveChatLockedContainer: {

@@ -142,8 +142,9 @@ let flashSocket: Socket | null = null;
 let isConnecting = false;
 let isFlashConnecting = false;
 
-const MAX_RECONNECT_ATTEMPTS = 5;
+const MAX_RECONNECT_ATTEMPTS = Infinity; // never give up
 const RECONNECT_DELAY = 1000;
+const RECONNECT_DELAY_MAX = 30000; // cap backoff at 30 s
 
 /* ===================== CONNECT ===================== */
 
@@ -180,6 +181,7 @@ export const connectSocket = async (): Promise<Socket> => {
         reconnection: true,
         reconnectionAttempts: MAX_RECONNECT_ATTEMPTS,
         reconnectionDelay: RECONNECT_DELAY,
+        reconnectionDelayMax: RECONNECT_DELAY_MAX,
         timeout: 10000,
     });
 
@@ -282,6 +284,19 @@ const setupCoreListeners = () => {
     socket.on('connect_error', err => {
         console.error('❌ Socket error:', err.message);
     });
+
+    // Fired by socket.io after every successful reconnection
+    socket.on('reconnect', (attempt: number) => {
+        console.log(`🔄 Socket reconnected after ${attempt} attempt(s)`);
+    });
+};
+
+export const onReconnect = (cb: (attempt: number) => void) => {
+    socket?.on('reconnect', cb);
+};
+
+export const offReconnect = (cb?: (attempt: number) => void) => {
+    cb ? socket?.off('reconnect', cb) : socket?.off('reconnect');
 };
 
 /* ===================== EMITTERS ===================== */

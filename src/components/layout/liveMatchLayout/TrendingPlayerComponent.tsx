@@ -20,7 +20,7 @@ const TrendingPlayerComponent = ({ playerLeaderboardData, isLoading, onSeeAll }:
     <View style={styles.container}>
       {/* <Text style={styles.title}>Trending Players</Text> */}
       <View style={styles.header}>
-        <Text style={styles.title}>Fan Tribe Leaderboard</Text>
+        <Text style={styles.title}>Trending Players</Text>
         <TouchableOpacity onPress={onSeeAll} style={styles.seeAllContainer}>
           <Text style={styles.seeAll}>See all</Text>
           <RIghtArrowIcon fill={themeColor.text} height={10} width={10} />

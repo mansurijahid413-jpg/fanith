@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken, BackHandler } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken, BackHandler, AppState, AppStateStatus } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -65,6 +65,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const supportedTeamId = route?.params?.supportedTeamId;
   const isHome = route?.params?.isHome;
   const isFromNotification = route?.params?.isFromNotification;
+
+  // Stable ref — captures supportedTeamId once on mount and NEVER goes null afterwards.
+  // Route params can theoretically become undefined during re-renders after long
+  // backgrounds, so we always fall back to this ref when something sensitive needs it.
+  const supportedTeamIdRef = useRef<string>(supportedTeamId ?? '');
+  useEffect(() => {
+    if (supportedTeamId) supportedTeamIdRef.current = supportedTeamId;
+  }, [supportedTeamId]);
 
   const { shareLiveChat } = useShareLiveChat();
 
@@ -361,6 +369,40 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     messagesRef.current = messages;
   }, [messages]);
 
+  // ─── AppState listener (separate from init) ───────────────────────────────
+  // When the phone is unlocked / app comes to foreground after being in the
+  // background, the socket may have silently disconnected. We reconnect and
+  // always re-join the room so supportedTeamId is never lost on the server.
+  useEffect(() => {
+    const appStateHistory = { prev: AppState.currentState };
+
+    const handleAppStateChange = async (next: AppStateStatus) => {
+      const prev = appStateHistory.prev;
+      appStateHistory.prev = next;
+
+      if ((prev === 'background' || prev === 'inactive') && next === 'active') {
+        if (!mountedRef.current) return;
+
+        const roomId = joinedRoomIdRef.current;
+        const teamId = supportedTeamIdRef.current; // always non-null
+        if (!roomId || !teamId) return;
+
+        console.log('📱 App foregrounded — reconnecting socket and re-joining room');
+        try {
+          await connectSocket();
+          // Always re-emit room:join even if socket claims connected — the server
+          // may have already evicted our session during the background period.
+          socketJoinRoom(roomId, teamId);
+        } catch (err) {
+          console.error('❌ Foreground reconnect failed:', err);
+        }
+      }
+    };
+
+    const sub = AppState.addEventListener('change', handleAppStateChange);
+    return () => sub.remove();
+  }, [connectSocket, socketJoinRoom]);
+
   // Hardware back handler: if on tab 1, go back to tab 0 instead of leaving the screen
   useEffect(() => {
     const backAction = () => {
@@ -629,17 +671,43 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     };
   }, [isConnected, roomInfo?.id, showScrollToBottom, transformMessage, scrollToLatest]);
 
+  // Guard: ensure socket is connected AND room is joined before sending anything.
+  // This covers the scenario where the app was backgrounded, socket reconnected
+  // via our AppState listener, but the caller fires before the re-join completes.
+  const ensureRoomJoined = useCallback(async (): Promise<boolean> => {
+    const roomId = joinedRoomIdRef.current;
+    const teamId = supportedTeamIdRef.current;
+
+    if (!roomId || !teamId) {
+      console.warn('⚠️ ensureRoomJoined: missing roomId or teamId');
+      return false;
+    }
+
+    try {
+      await connectSocket();
+      // Re-join every time as a safety net — room:join is idempotent on the server.
+      socketJoinRoom(roomId, teamId);
+      return true;
+    } catch (err) {
+      console.error('❌ ensureRoomJoined failed:', err);
+      return false;
+    }
+  }, [connectSocket, socketJoinRoom]);
+
   // Send message handler with optimistic update
-  const handleSendMessage = useCallback((content: string) => {
+  const handleSendMessage = useCallback(async (content: string) => {
     if (!roomInfo?.id) {
       Alert.alert('Error', 'Room not initialized');
       return;
     }
 
+    // Always ensure socket + room before sending
+    await ensureRoomJoined();
+
     const replyToId = replyingTo?.id;
     const tempId = `temp-${Date.now()}-${Math.random()}`;
 
-    // Create optimistic message
+    // Create optimistic message (use ref so supportedTeamId is always valid)
     const optimisticMessage: Message = {
       id: tempId,
       userId: user?.id || '',
@@ -647,7 +715,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       userAvatar: user?.profilePhoto,
       content: content,
       team: selectedTeam,
-      supportedTeamId: supportedTeamId,
+      supportedTeamId: supportedTeamIdRef.current,
       timestamp: new Date().toISOString(),
       type: 'text',
       replyToId: replyToId,
@@ -680,7 +748,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     // Clear reply state
     setReplyingTo(null);
-  }, [roomInfo?.id, socketSendMessage, user, selectedTeam, supportedTeamId, replyingTo, transformMessage, scrollToLatest]);
+  }, [roomInfo?.id, socketSendMessage, user, selectedTeam, replyingTo, transformMessage, scrollToLatest, ensureRoomJoined]);
 
   // Handle reply action
   const handleReply = useCallback((message: Message) => {
@@ -733,8 +801,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   }, [socketVoteTrivia, isGuest, user?.id]);
 
   // Send sticker handler
-  const handleSendSticker = useCallback((sticker: Sticker) => {
+  const handleSendSticker = useCallback(async (sticker: Sticker) => {
     if (!roomInfo?.id) return;
+
+    // Always ensure socket + room before sending
+    await ensureRoomJoined();
 
     const replyToId = replyingTo?.id;
     const stickerId = sticker.id;
@@ -747,7 +818,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       userAvatar: user?.profilePhoto,
       content: sticker.name || stickerId,
       team: selectedTeam,
-      supportedTeamId: supportedTeamId,
+      supportedTeamId: supportedTeamIdRef.current, // use ref, never null
       timestamp: new Date().toISOString(),
       type: 'sticker',
       stickerId: stickerId,
@@ -781,7 +852,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     });
 
     setReplyingTo(null);
-  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, supportedTeamId, replyingTo, transformMessage, scrollToLatest]);
+  }, [roomInfo?.id, socketSendSticker, user, selectedTeam, replyingTo, transformMessage, scrollToLatest, ensureRoomJoined]);
 
   const handleReact = useCallback((messageId: string, emoji: string) => {
     if (!roomInfo?.id) return;
@@ -1084,7 +1155,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       );
     }
 
-    console.log("messages----------->", messages);
 
     return (
       <KeyboardAvoidingView

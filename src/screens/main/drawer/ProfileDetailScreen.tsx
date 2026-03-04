@@ -25,7 +25,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { BackArrow } from '@/assets/svg/AuthSvg';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
 import ProfileFeedComponent from '@/components/layout/profileCopmponent/ProfileFeedComponent';
-import { navigate } from '@/utils/navigation.utils';
+import { navigate, navigateBack } from '@/utils/navigation.utils';
 import { useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import LikesBottomSheet from '@/components/modals/LikesBottomSheet';
@@ -257,17 +257,7 @@ const ProfileDetailScreen = ({
           title="My Profile"
           titleColor={themeColor.text}
           onBackPress={() => {
-            if (isFromHome) {
-              navigation.navigate('DrawerStack', {
-                screen: 'TabStack',
-                params: { screen: 'FanithScreen' }
-              } as any);
-            } else {
-              navigation.navigate('DrawerStack', {
-                screen: 'TabStack',
-                params: { screen: 'HomeScreen' }
-              } as any);
-            }
+            navigateBack()
           }}
         />
         <ProfileDetailSkeleton />
@@ -337,17 +327,7 @@ const ProfileDetailScreen = ({
           onStatsPress={handleStatsPress}
           unreadMessagesCount={unreadMessagesCount}
           onBackPress={() => {
-            if (isFromHome) {
-              navigation.navigate('DrawerStack', {
-                screen: 'TabStack',
-                params: { screen: 'FanithScreen' }
-              } as any);
-            } else {
-              navigation.navigate('DrawerStack', {
-                screen: 'TabStack',
-                params: { screen: 'HomeScreen' }
-              } as any);
-            }
+            navigateBack()
           }}
         />
         <Animated.View

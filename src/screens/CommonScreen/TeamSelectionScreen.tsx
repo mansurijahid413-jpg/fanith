@@ -142,6 +142,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
     }, [selectedTeamData]);
 
     const handleTeamSelect = (teamId: string, leagueSeasonId?: string) => {
+        ReactNativeHapticFeedback.trigger('impactMedium', hapticOptions);
         const isAdding = !selectedTeams.includes(teamId);
         setSelectedTeams(prev => {
             if (prev.includes(teamId)) {
@@ -159,6 +160,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
     };
 
     const handleSelectAllLeagues = () => {
+        ReactNativeHapticFeedback.trigger('impactLight', hapticOptions);
         const teamIds = leagueTeams.map((t: any) => t.id);
         const allSelected = teamIds.every((id: string) => selectedTeams.includes(id));
         if (allSelected) {
@@ -169,6 +171,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
     };
 
     const handleSelectAllInternational = () => {
+        ReactNativeHapticFeedback.trigger('impactLight', hapticOptions);
         const teamIds = internationalTeams.map((t: any) => t.id);
         const allSelected = teamIds.every((id: string) => selectedTeams.includes(id));
         if (allSelected) {
@@ -195,9 +198,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
         }
     };
 
-    const onSnap = () => {
-        ReactNativeHapticFeedback.trigger('impactLight', hapticOptions);
-    };
+
 
     const renderLeagueTab = ({ item }: { item: any }) => {
         const isSelected = selectedLeagueId === item.leagueId;
@@ -229,7 +230,9 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                 style={styles.teamCardWrapper}
                 onPress={() => {
                     handleTeamSelect(item.id, leagueSeasonId);
-                    carouselRef?.current?.next();
+                    if (!isSelected) {
+                        carouselRef?.current?.next();
+                    }
                 }}
             >
                 <View style={styles.teamCardContainer}>
@@ -333,7 +336,6 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                         style={{}}
                         data={leagueTeams}
                         renderItem={(props) => renderTeamItem(props, leagueCarouselRef, leagues.find((l: any) => l.leagueId === selectedLeagueId)?.seasonId)}
-                        onSnapToItem={onSnap}
                         mode="parallax"
                         modeConfig={{
                             parallaxScrollingScale: 1,
@@ -412,7 +414,6 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                         height={ITEM_HEIGHT}
                         data={internationalTeams}
                         renderItem={(props) => renderTeamItem(props, internationalCarouselRef, undefined)}
-                        onSnapToItem={onSnap}
                         mode="parallax"
                         modeConfig={{
                             parallaxScrollingScale: 1,

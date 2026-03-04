@@ -168,7 +168,7 @@ const MatchCard = ({
 
             <View style={styles.statusContainer}>
               <Text style={styles.statusText}>
-                {statusReason ? statusReason : (isLive ? (status || ``) : (status || `${moment(startTime).format('DD MMM, h:mm a')}`))}
+                {statusReason ? statusReason : (isLive ? (status || ``) : (`${moment(startTime).format('DD MMM, h:mm a')}`))}
               </Text>
             </View>
 
