@@ -40,6 +40,7 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { getFCMToken } from '@/utils/notificationSrevice';
 import { OtpInput } from 'react-native-otp-entry';
+import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 // Configure Google Sign-In
@@ -222,6 +223,69 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
       console.log('Google Sign-In error:', error);
       if (error.code === 'SIGN_IN_CANCELLED') showInfo('Sign in was cancelled');
       else showError(error?.data?.message || 'Failed to sign in with Google');
+    }
+  };
+
+  const handleAppleLogin = async () => {
+    try {
+      if (!appleAuth.isSupported) {
+        showError('Apple Sign-In is not supported on this device');
+        return;
+      }
+
+      const appleAuthRequestResponse = await appleAuth.performRequest({
+        requestedOperation: appleAuth.Operation.LOGIN,
+        requestedScopes: [appleAuth.Scope.EMAIL, appleAuth.Scope.FULL_NAME],
+      });
+
+      const credentialState = await appleAuth.getCredentialStateForUser(appleAuthRequestResponse.user);
+
+      if (credentialState === appleAuth.State.AUTHORIZED) {
+        const { identityToken, email, fullName } = appleAuthRequestResponse;
+
+        if (!identityToken) {
+          showError('Failed to get authentication token');
+          return;
+        }
+
+        const fcmToken = await getFCMToken();
+        const payload = {
+          token: identityToken,
+          fcmToken: fcmToken || '',
+        };
+
+        console.log('Apple Sign-In payload:', payload);
+
+        // TODO: Call your backend appleSignIn mutation here once available
+        // const res = await appleSignIn(payload).unwrap();
+        // 
+        // if (res?.success && res?.data) {
+        //   dispatch(setUserData(res?.data));
+        //   await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+        //   dispatch(setGuest(false));
+        //   showSuccess(res?.message || 'Successfully signed in with Apple');
+        //
+        //   if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+        //     (navigation as any).navigate('SetUsernameScreen');
+        //   } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+        //     (navigation as any).navigate('UpdateProfilePhotoScreen', {
+        //       userId: res?.data?.user?.id,
+        //       profilePhoto: res?.data?.user?.profilePhoto,
+        //     });
+        //   } else if (res?.data?.user?.onboardingStep === 1) {
+        //     (navigation as any).navigate('TeamSelectionScreen');
+        //   } else {
+        //     navigateAndSimpleReset('MainStack');
+        //   }
+        // }
+      }
+    } catch (error: any) {
+      console.log('Apple Sign-In error:', error);
+      if (error.code === appleAuth.Error.CANCELED) {
+        showInfo('Sign in was cancelled');
+      } else {
+        showError(error?.message || 'Failed to sign in with Apple');
+      }
     }
   };
 
@@ -488,7 +552,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                     {Platform.OS === 'ios' && (
                       <TouchableOpacity
                         style={[styles.socialIconWrapper, { backgroundColor: themeColor.primaryLight }]}
-                        onPress={() => { }}
+                        onPress={handleAppleLogin}
                       >
                         <AppleIcon fill={themeColor.text} />
                       </TouchableOpacity>

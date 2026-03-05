@@ -105,6 +105,13 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: userData,
       }),
     }),
+    appleSignIn: builder.mutation<any, any>({
+      query: userData => ({
+        url: ENDPOINTS.auth.APPLE_SIGNIN,
+        method: 'POST',
+        body: userData,
+      }),
+    }),
     getTeamData: builder.query<any, any>({
       query: () => ({
         url: ENDPOINTS.auth.GET_TEAMS,
@@ -217,6 +224,7 @@ export const {
   useResetPasswordMutation,
   useGuestOnboardingMutation,
   useGoogleSignInMutation,
+  useAppleSignInMutation,
   useGetTeamDataQuery,
   useGetUserQuery,
   useLazyGetUserQuery,

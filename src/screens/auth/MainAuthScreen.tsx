@@ -17,6 +17,7 @@ import AuthWrapper from '../../components/layout/AuthWrapper';
 import {
   useGuestOnboardingMutation,
   useGoogleSignInMutation,
+  useAppleSignInMutation,
 } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { setUserData, setGuest } from '@/store/AuthSlice';
 import { setAsyncStorage } from '@/utils/helper.utils';
@@ -24,6 +25,7 @@ import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { getFCMToken } from '@/utils/notificationSrevice';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
@@ -38,6 +40,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const [guestSignIn, guestSignInres] = useGuestOnboardingMutation();
   const [googleSignIn, googleSignInRes] = useGoogleSignInMutation();
+  const [appleSignIn, appleSignInRes] = useAppleSignInMutation();
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
   const { showError, showSuccess, showInfo } = useToastMessage();
   const dispatch = useDispatch();
@@ -103,6 +106,67 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
     }
   };
 
+  const handleAppleSignIn = async () => {
+    try {
+      if (!appleAuth.isSupported) {
+        showError('Apple Sign-In is not supported on this device');
+        return;
+      }
+
+      const appleAuthRequestResponse = await appleAuth.performRequest({
+        requestedOperation: appleAuth.Operation.LOGIN,
+        requestedScopes: [appleAuth.Scope.EMAIL, appleAuth.Scope.FULL_NAME],
+      });
+
+      const credentialState = await appleAuth.getCredentialStateForUser(appleAuthRequestResponse.user);
+
+      if (credentialState === appleAuth.State.AUTHORIZED) {
+        const { identityToken, email, fullName } = appleAuthRequestResponse;
+
+        if (!identityToken) {
+          showError('Failed to get authentication token');
+          return;
+        }
+
+        const fcmToken = await getFCMToken();
+        const payload = {
+          token: identityToken,
+          fcmToken: fcmToken || '',
+          deviceType: Platform.OS,
+        };
+
+        console.log('Apple Sign-In payload:', payload);
+
+        const res = await appleSignIn(payload).unwrap();
+
+        if (res?.success && res?.data) {
+          dispatch(setUserData(res?.data));
+          await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+          dispatch(setGuest(false));
+          showSuccess(res?.message || 'Successfully signed in with Apple');
+
+          if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+            navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+          }
+          else if (res?.data?.user?.onboardingStep === 1) {
+            navigation.navigate('TeamSelectionScreen', {});
+          }
+          else {
+            navigateAndSimpleReset('MainStack');
+          }
+        }
+
+      }
+    } catch (error: any) {
+      console.log('Apple Sign-In error:', error);
+      if (error.code === appleAuth.Error.CANCELED) {
+        showInfo('Sign in was cancelled');
+      } else {
+        showError(error?.message || 'Failed to sign in with Apple');
+      }
+    }
+  };
+
   const guestLogin = async () => {
     const payload = {
       platform: Platform.OS,
@@ -162,7 +226,9 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
               { backgroundColor: themeColor.primaryLight },
             ]}
             textStyle={{ color: themeColor.text }}
-            onPress={() => { }}
+            loading={appleSignInRes.isLoading}
+            disable={appleSignInRes.isLoading}
+            onPress={handleAppleSignIn}
           />
         )}
 

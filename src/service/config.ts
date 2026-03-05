@@ -1,12 +1,12 @@
 
-export const BASE_URL = 'https://live.fanith.com/api/v1/';
+// export const BASE_URL = 'https://live.fanith.com/api/v1/';
 // export const BASE_URL = 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
-// export const BASE_URL = 'https://dev.fanith.com/api/v1/';
+export const BASE_URL = 'https://dev.fanith.com/api/v1/';
 // export const BASE_URL = 'https://d1293v22-4000.inc1.devtunnels.ms/api/v1/';
 
 
-// export const DEEP_LINK_URL = 'https://dev.fanith.com/';
-export const DEEP_LINK_URL = 'https://live.fanith.com/';
+export const DEEP_LINK_URL = 'https://dev.fanith.com/';
+// export const DEEP_LINK_URL = 'https://live.fanith.com/';
 
 
 
@@ -32,6 +32,7 @@ export const ENDPOINTS = {
     RESET_PASSWORD: 'auth/reset-password',
     GUEST_ONBOARDING: 'auth/guest',
     GOOGLE_SIGNIN: 'auth/google-signin',
+    APPLE_SIGNIN: 'auth/apple-signin',
     GET_TEAMS: 'sports/seasons/1624',
     ME: 'users/me',
     SELECT_TEAM: (id: string) => `users/${id}/preferred-teams`,
