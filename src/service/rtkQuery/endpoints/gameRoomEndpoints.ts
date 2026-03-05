@@ -227,13 +227,16 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
         // Get old game room messages
         getOldGameRoomMessages: builder.query<
             Message[],
-            { roomId: string; limit?: number; beforeId?: string }
+            { roomId: string; limit?: number; beforeId?: string; afterId?: string }
         >({
-            query: ({ roomId, limit = 10, beforeId }) => {
+            query: ({ roomId, limit = 10, beforeId, afterId }) => {
                 const params = new URLSearchParams();
                 params.append('limit', String(limit));
                 if (beforeId) {
                     params.append('beforeId', beforeId);
+                }
+                if (afterId) {
+                    params.append('afterId', afterId);
                 }
                 return {
                     url: `${ENDPOINTS.gameRoom.OLD_GAME_ROOM_MESSAGES(roomId)}?${params.toString()}`,

@@ -1,10 +1,10 @@
-import React, { forwardRef, useMemo, useCallback } from 'react';
+import React, { forwardRef, useMemo, useCallback, useEffect, useRef } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
-import { useGetMessageReactionsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { useLazyGetMessageReactionsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { IMAGES } from '@/assets';
 import FastImage from '@d11/react-native-fast-image';
 import { navigate } from '@/utils/navigation.utils';
@@ -51,8 +51,22 @@ const ReactionUserItem = ({ item, themeColor, styles, onProfilePress }: { item: 
 const ReactionsBottomSheet = forwardRef<BottomSheet, ReactionsBottomSheetProps>(({ messageId, onClose, onChange }, ref) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyles(themeColor), [themeColor]);
-    const { data: reactionsData, isLoading } = useGetMessageReactionsQuery({ messageId, page: 1, limit: 50 }, { skip: !messageId });
     const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
+    const [fetchReactions, { data: reactionsData, isLoading }] = useLazyGetMessageReactionsQuery();
+    const prevSheetIndexRef = useRef(-1);
+
+    useEffect(() => {
+        if (!messageId) return;
+        fetchReactions({ messageId, page: 1, limit: 50 }, false);
+    }, [messageId, fetchReactions]);
+
+    const handleSheetChange = useCallback((index: number) => {
+        if (prevSheetIndexRef.current === -1 && index >= 0 && messageId) {
+            fetchReactions({ messageId, page: 1, limit: 50 }, false);
+        }
+        prevSheetIndexRef.current = index;
+        onChange?.(index);
+    }, [messageId, fetchReactions, onChange]);
 
     const handleProfilePress = useCallback((userId: string) => {
         if (currentUser?.id === userId) {
@@ -94,7 +108,7 @@ const ReactionsBottomSheet = forwardRef<BottomSheet, ReactionsBottomSheetProps>(
             backgroundStyle={styles.background}
             handleIndicatorStyle={styles.indicator}
             style={{ zIndex: 99 }}
-            onChange={onChange}
+            onChange={handleSheetChange}
         >
             <View style={styles.container}>
                 <View style={styles.header}>

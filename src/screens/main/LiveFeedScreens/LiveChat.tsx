@@ -102,6 +102,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const reactionsSheetRef = useRef<BottomSheet>(null);
   const [selectedMessageId, setSelectedMessageId] = useState<string>('');
 
+  // ─── New-messages separator ───────────────────────────────────────────────
+  // When the user is scrolled up and missed messages arrive after reconnect,
+  // we insert a virtual separator item at the boundary between old and new
+  // messages (WhatsApp-style "N new messages" divider).
+  const SEPARATOR_ID = '__new_messages_separator__';
+  // Tracks the FlatList index of the separator so we can jump to it.
+  const separatorIndexRef = useRef<number>(-1);
+
 
   // API hooks
   const [getRoomInfo, { isLoading: isRoomInfoLoading }] = useLazyGetRoomInfoQuery();
@@ -373,8 +381,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   // ─── AppState listener (separate from init) ───────────────────────────────
   // When the phone is unlocked / app comes to foreground after being in the
-  // background, the socket may have silently disconnected. We reconnect and
-  // always re-join the room so supportedTeamId is never lost on the server.
+  // background, the socket may have silently disconnected. We reconnect,
+  // re-join the room, and fetch any messages that were sent while the socket
+  // was dead — just like WhatsApp's catch-up behaviour.
   useEffect(() => {
     const appStateHistory = { prev: AppState.currentState };
 
@@ -389,12 +398,87 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         const teamId = supportedTeamIdRef.current; // always non-null
         if (!roomId || !teamId) return;
 
-        console.log('📱 App foregrounded — reconnecting socket and re-joining room');
+        console.log('📱 App foregrounded — reconnecting socket, re-joining room, and fetching missed messages');
         try {
           await connectSocket();
           // Always re-emit room:join even if socket claims connected — the server
           // may have already evicted our session during the background period.
           socketJoinRoom(roomId, teamId);
+
+          // ─── Fetch messages missed while backgrounded ───────────────────
+          // The newest message in our list is index 0 (inverted array = newest first).
+          // We ask the server for everything after that ID so we never have gaps.
+          const currentMessages = messagesRef.current;
+          const newestMessageId = currentMessages.length > 0 ? currentMessages[0]?.id : undefined;
+
+          // Only fetch if we have a real (non-temp) anchor message ID
+          if (newestMessageId && !newestMessageId.startsWith('temp-')) {
+            console.log('📥 Fetching missed messages after ID:', newestMessageId);
+            try {
+              const missedMessages = await getOldGameRoomMessages({
+                roomId,
+                limit: 100, // generous limit — most chats won't have 100 msgs in a screen-off
+                afterId: newestMessageId,
+              }).unwrap();
+
+              if (!mountedRef.current) return;
+
+              if (missedMessages && missedMessages.length > 0) {
+                console.log(`✅ Fetched ${missedMessages.length} missed messages`);
+
+                const isAtBottom = scrollOffset.current < 150;
+
+                if (isAtBottom) {
+                  // User is at the bottom — prepend and auto-scroll
+                  setMessages((prev) => mergeIncomingMessages(prev, missedMessages, 'prepend'));
+                  requestAnimationFrame(() => scrollToLatest(true));
+                } else {
+                  // User is scrolled UP: insert a "N new messages" WhatsApp-style separator
+                  // at the boundary between the newly fetched messages and the old ones.
+                  setMessages((prev) => {
+                    // Strip any stale separator first
+                    const prevClean = prev.filter((m) => m.id !== SEPARATOR_ID);
+
+                    // The newest message we had BEFORE reconnect (will become the anchor)
+                    const anchorId = prevClean.length > 0 ? prevClean[0]?.id : null;
+
+                    // Merge missed messages (newest first) into the front
+                    const merged = mergeIncomingMessages(prevClean, missedMessages, 'prepend');
+
+                    if (!anchorId) return merged;
+
+                    // Find where old messages begin in the merged array
+                    const anchorIndex = merged.findIndex((m) => m.id === anchorId);
+                    if (anchorIndex <= 0) return merged;
+
+                    // Build the separator pseudo-item
+                    const separator: Message = {
+                      id: SEPARATOR_ID,
+                      type: 'separator' as any,
+                      userId: '',
+                      userName: '',
+                      content: String(anchorIndex), // count of new messages
+                      team: 'teamA',
+                      timestamp: new Date().toISOString(),
+                    };
+
+                    // Store index so the arrow button can jump straight to it
+                    separatorIndexRef.current = anchorIndex;
+
+                    const result = [...merged];
+                    result.splice(anchorIndex, 0, separator);
+                    return result;
+                  });
+
+                  setShowScrollToBottom(true);
+                  setNewMessagesCount((c) => c + missedMessages.length);
+                }
+              }
+            } catch (fetchErr) {
+              // Non-fatal — socket will still deliver new messages going forward
+              console.warn('⚠️ Could not fetch missed messages:', fetchErr);
+            }
+          }
         } catch (err) {
           console.error('❌ Foreground reconnect failed:', err);
         }
@@ -403,7 +487,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     const sub = AppState.addEventListener('change', handleAppStateChange);
     return () => sub.remove();
-  }, [connectSocket, socketJoinRoom]);
+  }, [connectSocket, socketJoinRoom, getOldGameRoomMessages, mergeIncomingMessages, scrollToLatest]);
 
   // Hardware back handler: if on tab 1, go back to tab 0 instead of leaving the screen
   useEffect(() => {
@@ -1045,6 +1129,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }
     if (offset.y < 100) {
       setNewMessagesCount(0);
+      // Remove separator once user reaches the bottom naturally
+      if (separatorIndexRef.current !== -1) {
+        separatorIndexRef.current = -1;
+        setMessages((prev) => prev.filter((m) => m.id !== SEPARATOR_ID));
+      }
     }
   }, [showScrollToBottom]);
 
@@ -1132,6 +1221,23 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   // Memoized render item
   const renderChatBubble = useCallback(({ item }: { item: Message }) => {
+    // ── Separator (WhatsApp-style "N new messages" divider) ──────────────────
+    if ((item as any).type === 'separator') {
+      const count = parseInt(item.content, 10) || 0;
+      return (
+        <View style={styles.newMsgSeparatorRow}>
+          <View style={styles.newMsgSeparatorLine} />
+          <View style={styles.newMsgSeparatorChip}>
+            <Text style={styles.newMsgSeparatorText}>
+              ↑ {count} new {count === 1 ? 'message' : 'messages'}
+            </Text>
+          </View>
+          <View style={styles.newMsgSeparatorLine} />
+        </View>
+      );
+    }
+
+    // ── Regular chat bubble ──────────────────────────────────────────────────
     let senderTeamColor = undefined;
     if (roomInfo) {
       if (String(item.supportedTeamId) === String(roomInfo.homeTeam?.id)) {
@@ -1249,8 +1355,19 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           <TouchableOpacity
             style={styles.scrollToBottomButton}
             onPress={() => {
-              scrollToLatest(true);
-              setNewMessagesCount(0);
+              const sepIdx = separatorIndexRef.current;
+              if (sepIdx !== -1) {
+                // First tap: jump to the separator (first unread message) — WhatsApp behaviour
+                flatListRef.current?.scrollToIndex({
+                  index: sepIdx,
+                  animated: true,
+                  viewPosition: 1, // Align separator to the top of the visible area
+                });
+              } else {
+                // No separator — go straight to the very bottom (latest message)
+                scrollToLatest(true);
+                setNewMessagesCount(0);
+              }
             }}
             activeOpacity={0.8}
           >
@@ -1654,5 +1771,31 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.white,
       fontSize: ms(16),
       fontFamily: fontFamily.boldfont,
+    },
+    // ── New messages separator chip (WhatsApp-style) ────────────────────────
+    newMsgSeparatorRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginVertical: vs(8),
+      marginHorizontal: s(16),
+    },
+    newMsgSeparatorLine: {
+      flex: 1,
+      height: 1,
+      backgroundColor: themeColor.secondery + '60',
+    },
+    newMsgSeparatorChip: {
+      backgroundColor: themeColor.secondery + '22',
+      borderWidth: 1,
+      borderColor: themeColor.secondery + '80',
+      borderRadius: s(12),
+      paddingHorizontal: s(10),
+      paddingVertical: vs(3),
+      marginHorizontal: s(8),
+    },
+    newMsgSeparatorText: {
+      color: themeColor.secondery,
+      fontSize: ms(11),
+      fontFamily: fontFamily.semifont,
     },
   });
