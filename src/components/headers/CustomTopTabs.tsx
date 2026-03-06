@@ -36,6 +36,7 @@ interface Props {
   activeIndex?: number;
   style?: ViewStyle;
   deviceWidth?: number;
+  tabButtonStyles?: ViewStyle;
 }
 
 /* ----------------------------- ✅ TAB BUTTON ---------------------------- */
@@ -47,6 +48,7 @@ const TabButton = memo(
     onPress,
     activeColor,
     inactiveColor,
+    tabButtonStyles,
   }: {
     tab: TabItem;
     idx: number;
@@ -54,6 +56,7 @@ const TabButton = memo(
     onPress: () => void;
     activeColor: string;
     inactiveColor: string;
+    tabButtonStyles?: ViewStyle;
   }) => {
     const color = isActive ? activeColor : inactiveColor;
 
@@ -61,7 +64,7 @@ const TabButton = memo(
       <TouchableOpacity
         key={idx}
         onPress={onPress}
-        style={styles.tabButton}
+        style={[styles.tabButton, tabButtonStyles]}
         activeOpacity={0.7}
       >
         {/* ✅ If tab is a string */}
@@ -94,6 +97,7 @@ const CustomTopTabs: React.FC<Props> = ({
   initialIndex = 0,
   activeIndex: controlledActiveIndex,
   style,
+  tabButtonStyles,
   deviceWidth = width,
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -164,6 +168,7 @@ const CustomTopTabs: React.FC<Props> = ({
             key={idx}
             tab={tab}
             idx={idx}
+            tabButtonStyles={tabButtonStyles}
             isActive={activeIndex === idx}
             onPress={() => handleTabPress(idx)}
             activeColor={themeColor.text}

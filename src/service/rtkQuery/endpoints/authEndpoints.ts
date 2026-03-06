@@ -206,6 +206,12 @@ export const authEndpoints = baseApi.injectEndpoints({
         body,
       }),
     }),
+    logout: builder.mutation<void, void>({
+      query: () => ({
+        url: ENDPOINTS.auth.LOGOUT,
+        method: 'POST',
+      }),
+    }),
   }),
 });
 
@@ -240,4 +246,5 @@ export const {
   useChangePasswordMutation,
   useSetUsernameMutation,
   useSuggestUsernameMutation,
+  useLogoutMutation,
 } = authEndpoints;

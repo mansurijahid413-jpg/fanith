@@ -434,7 +434,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
                   styles.bubbleWrapper,
                   {
                     backgroundColor: message.replyTo?.content
-                      ? senderTeamColor || (isOwnTeam ? '#1E5AA8' : '#9E1D1D')
+                      ? senderTeamColor || (isOwnTeam ? '#9E1D1D' : '#1E5AA8')
                       : 'transparent',
                     borderRadius: 20,
                     marginBottom: 4,
@@ -768,14 +768,14 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     },
 
     ownBubble: {
-      backgroundColor: '#1E5AA8',
+      backgroundColor: '#9E1D1D',
       borderBottomRightRadius: 20,
       borderTopRightRadius: 0,
       marginRight: 6,
     },
 
     otherBubble: {
-      backgroundColor: '#9E1D1D',
+      backgroundColor: '#1E5AA8',
       borderBottomLeftRadius: 20,
       borderTopLeftRadius: 0,
       marginLeft: 6,

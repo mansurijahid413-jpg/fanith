@@ -4,6 +4,7 @@ import { AppLogo, BackArrow } from '../../assets/svg/AuthSvg';
 import { themeType } from '../../interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
+import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 
 interface AuthHeaderProps {
   onBack?: () => void;
@@ -37,7 +38,7 @@ const AuthHeader: React.FC<AuthHeaderProps> = ({
       {/* Left Back Button */}
       {showBack ? (
         <TouchableOpacity style={styles.backBtn} onPress={onBack}>
-          {backIcon ? backIcon : <BackArrow fill={themeColor.text} />}
+          {backIcon ? backIcon : <HeaderNavBackIcon fill={themeColor.text} />}
         </TouchableOpacity>
       ) : (
         <View style={{ width: 40 }} />

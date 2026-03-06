@@ -51,6 +51,7 @@ export const ENDPOINTS = {
     CHANGE_PASSWORD: 'users/reset-password',
     SET_USERNAME: 'users/set-username',
     SUGGEST_USERNAME: 'auth/suggest-username',
+    LOGOUT: 'auth/logout',
   },
   matches: {
     LIVE_MATCHES: 'sports/matches/live',

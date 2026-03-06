@@ -6,6 +6,7 @@ import { disconnectSocket } from '../service/socket/socketService';
 import { navigateAndSimpleReset } from './navigation.utils';
 import { ASYNC_KEYS } from './content.utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { authEndpoints } from '../service/rtkQuery/endpoints/authEndpoints';
 
 /** Prefix used by our offline cache — must match baseApi.tsx */
 const RTK_CACHE_PREFIX = '@rtk_offline:';
@@ -35,6 +36,7 @@ async function clearAllOfflineCaches(): Promise<void> {
  * Centralized, production-ready logout utility.
  *
  * Order of operations (important):
+ *  0. Call logout API (best effort)
  *  1. Disconnect socket immediately (stops new events)
  *  2. Reset Redux auth state (marks user as logged out in memory)
  *  3. Clear the access token from AsyncStorage (prevents re-auth on next launch)
@@ -45,6 +47,13 @@ async function clearAllOfflineCaches(): Promise<void> {
  */
 export async function logoutUser(dispatch: AppDispatch): Promise<void> {
     try {
+        // 0. Call logout API (best effort, don't block if it fails)
+        try {
+            await dispatch(authEndpoints.endpoints.logout.initiate()).unwrap();
+        } catch (apiError) {
+            console.warn('[Logout] API call failed, continuing with local cleanup:', apiError);
+        }
+
         // 1. Stop socket connection immediately
         disconnectSocket();
 

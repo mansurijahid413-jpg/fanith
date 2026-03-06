@@ -1168,7 +1168,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     const homeTeamStats = {
       id: roomInfo?.homeTeam?.id || teamAData?.id,
       name: roomInfo?.homeTeam?.shortName || teamAData?.shortName || 'Home',
-      color: roomInfo?.homeTeam?.colorCode || '#1E5AA8',
+      color: roomInfo?.homeTeam?.colorCode || '#9E1D1D',
       activeSupporters: teamCounts.home ?? 0,
       points: teamCounts.homePoints ?? 0,
     };
@@ -1176,7 +1176,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     const awayTeamStats = {
       id: roomInfo?.awayTeam?.id || teamBData?.id,
       name: roomInfo?.awayTeam?.shortName || teamBData?.shortName || 'Away',
-      color: roomInfo?.awayTeam?.colorCode || '#9E1D1D',
+      color: roomInfo?.awayTeam?.colorCode || '#1E5AA8',
       activeSupporters: teamCounts.away ?? 0,
       points: teamCounts.awayPoints ?? 0,
     };
@@ -1241,9 +1241,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     let senderTeamColor = undefined;
     if (roomInfo) {
       if (String(item.supportedTeamId) === String(roomInfo.homeTeam?.id)) {
-        senderTeamColor = roomInfo.homeTeam?.colorCode;
+        senderTeamColor = roomInfo.homeTeam?.colorCode || '#9E1D1D';
       } else if (String(item.supportedTeamId) === String(roomInfo.awayTeam?.id)) {
-        senderTeamColor = roomInfo.awayTeam?.colorCode;
+        senderTeamColor = roomInfo.awayTeam?.colorCode || '#1E5AA8';
       }
     }
 
@@ -1294,7 +1294,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       <KeyboardAvoidingView
         style={styles.chatContainer}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 190 : 190}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 220 : 190}
       >
         <Pressable
           style={{ flex: 1 }}
@@ -1523,6 +1523,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           alignSelf: 'center',
           borderBottomWidth: 0,
         }}
+        tabButtonStyles={{ paddingTop: vs(6), paddingBottom: vs(2) }}
         deviceWidth={SCREEN_WIDTH * 0.7}
       />
 
@@ -1574,14 +1575,14 @@ const createStyle = (themeColor: themeType) =>
     mainContainer: {
       flex: 1,
       backgroundColor: themeColor.primary,
-      rowGap: vs(10),
+      rowGap: vs(4),
     },
     chatContainer: {
       flex: 1,
     },
     chatHeader: {
       paddingHorizontal: s(16),
-      paddingVertical: vs(8),
+      paddingBottom: vs(4),
       borderBottomWidth: 1,
       borderBottomColor: themeColor.lightBlack + '30',
     },
