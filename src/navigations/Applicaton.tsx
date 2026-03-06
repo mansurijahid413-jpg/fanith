@@ -25,7 +25,7 @@ const RootNavigator = createNativeStackNavigator<TRootStack>();
 export default function Application() {
   const dispatch = useDispatch();
   const [navReady, setNavReady] = React.useState(false);
-  const { isLoading } = useSelector((state: RootState) => state.ConfigSlice);
+  const { isLoading } = useSelector((state: RootState) => state.ConfigManager);
   const { user, isGuest, token: reduxToken } = useSelector((state: RootState) => state.AuthManager);
 
   // Ensure we fetch user data if we have a token but no user object, or always to refresh session

@@ -274,7 +274,7 @@ export const userEndpoints = baseApi.injectEndpoints({
             }),
             invalidatesTags: (result, error, userId) => [{ type: 'User', id: userId }],
         }),
-        updateNotificationPreferences: builder.mutation<any, { emailNotificationEnabled?: boolean; matchNotificationEnabled?: boolean }>({
+        updateNotificationPreferences: builder.mutation<any, { emailNotificationEnabled?: boolean; matchNotificationEnabled?: boolean; engagementNotificationEnabled?: boolean }>({
             query: (body) => ({
                 url: ENDPOINTS.user.PATCH_NOTIFICATION_PREFERENCES,
                 method: 'PATCH',

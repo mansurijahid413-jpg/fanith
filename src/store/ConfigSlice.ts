@@ -3,11 +3,13 @@ import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 export interface ConfigState {
   isLoading: boolean;
   hasNotifications: boolean;
+  notificationPermissionStatus: boolean;
 }
 
 const initialState: ConfigState = {
   isLoading: false,
   hasNotifications: false,
+  notificationPermissionStatus: false,
 };
 
 const ConfigSlice = createSlice({
@@ -26,9 +28,12 @@ const ConfigSlice = createSlice({
     setHasNotifications: (state, action: PayloadAction<boolean>) => {
       state.hasNotifications = action.payload;
     },
+    setNotificationPermissionStatus: (state, action: PayloadAction<boolean>) => {
+      state.notificationPermissionStatus = action.payload;
+    },
   },
 });
 
-export const { showLoading, hideLoading, setLoading, setHasNotifications } = ConfigSlice.actions;
+export const { showLoading, hideLoading, setLoading, setHasNotifications, setNotificationPermissionStatus } = ConfigSlice.actions;
 
 export default ConfigSlice.reducer;

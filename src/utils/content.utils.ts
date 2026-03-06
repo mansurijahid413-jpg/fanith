@@ -1133,6 +1133,12 @@ export const notificationSettingsData: NotificationSettingItem[] = [
     icon: SING_SCREEN_SVG.GamestartIcon,
     enabled: false,
   },
+  {
+    id: 'engagement-notifications',
+    title: 'Engagement Notifications',
+    icon: SING_SCREEN_SVG.notificationIcon,
+    enabled: false,
+  },
 ];
 
 export const profileFeedIcons = [

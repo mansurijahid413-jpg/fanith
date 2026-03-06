@@ -5,12 +5,12 @@ import notifee, {
     AndroidVisibility,
     EventType,
 } from '@notifee/react-native';
-import { Platform } from 'react-native';
+import { Platform, AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { handleNotificationNavigation } from './helper.utils';
 import { navigationRef, isNavigationReady } from './navigation.utils';
 import { store } from '../store';
-import { setHasNotifications } from '../store/ConfigSlice';
+import { setHasNotifications, setNotificationPermissionStatus } from '../store/ConfigSlice';
 
 export const PRESS_ID = 'PRESS_ID';
 
@@ -61,19 +61,43 @@ export function createChannels() {
 // Request notification permissions
 export async function requestNotificationPermission(): Promise<boolean> {
     try {
+        let enabled = false;
         if (Platform.OS === 'ios') {
             const authStatus = await messaging().requestPermission();
-            const enabled =
+            enabled =
                 authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
                 authStatus === messaging.AuthorizationStatus.PROVISIONAL;
-            return enabled;
         } else {
             // Android - request Notifee permission
             const settings = await notifee.requestPermission();
-            return settings.authorizationStatus === 1; // AUTHORIZED
+            enabled = settings.authorizationStatus === 1; // AUTHORIZED
         }
+        store.dispatch(setNotificationPermissionStatus(enabled));
+        return enabled;
     } catch (error) {
         console.error('Permission request failed:', error);
+        return false;
+    }
+}
+
+// Check notification permission status without prompting
+export async function getNotificationPermissionStatus(): Promise<boolean> {
+    try {
+        let status = false;
+        if (Platform.OS === 'ios') {
+            const authStatus = await messaging().hasPermission();
+            status = (
+                authStatus === messaging.AuthorizationStatus.AUTHORIZED ||
+                authStatus === messaging.AuthorizationStatus.PROVISIONAL
+            );
+        } else {
+            const settings = await notifee.getNotificationSettings();
+            status = settings.authorizationStatus === 1; // 1 is AUTHORIZED in Notifee
+        }
+        store.dispatch(setNotificationPermissionStatus(status));
+        return status;
+    } catch (error) {
+        console.error('Failed to get permission status:', error);
         return false;
     }
 }
@@ -199,7 +223,6 @@ export async function checkInitialNotification() {
     try {
         // 1. Check Notifee (Standard for Android background/quit clicks)
         const notifeeInitial = await notifee.getInitialNotification();
-        console.log('handleNotificationPress---------->', notifeeInitial);
 
         if (notifeeInitial) {
             console.log('🚀 Initial Notifee notification:', notifeeInitial.notification.id);
@@ -211,7 +234,6 @@ export async function checkInitialNotification() {
 
         // 2. Check FCM (Fallback/iOS standard)
         const fcmInitial = await messaging().getInitialNotification();
-        console.log('fcmInitial---------->', fcmInitial);
 
         if (fcmInitial) {
             console.log('🚀 Initial FCM notification:', fcmInitial.messageId);
@@ -317,6 +339,13 @@ export async function initializeNotificationService() {
 
         isInitialized = true;
         console.log('Notification service initialized successfully');
+
+        // Listen for AppState changes to refresh permission status
+        AppState.addEventListener('change', (nextAppState) => {
+            if (nextAppState === 'active') {
+                getNotificationPermissionStatus();
+            }
+        });
 
         // Check for notifications that might have opened the app
         await checkInitialNotification();

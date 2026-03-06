@@ -1,5 +1,5 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator } from 'react-native';
-import React, { useMemo } from 'react';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, AppState, Linking, Alert } from 'react-native';
+import React, { useMemo, useEffect, useState } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -14,6 +14,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import CustomToggle from '@/components/buttons/CustomToggle';
 import { useUpdateNotificationPreferencesMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { getNotificationPermissionStatus, requestNotificationPermission } from '@/utils/notificationSrevice';
 
 const NotificationsSettingScreen = () => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -21,15 +22,42 @@ const NotificationsSettingScreen = () => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { user } = useSelector((state: RootState) => state.AuthManager);
-
   const [updatePreferences, { isLoading }] = useUpdateNotificationPreferencesMutation();
+  const { notificationPermissionStatus } = useSelector(
+    (state: RootState) => state.ConfigManager,
+  );
+
+  const checkPermission = async () => {
+    await getNotificationPermissionStatus();
+  };
+
+  useEffect(() => {
+    checkPermission();
+  }, []);
 
   const handleToggle = async (id: string, value: boolean) => {
     try {
+      if (value && !notificationPermissionStatus) {
+        const granted = await requestNotificationPermission();
+        if (!granted) {
+          Alert.alert(
+            'Permission Denied',
+            'Please enable notifications in settings to receive updates.',
+            [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Open Settings', onPress: () => Linking.openSettings() },
+            ],
+          );
+          return;
+        }
+      }
+
       if (id === 'email-notifications') {
         await updatePreferences({ emailNotificationEnabled: value }).unwrap();
       } else if (id === 'game-start-notifications') {
         await updatePreferences({ matchNotificationEnabled: value }).unwrap();
+      } else if (id === 'engagement-notifications') {
+        await updatePreferences({ engagementNotificationEnabled: value }).unwrap();
       }
     } catch (error) {
       console.error('Failed to update notification preferences:', error);
@@ -44,9 +72,13 @@ const NotificationsSettingScreen = () => {
     const IconComponent = item.icon;
 
     // Map static data IDs to user object properties
-    const isEnabled = item.id === 'email-notifications'
-      ? user?.emailNotificationEnabled
-      : user?.matchNotificationEnabled;
+    const isEnabled = notificationPermissionStatus
+      ? (item.id === 'email-notifications'
+        ? user?.emailNotificationEnabled
+        : item.id === 'game-start-notifications'
+          ? user?.matchNotificationEnabled
+          : user?.engagementNotificationEnabled)
+      : false;
 
     return (
       <View style={styles.notificationCard}>
