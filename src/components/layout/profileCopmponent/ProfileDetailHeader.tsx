@@ -20,6 +20,7 @@ import ImageViewing from 'react-native-image-viewing';
 import { BellIcon } from '@/assets/svg/MainSvg';
 import { s, vs } from '@/utils/responsive.utils';
 import { useGetUnreadCountQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import FastImage from '@d11/react-native-fast-image';
 
 const { width } = Dimensions.get('window');
 
@@ -103,12 +104,12 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount, onBackPr
             <TouchableOpacity onPress={handleProfileImagePress} activeOpacity={0.9}>
               {(user as any)?.overallBadgeImageUrl ? (
                 <View style={styles.badgeContainer}>
-                  <Image
-                    source={{ uri: (user as any).overallBadgeImageUrl }}
+                  <FastImage
+                    source={{ uri: (user as any).overallBadgeImageUrl, priority: FastImage.priority.high }}
                     style={styles.badgeFrame}
                   />
-                  <Image
-                    source={user?.profilePhoto ? { uri: user.profilePhoto } : item.teamLogo}
+                  <FastImage
+                    source={user?.profilePhoto ? { uri: user.profilePhoto, priority: FastImage.priority.high } : item.teamLogo}
                     style={styles.profileImageInsideBadge}
                     resizeMode="cover"
                   />
@@ -136,8 +137,8 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount, onBackPr
           <View style={styles.nameWrapper}>
             <View style={styles.nameRow}>
               {(user as any)?.overallBadgeImageUrl && (
-                <Image
-                  source={{ uri: (user as any).overallBadgeImageUrl }}
+                <FastImage
+                  source={{ uri: (user as any).overallBadgeImageUrl, priority: FastImage.priority.high }}
                   style={styles.nameBadge}
                 />
               )}

@@ -7,6 +7,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import { IMAGES } from '@/assets';
 import { ms, s, vs } from '@/utils/responsive.utils';
+import FastImage from '@d11/react-native-fast-image';
 
 interface FanithUserCardProps {
   item: {
@@ -37,19 +38,19 @@ const FanithUserCard: React.FC<FanithUserCardProps> = ({ item }) => {
         {item.currentBadgeImageUrl ? (
           <>
             {/* Badge background */}
-            <Image
-              source={{ uri: item.currentBadgeImageUrl }}
+            <FastImage
+              source={{ uri: item.currentBadgeImageUrl, priority: FastImage.priority.high }}
               style={styles.badgeImage}
             />
 
             {/* Profile on top */}
-            <Image
-              source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser}
+            <FastImage
+              source={item.profileImage ? { uri: item.profileImage, priority: FastImage.priority.high } : IMAGES.normalUser}
               style={styles.avatarInsideBadge}
             />
           </>
         ) : (
-          <Image source={item.profileImage ? { uri: item.profileImage } : IMAGES.normalUser} style={styles.image} />
+          <FastImage source={item.profileImage ? { uri: item.profileImage, priority: FastImage.priority.high } : IMAGES.normalUser} style={styles.image} />
         )}
       </View>
       <Text style={styles.name} numberOfLines={1}>{item.username}</Text>

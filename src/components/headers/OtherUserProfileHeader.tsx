@@ -19,6 +19,7 @@ import { IMAGES } from '@/assets';
 import { navigate, navigateBack } from '@/utils/navigation.utils';
 import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 import ImageViewing from 'react-native-image-viewing';
+import FastImage from '@d11/react-native-fast-image';
 
 const { width } = Dimensions.get('window');
 
@@ -99,12 +100,12 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
                 <TouchableOpacity onPress={handleProfileImagePress} activeOpacity={0.9} style={userData?.overallBadgeImageUrl ? styles.badgeContainer : styles.logoWrapper}>
                     {userData?.overallBadgeImageUrl ? (
                         <>
-                            <Image
-                                source={{ uri: userData.overallBadgeImageUrl }}
+                            <FastImage
+                                source={{ uri: userData.overallBadgeImageUrl, priority: FastImage.priority.high }}
                                 style={styles.badgeFrame}
                             />
-                            <Image
-                                source={userData?.profilePhoto ? { uri: userData.profilePhoto } : IMAGES.normalUser}
+                            <FastImage
+                                source={userData?.profilePhoto ? { uri: userData.profilePhoto, priority: FastImage.priority.high } : IMAGES.normalUser}
                                 style={styles.logoInsideBadge}
                                 resizeMode="cover"
                             />
@@ -122,8 +123,8 @@ const OtherUserProfileHeader = ({ userData, currentUserId, onFollowPress, follow
             <View style={styles.contentContainer}>
                 <View style={styles.nameRow}>
                     {(userData as any)?.overallBadgeImageUrl && (
-                        <Image
-                            source={{ uri: (userData as any).overallBadgeImageUrl }}
+                        <FastImage
+                            source={{ uri: (userData as any).overallBadgeImageUrl, priority: FastImage.priority.high }}
                             style={styles.nameBadge}
                         />
                     )}

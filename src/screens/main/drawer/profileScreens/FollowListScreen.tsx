@@ -41,18 +41,14 @@ const FollowListScreen = ({ route, navigation }: TFollowListStackProps) => {
 
     const { user: currentUser } = useSelector((state: RootState) => state.AuthManager);
     const currentUserId = currentUser?.id;
-
-    console.log('followingData', followingData);
-    console.log('allFollowingData', allFollowingData);
-    console.log("userid======-->", userId);
-
-
     const [followEntity] = useFollowEntityMutation();
     const [unfollowEntity] = useUnfollowEntityMutation();
 
     const currentData = activeTab === 0
         ? (followersData?.data?.items || followersData?.data?.users)
-        : (allFollowingData?.data?.items || followingData?.data?.users);
+        // : (allFollowingData?.data?.items || followingData?.data?.users);
+        : (followingData?.data?.items);
+
     const isLoading = activeTab === 0 ? isFollowersLoading : isFollowingLoading;
 
 

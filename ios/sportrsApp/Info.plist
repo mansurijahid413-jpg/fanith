@@ -57,8 +57,6 @@
 	<string>Fanith needs access to your photo library to select images/videos for your posts.</string>
 	<key>NSUserNotificationUsageDescription</key>
 	<string>We use notifications to keep you updated with live scores, messages, and important alerts.</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>This identifier will be used to deliver personalized ads.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIAppFonts</key>
