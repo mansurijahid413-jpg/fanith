@@ -1,5 +1,5 @@
-
-export const IS_PROD = false;
+// const IS_PROD = !__DEV__;
+const IS_PROD = false
 
 export const BASE_URL = IS_PROD
   ? 'https://live.fanith.com/api/v1/'
@@ -8,7 +8,6 @@ export const BASE_URL = IS_PROD
 export const DEEP_LINK_URL = IS_PROD
   ? 'https://live.fanith.com/'
   : 'https://dev.fanith.com/';
-
 
 
 export const ENDPOINTS = {

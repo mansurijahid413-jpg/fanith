@@ -33,6 +33,8 @@ interface MainHeaderProps {
   showLeft?: boolean;   // NEW
   title?: string;       // NEW
   handleGuestAction?: () => void;
+  showSearch?: boolean;
+
 }
 
 const MainHeader: React.FC<MainHeaderProps> = ({
@@ -42,7 +44,8 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   showLeft = true,
   title,
   fandomPoints,
-  handleGuestAction
+  handleGuestAction,
+  showSearch = true,
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -137,13 +140,15 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 
       {/* ---------- RIGHT SECTION ---------- */}
       <View style={styles.rightSection}>
-        <TouchableOpacity
-          style={styles.iconButton}
-          onPress={onSearchPress}
-          activeOpacity={0.7}
-        >
-          <SearchIcon width={24} height={24} fill={themeColor.text} />
-        </TouchableOpacity>
+        {showSearch && (
+          <TouchableOpacity
+            style={styles.iconButton}
+            onPress={onSearchPress}
+            activeOpacity={0.7}
+          >
+            <SearchIcon width={24} height={24} fill={themeColor.text} />
+          </TouchableOpacity>
+        )}
 
         <TouchableOpacity
           style={styles.iconButton}

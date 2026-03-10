@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View, FlatList, ActivityIndicator, Text } from 'react-native';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/store';
+import { markAsVoted } from '@/store/GameRoomSlice';
 import {
     useGetAllPollsQuery,
     useGetAllTriviaQuery,
@@ -22,6 +23,8 @@ const tabsArray = ['POLLS', 'TRIVIA'];
 
 const AllPollAndTrivia = ({ navigation, route }: any) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const dispatch = useDispatch();
+    const { votedItemIds } = useSelector((state: RootState) => state.GameRoomManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [activeTab, setActiveTab] = useState(0);
     const paramsRoomId = route?.params?.roomId;
@@ -106,18 +109,17 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
         onTriviaUpdated(handleTriviaUpdated);
 
         return () => {
-            // Cleanup handled by useSocket but good practice to remove specific listeners if feasible
-            // However, useSocket 'offEvent' requires passing the specific function instance which matches.
             offEvent('poll:updated', handlePollUpdated);
             offEvent('trivia:updated', handleTriviaUpdated);
         };
-    }, [onPollUpdated, onTriviaUpdated, offEvent]);
+    }, [onPollUpdated, onTriviaUpdated, offEvent, votedItemIds]);
 
 
     const handleVotePoll = (messageId: string, optionNumber: number) => {
+        dispatch(markAsVoted(messageId));
         // Optimistic update
         setPolls(prev => prev.map(p => {
-            if (p.id === messageId) {
+            if (p.messageId === messageId) {
                 return { ...p, hasVoted: true };
             }
             return p;
@@ -126,9 +128,10 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
     };
 
     const handleVoteTrivia = (messageId: string, optionNumber: number) => {
+        dispatch(markAsVoted(messageId));
         // Optimistic update
         setTrivias(prev => prev.map(t => {
-            if (t.id === messageId) {
+            if (t.messageId === messageId) {
                 return { ...t, hasVoted: true, userAnswer: optionNumber };
             }
             return t;
@@ -148,28 +151,33 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
         }
     };
 
-    const renderPollItem = ({ item }: { item: Poll }) => (
-        <View style={styles.cardContainer}>
-            <LivePoll
-                poll={item}
-                messageId={item.id} // Assuming item.id is usable as messageId for standalone polls
-                onVote={handleVotePoll}
-                themeColor={themeColor}
-            />
-        </View>
-    );
+    const renderPollItem = ({ item }: { item: Poll }) => {
+        const isVoted = item.hasVoted || (item.messageId && votedItemIds.includes(item.messageId));
+        return (
+            <View style={styles.cardContainer}>
+                <LivePoll
+                    poll={{ ...item, hasVoted: isVoted }}
+                    messageId={item.messageId}
+                    onVote={handleVotePoll}
+                    themeColor={themeColor}
+                />
+            </View>
+        );
+    };
 
-    const renderTriviaItem = ({ item }: { item: Trivia }) => (
-        console.log("item--->", item),
-        <View style={styles.cardContainer}>
-            <LiveTrivia
-                trivia={item}
-                messageId={item.id}
-                onVote={handleVoteTrivia}
-                themeColor={themeColor}
-            />
-        </View>
-    );
+    const renderTriviaItem = ({ item }: { item: Trivia }) => {
+        const isVoted = item.hasVoted || (item.messageId && votedItemIds.includes(item.messageId));
+        return (
+            <View style={styles.cardContainer}>
+                <LiveTrivia
+                    trivia={{ ...item, hasVoted: isVoted }}
+                    messageId={item.messageId}
+                    onVote={handleVoteTrivia}
+                    themeColor={themeColor}
+                />
+            </View>
+        );
+    };
 
     return (
         <SafeAreaWrapper

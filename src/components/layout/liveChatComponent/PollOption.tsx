@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import {
-  Pressable,
+  TouchableOpacity,
   Text,
   View,
   StyleSheet,
@@ -44,10 +44,11 @@ const PollOption: React.FC<PollOptionProps> = ({
   }, [revealed, percent]);
 
   return (
-    <Pressable
+    <TouchableOpacity
       style={styles.container}
       onPress={onPress}
       disabled={revealed}
+      activeOpacity={0.8}
     >
       {/* ALWAYS mounted */}
       <Animated.View
@@ -79,7 +80,7 @@ const PollOption: React.FC<PollOptionProps> = ({
           </Text>
         )}
       </View>
-    </Pressable>
+    </TouchableOpacity>
   );
 };
 

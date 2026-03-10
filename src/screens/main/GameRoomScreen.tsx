@@ -142,8 +142,8 @@ export default function GameRoomScreen() {
                 onNotificationPress={() => navigate('NotificationScreen')}
                 title="Game Room"
                 showLeft={false}
+                showSearch={false}
             />
-
             <View style={styles.tabContainer}>
                 <GameRoomTab
                     tabs={['PREVIOUS', 'ONGOING', 'UPCOMING']}

@@ -113,6 +113,7 @@ export interface Poll {
     expiresAt: string | null;
     isClosed: boolean;
     hasVoted: boolean;
+    messageId?: any;
 }
 
 export interface Trivia {
@@ -131,6 +132,7 @@ export interface Trivia {
     hasVoted: boolean;
     userAnswer?: number;
     isCorrect?: boolean;
+    messageId?: any;
 }
 
 export interface PollData {

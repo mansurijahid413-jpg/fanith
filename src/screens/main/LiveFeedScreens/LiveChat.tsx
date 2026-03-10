@@ -2,8 +2,9 @@ import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOp
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/store';
+import { markAsVoted } from '@/store/GameRoomSlice';
 import { themeType } from '@/interface/theme.type';
 import StackHeader from '@/components/headers/StackHeader';
 import CustomTopTabs from '@/components/headers/CustomTopTabs';
@@ -47,6 +48,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
+  const dispatch = useDispatch();
+  const { votedItemIds } = useSelector((state: RootState) => state.GameRoomManager);
   const { user, isGuest } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeTab, setActiveTab] = useState(0);
@@ -92,6 +95,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const contentHeight = useRef(0);
   const layoutHeight = useRef(0);
   const pendingScrollRef = useRef(false);
+  // When true, the FlatList's onContentSizeChange will scroll to the bottom
+  // immediately after the list finishes measuring its new content. This is the
+  // only reliable way to scroll after prepending items — setTimeout/rAF fire
+  // before the layout pass completes on slower devices.
+  const needsScrollToBottomRef = useRef(false);
   const messagesRef = useRef<Message[]>([]);
   const pagingInFlightRef = useRef(false);
   const [finalLeaderboard, setFinalLeaderboard] = useState<FinalLeaderboard | null>(null);
@@ -324,7 +332,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           roomId,
           limit: INITIAL_MESSAGES_PAGE_SIZE,
         }).unwrap();
-        // console.log("messagesResult---->", messagesResult);
+        console.log("messagesResult---->", messagesResult);
 
         if (!mountedRef.current) return;
 
@@ -429,9 +437,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
                 const isAtBottom = scrollOffset.current < 150;
 
                 if (isAtBottom) {
-                  // User is at the bottom — prepend and auto-scroll
+                  // User is at the bottom — prepend missed messages and scroll to newest.
+                  // IMPORTANT: set the flag BEFORE setMessages so that when onContentSizeChange
+                  // fires (after FlatList finishes measuring new content), it scrolls immediately.
+                  // rAF / setTimeout are unreliable because they may fire before the layout pass.
+                  needsScrollToBottomRef.current = true;
                   setMessages((prev) => mergeIncomingMessages(prev, missedMessages, 'prepend'));
-                  requestAnimationFrame(() => scrollToLatest(true));
+                  setNewMessagesCount(0);
+                  setShowScrollToBottom(false);
                 } else {
                   // User is scrolled UP: insert a "N new messages" WhatsApp-style separator
                   // at the boundary between the newly fetched messages and the old ones.
@@ -471,7 +484,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
                   });
 
                   setShowScrollToBottom(true);
-                  setNewMessagesCount((c) => c + missedMessages.length);
+                  // Reset to exactly the missed count — don't accumulate stale counts
+                  setNewMessagesCount(missedMessages.length);
                 }
               }
             } catch (fetchErr) {
@@ -587,6 +601,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
       const transformedMessage = transformMessage(message);
 
+      // Check if this message ID is already in our list BEFORE setMessages is called.
+      // After a foreground reconnect: the REST batch loaded missed messages and set an
+      // exact badge count. The socket may re-deliver those same messages — we must NOT
+      // double-count them. If the ID is already present, it's not truly new.
+      const isTrulyNew = !messagesRef.current.some((msg) => msg.id === transformedMessage.id);
+
       setMessages((prev) => {
         // Check for duplicates
         const messageExists = prev.some((msg) =>
@@ -624,7 +644,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       // ✅ Use the pre-captured isAtBottom value
       if (isAtBottom && initialScrollDone.current) {
         requestAnimationFrame(() => scrollToLatest(true));
-      } else if (initialScrollDone.current) {
+      } else if (initialScrollDone.current && isTrulyNew) {
+        // Only count messages that are genuinely new — not ones already fetched
+        // via the REST missed-messages batch and already reflected in the badge.
         setNewMessagesCount(prev => prev + 1);
       }
     };
@@ -772,9 +794,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     };
   }, [isConnected, roomInfo?.id, showScrollToBottom, transformMessage, scrollToLatest]);
 
-  // Guard: ensure socket is connected AND room is joined before sending anything.
-  // This covers the scenario where the app was backgrounded, socket reconnected
-  // via our AppState listener, but the caller fires before the re-join completes.
+
   const ensureRoomJoined = useCallback(async (): Promise<boolean> => {
     const roomId = joinedRoomIdRef.current;
     const teamId = supportedTeamIdRef.current;
@@ -867,6 +887,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       guestAuthSheetRef.current?.expand();
       return;
     }
+    dispatch(markAsVoted(messageId));
     socketVotePoll(messageId, optionNumber as 1 | 2 | 3 | 4);
 
     // Optimistic update
@@ -891,6 +912,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     if (targetMsg && user?.id && targetMsg.userId === user.id) {
       return;
     }
+    console.log("socketVoteTrivia---->", messageId);
+
+    dispatch(markAsVoted(messageId));
     socketVoteTrivia(messageId, optionNumber as 1 | 2 | 3 | 4);
 
     // Optimistic update
@@ -1062,7 +1086,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       return;
     }
 
-    const oldestLoadedId = currentMessages[currentMessages.length - 1]?.id;
+    // Find the oldest REAL message (skip separator and temp- optimistic messages)
+    const realMessages = currentMessages.filter(
+      (m) => m.id && !m.id.startsWith('temp-') && m.id !== SEPARATOR_ID
+    );
+    const oldestLoadedId = realMessages[realMessages.length - 1]?.id;
     if (!oldestLoadedId) return;
 
     pagingInFlightRef.current = true;
@@ -1247,9 +1275,24 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       }
     }
 
+    const isVoted = !!(
+      item.poll?.hasVoted ||
+      item.trivia?.hasVoted ||
+      votedItemIds.includes(item.id) ||
+      (item.poll?.id && votedItemIds.includes(item.poll.id)) ||
+      (item.trivia?.id && votedItemIds.includes(item.trivia.id))
+    );
+
+    // Enhance message with voted status if needed
+    const enhancedMessage = {
+      ...item,
+      poll: item.poll ? { ...item.poll, hasVoted: item.poll.hasVoted || isVoted } : item.poll,
+      trivia: item.trivia ? { ...item.trivia, hasVoted: item.trivia.hasVoted || isVoted } : item.trivia,
+    };
+
     return (
       <ChatBubble
-        message={item}
+        message={enhancedMessage}
         isOwnTeam={item.supportedTeamId === supportedTeamId}
         onVotePoll={handleVotePoll}
         onVoteTrivia={handleVoteTrivia}
@@ -1264,7 +1307,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         onShowReactions={handleShowReactions}
       />
     );
-  }, [supportedTeamId, roomInfo, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact, handleScrollToMessage, handleProfilePress, handleShowReactions]);
+  }, [supportedTeamId, roomInfo, handleVotePoll, handleVoteTrivia, handleReply, activeReplyId, handleReact, handleUnreact, handleScrollToMessage, handleProfilePress, handleShowReactions, votedItemIds]);
 
   const keyExtractor = useCallback((item: Message, index: number) =>
     item.id || index.toString(),
@@ -1293,13 +1336,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     return (
       <KeyboardAvoidingView
         style={styles.chatContainer}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 220 : 190}
+        behavior={'padding'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 210 : 140}
       >
-        <Pressable
+        <View
           style={{ flex: 1 }}
-          onPress={() => setActiveReplyId(null)}
-          pressRetentionOffset={0}
         >
           <FlatList
             ref={flatListRef}
@@ -1318,6 +1359,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             onViewableItemsChanged={onViewableItemsChanged}
             onContentSizeChange={(_, height) => {
               contentHeight.current = height;
+              // Reliable scroll-to-bottom after foreground reconnect.
+              // onContentSizeChange fires AFTER the FlatList has finished measuring
+              // its new content — making it the correct, guaranteed moment to scroll.
+              // rAF/setTimeout can fire before the layout pass is complete.
+              if (needsScrollToBottomRef.current && mountedRef.current) {
+                needsScrollToBottomRef.current = false;
+                flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+              }
             }}
             onLayout={(e) => {
               layoutHeight.current = e.nativeEvent.layout.height;
@@ -1349,7 +1398,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
               });
             }}
           />
-        </Pressable>
+        </View>
 
         {showScrollToBottom && (
           <TouchableOpacity

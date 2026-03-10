@@ -28,6 +28,8 @@ const FanithScreen = () => {
       : LeaderboardPeriod.OVERALL,
   });
 
+  console.log("data----->", data);
+
 
 
   const finalLeaderboardData = useMemo(() => {

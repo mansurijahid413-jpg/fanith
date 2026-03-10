@@ -43,6 +43,7 @@ const FeedScreen = () => {
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
     const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
+    const [activeVisibleId, setActiveVisibleId] = useState<string | null>(null);
     const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const commentSheetRef = React.useRef<BottomSheet>(null);
     const [showTeamModal, setShowTeamModal] = useState(false);
@@ -266,8 +267,11 @@ const FeedScreen = () => {
     const onViewableItemsChanged = React.useRef(({ viewableItems }: any) => {
         if (viewableItems.length > 0) {
             const firstItem = viewableItems[0].item;
-            if (firstItem && !firstItem.isViewedByUser) {
-                recordView(firstItem.id);
+            if (firstItem) {
+                setActiveVisibleId(firstItem.id);
+                if (!firstItem.isViewedByUser) {
+                    recordView(firstItem.id);
+                }
             }
         }
     }).current;
@@ -393,6 +397,7 @@ const FeedScreen = () => {
                                         onCommentPress={handleCommentPress}
                                         onGuestAction={handleGuestAction}
                                         isGuest={isGuest}
+                                        isVisible={activeVisibleId === (item as any).id}
                                     />
                                 );
                             }}

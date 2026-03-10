@@ -101,6 +101,7 @@ interface PostProps {
     isGuest?: boolean;
     isDetailView?: boolean;
     onLikesCountPress?: (postId: string) => void;
+    isVisible?: boolean;
 }
 
 // Memoized sub-components for better performance
@@ -435,7 +436,7 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor, author, isCreator
 
 TriviaView.displayName = 'TriviaView';
 
-const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight }: any) => {
+const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight, isVisible }: any) => {
     if (item.postType === 'POLL' || item.postType === 'TRIVIA' || (!item.mediaUrl && !(item as any).image)) return null;
 
     const mediaHeight = cardHeight ? cardHeight * 0.55 : 300;
@@ -448,7 +449,7 @@ const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight }
                     style={styles.postImage}
                     resizeMode="cover"
                     repeat
-                    paused
+                    paused={!isVisible}
                     muted
                     controls={true}
                     playWhenInactive={false}
@@ -519,7 +520,7 @@ const PostStats = memo(({
 
 PostStats.displayName = 'PostStats';
 
-const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest, isDetailView, onLikesCountPress }: PostProps) => {
+const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest, isDetailView, onLikesCountPress, isVisible }: PostProps) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -568,12 +569,29 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
         shares: item.shareCount ?? item.stats?.shares ?? 0,
     }), [item.viewCount, item.shareCount, item.stats]);
 
+    const adSize = useMemo(() => {
+        if (item.postType === 'POLL' || item.postType === 'TRIVIA') {
+            return BannerAdSize.BANNER;
+        } else if (!item.mediaUrl && !(item as any).image) {
+            return BannerAdSize.MEDIUM_RECTANGLE;
+        } else if (item.mediaUrl || (item as any).image) {
+            return BannerAdSize.BANNER;
+        }
+        return null;
+    }, [item.mediaUrl, (item as any).image, item.postType]);
+
     useEffect(() => {
         setLocalLikeCount(item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0));
         setLocalIsLiked(!!item.isLikedByUser);
         setLocalCommentCount(item.commentCount ?? (item.stats?.comments ? parseInt(item.stats.comments) : 0));
         setIsExpanded(false);
     }, [item.likeCount, item.stats?.likes, item.stats?.comments, item.commentCount, item.isLikedByUser, item.id]);
+
+    useEffect(() => {
+        if (!isVisible && showReportButton) {
+            setShowReportButton(false);
+        }
+    }, [isVisible, showReportButton]);
 
     const handleLike = useCallback(() => {
         if (isGuest) {
@@ -764,6 +782,7 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
                         isDetailView ? setIsImageViewerVisible(true) : handlePostPress()
                     }}
                     cardHeight={cardHeight}
+                    isVisible={isVisible}
                 />
             </PostWrapper>
 
@@ -793,17 +812,11 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
                 />
             </View>
 
-            <View style={{ marginTop: 'auto', alignItems: 'center', width: '100%' }}>
-                {
-                    (item.postType === 'POLL' || item.postType === 'TRIVIA') ? (
-                        <BannerAdView size={BannerAdSize.BANNER} />
-                    ) : (!item.mediaUrl && !(item as any).image) ? (
-                        <BannerAdView size={BannerAdSize.MEDIUM_RECTANGLE} />
-                    ) : (item.mediaUrl || (item as any).image) ? (
-                        <BannerAdView size={BannerAdSize.BANNER} />
-                    ) : null
-                }
-            </View>
+            {adSize && (
+                <View style={{ marginTop: 'auto', alignItems: 'center', width: '100%' }}>
+                    <BannerAdView size={adSize} />
+                </View>
+            )}
 
             {!onLikesCountPress && (
                 <LikesBottomSheet

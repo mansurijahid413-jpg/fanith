@@ -14,12 +14,14 @@ import { AuthManager } from './AuthSlice';
 import { ThemeManager } from './ThemeSlice';
 import { UIManager } from './UISlice';
 import { baseApi } from '../service/rtkQuery/baseApi';
-import ConfigManager from './ConfigSlice'; // Renamed import from ConfigSlice to ConfigManager
+import ConfigManager from './ConfigSlice';
+import { GameRoomManager } from './GameRoomSlice';
 
 const rootReducer = combineReducers({
   AuthManager,
   ThemeManager,
   UIManager,
+  GameRoomManager,
   ConfigManager: ConfigManager, // Updated usage to reflect the renamed import
   [baseApi.reducerPath]: baseApi.reducer,
 });
