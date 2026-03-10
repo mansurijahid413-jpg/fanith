@@ -172,10 +172,20 @@ export enum NotificationType {
   MATCH_WAITING_FOR_TOSS = 'MATCH_WAITING_FOR_TOSS',
   MATCH_LIVE = 'MATCH_LIVE',
   MATCH_REMINDER = 'MATCH_REMINDER',
-  // Add more types as needed
-  // POST_LIKE = 'post_like',
-  // POST_COMMENT = 'post_comment',
-  // FOLLOW = 'follow',
+  NEW_FOLLOWER = 'NEW_FOLLOWER',
+  POST_LIKE = 'POST_LIKE',
+  POST_COMMENT = 'POST_COMMENT',
+  MESSAGE_REPLY = 'MESSAGE_REPLY',
+  TAG_APPROVED = 'TAG_APPROVED',
+  TAG_REJECTED = 'TAG_REJECTED',
+  POST_REPORT_SUBMITTED = 'POST_REPORT_SUBMITTED',
+  POST_REPORTED = 'POST_REPORTED',
+  MOST_ENGAGED_POST = 'MOST_ENGAGED_POST',
+  POST_STREAK = 'POST_STREAK',
+  BADGE_EARNED = 'BADGE_EARNED',
+  STREAK_REMINDER = 'STREAK_REMINDER',
+  FIRST_SHOUT_STREAK = 'FIRST_SHOUT_STREAK',
+  ADMIN_BROADCAST = 'ADMIN_BROADCAST',
 }
 
 /**
@@ -259,12 +269,34 @@ export const handleNotificationNavigation = (
           }
         };
 
-      // Add more cases for other notification types
-      // case NotificationType.POST_LIKE:
-      //   return {
-      //     screen: 'FeedScreen',
-      //     params: { postId: notificationData.postId }
-      //   };
+      case NotificationType.NEW_FOLLOWER:
+        return {
+          screen: 'OtherUserProfileDetail',
+          params: { userId: notificationData.followerId || notificationData.userId }
+        };
+
+      case NotificationType.POST_LIKE:
+      case NotificationType.POST_COMMENT:
+      case NotificationType.MESSAGE_REPLY:
+      case NotificationType.TAG_APPROVED:
+      case NotificationType.TAG_REJECTED:
+      case NotificationType.POST_REPORT_SUBMITTED:
+      case NotificationType.POST_REPORTED:
+      case NotificationType.MOST_ENGAGED_POST:
+        return {
+          screen: 'PostDetailScreen',
+          params: { postId: notificationData.postId }
+        };
+
+      case NotificationType.POST_STREAK:
+      case NotificationType.BADGE_EARNED:
+      case NotificationType.STREAK_REMINDER:
+      case NotificationType.FIRST_SHOUT_STREAK:
+      case NotificationType.ADMIN_BROADCAST:
+        return {
+          screen: 'ProfileDetailScreen',
+          params: {}
+        };
 
       default:
         console.log('ℹ️ Unknown notification type:', type || 'none', '- Falling back to NotificationScreen');

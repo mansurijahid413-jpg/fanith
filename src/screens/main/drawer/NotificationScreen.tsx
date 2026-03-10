@@ -108,26 +108,25 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
     const handleNotificationPress = (item: any) => {
         switch (item.type || item.category) {
             case 'NEW_FOLLOWER':
-                navigation.navigate('OtherUserProfileDetail', { userId: item.data?.followerId });
+                navigation.navigate('OtherUserProfileDetail', { userId: item.data?.followerId || item.data?.userId });
                 break;
             case 'POST_LIKE':
-                navigation.navigate('PostDetailScreen', { postId: item.post?.id });
-                break;
-            case 'MOST_ENGAGED_POST':
-                navigation.navigate('PostDetailScreen', { postId: item.post?.id });
-                break;
             case 'POST_COMMENT':
-                navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
-                break;
-            case 'TAG_REJECTED':
-                navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
-                break;
+            case 'MESSAGE_REPLY':
             case 'TAG_APPROVED':
-                navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
+            case 'TAG_REJECTED':
+            case 'POST_REPORT_SUBMITTED':
+            case 'POST_REPORTED':
+            case 'MOST_ENGAGED_POST':
+                navigation.navigate('PostDetailScreen', { postId: item?.post?.id || item?.data?.postId });
                 break;
-            // case 'POLL_WINNER':
-            //     navigation.navigate('PostDetailScreen', { postId: item?.post?.id });
-            //     break;
+            case 'POST_STREAK':
+            case 'BADGE_EARNED':
+            case 'STREAK_REMINDER':
+            case 'FIRST_SHOUT_STREAK':
+            case 'ADMIN_BROADCAST':
+                navigation.navigate('ProfileDetailScreen', {});
+                break;
             case 'MATCH_ALERT':
             case 'MATCH_WAITING_FOR_TOSS':
             case 'MATCH_LIVE':

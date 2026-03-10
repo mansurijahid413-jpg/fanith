@@ -23,6 +23,7 @@ import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
 import { LockIcon } from '@/assets/svg/AuthSvg';
 import { useGetGameRoomStickersQuery, Sticker } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { s, vs } from '@/utils/responsive.utils';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -145,6 +146,9 @@ const ChatInput: React.FC<ChatInputProps> = ({
     onFocus?.();
   };
 
+  console.log("replyingTo-------->", replyingTo);
+
+
   return (
     <View style={styles.container}>
       {!isChatEnabled && (
@@ -162,9 +166,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
             <Text style={styles.replyingToText}>
               Replying to {replyingTo.userName}
             </Text>
-            <Text style={styles.replyMessageText} numberOfLines={1}>
-              {replyingTo.content}
-            </Text>
+            {replyingTo?.messageType === 'media_post' || replyingTo?.messageType === 'IMAGE' ? (
+              <FastImage
+                source={{ uri: replyingTo?.mediaPost?.mediaUrl || replyingTo?.mediaPost?.mediumUrl }}
+                style={styles.replyMediaPost}
+                resizeMode={FastImage.resizeMode.cover}
+              />
+            ) : (
+              <Text style={styles.replyMessageText} numberOfLines={1}>
+                {replyingTo.content}
+              </Text>
+            )}
           </View>
           <TouchableOpacity
             style={styles.cancelReplyButton}
@@ -417,5 +429,11 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.secondery,
       fontFamily: fontFamily.boldfont,
     },
+    replyMediaPost: {
+      height: vs(35),
+      width: s(35),
+      borderRadius: 8,
+      marginTop: 10
+    }
 
   });

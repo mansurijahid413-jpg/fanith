@@ -31,31 +31,37 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
     const roomId = typeof paramsRoomId === 'object' ? paramsRoomId?.id || '' : paramsRoomId;
 
     const [limit] = useState(10);
-    const [pollOffset, setPollOffset] = useState(0);
-    const [triviaOffset, setTriviaOffset] = useState(0);
+    const [pollPage, setPollPage] = useState(1);
+    const [triviaPage, setTriviaPage] = useState(1);
 
     const [polls, setPolls] = useState<Poll[]>([]);
     const [trivias, setTrivias] = useState<Trivia[]>([]);
     const {
-        data: pollsData,
+        data: pollsDataResponse,
         isLoading: isPollsLoading,
         isFetching: isPollsFetching
     } = useGetAllPollsQuery(
-        { roomId, limit, offset: pollOffset },
+        { roomId, limit, page: pollPage },
         { skip: !roomId || activeTab !== 0 }
     );
 
     const {
-        data: triviaData,
+        data: triviaDataResponse,
         isLoading: isTriviaLoading,
         isFetching: isTriviaFetching
     } = useGetAllTriviaQuery(
-        { roomId, limit, offset: triviaOffset },
+        { roomId, limit, page: triviaPage },
         { skip: !roomId || activeTab !== 1 }
     );
 
-    console.log('pollsData----->', pollsData);
-    console.log('triviaData---d', triviaData);
+    const pollsData = pollsDataResponse?.data;
+    const pollsMeta = pollsDataResponse?.meta;
+
+    const triviaData = triviaDataResponse?.data;
+    const triviaMeta = triviaDataResponse?.meta;
+
+    // console.log('pollsData----->', pollsDataResponse);
+    // console.log('triviaData---d', triviaDataResponse);
 
     const { votePoll, voteTrivia, onPollUpdated, onTriviaUpdated, offEvent } = useSocket();
 
@@ -64,21 +70,21 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
         if (pollsData) {
             setPolls(prev => {
                 // Avoid duplicates
-                const newItems = pollsData.filter(item => !prev.some(p => p.id === item.id));
-                return [...prev, ...newItems];
+                const newItems = pollsData.filter((item: Poll) => !prev.some(p => p.id === item.id));
+                return pollPage === 1 ? pollsData : [...prev, ...newItems];
             });
         }
-    }, [pollsData]);
+    }, [pollsData, pollPage]);
 
     useEffect(() => {
         if (triviaData) {
             setTrivias(prev => {
                 // Avoid duplicates
-                const newItems = triviaData.filter(item => !prev.some(t => t.id === item.id));
-                return [...prev, ...newItems];
+                const newItems = triviaData.filter((item: Trivia) => !prev.some(t => t.id === item.id));
+                return triviaPage === 1 ? triviaData : [...prev, ...newItems];
             });
         }
-    }, [triviaData]);
+    }, [triviaData, triviaPage]);
 
     // Socket listeners for real-time updates
     useEffect(() => {
@@ -140,14 +146,14 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
     };
 
     const loadMorePolls = () => {
-        if (!isPollsLoading && !isPollsFetching && pollsData && pollsData.length >= limit) {
-            setPollOffset(prev => prev + limit);
+        if (!isPollsLoading && !isPollsFetching && pollsMeta?.hasNext) {
+            setPollPage(prev => prev + 1);
         }
     };
 
     const loadMoreTrivia = () => {
-        if (!isTriviaLoading && !isTriviaFetching && triviaData && triviaData.length >= limit) {
-            setTriviaOffset(prev => prev + limit);
+        if (!isTriviaLoading && !isTriviaFetching && triviaMeta?.hasNext) {
+            setTriviaPage(prev => prev + 1);
         }
     };
 
@@ -179,6 +185,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
         );
     };
 
+
     return (
         <SafeAreaWrapper
             useSafeArea
@@ -205,7 +212,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
                         renderItem={renderPollItem}
                         keyExtractor={item => item.id}
                         onEndReached={loadMorePolls}
-                        onEndReachedThreshold={0.5}
+                        onEndReachedThreshold={0.2}
                         ListFooterComponent={isPollsFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: s(10) }} /> : null}
                         contentContainerStyle={styles.listContent}
                         ListEmptyComponent={!isPollsLoading ? <Text style={styles.emptyText}>No polls found</Text> : null}
@@ -216,7 +223,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
                         renderItem={renderTriviaItem}
                         keyExtractor={item => item.id}
                         onEndReached={loadMoreTrivia}
-                        onEndReachedThreshold={0.5}
+                        onEndReachedThreshold={0.2}
                         ListFooterComponent={isTriviaFetching ? <ActivityIndicator color={themeColor.secondery} style={{ margin: s(10) }} /> : null}
                         contentContainerStyle={styles.listContent}
                         ListEmptyComponent={!isTriviaLoading ? <Text style={styles.emptyText}>No trivia found</Text> : null}

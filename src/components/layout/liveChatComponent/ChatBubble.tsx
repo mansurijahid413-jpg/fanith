@@ -140,16 +140,31 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
 
   const gesture = Gesture.Pan()
     .onUpdate((event) => {
-      if (event.translationX > 0) {
-        translateX.value = event.translationX;
-        if (event.translationX > 50 && !isReplyTriggered.value) {
-          isReplyTriggered.value = true;
+      if (isOwnTeam) {
+        if (event.translationX < 0) {
+          translateX.value = event.translationX;
+          if (event.translationX < -50 && !isReplyTriggered.value) {
+            isReplyTriggered.value = true;
+          }
+        }
+      } else {
+        if (event.translationX > 0) {
+          translateX.value = event.translationX;
+          if (event.translationX > 50 && !isReplyTriggered.value) {
+            isReplyTriggered.value = true;
+          }
         }
       }
     })
     .onEnd(() => {
-      if (translateX.value > 50) {
-        runOnJS(handleReplyPress)();
+      if (isOwnTeam) {
+        if (translateX.value < -50) {
+          runOnJS(handleReplyPress)();
+        }
+      } else {
+        if (translateX.value > 50) {
+          runOnJS(handleReplyPress)();
+        }
       }
       translateX.value = withSpring(0);
       isReplyTriggered.value = false;
@@ -165,13 +180,13 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
 
   const animatedReplyIconStyle = useAnimatedStyle(() => {
     const opacity = interpolate(
-      translateX.value,
+      Math.abs(translateX.value),
       [0, 50],
       [0, 1],
       Extrapolation.CLAMP
     );
     const scale = interpolate(
-      translateX.value,
+      Math.abs(translateX.value),
       [0, 50],
       [0.5, 1],
       Extrapolation.CLAMP
@@ -374,7 +389,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         {!isPoll && !isTrivia && !isFirstShout && (
           <Animated.View style={[styles.swipeReplyIconContainer, animatedReplyIconStyle]}>
             <View style={styles.swipeReplyIconCircle}>
-              <BackIcon width={16} height={16} fill={themeColor.text} style={{ transform: [{ scaleX: -1 }] }} />
+              <BackIcon width={16} height={16} fill={themeColor.text} style={{ transform: [{ scaleX: isOwnTeam ? 1 : -1 }] }} />
             </View>
           </Animated.View>
         )}
@@ -859,7 +874,7 @@ const createStyle = (themeColor: themeType, isOwnTeam: boolean) =>
     },
     swipeReplyIconContainer: {
       position: 'absolute',
-      left: -40,
+      ...(isOwnTeam ? { right: -40 } : { left: -40 }),
       top: 0,
       bottom: 0,
       justifyContent: 'center',

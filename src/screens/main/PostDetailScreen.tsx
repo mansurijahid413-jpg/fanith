@@ -142,7 +142,7 @@ const CommentItem = memo(({
 
     const handleLike = async () => {
         try {
-            if (item.isLiked) {
+            if (item.isLikedByUser) {
                 await unlikeComment({ commentId: item.id, postId }).unwrap();
             } else {
                 await likeComment({ commentId: item.id, postId }).unwrap();
@@ -184,11 +184,11 @@ const CommentItem = memo(({
                         <FEEDICONS.FireIcon
                             width={16}
                             height={16}
-                            fill={item.isLiked ? "#C51A1A" : "none"}
-                            stroke={item.isLiked ? "#C51A1A" : themeColor.gray}
+                            fill={item.isLikedByUser ? "#C51A1A" : "none"}
+                            stroke={item.isLikedByUser ? "#C51A1A" : themeColor.gray}
                         />
-                        {item.likesCount > 0 && (
-                            <Text style={[styles.likeText, item.isLiked && { color: "#C51A1A" }]}>{item.likesCount}</Text>
+                        {item.likeCount > 0 && (
+                            <Text style={[styles.likeText, item.isLikedByUser && { color: "#C51A1A" }]}>{item.likeCount}</Text>
                         )}
                     </TouchableOpacity>
                     {level <= 2 && (

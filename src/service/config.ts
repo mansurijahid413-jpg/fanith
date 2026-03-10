@@ -1,5 +1,5 @@
 // const IS_PROD = !__DEV__;
-const IS_PROD = false
+const IS_PROD = true
 
 export const BASE_URL = IS_PROD
   ? 'https://live.fanith.com/api/v1/'

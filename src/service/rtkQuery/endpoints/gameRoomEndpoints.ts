@@ -211,17 +211,17 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
         }),
 
         // Get all polls
-        getAllPolls: builder.query<Poll[], { roomId: string; limit?: number; offset?: number }>({
-            query: ({ roomId, limit = 10, offset = 0 }) => ({
-                url: `${ENDPOINTS.gameRoom.ALL_POLLS(roomId)}?limit=${limit}&offset=${offset}`,
+        getAllPolls: builder.query<{ data: Poll[]; meta: any }, { roomId: string; limit?: number; page?: number }>({
+            query: ({ roomId, limit = 10, page = 1 }) => ({
+                url: `${ENDPOINTS.gameRoom.ALL_POLLS(roomId)}?limit=${limit}&page=${page}`,
                 method: 'GET',
             }),
         }),
 
         // Get all trivia
-        getAllTrivia: builder.query<Trivia[], { roomId: string; limit?: number; offset?: number }>({
-            query: ({ roomId, limit = 10, offset = 0 }) => ({
-                url: `${ENDPOINTS.gameRoom.ALL_TRIVIA(roomId)}?limit=${limit}&offset=${offset}`,
+        getAllTrivia: builder.query<{ data: Trivia[]; meta: any }, { roomId: string; limit?: number; page?: number }>({
+            query: ({ roomId, limit = 10, page = 1 }) => ({
+                url: `${ENDPOINTS.gameRoom.ALL_TRIVIA(roomId)}?limit=${limit}&page=${page}`,
                 method: 'GET',
             }),
         }),
