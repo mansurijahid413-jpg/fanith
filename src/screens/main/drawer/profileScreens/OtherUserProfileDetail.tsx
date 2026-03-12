@@ -206,7 +206,9 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const userPostsData = postsResponse?.data;
     const userMentionedPostsData = mentionedPostsResponse?.data;
 
-    console.log("ishome--------->", isFromHome);
+    console.log("userResponse------>", userResponse);
+
+
 
 
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);

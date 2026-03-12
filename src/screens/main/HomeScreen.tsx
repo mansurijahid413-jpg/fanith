@@ -26,7 +26,9 @@ import BottomSheet from '@gorhom/bottom-sheet';
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  // const { isGuest, user, token } = useSelector((state: RootState) => state.AuthManager);
+  const { isGuest, user, token } = useSelector((state: RootState) => state.AuthManager);
+  // console.log("tokenpppp------->", token);
+
 
 
 

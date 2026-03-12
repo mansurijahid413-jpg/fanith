@@ -439,7 +439,6 @@ const CommentBottomSheet = forwardRef<BottomSheet, CommentBottomSheetProps>(({ p
         []
     );
 
-    console.log("commentsData------>", commentsData);
 
 
     const renderComment = useCallback(({ item }: { item: any }) => (

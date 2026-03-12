@@ -63,7 +63,6 @@ const FeedScreen = () => {
         eventTag: selectedEventTag && selectedEventTag !== 'All Tag' ? selectedEventTag : undefined,
     });
 
-    console.log("feedDataApi----->", feedDataApi);
 
 
     const { data: ongoingMatches, refetch: refetchOngoing } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
@@ -335,7 +334,6 @@ const FeedScreen = () => {
     );
 
 
-    console.log("mergedFeedData--->", mergedFeedData);
 
 
     return (
