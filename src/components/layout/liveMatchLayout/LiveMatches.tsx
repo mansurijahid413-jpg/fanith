@@ -18,6 +18,7 @@ interface LiveMatchesProps {
 
 import LiveMatchSkeleton from '../../skelotens/LiveMatchSkeleton';
 import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
+import { MetaEvents } from '@/utils/metaEvents';
 
 const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -50,6 +51,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       };
 
       const team = item.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
+      MetaEvents.logJoinFanRoom(item.id);
 
       navigate('LiveChat', {
         matchId: item.id,
@@ -84,6 +86,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       shortName: selectedMatch.awayTeam?.shortName,
       logo: { uri: selectedMatch.awayTeam?.logoUrl },
     };
+    MetaEvents.logJoinFanRoom(selectedMatch.id);
 
     navigate('LiveChat', {
       matchId: selectedMatch.id,
