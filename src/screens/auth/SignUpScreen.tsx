@@ -151,8 +151,6 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
                   if (values.fullName?.trim() && !values.userName?.trim() && !isSuggesting) {
                     try {
                       const res = await suggestUsername({ fullName: values.fullName }).unwrap();
-                      console.log("res000-00------>", res);
-
                       const suggestedName = res?.data?.[0] || res?.[0] || res?.data?.username || res?.username || res?.data || res;
                       if (suggestedName && typeof suggestedName === 'string') {
                         setFieldValue('userName', suggestedName);

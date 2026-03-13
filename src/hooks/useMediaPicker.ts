@@ -30,13 +30,13 @@ export const useMediaPicker = () => {
         };
     };
 
-    const pickFromGallery = useCallback(async (mediaType: MediaType = 'any') => {
+    const pickFromGallery = useCallback(async (mediaType: MediaType = 'any', shouldCrop: boolean = false) => {
         setIsLoading(true);
         try {
             const options: Options = {
                 mediaType: mediaType === 'gif' ? 'photo' : mediaType,
                 compressImageQuality: 0.8,
-                cropping: false,
+                cropping: shouldCrop && mediaType !== 'video',
                 ...(mediaType === 'gif' && Platform.OS === 'ios' && { smartAlbums: ['Animated'] }),
             };
             const media = await ImagePicker.openPicker(options);
@@ -66,13 +66,13 @@ export const useMediaPicker = () => {
         }
     }, []);
 
-    const takePhoto = useCallback(async (mediaType: 'photo' | 'video' = 'photo') => {
+    const takePhoto = useCallback(async (mediaType: 'photo' | 'video' = 'photo', shouldCrop: boolean = false) => {
         setIsLoading(true);
         try {
             const media = await ImagePicker.openCamera({
                 mediaType: mediaType,
                 compressImageQuality: 0.8,
-                cropping: false,
+                cropping: shouldCrop && mediaType === 'photo',
             });
             setSelectedMedia(processMedia(media));
         } catch (error: any) {

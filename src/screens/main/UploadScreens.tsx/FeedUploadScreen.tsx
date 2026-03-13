@@ -1131,7 +1131,7 @@ const FeedUploadScreen = () => {
                 {/* Pick Image */}
                 <TouchableOpacity
                     style={styles.mediaButton}
-                    onPress={() => pickFromGallery('photo')}
+                    onPress={() => pickFromGallery('photo', true)}
                 >
                     <GalleryIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>
@@ -1153,7 +1153,7 @@ const FeedUploadScreen = () => {
                             'Select capture type',
                             [
                                 { text: 'Cancel', style: 'cancel' },
-                                { text: 'Take Photo', onPress: () => takePhoto('photo') },
+                                { text: 'Take Photo', onPress: () => takePhoto('photo', true) },
                                 { text: 'Record Video', onPress: () => takePhoto('video') },
                             ]
                         );
