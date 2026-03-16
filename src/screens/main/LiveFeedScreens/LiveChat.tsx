@@ -70,10 +70,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const supportedTeamId = route?.params?.supportedTeamId;
   const isHome = route?.params?.isHome;
   const isFromNotification = route?.params?.isFromNotification;
-
-  // Stable ref — captures supportedTeamId once on mount and NEVER goes null afterwards.
-  // Route params can theoretically become undefined during re-renders after long
-  // backgrounds, so we always fall back to this ref when something sensitive needs it.
   const supportedTeamIdRef = useRef<string>(supportedTeamId ?? '');
   useEffect(() => {
     if (supportedTeamId) supportedTeamIdRef.current = supportedTeamId;
@@ -95,10 +91,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const contentHeight = useRef(0);
   const layoutHeight = useRef(0);
   const pendingScrollRef = useRef(false);
-  // When true, the FlatList's onContentSizeChange will scroll to the bottom
-  // immediately after the list finishes measuring its new content. This is the
-  // only reliable way to scroll after prepending items — setTimeout/rAF fire
-  // before the layout pass completes on slower devices.
   const needsScrollToBottomRef = useRef(false);
   const messagesRef = useRef<Message[]>([]);
   const pagingInFlightRef = useRef(false);
@@ -1301,6 +1293,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         onShowReplyMenu={setActiveReplyId}
         onReact={handleReact}
         onUnreact={handleUnreact}
+        activeSponsor={roomInfo?.activeSponsor}
         onProfilePress={handleProfilePress}
         onReplyPress={handleScrollToMessage}
         senderTeamColor={senderTeamColor}
@@ -1580,12 +1573,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         {activeFirstShout && (
           <FirstShoutBanner
             data={activeFirstShout}
+            activeSponsor={roomInfo?.activeSponsor}
             onRemove={() => setActiveFirstShout(null)}
           />
         )}
         {activeDoublePointsHour && (
           <DoublePointsBanner
             data={activeDoublePointsHour}
+            activeSponsor={roomInfo?.activeSponsor}
             onRemove={() => setActiveDoublePointsHour(null)}
           />
         )}

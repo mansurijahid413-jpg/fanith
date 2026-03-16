@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Linking, ViewStyle } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -23,7 +23,7 @@ export interface Sponsor {
 
 interface SponsorBannerProps {
     sponsor: Sponsor | null | undefined;
-    containerStyle?: any;
+    containerStyle?: ViewStyle;
 }
 
 const SponsorBanner: React.FC<SponsorBannerProps> = ({ sponsor, containerStyle }) => {
@@ -55,7 +55,7 @@ const SponsorBanner: React.FC<SponsorBannerProps> = ({ sponsor, containerStyle }
                         resizeMode={FastImage.resizeMode.contain}
                     />
                 ) : null}
-                <Text style={styles.sponsorName}>{sponsor.name}</Text>
+                <Text style={styles.sponsorName} numberOfLines={1}>{sponsor?.name}</Text>
             </View>
         </TouchableOpacity>
     );
@@ -64,39 +64,47 @@ const SponsorBanner: React.FC<SponsorBannerProps> = ({ sponsor, containerStyle }
 const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         container: {
-            position: 'absolute',
-            top: vs(2),
             alignSelf: 'center',
             zIndex: 99,
             flexDirection: 'row',
             alignItems: 'center',
-            backgroundColor: 'rgba(0,0,0,0.6)',
-            paddingVertical: vs(1.5),
-            paddingHorizontal: s(8),
-            borderRadius: s(15),
-            borderWidth: 0.5,
-            borderColor: 'rgba(255,255,255,0.3)',
+            backgroundColor: '#FFFFFF',
+            paddingVertical: vs(0),
+            paddingHorizontal: s(10),
+            maxWidth: '98%',
+            borderRadius: s(10),
+            borderWidth: 2,
+            borderColor: themeColor.secondery || '#9E1D1D',
+            shadowColor: "#000",
+            shadowOffset: {
+                width: 0,
+                height: 2,
+            },
+            shadowOpacity: 0.25,
+            shadowRadius: 3.84,
+            elevation: 5,
         },
         sponsoredByText: {
-            color: 'rgba(255,255,255,0.8)',
-            fontFamily: fontFamily.mediumfont,
-            fontSize: ms(8),
-            marginRight: s(4),
+            color: '#000000',
+            fontWeight: '500',
+            fontSize: ms(10),
+            marginRight: s(6),
         },
         sponsorContent: {
             flexDirection: 'row',
             alignItems: 'center',
         },
         logo: {
-            width: s(12),
-            height: s(12),
-            marginRight: s(4),
-            borderRadius: s(2),
+            width: s(20),
+            height: s(20),
+            marginRight: s(6),
         },
         sponsorName: {
-            color: '#FFFFFF',
-            fontFamily: fontFamily.boldfont,
-            fontSize: ms(9),
+            color: '#000000',
+            fontWeight: '700',
+            fontSize: ms(10),
+            maxWidth: '80%',
+
         },
     });
 

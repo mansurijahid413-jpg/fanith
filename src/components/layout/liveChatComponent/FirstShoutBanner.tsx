@@ -15,6 +15,9 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { IMAGES } from '@/assets';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
+import SponsorBanner from '../SponsorBanner';
+import { s, vs } from '@/utils/responsive.utils';
+import LinearGradient from 'react-native-linear-gradient';
 
 export interface FirstShoutUser {
     id: string;
@@ -38,9 +41,10 @@ interface FirstShoutBannerProps {
     isBubble?: boolean;
     username?: string;
     userAvatar?: string;
+    activeSponsor?: any;
 }
 
-const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvatar }: FirstShoutBannerProps) => {
+const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvatar, activeSponsor }: FirstShoutBannerProps) => {
     /* ---------------- Auto remove after 5s ---------------- */
 
 
@@ -72,6 +76,40 @@ const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvat
     const displayAvatar = userAvatar || data?.user.profilePhoto;
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
 
+    const renderContent = () => (
+        <View style={styles.content}>
+            {/* Megaphone Icon */}
+            <FastImage
+                source={IMAGES.ShoutOut}
+                style={styles.megaphone}
+                resizeMode={FastImage.resizeMode.contain}
+            />
+
+            {/* User Avatar */}
+            <View style={styles.avatarContainer}>
+                <FastImage
+                    source={
+                        displayAvatar
+                            ? {
+                                uri: displayAvatar,
+                            }
+                            : IMAGES.normalUser
+                    }
+                    style={styles.userAvatar}
+                />
+            </View>
+
+            {/* Text */}
+            <View style={styles.textContainer}>
+                <Text style={[styles.shoutText, { color: themeColor.text }]}>
+                    <Text style={[styles.username, { color: themeColor.text }]}>@{displayUsername} </Text>
+                    {/* {' just won '} */}
+                    <Text style={[styles.highlight, { color: themeColor.text }]}>{data?.content}</Text>
+                    {/* {' points!'} */}
+                </Text>
+            </View>
+        </View>
+    );
 
     return (
         <Animated.View
@@ -81,43 +119,21 @@ const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvat
                 styles.container,
                 isBubble && styles.bubbleContainer,
                 glowStyle,
-                {
-                    backgroundColor: themeColor.primary,
-                }
             ]}
         >
-            <View style={styles.content}>
-                {/* Megaphone Icon */}
-                <FastImage
-                    source={IMAGES.ShoutOut}
-                    style={styles.megaphone}
-                    resizeMode={FastImage.resizeMode.contain}
-                />
-
-                {/* User Avatar */}
-                <View style={styles.avatarContainer}>
-                    <FastImage
-                        source={
-                            displayAvatar
-                                ? {
-                                    uri: displayAvatar,
-                                }
-                                : IMAGES.normalUser
-                        }
-                        style={styles.userAvatar}
-                    />
+            <LinearGradient
+                colors={['#121212', '#2a0d0d']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.gradient}
+            >
+                {renderContent()}
+            </LinearGradient>
+            {activeSponsor && (
+                <View style={styles.sponsorOverlay}>
+                    <SponsorBanner sponsor={activeSponsor} containerStyle={styles.sponsorBanner} />
                 </View>
-
-                {/* Text */}
-                <View style={styles.textContainer}>
-                    <Text style={[styles.shoutText, { color: themeColor.text }]}>
-                        <Text style={[styles.username, { color: themeColor.text }]}>@{displayUsername} </Text>
-                        {/* {' just won '} */}
-                        <Text style={[styles.highlight, { color: themeColor.text }]}>{data?.content}</Text>
-                        {/* {' points!'} */}
-                    </Text>
-                </View>
-            </View>
+            )}
         </Animated.View>
     );
 };
@@ -131,24 +147,26 @@ export default FirstShoutBanner;
 const styles = StyleSheet.create({
     container: {
         position: 'absolute',
-        top: 0,
-        alignSelf: 'center',
-        width: width * 0.80,
+        top: 60,
+        left: 16,
+        right: 16,
+        zIndex: 1000,
+        borderWidth: 1.2,
+        borderRadius: 100,
+        borderColor: '#ffffff',
+    },
 
-        backgroundColor: '#111',
-        borderRadius: 60,
-        borderWidth: 2,
-        borderColor: '#FF3B30',
-
+    gradient: {
+        flexDirection: 'row',
+        alignItems: 'center',
         paddingVertical: 12,
         paddingHorizontal: 16,
-
-        shadowColor: '#FF3B30',
+        borderRadius: 100,
+        shadowColor: '#ff3b3b',
+        shadowOpacity: 0.6,
+        shadowRadius: 10,
         shadowOffset: { width: 0, height: 0 },
-        shadowRadius: 12,
-        elevation: 12,
-
-        zIndex: 9999,
+        elevation: 8,
     },
 
     bubbleContainer: {
@@ -211,4 +229,29 @@ const styles = StyleSheet.create({
         fontFamily: fontFamily.mediumfont,
         color: '#FFF',
     },
+    sponsorOverlay: {
+        position: 'absolute',
+        bottom: -15, // Partially overlap the bottom
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+        zIndex: 1001,
+    },
+    sponsorBanner: {
+        position: 'relative',
+        top: 0,
+        paddingVertical: vs(0),
+        paddingHorizontal: s(10),
+        borderRadius: s(10),
+        borderWidth: 2,
+        backgroundColor: '#FFFFFF',
+        elevation: 10,
+        shadowColor: "#000",
+        shadowOffset: {
+            width: 0,
+            height: 4,
+        },
+        shadowOpacity: 0.3,
+        shadowRadius: 4.65,
+    }
 });

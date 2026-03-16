@@ -78,6 +78,7 @@ const FeedUploadScreen = () => {
     const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading || isPollLoading || isTriviaLoading;
     const { uploadType = 'General Post', isLiveChat = false, roomId, replyToId } = route.params || {};
     const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
+    console.log('Selected Media:', selectedMedia);
     const [text, setText] = useState('');
     const [mediaUrl, setMediaUrl] = useState<string | null>(null);
     const [statValue, setStatValue] = useState('');

@@ -127,7 +127,7 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
     setTimer(30);
     setCanResend(false);
     setOtp('');
-    Alert.alert('Success', 'OTP has been resent!');
+    showSuccess('OTP has been resent!');
   };
 
   return (

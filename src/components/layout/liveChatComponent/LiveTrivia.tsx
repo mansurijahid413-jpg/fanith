@@ -8,15 +8,18 @@ import { fontSizes, formatDuration } from '@/utils/helper.utils';
 import moment from 'moment';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
+import SponsorBanner from '../SponsorBanner';
+import { s, vs } from '@/utils/responsive.utils';
 
 interface LiveTriviaProps {
     trivia: Trivia | any;
     messageId: string;
     onVote: (messageId: string, optionNumber: number) => void;
     themeColor: themeType;
+    activeSponsor?: any;
 }
 
-const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, themeColor }) => {
+const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, themeColor, activeSponsor }) => {
     const [timeLeft, setTimeLeft] = useState<number>(0);
     const { user } = useSelector((state: RootState) => state.AuthManager);
 
@@ -68,7 +71,8 @@ const LiveTrivia: React.FC<LiveTriviaProps> = ({ trivia, messageId, onVote, them
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, activeSponsor && { paddingVertical: 2, padding: 2 }]}>
+            {activeSponsor && <SponsorBanner sponsor={activeSponsor} containerStyle={styles.sponsorView} />}
             <View style={styles.header}>
                 <Text style={styles.question}>🔥 Trivia Time!   <Text style={styles.subtitle}>Answer to earns coins</Text></Text>
             </View>
@@ -142,11 +146,8 @@ const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         container: {
             width: '100%',
-            borderWidth: 1,
-            borderColor: 'rgba(218, 218, 218, 0.5)',
-            backgroundColor: themeColor.primaryLight,
-            borderRadius: 16,
-            overflow: 'hidden'
+            paddingVertical: 15,
+            // padding: 15,
         },
         question: {
             color: themeColor.text,
@@ -225,6 +226,29 @@ const createStyle = (themeColor: themeType) =>
             fontSize: 12,
             fontFamily: fontFamily.normalfont,
         },
+        sponsorView: {
+            alignSelf: 'center',
+            zIndex: 99,
+            flexDirection: 'row',
+            alignItems: 'center',
+            width: '100%',
+            backgroundColor: '#FFFFFF',
+            paddingVertical: vs(5),
+            paddingHorizontal: s(10),
+            marginBottom: vs(5),
+            maxWidth: '100%',
+            borderRadius: s(0),
+            borderTopRightRadius: s(12),
+            borderTopLeftRadius: s(12),
+            borderWidth: 0,
+            shadowOffset: {
+                width: 0,
+                height: 0,
+            },
+            shadowOpacity: 0,
+            shadowRadius: 0,
+            elevation: 0,
+        }
     });
 
 export default LiveTrivia;

@@ -2,6 +2,13 @@ import { baseApi } from '../baseApi';
 import { ENDPOINTS } from '../../config';
 import { WeeklyChallengeData } from '@/components/layout/profileCopmponent/WeeklyChallengeComponent';
 
+export interface Sponsor {
+    logoUrl?: string;
+    name?: string;
+    websiteUrl?: string;
+    id?: string;
+}
+
 export interface RoomInfo {
     id: string;
     matchId: string;
@@ -30,7 +37,9 @@ export interface RoomInfo {
         score?: string;
         wickets?: number;
         colorCode?: string;
+        color?: string;
     };
+    activeSponsor: Sponsor | null;
     finalLeaderboard?: {
         leaderboard: {
             rank: number;

@@ -144,6 +144,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
   return (
     <>
       <View style={styles.container}>
+
         <View style={styles.svgContainer}>
           <GameRoomCardSvg
             width="100%"
@@ -153,10 +154,9 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
           />
         </View>
 
-        {item.activeSponsor && <SponsorBanner sponsor={item.activeSponsor} />}
 
         <View style={styles.contentContainer}>
-          <View style={[styles.header, item.activeSponsor && { marginTop: vs(12) }]}>
+          <View style={[styles.header]}>
             <Text style={styles.matchTitle}>{item.teamA.shortName} V/s {item.teamB.shortName}</Text>
           </View>
 
@@ -234,6 +234,8 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
             isLocked={item.status === 'UPCOMING'}
           />
         </View>
+        {item.activeSponsor && <SponsorBanner sponsor={item.activeSponsor} containerStyle={{ position: 'absolute', bottom: vs(-10), zIndex: 999, borderRadius: 5 }} />}
+
       </View>
 
       <TeamSelectionModal
