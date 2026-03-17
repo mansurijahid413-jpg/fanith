@@ -1,5 +1,5 @@
-const IS_PROD = !__DEV__;
-// const IS_PROD = true
+// const IS_PROD = !__DEV__;
+const IS_PROD = false
 
 export const BASE_URL = IS_PROD
   ? 'https://live.fanith.com/api/v1/'
@@ -74,6 +74,7 @@ export const ENDPOINTS = {
     GET_TAGS: 'rooms/event-tags/search',
     ROOM_REMINDER: (roomId: string) => `rooms/${roomId}/reminder`,
     GET_MESSAGE_REACTIONS: (messageId: string) => `rooms/messages/${messageId}/reactions`,
+    GET_ROOM_COUPONS: (roomId: string) => `public/coupons/rooms/${roomId}`,
   },
   feedUpload: {
     GET_AND_UPDATE_PRESIGNED_URL: 'posts/upload/presigned-url',
@@ -132,6 +133,7 @@ export const ENDPOINTS = {
     GET_PREDICTIONS_TODAY: 'streaks/predictions/today',
     BLOCK_USER: (userId: string) => `users/${userId}/block`,
     UNBLOCK_USER: (userId: string) => `users/${userId}/block`,
+    ME_REWARDS: 'users/me/rewards',
   },
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',

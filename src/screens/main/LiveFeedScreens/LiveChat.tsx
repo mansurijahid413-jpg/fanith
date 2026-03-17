@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken, BackHandler, AppState, AppStateStatus } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken, BackHandler, AppState, AppStateStatus, Image } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -22,6 +22,7 @@ import {
   useLazyGetOldGameRoomMessagesQuery,
   useGetGameRoomLeaderboardQuery,
   Sticker,
+  useGetRoomCouponsQuery,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { Message } from '@/service/socket/socketService';
 import { Platform } from 'react-native';
@@ -41,6 +42,7 @@ import FirstShoutBanner, { FirstShoutData } from '@/components/layout/liveChatCo
 import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
 import { ShareIcon } from '@/assets/svg/FeedSvg';
 import ReactionsBottomSheet from '@/components/modals/ReactionsBottomSheet';
+import { TrophyIcon } from '@/assets/svg/GameRoomComponentSvg';
 
 const tabsArray = ['DISCUSSION', 'F POINT'];
 
@@ -117,6 +119,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [getOldGameRoomMessages, { isLoading: isOldMessagesLoading }] = useLazyGetOldGameRoomMessagesQuery();
   const [hasNoMoreOldMessages, setHasNoMoreOldMessages] = useState(false);
   const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' }, { skip: !roomInfo?.id });
+  const { data: roomCouponsData } = useGetRoomCouponsQuery(roomInfo?.id || '', { skip: !roomInfo?.id });
 
   // Socket context
   const {
@@ -144,6 +147,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onDoublePointsHourEnded,
     onFirstShoutEarned,
   } = useSocket();
+
+  console.log("roomCouponsData-------->", roomCouponsData);
+
 
   // Memoized message transformation function
   const transformMessage = useCallback((msg: any, allMessages?: Message[]): Message => {
@@ -1450,6 +1456,61 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     );
   };
 
+  const MEDAL_EMOJIS = ['🥇', '🥈', '🥉'];
+
+  const renderRewardsBanner = () => {
+    const coupons: any[] = roomCouponsData?.data ?? [];
+    if (!coupons || coupons.length === 0) return null;
+
+    console.log("coupons------>", coupons);
+
+
+    return (
+      <View style={styles.rewardsBanner}>
+        {/* LEFT — Trophy + Title */}
+        <View style={styles.rewardsBannerLeft}>
+          <TrophyIcon width={s(48)} height={s(48)} />
+          <Text style={styles.rewardsBannerLeftTitle}>{'TOP FANS\nWIN REWARDS'}</Text>
+        </View>
+
+        {/* RIGHT — Coupon rows */}
+        <View style={styles.rewardsBannerRight}>
+          {coupons.slice(0, 3).map((coupon: any, idx: number) => {
+            const medal = MEDAL_EMOJIS[idx] ?? `#${coupon.rank}`;
+            return (
+              <View key={`coupon-${idx}`} style={styles.rewardRow}>
+                {/* Medal */}
+                <Text style={styles.medalEmoji}>{medal}</Text>
+
+                {/* Amount */}
+                {coupon.amount != null && (
+                  <Text style={styles.rewardAmount}>{`: ₹${coupon.amount}`}</Text>
+                )}
+
+                {/* Brand logo */}
+                {(coupon.imageUrl || coupon.brandImageUrl) ? (
+                  <Image
+                    source={{ uri: coupon.imageUrl || coupon.brandImageUrl }}
+                    style={styles.brandLogoSmall}
+                    resizeMode="cover"
+                  />
+                ) : null}
+
+                {/* Brand name */}
+                <Text style={styles.rewardAmount} numberOfLines={1}>
+                  {coupon.brandName}
+                </Text>
+
+                {/* "Coupon" label */}
+                <Text style={styles.couponLabel}>Coupon</Text>
+              </View>
+            );
+          })}
+        </View>
+      </View>
+    );
+  };
+
   const renderFinalLeaderboardModal = () => {
     if (!finalLeaderboard) return null;
 
@@ -1586,7 +1647,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         )}
         {activeTab === 0 && renderLiveFeed()}
         {activeTab === 1 && (
-          <FandomLeaderBoard data={(leaderboardData?.data as any)?.topUsers || leaderboardData?.data || []} style={{ backgroundColor: themeColor.primary }} />
+          <View style={{ flex: 1 }}>
+            {renderRewardsBanner()}
+            <FandomLeaderBoard data={(leaderboardData?.data as any)?.topUsers || leaderboardData?.data || []} style={{ backgroundColor: themeColor.primary }} />
+          </View>
         )}
       </View>
 
@@ -1842,5 +1906,67 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.secondery,
       fontSize: ms(11),
       fontFamily: fontFamily.semifont,
+    },
+    /* ── Rewards Banner ───────────────────────────────────────── */
+    rewardsBanner: {
+      marginHorizontal: s(14),
+      marginTop: vs(12),
+      marginBottom: vs(6),
+      borderRadius: s(16),
+      borderWidth: 1.5,
+      borderColor: '#960018',
+      overflow: 'hidden',
+      flexDirection: 'row',
+    },
+    rewardsBannerLeft: {
+      flex: 0.42,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: vs(16),
+      paddingHorizontal: s(8),
+    },
+    rewardsBannerLeftTitle: {
+      color: themeColor.text,
+      fontFamily: fontFamily.boldfont,
+      fontSize: ms(13),
+      textAlign: 'center',
+      marginTop: vs(6),
+      lineHeight: ms(18),
+      letterSpacing: 0.5,
+    },
+    rewardsBannerRight: {
+      flex: 0.58,
+      paddingVertical: vs(10),
+      paddingHorizontal: s(10),
+      justifyContent: 'center',
+      gap: vs(6),
+    },
+    rewardRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: themeColor.primaryLight,
+      borderRadius: s(20),
+      paddingVertical: vs(6),
+      paddingHorizontal: s(10),
+      gap: s(6),
+    },
+    medalEmoji: {
+      fontSize: ms(16),
+    },
+    rewardAmount: {
+      color: themeColor.text,
+      fontSize: ms(13),
+      fontFamily: fontFamily.boldfont,
+    },
+    brandLogoSmall: {
+      width: s(20),
+      height: s(20),
+      borderRadius: s(10),
+      backgroundColor: themeColor.gray
+    },
+    couponLabel: {
+      color: themeColor.lightBlack,
+      fontSize: ms(11),
+      fontFamily: fontFamily.normalfont,
     },
   });

@@ -37,6 +37,7 @@ import ForgotPassOrUserNameScreen from '@/screens/auth/ForgotPassOrUserNameScree
 import SetPasswordScreen from '@/screens/auth/SetPasswordScreen';
 import GameRoomRedirectScreen from '@/screens/main/GameRoomRedirectScreen';
 import ContributorsListScreen from '@/screens/main/TeamPideaAcreens/ContributorsListScreen';
+import MyRewardsScreen from '@/screens/main/drawer/profileScreens/MyRewardsScreen';
 
 const MainNavigator = createNativeStackNavigator<TMainStack>();
 
@@ -125,6 +126,10 @@ export default function MainStack() {
       <MainNavigator.Screen
         component={ContributorsListScreen}
         name="ContributorsList"
+      />
+      <MainNavigator.Screen
+        component={MyRewardsScreen}
+        name="MyRewardsScreen"
       />
     </MainNavigator.Navigator>
   );

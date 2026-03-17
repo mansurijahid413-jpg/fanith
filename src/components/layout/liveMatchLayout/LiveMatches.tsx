@@ -19,6 +19,9 @@ interface LiveMatchesProps {
 import LiveMatchSkeleton from '../../skelotens/LiveMatchSkeleton';
 import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
 import { MetaEvents } from '@/utils/metaEvents';
+import { InfoIcon } from '@/assets/svg/MainSvg';
+import Tooltip from 'react-native-walkthrough-tooltip';
+
 
 const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -28,6 +31,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [showTeamModal, setShowTeamModal] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState<any>(null);
+  const [showTooltip, setShowTooltip] = useState(false);
 
   const handleMatchPress = (item: any) => {
     if (!item.isLive) {
@@ -164,7 +168,28 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
     <View style={styles.container}>
       {data && data.length > 0 && (
         <View style={styles.headerRow}>
-          <Text style={styles.title}>Live Match</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5) }}>
+            <Text style={styles.title}>Live Match</Text>
+            <Tooltip
+              isVisible={showTooltip}
+              content={
+                <View>
+                  <Text style={styles.tooltipText}>
+                    See live match updates and jump into the Fan Room to chat, compete, and react with other fans in real time.{' '}
+                    {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
+                  </Text>
+                </View>
+              }
+              placement="bottom"
+              onClose={() => setShowTooltip(false)}
+              backgroundColor="transparent"
+              contentStyle={styles.tooltipContent}
+            >
+              <TouchableOpacity onPress={() => setShowTooltip(true)} style={{ marginTop: vs(2) }}>
+                <InfoIcon />
+              </TouchableOpacity>
+            </Tooltip>
+          </View>
 
           <TouchableOpacity onPress={() => { navigate('GameRoomScreen') }} style={styles.seeAllContainer}>
             <Text style={styles.seeAll}>See all</Text>
@@ -280,5 +305,23 @@ const createStyle = (themeColor: themeType) =>
       flexDirection: 'row',
       alignItems: 'center',
       columnGap: s(5)
+    },
+    tooltipContent: {
+      backgroundColor: '#1c1c1ede',
+      padding: ms(12),
+      width: ms(240),
+      borderWidth: 1,
+      borderColor: themeColor.gray
+    },
+    tooltipText: {
+      color: '#FFFFFF',
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(12),
+      lineHeight: ms(18),
+    },
+    watchVideoText: {
+      color: themeColor.secondery,
+      fontFamily: fontFamily.mediumfont,
+      textDecorationLine: 'underline',
     },
   });

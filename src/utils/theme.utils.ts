@@ -25,6 +25,8 @@ export const LightThemeColors = {
   tertiary: '#000000',
   chatBubble: '#303338',
   textReverse: '#ffffff',
+  gredientFirst: '#fffdfdff',
+  gredientSecond: '#fffdfdff',
 };
 
 export const DarkThemeColors = {
@@ -53,5 +55,7 @@ export const DarkThemeColors = {
   golderColor: '#D7BF58',
   tertiary: '#fff',
   chatBubble: '#303338',
-  textReverse: '#000000'
+  textReverse: '#000000',
+  gredientFirst: '#121212',
+  gredientSecond: '#2a0d0d',
 };

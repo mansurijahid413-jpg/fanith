@@ -88,7 +88,7 @@ const createStyle = (themeColor: themeType) =>
             color: '#000000',
             fontWeight: '500',
             fontSize: ms(10),
-            marginRight: s(6),
+            marginRight: s(2),
         },
         sponsorContent: {
             flexDirection: 'row',
@@ -97,7 +97,7 @@ const createStyle = (themeColor: themeType) =>
         logo: {
             width: s(20),
             height: s(20),
-            marginRight: s(6),
+            marginRight: s(2),
         },
         sponsorName: {
             color: '#000000',

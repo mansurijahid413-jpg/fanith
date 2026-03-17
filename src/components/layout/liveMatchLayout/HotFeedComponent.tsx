@@ -3,13 +3,15 @@ import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
 
-import React, { useMemo, useRef } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { useSelector } from 'react-redux';
 import HomeFeedCard from './HomeFeedCard';
 import HotFeedSkeleton from '../../skelotens/HotFeedSkeleton';
 import { navigate } from '@/utils/navigation.utils';
+import { InfoIcon } from '@/assets/svg/MainSvg';
+import Tooltip from 'react-native-walkthrough-tooltip';
 
 const HotFeedComponent = ({
   data,
@@ -25,11 +27,33 @@ const HotFeedComponent = ({
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const ref = useRef<ICarouselInstance>(null);
+  const [showTooltip, setShowTooltip] = useState(false);
 
   if (isLoading && (!data || data.length === 0)) {
     return (
       <View style={styles.container}>
-        <Text style={styles.title}>Fanboard Spotlight</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5), paddingHorizontal: s(20) }}>
+          <Text style={[styles.title, { paddingHorizontal: 0 }]}>Fanboard Spotlight</Text>
+          <Tooltip
+            isVisible={showTooltip}
+            content={
+              <View>
+                <Text style={styles.tooltipText}>
+                  Trending fan posts, match opinions, and viral moments from the Fanboard community{' '}
+                  {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
+                </Text>
+              </View>
+            }
+            placement="bottom"
+            onClose={() => setShowTooltip(false)}
+            backgroundColor="transparent"
+            contentStyle={styles.tooltipContent}
+          >
+            <TouchableOpacity onPress={() => setShowTooltip(true)} style={{ marginTop: vs(2) }}>
+              <InfoIcon />
+            </TouchableOpacity>
+          </Tooltip>
+        </View>
         <HotFeedSkeleton />
       </View>
     );
@@ -41,7 +65,28 @@ const HotFeedComponent = ({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Fanboard Spotlight</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5), paddingHorizontal: s(20) }}>
+        <Text style={[styles.title, { paddingHorizontal: 0 }]}>Fanboard Spotlight</Text>
+        <Tooltip
+          isVisible={showTooltip}
+          content={
+            <View>
+              <Text style={styles.tooltipText}>
+                Trending fan posts, match opinions, and viral moments from the Fanboard community{' '}
+                {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
+              </Text>
+            </View>
+          }
+          placement="bottom"
+          onClose={() => setShowTooltip(false)}
+          backgroundColor="transparent"
+          contentStyle={styles.tooltipContent}
+        >
+          <TouchableOpacity onPress={() => setShowTooltip(true)} style={{ marginTop: vs(2) }}>
+            <InfoIcon />
+          </TouchableOpacity>
+        </Tooltip>
+      </View>
       <View style={{ alignItems: 'center' }}>
         <Carousel
           loop
@@ -87,5 +132,23 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.text,
       marginBottom: vs(5),
       paddingHorizontal: s(20),
+    },
+    tooltipContent: {
+      backgroundColor: '#1c1c1ede',
+      padding: ms(12),
+      width: ms(240),
+      borderWidth: 1,
+      borderColor: themeColor.gray
+    },
+    tooltipText: {
+      color: '#FFFFFF',
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(12),
+      lineHeight: ms(18),
+    },
+    watchVideoText: {
+      color: themeColor.secondery,
+      fontFamily: fontFamily.mediumfont,
+      textDecorationLine: 'underline',
     },
   });

@@ -164,13 +164,14 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                                     const Icon = {
                                         'Trending': FEEDICONS.FireIcon,
                                         'Stats': FEEDICONS.StatsIcon,
+                                        'All Post': FEEDICONS.AllPostIcon,
                                         'Memes': FEEDICONS.MemeIcon,
                                         'Polls': FEEDICONS.PollIcon,
                                         'Trivia': FEEDICONS.TriviaIcon,
-                                        'News': FEEDICONS.GenralIcon,
-                                        'Analysis': FEEDICONS.GenralIcon,
+                                        'News': FEEDICONS.NewsIcon,
+                                        'Analysis': FEEDICONS.Analysis,
                                     }[selectedPostType as string];
-                                    return Icon ? <Icon fill={themeColor.text} width={16} height={16} /> : null;
+                                    return Icon ? <Icon width={16} height={16} /> : null;
                                 })()}
                                 <Text style={styles.filterText} numberOfLines={1}>
                                     {selectedPostType}

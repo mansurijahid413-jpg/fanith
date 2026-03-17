@@ -14,7 +14,7 @@ export const MetaEvents = {
     },
 
     logJoinFanRoom: (roomId: string) => {
-        AppEventsLogger.logEvent('fb_mobile_add_to_cart', {
+        AppEventsLogger.logEvent('join_fan_room', {
             fb_content_id: roomId,
             fb_content_type: 'fan_room',
         });

@@ -94,6 +94,9 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     if (item?.id === 'help-centre') {
       Linking.openURL('https://www.fanith.com/contact');
     }
+    if (item?.id === 'my-rewards') {
+      navigation.navigate('MyRewardsScreen');
+    }
   };
 
   const handleLogout = () => {

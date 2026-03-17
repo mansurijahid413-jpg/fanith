@@ -119,10 +119,11 @@ const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvat
                 styles.container,
                 isBubble && styles.bubbleContainer,
                 glowStyle,
+                { borderColor: themeColor.text }
             ]}
         >
             <LinearGradient
-                colors={['#121212', '#2a0d0d']}
+                colors={isDarkTheme ? ['#121212', '#2a0d0d'] : ['#ffffff', '#ffffff']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.gradient}
@@ -153,7 +154,6 @@ const styles = StyleSheet.create({
         zIndex: 1000,
         borderWidth: 1.2,
         borderRadius: 100,
-        borderColor: '#ffffff',
     },
 
     gradient: {

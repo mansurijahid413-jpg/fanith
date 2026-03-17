@@ -13,7 +13,7 @@ import { initAds } from '@/utils/ads';
 import { SocketProvider } from '@/service/socket';
 import { initializeNotificationService } from '@/utils/notificationSrevice';
 import { navigationRef } from '@/utils/navigation.utils';
-import { Settings } from 'react-native-fbsdk-next';
+import { AppEventsLogger, Settings } from 'react-native-fbsdk-next';
 
 
 function ThemeInitializer() {
@@ -27,8 +27,8 @@ function ThemeInitializer() {
 
   useEffect(() => {
     Settings.initializeSDK();
+    Settings.setAdvertiserTrackingEnabled(true);
   }, []);
-
 
   useEffect(() => {
     initAds();

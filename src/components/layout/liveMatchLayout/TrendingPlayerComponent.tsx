@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, FlatList, TouchableOpacity } from 'react-native';
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -10,17 +10,41 @@ import TrendingPlayerSkeleton from '@/components/skelotens/TrendingPlayerSkeleto
 import { ms, s, vs } from '@/utils/responsive.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
+import { InfoIcon } from '@/assets/svg/MainSvg';
+import Tooltip from 'react-native-walkthrough-tooltip';
 
 const TrendingPlayerComponent = ({ playerLeaderboardData, isLoading, onSeeAll }: { playerLeaderboardData: any, isLoading?: boolean, onSeeAll?: () => void }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const [showTooltip, setShowTooltip] = useState(false);
 
 
   return (
     <View style={styles.container}>
       {/* <Text style={styles.title}>Trending Players</Text> */}
       <View style={styles.header}>
-        <Text style={styles.title}>Trending Players</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5) }}>
+          <Text style={[styles.title, { paddingHorizontal: 0 }]}>Trending Players</Text>
+          <Tooltip
+            isVisible={showTooltip}
+            content={
+              <View>
+                <Text style={styles.tooltipText}>
+                  Players currently trending based on match performance and fan activity.{' '}
+                  {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
+                </Text>
+              </View>
+            }
+            placement="bottom"
+            onClose={() => setShowTooltip(false)}
+            backgroundColor="transparent"
+            contentStyle={styles.tooltipContent}
+          >
+            <TouchableOpacity onPress={() => setShowTooltip(true)} style={{ marginTop: vs(2) }}>
+              <InfoIcon />
+            </TouchableOpacity>
+          </Tooltip>
+        </View>
         <TouchableOpacity onPress={onSeeAll} style={styles.seeAllContainer}>
           <Text style={styles.seeAll}>See all</Text>
           <RIghtArrowIcon fill={themeColor.text} height={10} width={10} />
@@ -82,6 +106,24 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.mediumfont,
       fontSize: ms(14),
       marginTop: 2
+    },
+    tooltipContent: {
+      backgroundColor: '#1c1c1ede',
+      padding: ms(12),
+      width: ms(240),
+      borderWidth: 1,
+      borderColor: themeColor.gray
+    },
+    tooltipText: {
+      color: '#FFFFFF',
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(12),
+      lineHeight: ms(18),
+    },
+    watchVideoText: {
+      color: themeColor.secondery,
+      fontFamily: fontFamily.mediumfont,
+      textDecorationLine: 'underline',
     },
   });
 

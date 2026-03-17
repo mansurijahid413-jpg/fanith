@@ -307,6 +307,13 @@ export const userEndpoints = baseApi.injectEndpoints({
                 }
             },
         }),
+        getMyRewards: builder.query<any, { page?: number; limit?: number } | void>({
+            query: (params) => ({
+                url: ENDPOINTS.user.ME_REWARDS,
+                method: 'GET',
+                params: params ? { page: params.page ?? 1, limit: params.limit ?? 20 } : undefined,
+            }),
+        }),
     }),
 });
 
@@ -353,6 +360,7 @@ export const {
     useDeleteAccountMutation,
     useBlockUserMutation,
     useUnblockUserMutation,
-    useUpdateNotificationPreferencesMutation
+    useUpdateNotificationPreferencesMutation,
+    useGetMyRewardsQuery,
 } = userEndpoints;
 

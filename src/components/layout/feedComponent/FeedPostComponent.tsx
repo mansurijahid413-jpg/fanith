@@ -533,8 +533,8 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
             item.postType === 'POLL' ? FEEDICONS.PollIcon :
                 item.postType === 'TRIVIA' ? FEEDICONS.TriviaIcon :
                     item.postType === 'STATS' ? FEEDICONS.StatsIcon :
-                        item.postType === 'NEWS' ? FEEDICONS.GenralIcon :
-                            item.postType === 'ANALYSIS' ? FEEDICONS.GenralIcon :
+                        item.postType === 'NEWS' ? FEEDICONS.NewsIcon :
+                            item.postType === 'ANALYSIS' ? FEEDICONS.Analysis :
                                 FEEDICONS.GenralIcon;
     }, [item.postType]);
 

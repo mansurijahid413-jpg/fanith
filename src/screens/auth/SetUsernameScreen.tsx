@@ -22,6 +22,7 @@ const SetUsernameScreen = () => {
     const [setUsername, { isLoading }] = useSetUsernameMutation();
     const [suggestUsername, { isLoading: isSuggesting }] = useSuggestUsernameMutation();
     const [username, setUsernameValue] = useState('');
+    const [referralCode, setReferralCode] = useState('');
     const [error, setError] = useState('');
     const { showError, showSuccess } = useToastMessage();
     const dispatch = useDispatch();
@@ -68,7 +69,11 @@ const SetUsernameScreen = () => {
         }
 
         try {
-            const response = await setUsername({ username: username.trim().toLowerCase() }).unwrap();
+            const payload: any = { username: username.trim().toLowerCase() };
+            if (referralCode.trim()) {
+                payload.referral = referralCode.trim();
+            }
+            const response = await setUsername(payload).unwrap();
             console.log('Set Username Response:', response);
 
             if (response?.success) {
@@ -134,6 +139,15 @@ const SetUsernameScreen = () => {
                     onChangeText={handleUsernameChange}
                     errorMsg={error}
                     style={{ marginTop: vs(20) }}
+                    maxLength={20}
+                />
+
+                <CustomTextInput
+                    label="Referral Code (Optional)"
+                    placeholder="Enter referral code"
+                    value={referralCode}
+                    onChangeText={setReferralCode}
+                    style={{ marginTop: vs(15) }}
                     maxLength={20}
                 />
 

@@ -1056,6 +1056,17 @@ export const settingsData: SettingSection[] = [
     ],
   },
   {
+    id: 'rewards',
+    sectionTitle: 'Rewards',
+    data: [
+      {
+        id: 'my-rewards',
+        title: 'My Rewards',
+        icon: SING_SCREEN_SVG.RafferarlIcon,
+      },
+    ],
+  },
+  {
     id: 'help-support',
     sectionTitle: 'Help & Support',
     data: [
@@ -1408,8 +1419,8 @@ export const UPLOAD_OPTIONS: UploadOption[] = [
   { id: '3', label: 'Polls', icon: 'PollIcon' },
   { id: '4', label: 'Trivia', icon: 'TriviaIcon' },
   { id: '5', label: 'Memes', icon: 'MemeIcon' },
-  { id: '6', label: 'News', icon: 'GenralIcon' },
-  { id: '7', label: 'Analysis', icon: 'GenralIcon' },
+  { id: '6', label: 'News', icon: 'NewsIcon' },
+  { id: '7', label: 'Analysis', icon: 'Analysis' },
 ];
 export const feedData = [
   {

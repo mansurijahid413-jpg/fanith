@@ -326,6 +326,12 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getRoomCoupons: builder.query<any, string>({
+            query: (roomId) => ({
+                url: ENDPOINTS.gameRoom.GET_ROOM_COUPONS(roomId),
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -352,4 +358,5 @@ export const {
     useSetReminderMutation,
     useGetMessageReactionsQuery,
     useLazyGetMessageReactionsQuery,
+    useGetRoomCouponsQuery,
 } = gameRoomEndpoints;

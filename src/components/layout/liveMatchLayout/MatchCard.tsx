@@ -258,7 +258,7 @@ const createStyle = (themeColor: themeType) =>
       flex: 1,
     },
     scoreContainer: {
-      height: vs(15),
+      height: vs(25),
       justifyContent: 'center',
       alignItems: 'center',
     },
@@ -269,7 +269,7 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.white,
       justifyContent: 'center',
       alignItems: 'center',
-      marginBottom: vs(4),
+      marginBottom: vs(8),
       overflow: 'hidden',
     },
     logoInside: {

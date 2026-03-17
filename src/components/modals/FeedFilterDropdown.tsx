@@ -16,6 +16,7 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { SearchIcon } from '@/assets/svg/MainSvg';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
 export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis';
 
@@ -40,6 +41,17 @@ const POST_TYPE_OPTIONS: PostTypeFilter[] = [
     'News',
     'Analysis',
 ];
+
+const POST_TYPE_ICONS: Record<PostTypeFilter, React.FC<any>> = {
+    'All Post': FEEDICONS.AllPostIcon,
+    'Trending': FEEDICONS.FireIcon,
+    'Stats': FEEDICONS.StatsIcon,
+    'Memes': FEEDICONS.MemeIcon,
+    'Polls': FEEDICONS.PollIcon,
+    'Trivia': FEEDICONS.TriviaIcon,
+    'News': FEEDICONS.NewsIcon,
+    'Analysis': FEEDICONS.Analysis,
+};
 
 const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
     visible,
@@ -82,25 +94,41 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
     }, [onSelectEventTag, onClose]);
 
     // Memoized render functions
-    const renderPostTypeItem = useCallback(({ item }: { item: PostTypeFilter }) => (
-        <TouchableOpacity
-            style={[
-                styles.optionItem,
-                selectedPostType === item && styles.optionItemSelected,
-            ]}
-            onPress={() => handlePostTypeSelect(item)}
-            activeOpacity={0.7}
-        >
-            <Text
+    const renderPostTypeItem = useCallback(({ item }: { item: PostTypeFilter }) => {
+        const Icon = POST_TYPE_ICONS[item];
+        const isSelected = selectedPostType === item;
+        const iconColor = isSelected ? themeColor.text : themeColor.lightBlack;
+        
+        return (
+            <TouchableOpacity
                 style={[
-                    styles.optionText,
-                    selectedPostType === item && styles.optionTextSelected,
+                    styles.optionItem,
+                    styles.postTypeItem,
+                    isSelected && styles.optionItemSelected,
                 ]}
+                onPress={() => handlePostTypeSelect(item)}
+                activeOpacity={0.7}
             >
-                {item}
-            </Text>
-        </TouchableOpacity>
-    ), [selectedPostType, styles, handlePostTypeSelect]);
+                {Icon && (
+                    <Icon 
+                        stroke={iconColor} 
+                        fill={item === 'Polls' || item === 'Stats' || item === 'Trivia' || item === 'Memes' ? iconColor : 'none'} 
+                        width={20} 
+                        height={20} 
+                    />
+                )}
+                <Text
+                    style={[
+                        styles.optionText,
+                        isSelected && styles.optionTextSelected,
+                        { marginLeft: 12 }
+                    ]}
+                >
+                    {item}
+                </Text>
+            </TouchableOpacity>
+        );
+    }, [selectedPostType, styles, handlePostTypeSelect, themeColor]);
 
     const renderEventTagItem = useCallback(({ item }: { item: any }) => {
         const isSelected = selectedEventTag === item.name || (!selectedEventTag && item.name === 'All Tag');
@@ -267,6 +295,11 @@ const createStyle = (themeColor: themeType) =>
             paddingVertical: 12,
             paddingHorizontal: 16,
             alignItems: 'center',
+            flexDirection: 'row',
+        },
+        postTypeItem: {
+            justifyContent: 'flex-start',
+            paddingLeft: 24,
         },
         optionItemSelected: {
             backgroundColor: themeColor.primaryLight,
