@@ -36,6 +36,7 @@ import { AfterSelectedBorder, BeforeSelectedBorder, SearchIcon } from '@/assets/
 import { Extrapolate, interpolate } from 'react-native-reanimated';
 
 import { ms, wp, hp, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+import { MetaEvents } from '@/utils/metaEvents';
 
 const ITEM_WIDTH = wp(45);
 const ITEM_HEIGHT = vs(180);
@@ -189,6 +190,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                     teamIds: selectedTeams
                 }).unwrap();
                 if (response?.success) {
+                    selectedTeams.forEach(teamId => MetaEvents.logSelectTeam(teamId));
                     dispatch(updateUser({ onboardingStep: response.data?.onboardingStep ?? 2 }));
                     navigateAndSimpleReset('MainStack');
                 }
@@ -465,7 +467,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                         disable={selectedTeams.length === 0}
                         mainStyle={[styles.continueButton, selectedTeams.length === 0 && styles.disabledButton]}
                     />
-                    <Pressable onPress={() => navigateAndSimpleReset('MainStack')}>
+                    <Pressable onPress={handleSkip}>
                         <Text style={styles.skipText}>Skip</Text>
                     </Pressable>
                 </View>

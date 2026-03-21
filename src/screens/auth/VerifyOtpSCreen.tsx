@@ -20,6 +20,7 @@ import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { MetaEvents } from '@/utils/metaEvents';
 
 const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
   const { identifier, type } = route.params || {};
@@ -97,6 +98,7 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
 
 
       if (response?.success === true && response?.data?.userId) {
+        MetaEvents.logRegistration();
         navigation.navigate('SetPasswordScreen', {
           userId: response?.data?.userId,
           verificationToken: response?.data?.verificationToken

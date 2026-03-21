@@ -18,7 +18,7 @@ interface LivePollProps {
 }
 
 const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, themeColor, activeSponsor }) => {
-    console.log("activeSponsodrr------>", activeSponsor);
+    // console.log("activeSponsodrr------>", activeSponsor);
     const [timeLeft, setTimeLeft] = useState<number>(0);
 
     useEffect(() => {

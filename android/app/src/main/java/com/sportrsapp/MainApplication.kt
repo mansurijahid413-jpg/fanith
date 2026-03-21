@@ -1,6 +1,7 @@
 package com.fanithapp
 
 import android.app.Application
+import com.fanithapp.BuildConfig
 import com.facebook.FacebookSdk
 import com.facebook.appevents.AppEventsLogger
 import com.facebook.react.PackageList
@@ -25,6 +26,9 @@ class MainApplication : Application(), ReactApplication {
     super.onCreate()
 
     FacebookSdk.sdkInitialize(applicationContext)
+    FacebookSdk.setIsDebugEnabled(BuildConfig.DEBUG)
+    FacebookSdk.setAutoLogAppEventsEnabled(true)
+    FacebookSdk.setAdvertiserIDCollectionEnabled(true)
     AppEventsLogger.activateApp(this)
     loadReactNative(this)
   }

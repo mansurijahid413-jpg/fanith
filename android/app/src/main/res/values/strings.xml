@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Fanith</string>
-    <string name="facebook_app_id">216538640549226</string>
+    <string name="facebook_app_id">1216538640549226</string>
     <string name="facebook_client_token">7a097feeaf6465e84bf313f3643a1fb8</string>
+    <string name="fb_login_protocol_scheme">fb1216538640549226</string>
 </resources>

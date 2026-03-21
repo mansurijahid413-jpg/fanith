@@ -5,6 +5,7 @@ import ReactAppDependencyProvider
 import Firebase
 import GoogleMobileAds
 import GoogleSignIn
+import FBSDKCoreKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -48,6 +49,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     open url: URL,
     options: [UIApplication.OpenURLOptionsKey : Any] = [:]
   ) -> Bool {
+
+    // Facebook SDK
+    if ApplicationDelegate.shared.application(application, open: url, options: options) {
+      return true
+    }
 
     // Google Sign-In
     if GIDSignIn.sharedInstance.handle(url) {

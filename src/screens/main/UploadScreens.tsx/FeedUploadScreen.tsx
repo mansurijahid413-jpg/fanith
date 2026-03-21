@@ -39,6 +39,7 @@ import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpo
 import { useSearchTaggingQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import { hideLoading, showLoading } from '@/store/ConfigSlice';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { MetaEvents } from '@/utils/metaEvents';
 
 
 const { width } = Dimensions.get('window');
@@ -591,6 +592,9 @@ const FeedUploadScreen = () => {
                     replyToId: replyToId,
                 });
 
+                if (uploadType === 'Meme' || uploadType === 'Memes') {
+                    MetaEvents.logShareMeme(roomId || '');
+                }
                 showSuccess('Post uploaded to chat');
                 dispatch(hideLoading());
                 isSubmitted.current = true;
@@ -740,6 +744,9 @@ const FeedUploadScreen = () => {
                     }).unwrap();
                     dispatch(hideLoading());
                     console.log('Post Creation Result:', result);
+                    if (postType === 'MEME') {
+                        MetaEvents.logShareMeme(result?.data?.id || '');
+                    }
                     showSuccess('Post created successfully');
                     navigateToFeedWithFilter();
 

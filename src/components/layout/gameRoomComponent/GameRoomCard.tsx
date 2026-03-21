@@ -19,6 +19,7 @@ import { useSetReminderMutation } from '@/service/rtkQuery/endpoints/gameRoomEnd
 import { ms, s, vs } from '@/utils/responsive.utils';
 
 import SponsorBanner, { Sponsor } from '../SponsorBanner';
+import { MetaEvents } from '@/utils/metaEvents';
 
 interface GameRoomCardProps {
   item: {
@@ -63,7 +64,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
   const [timeLeft, setTimeLeft] = useState('');
   const [reminderEnabled, setReminderEnabled] = useState(item.reminderEnabled);
   const [setReminder] = useSetReminderMutation();
-
+  // console.log('item--->', item);
   useEffect(() => {
     setReminderEnabled(item.reminderEnabled);
   }, [item.reminderEnabled]);
@@ -111,6 +112,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
     if (item.status === 'UPCOMING') {
       return;
     }
+    MetaEvents.logJoinFanRoom(item.id);
 
     if (item.myParticipation?.supportedTeamId) {
       const team = item.myParticipation.supportedTeamId === item.teamA.id ? 'teamA' : 'teamB';
@@ -130,8 +132,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
   const handleTeamSelect = (team: 'teamA' | 'teamB') => {
     setShowTeamModal(false);
-
-
+    MetaEvents.logSelectTeam(team === 'teamA' ? item.teamA.name : item.teamB.name);
     navigate('LiveChat', {
       matchId: item.id,
       team: team,

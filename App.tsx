@@ -14,6 +14,8 @@ import { SocketProvider } from '@/service/socket';
 import { initializeNotificationService } from '@/utils/notificationSrevice';
 import { navigationRef } from '@/utils/navigation.utils';
 import { AppEventsLogger, Settings } from 'react-native-fbsdk-next';
+import { checkRetentionEvents } from '@/utils/helper.utils';
+
 
 
 function ThemeInitializer() {
@@ -38,6 +40,9 @@ function ThemeInitializer() {
     initializeNotificationService();
   }, []);
 
+  useEffect(() => {
+    checkRetentionEvents();
+  }, []);
 
   useEffect(() => {
     const sub = Appearance.addChangeListener(({ colorScheme }) => {

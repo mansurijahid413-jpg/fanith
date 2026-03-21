@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, RefreshControl } from 'react-native'
-import React, { useMemo, useCallback, useRef } from 'react'
+import React, { useMemo, useCallback, useRef, useEffect } from 'react'
 import { useFocusEffect } from '@react-navigation/native';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
@@ -22,6 +22,7 @@ import { LeaderboardPeriod } from '@/service/config';
 import { useGetPlayerLeaderboardQuery, useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
+import { MetaEvents } from '@/utils/metaEvents';
 
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -125,6 +126,10 @@ const HomeScreen = () => {
       refetchUpcoming();
     }, [refetchLive, refetchUpcoming])
   );
+
+  // useEffect(() => {
+  //   MetaEvents.logRegistration();
+  //   }, []);
 
 
 
