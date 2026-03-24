@@ -66,7 +66,7 @@ function ThemeInitializer() {
       postId = customSchemePostMatch[1];
     }
 
-    const customSchemeReferralMatch = url.match(/referral\?code=([^&]+)/);
+    const customSchemeReferralMatch = url.match(/ref\?code=([^&]+)/);
     if (customSchemeReferralMatch) {
       referralCode = customSchemeReferralMatch[1];
     }

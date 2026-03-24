@@ -79,11 +79,7 @@ const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvat
     const renderContent = () => (
         <View style={styles.content}>
             {/* Megaphone Icon */}
-            <FastImage
-                source={IMAGES.ShoutOut}
-                style={styles.megaphone}
-                resizeMode={FastImage.resizeMode.contain}
-            />
+
 
             {/* User Avatar */}
             <View style={styles.avatarContainer}>
@@ -122,8 +118,13 @@ const FirstShoutBanner = ({ data, onRemove, isBubble = false, username, userAvat
                 { borderColor: themeColor.text }
             ]}
         >
+            <FastImage
+                source={IMAGES.ShoutOut}
+                style={styles.megaphone}
+                resizeMode={FastImage.resizeMode.contain}
+            />
             <LinearGradient
-                colors={isDarkTheme ? ['#121212', '#2a0d0d'] : ['#ffffff', '#ffffff']}
+                colors={isDarkTheme ? ['#121212', '#000000ff'] : ['#ffffff', '#ffffff']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 style={styles.gradient}
@@ -154,15 +155,20 @@ const styles = StyleSheet.create({
         zIndex: 1000,
         borderWidth: 1.2,
         borderRadius: 100,
+        // borderRadius: 100,
+        // shadowColor: '#ff3b3b',
+        shadowOpacity: 0.6,
+        marginVertical: 12,
+        marginHorizontal: 16,
+        shadowRadius: 10,
+        shadowOffset: { width: 0, height: 0 },
+        elevation: 8,
+
     },
 
     gradient: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 12,
-        paddingHorizontal: 16,
         borderRadius: 100,
-        shadowColor: '#ff3b3b',
+        shadowColor: '#000000ff',
         shadowOpacity: 0.6,
         shadowRadius: 10,
         shadowOffset: { width: 0, height: 0 },
@@ -178,11 +184,14 @@ const styles = StyleSheet.create({
         marginBottom: 10,
         marginTop: 5,
         borderRadius: 60, // Match original radius
+        padding: 10
+
     },
 
     content: {
         flexDirection: 'row',
         alignItems: 'center',
+
     },
 
     /* Megaphone */
@@ -191,8 +200,8 @@ const styles = StyleSheet.create({
         height: 50,
         marginRight: 10,
         position: 'absolute',
-        bottom: -10,
-        left: -40,
+        bottom: -5,
+        left: -20,
     },
 
     /* Avatar */

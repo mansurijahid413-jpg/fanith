@@ -47,13 +47,16 @@ interface AffiliateProductResponse {
 // Build a Shopify-style product URL from the handle if no explicit URL is returned
 const buildProductUrl = (product: AffiliateProductResponse, baseStoreUrl: string): string => {
     if (product.redirectUrl) return product.redirectUrl;
+
     if (product.url) return product.url;
     if (product.handle) return `${baseStoreUrl}/products/${product.handle}`;
     return baseStoreUrl;
 };
 
 // Replace with your actual Shopify store domain
-const STORE_BASE_URL = 'https://your-store.myshopify.com';
+const STORE_BASE_URL = '';
+
+
 
 interface AffiliateCardComponentProps {
     item: AffiliateCard;
@@ -66,6 +69,8 @@ const AffiliateCardComponent = memo(({ item, cardHeight }: AffiliateCardComponen
 
     const hasTrackedImpression = useRef(false);
     const scaleAnim = useRef(new Animated.Value(1)).current;
+    console.log("product------->", item);
+
 
     const [trackImpression] = useTrackAffiliateImpressionMutation();
     const [trackClick] = useTrackAffiliateClickMutation();
@@ -89,8 +94,10 @@ const AffiliateCardComponent = memo(({ item, cardHeight }: AffiliateCardComponen
 
         // Track click — handle 302 redirect product response
         try {
-            const res: AffiliateProductResponse = await trackClick(item.id).unwrap();
+            console.log("track clisdfghjkl;ck resss----->");
 
+            const res: AffiliateProductResponse = await trackClick(item.id).unwrap();
+            console.log("track click resss----->", res);
             // Build the product URL from the redirect response
             const productUrl = buildProductUrl(res, STORE_BASE_URL);
 
@@ -103,7 +110,7 @@ const AffiliateCardComponent = memo(({ item, cardHeight }: AffiliateCardComponen
 
             return; // URL is already opened from redirect response — skip fallback below
         } catch (e: any) {
-            console.warn('[Affiliate] Click tracking failed:', e);
+            // console.warn('[Affiliate] Click tracking failed:', e);
         }
 
         // Fallback: use the static clickUrl on the card if tracking call failed

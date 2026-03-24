@@ -127,10 +127,6 @@ const HomeScreen = () => {
     }, [refetchLive, refetchUpcoming])
   );
 
-  // useEffect(() => {
-  //   MetaEvents.logRegistration();
-  //   }, []);
-
 
 
   return (

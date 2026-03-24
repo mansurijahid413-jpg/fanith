@@ -9,7 +9,6 @@ export const MetaEvents = {
 
     // Use the standard event name for registration — only call this on actual sign-up
     logRegistration: () => {
-        console.log('hello event');
         AppEventsLogger.logEvent('fb_mobile_complete_registration');
         flushEvents();
     },

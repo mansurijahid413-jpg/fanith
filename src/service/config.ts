@@ -1,5 +1,5 @@
 // const IS_PROD = !__DEV__;
-const IS_PROD = false
+const IS_PROD = true
 
 export const BASE_URL = IS_PROD
   ? 'https://live.fanith.com/api/v1/'
@@ -71,6 +71,7 @@ export const ENDPOINTS = {
     ALL_TRIVIA: (roomId: string) => `rooms/${roomId}/trivias`,
     OLD_GAME_ROOM_MESSAGES: (roomId: string) => `rooms/${roomId}/messages`,
     GAME_ROOM_STICKERS: 'stickers',
+    STICKER_CATEGORIES: 'sticker-categories',
     GET_TAGS: 'rooms/event-tags/search',
     ROOM_REMINDER: (roomId: string) => `rooms/${roomId}/reminder`,
     GET_MESSAGE_REACTIONS: (messageId: string) => `rooms/messages/${messageId}/reactions`,

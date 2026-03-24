@@ -56,7 +56,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
 
       const team = item.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
       // console.log('hello');
-      // MetaEvents.logJoinFanRoom(item.id);
+      MetaEvents.logJoinFanRoom(item.id);
 
       navigate('LiveChat', {
         matchId: item.id,
@@ -91,7 +91,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       shortName: selectedMatch.awayTeam?.shortName,
       logo: { uri: selectedMatch.awayTeam?.logoUrl },
     };
-    // MetaEvents.logJoinFanRoom(selectedMatch.id);
+    MetaEvents.logJoinFanRoom(selectedMatch.id);
 
     navigate('LiveChat', {
       matchId: selectedMatch.id,

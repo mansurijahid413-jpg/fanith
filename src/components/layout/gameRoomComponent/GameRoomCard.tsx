@@ -116,6 +116,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
     if (item.myParticipation?.supportedTeamId) {
       const team = item.myParticipation.supportedTeamId === item.teamA.id ? 'teamA' : 'teamB';
+      MetaEvents.logJoinFanRoom(item.id);
       navigate('LiveChat', {
         matchId: item.id,
         team: team,
@@ -133,6 +134,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
   const handleTeamSelect = (team: 'teamA' | 'teamB') => {
     setShowTeamModal(false);
     MetaEvents.logSelectTeam(team === 'teamA' ? item.teamA.name : item.teamB.name);
+    MetaEvents.logJoinFanRoom(item.id);
     navigate('LiveChat', {
       matchId: item.id,
       team: team,

@@ -22,7 +22,7 @@ import { Message } from '@/service/socket/socketService';
 import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
 import { LockIcon } from '@/assets/svg/AuthSvg';
-import { useGetGameRoomStickersQuery, Sticker } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { useGetGameRoomStickersQuery, Sticker, useGetStickerCategoriesQuery, StickerCategory } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { s, vs } from '@/utils/responsive.utils';
 
 interface ChatInputProps {
@@ -59,14 +59,19 @@ const ChatInput: React.FC<ChatInputProps> = ({
   const [stickerPage, setStickerPage] = useState(1);
   const [allStickers, setAllStickers] = useState<Sticker[]>([]);
   const [hasMoreStickers, setHasMoreStickers] = useState(true);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+
+  const { data: categoriesData } = useGetStickerCategoriesQuery(undefined, { skip: !showStickerPicker });
+  const categories = categoriesData?.data || [];
 
   const { data: currentStickers, isFetching } = useGetGameRoomStickersQuery({
     search: debouncedSearch,
+    categoryId: selectedCategoryId || undefined,
     page: stickerPage,
     limit: 20
   }, { skip: !showStickerPicker });
 
-  console.log("currentStickers--->", currentStickers);
+  console.log("categoriesData--->", categoriesData);
 
 
 
@@ -98,6 +103,10 @@ const ChatInput: React.FC<ChatInputProps> = ({
       setHasMoreStickers(responseData.meta.hasNext);
     }
   }, [currentStickers, stickerPage, isFetching]);
+
+  useEffect(() => {
+    setStickerPage(1);
+  }, [selectedCategoryId]);
 
   const loadMoreStickers = () => {
     if (!isFetching && hasMoreStickers) {
@@ -146,7 +155,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
     onFocus?.();
   };
 
-  console.log("replyingTo-------->", replyingTo);
+  console.log("allStickers-------->", allStickers);
 
 
   return (
@@ -238,6 +247,49 @@ const ChatInput: React.FC<ChatInputProps> = ({
               placeholder="Search stickers..."
               placeholderTextColor={themeColor.lightBlack}
             />
+          </View>
+          <View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryListContainer}
+            >
+              <TouchableOpacity
+                style={[
+                  styles.categoryPill,
+                  selectedCategoryId === null && styles.categoryPillSelected
+                ]}
+                onPress={() => setSelectedCategoryId(null)}
+              >
+                <Text
+                  style={[
+                    styles.categoryPillText,
+                    selectedCategoryId === null && styles.categoryPillTextSelected
+                  ]}
+                >
+                  All
+                </Text>
+              </TouchableOpacity>
+              {categories.map((category) => (
+                <TouchableOpacity
+                  key={category.id}
+                  style={[
+                    styles.categoryPill,
+                    selectedCategoryId === category.id && styles.categoryPillSelected
+                  ]}
+                  onPress={() => setSelectedCategoryId(category.id)}
+                >
+                  <Text
+                    style={[
+                      styles.categoryPillText,
+                      selectedCategoryId === category.id && styles.categoryPillTextSelected
+                    ]}
+                  >
+                    {category.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </View>
           <FlatList
             data={allStickers}
@@ -379,6 +431,32 @@ const createStyle = (themeColor: themeType) =>
       borderRadius: 8,
       paddingHorizontal: 12,
       color: themeColor.text,
+    },
+    categoryListContainer: {
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      marginBottom: 8,
+    },
+    categoryPill: {
+      paddingHorizontal: 16,
+      paddingVertical: 6,
+      borderRadius: 16,
+      backgroundColor: themeColor.primaryLight,
+      marginRight: 8,
+      borderWidth: 1,
+      borderColor: themeColor.gray,
+    },
+    categoryPillSelected: {
+      backgroundColor: themeColor.secondery,
+      borderColor: themeColor.secondery,
+    },
+    categoryPillText: {
+      color: themeColor.text,
+      fontFamily: fontFamily.normalfont,
+      fontSize: 13,
+    },
+    categoryPillTextSelected: {
+      color: '#FFFFFF',
     },
     loaderContainer: {
       padding: 10,
