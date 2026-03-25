@@ -146,10 +146,10 @@ const PostHeader = memo(({
                 <Text style={styles.handle}>{moment(createdAt).fromNow()}</Text>
             </Pressable>
             <View style={styles.headerRight}>
-                {item.postType !== 'REGULAR' && (
+                {(item.postType !== 'REGULAR' || (item.postType === 'REGULAR' && item.mediaType)) && (
                     <View style={styles.typeBadge}>
                         <Icon width={14} height={14} fill={themeColor.text} />
-                        <Text style={styles.typeText}>{item.postType || 'POST'}</Text>
+                        <Text style={styles.typeText}>{item.postType === 'REGULAR' ? item.mediaType : (item.postType || 'POST')}</Text>
                     </View>
                 )}
                 <View style={{ position: 'relative' }}>
@@ -529,14 +529,18 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
     const { sharePost } = useSharePost();
 
     const Icon = useMemo(() => {
-        return item.postType === 'MEME' ? FEEDICONS.MemeIcon :
-            item.postType === 'POLL' ? FEEDICONS.PollIcon :
-                item.postType === 'TRIVIA' ? FEEDICONS.TriviaIcon :
-                    item.postType === 'STATS' ? FEEDICONS.StatsIcon :
-                        item.postType === 'NEWS' ? FEEDICONS.NewsIcon :
-                            item.postType === 'ANALYSIS' ? FEEDICONS.Analysis :
-                                FEEDICONS.GenralIcon;
-    }, [item.postType]);
+        if (item.postType === 'MEME') return FEEDICONS.MemeIcon;
+        if (item.postType === 'POLL') return FEEDICONS.PollIcon;
+        if (item.postType === 'TRIVIA') return FEEDICONS.TriviaIcon;
+        if (item.postType === 'STATS') return FEEDICONS.StatsIcon;
+        if (item.postType === 'NEWS') return FEEDICONS.NewsIcon;
+        if (item.postType === 'ANALYSIS') return FEEDICONS.Analysis;
+        if (item.postType === 'REGULAR') {
+            if (item.mediaType === 'IMAGE') return FEEDICONS.GenralIcon;
+            if (item.mediaType === 'VIDEO') return FEEDICONS.ViewIcon;
+        }
+        return FEEDICONS.GenralIcon;
+    }, [item.postType, item.mediaType]);
 
     const [localLikeCount, setLocalLikeCount] = useState(
         item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0)

@@ -70,6 +70,8 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
     const { data: internationalTeamsData } = useGetInternationalTeamsQuery({});
     const [selectTeam, { isLoading: isUpdating }] = useSelectTeamMutation();
     const { data: selectedTeamData } = useGetSelectedTeamQuery(user?.id, { skip: !user?.id });
+    console.log("leagueTeamsData------?", leagueTeamsData);
+
 
     const allLeaguesFromApi = leaguesData?.data?.leagues ?? [];
     const leagues = allLeaguesFromApi;
@@ -251,7 +253,13 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                     {/* 🎽 Card Content */}
                     <View style={styles.teamCardContent}>
                         <Image
-                            source={item.logoUrl ? { uri: item.logoUrl } : IMAGES.normalUser}
+                            source={
+                                item.jerseyUrl
+                                    ? { uri: item.jerseyUrl }
+                                    : item.logoUrl
+                                        ? { uri: item.logoUrl }
+                                        : IMAGES.normalUser
+                            }
                             style={styles.jerseyImage}
                         />
 

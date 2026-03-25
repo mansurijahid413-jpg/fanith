@@ -1502,7 +1502,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
                 </Text>
 
                 {/* "Coupon" label */}
-                <Text style={styles.couponLabel}>Coupon</Text>
+                {/* <Text style={styles.couponLabel}>Coupon</Text> */}
               </View>
             );
           })}

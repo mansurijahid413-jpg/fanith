@@ -58,24 +58,26 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
             <Text style={styles.seeAll}>See all</Text>
             <RIghtArrowIcon fill={themeColor.text} height={11} width={6} />
           </TouchableOpacity>
-        </View>
+        </View >
       )}
-      {isLoading ? (
-        <TopFanithSkeleton />
-      ) : (
-        <FlatList
-          data={data?.slice(0, 5)}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-          keyExtractor={(item) => item.userId}
-          renderItem={({ item }) => (
-            <FanithUserCard item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} />
-          )}
-          ItemSeparatorComponent={() => <View style={{ width: s(42) }} />}
-        />
-      )}
-    </View>
+      {
+        isLoading ? (
+          <TopFanithSkeleton />
+        ) : (
+          <FlatList
+            data={data?.slice(0, 5)}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.listContent}
+            keyExtractor={(item) => item.userId}
+            renderItem={({ item }) => (
+              <FanithUserCard item={{ ...item, badgeUrl: item.overallBadgeImageUrl }} />
+            )}
+            ItemSeparatorComponent={() => <View style={{ width: s(42) }} />}
+          />
+        )
+      }
+    </View >
   );
 };
 

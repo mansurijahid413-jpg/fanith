@@ -1,5 +1,5 @@
 import * as React from 'react';
-import Svg, { SvgProps, Path, G, Defs, ClipPath, Rect, Ellipse, LinearGradient, Stop } from 'react-native-svg';
+import Svg, { SvgProps, Path, G, Defs, ClipPath, Rect, Ellipse, LinearGradient, Stop, Polyline, Line } from 'react-native-svg';
 export const HomeIcon = (props: SvgProps) => (
   <Svg
     width={25}
@@ -559,6 +559,21 @@ export const InfoIcon = (props: SvgProps) => (
       clipRule="evenodd"
       d="M4.5574 3.25444C4.67461 3.37165 4.83358 3.4375 4.99935 3.4375C5.16511 3.4375 5.32408 3.37165 5.44129 3.25444C5.5585 3.13723 5.62435 2.97826 5.62435 2.8125C5.62435 2.64674 5.5585 2.48777 5.44129 2.37056C5.32408 2.25335 5.16511 2.1875 4.99935 2.1875C4.83358 2.1875 4.67461 2.25335 4.5574 2.37056C4.44019 2.48777 4.37435 2.64674 4.37435 2.8125C4.37435 2.97826 4.44019 3.13723 4.5574 3.25444Z"
       fill={props.fill || "#AEAEAE"}
+    />
+  </Svg>
+);
+
+export const ProfileShareIcon = (props: SvgProps) => (
+  <Svg
+    width="22px"
+    height="22px"
+    viewBox="0 0 24 24"
+    fill="none"
+    {...props}
+  >
+    <Path
+      d="M11.293 2.293a1 1 0 0 1 1.414 0l3 3a1 1 0 0 1-1.414 1.414L13 5.414V15a1 1 0 1 1-2 0V5.414L9.707 6.707a1 1 0 0 1-1.414-1.414l3-3zM4 11a2 2 0 0 1 2-2h2a1 1 0 0 1 0 2H6v9h12v-9h-2a1 1 0 1 1 0-2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"
+      fill={props.fill || "#0D0D0D"}
     />
   </Svg>
 );

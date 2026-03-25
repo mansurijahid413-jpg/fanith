@@ -15,16 +15,15 @@ import FanPointsGaugeSkeleton from '@/components/skelotens/FanPointsGaugeSkeleto
 
 interface ProfileFanithComponentProps {
   userId?: string;
+  disableAnimation?: boolean;
 }
 
-const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
+const ProfileFanithComponent = ({ userId, disableAnimation }: ProfileFanithComponentProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { data: pointsBreakdown, isLoading, isFetching, isUninitialized } =
     useGetPointsBreakdownQuery(userId ? userId : skipToken);
   const apiData = pointsBreakdown?.data;
-
-  console.log("pointsBreakdown", apiData);
 
 
 
@@ -68,14 +67,15 @@ const ProfileFanithComponent = ({ userId }: ProfileFanithComponentProps) => {
       flex: 1,
       marginTop: 20
     }}>
-      {(isUninitialized || isLoading || isFetching || !apiData) && (
+      {(isUninitialized || isLoading || !apiData) && (
         <FanPointsGaugeSkeleton />
       )}
-      {!isLoading && !isFetching && apiData?.totalLifetimePoints && sortedCategoryPoints.length > 0 && (
+      {(!isLoading && apiData?.totalLifetimePoints !== undefined && sortedCategoryPoints.length > 0) && (
         <FanPointsGauge
           totalLifetimePoints={apiData.totalLifetimePoints}
           categoryPoints={sortedCategoryPoints}
           onSegmentPress={onSegmentPress}
+          disableAnimation={disableAnimation}
         />
       )}
     </View>

@@ -49,20 +49,21 @@ const TrendingPlayerComponent = ({ playerLeaderboardData, isLoading, onSeeAll }:
           <Text style={styles.seeAll}>See all</Text>
           <RIghtArrowIcon fill={themeColor.text} height={10} width={10} />
         </TouchableOpacity>
-      </View>
-      {isLoading ? (
-        <TrendingPlayerSkeleton />
-      ) : (
-        <FlatList
-          data={playerLeaderboardData?.slice(0, 10)}
-          renderItem={({ item }) => <TrendingPlayerCard item={item} />}
-          keyExtractor={item => item.id}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-        />
-      )}
-    </View>
+      </View >
+      {
+        isLoading ? (
+          <TrendingPlayerSkeleton />
+        ) : (
+          <FlatList
+            data={playerLeaderboardData?.slice(0, 10)}
+            renderItem={({ item }) => <TrendingPlayerCard item={item} />}
+            keyExtractor={item => item.id}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.listContent}
+          />
+        )}
+    </View >
   );
 };
 

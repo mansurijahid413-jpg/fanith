@@ -17,6 +17,8 @@ interface FeedFilterButtonsProps {
     onPostTypeChange: (type: PostTypeFilter) => void;
     onEventTagChange: (tag: string) => void;
     handleGuestAction?: () => void;
+    showUploadButton?: boolean;
+    excludedPostTypes?: PostTypeFilter[];
 }
 
 interface ButtonLayout {
@@ -32,6 +34,8 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
     onPostTypeChange,
     onEventTagChange,
     handleGuestAction,
+    showUploadButton = true,
+    excludedPostTypes,
 }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const { isGuest } = useSelector((state: RootState) => state.AuthManager);
@@ -149,11 +153,11 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                     <Animated.View
                         style={[
                             styles.absoluteLayer,
-                            { opacity: filtersOpacity },
+                            { opacity: showUploadButton ? filtersOpacity : 1 },
                         ]}
-                        pointerEvents={showUploadOptions ? 'none' : 'auto'}
+                        pointerEvents={showUploadButton && showUploadOptions ? 'none' : 'auto'}
                     >
-                        <View style={styles.filtersContainer}>
+                        <View style={[styles.filtersContainer, !showUploadButton && { paddingRight: 0 }]}>
                             <TouchableOpacity
                                 ref={postTypeButtonRef}
                                 style={styles.filterButton}
@@ -170,6 +174,8 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                                         'Trivia': FEEDICONS.TriviaIcon,
                                         'News': FEEDICONS.NewsIcon,
                                         'Analysis': FEEDICONS.Analysis,
+                                        'Image': FEEDICONS.GenralIcon,
+                                        'Video': FEEDICONS.ViewIcon,
                                     }[selectedPostType as string];
                                     return Icon ? <Icon width={16} height={16} /> : null;
                                 })()}
@@ -195,6 +201,7 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                     </Animated.View>
 
                     {/* UPLOAD OPTIONS (slide right → left + fade) */}
+                    {showUploadButton && (
                     <Animated.View
                         style={[
                             styles.absoluteFill,
@@ -227,8 +234,10 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                             ))}
                         </ScrollView>
                     </Animated.View>
+                    )}
 
                     {/* ACTION BUTTON (+ / X) */}
+                    {showUploadButton && (
                     <TouchableOpacity
                         style={styles.actionButton}
                         onPress={() => setShowUploadOptions(prev => !prev)}
@@ -240,6 +249,7 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                             <FEEDICONS.PlusIconFeed width={16} height={16} />
                         )}
                     </TouchableOpacity>
+                    )}
                 </View>
             </View>
 
@@ -250,6 +260,7 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                 selectedPostType={selectedPostType}
                 onSelectPostType={onPostTypeChange}
                 buttonLayout={postTypeButtonLayout}
+                excludedPostTypes={excludedPostTypes}
             />
 
             <FeedFilterDropdown

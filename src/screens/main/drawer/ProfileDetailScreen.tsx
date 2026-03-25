@@ -6,8 +6,11 @@ import {
   Animated,
   Image,
   TouchableOpacity,
+  Dimensions,
 } from 'react-native';
-import React, { useState, useRef, useCallback, memo } from 'react';
+import React, { useState, useRef, useCallback, memo, useEffect } from 'react';
+import ViewShot from 'react-native-view-shot';
+import Share from 'react-native-share';
 import { TProfileDetailScreenStackProps } from '@/interface/navigation.type';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
@@ -152,9 +155,9 @@ StickyTabs.displayName = 'StickyTabs';
 // Memoized Tab Content Component
 const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} showUploadButton={true} />;
   if (activeTab === 2)
-    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} />;
+    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} showUploadButton={true} />;
   return null;
 });
 
@@ -214,6 +217,24 @@ const ProfileDetailScreen = ({
   const commentSheetRef = useRef<BottomSheet>(null);
   const likesBottomSheetRef = useRef<BottomSheet>(null);
   const guestAuthSheetRef = useRef<BottomSheet>(null);
+  const shareViewRef = useRef<ViewShot>(null);
+  const [isSharing, setIsSharing] = useState(false);
+
+  const handleShareProfile = useCallback(() => {
+    setIsSharing(true);
+    setTimeout(async () => {
+      try {
+        if (shareViewRef.current && shareViewRef.current.capture) {
+          const uri = await shareViewRef.current.capture();
+          await Share.open({ url: uri, failOnCancel: false });
+        }
+      } catch (err) {
+        console.log('Error sharing profile', err);
+      } finally {
+        setIsSharing(false);
+      }
+    }, 1000); // wait for render and layout
+  }, []);
 
   const handleCommentPress = (postId: string) => {
     setActivePostId(postId);
@@ -329,6 +350,7 @@ const ProfileDetailScreen = ({
           onBackPress={() => {
             navigateBack()
           }}
+          onSharePress={handleShareProfile}
         />
         <Animated.View
           style={{
@@ -365,6 +387,25 @@ const ProfileDetailScreen = ({
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
       <LikesBottomSheet ref={likesBottomSheetRef} postId={selectedPostIdForLikes || ''} />
       <GuestAuthBottomSheet ref={guestAuthSheetRef} />
+
+      {/* Share View (Off-screen) */}
+      {isSharing && (
+        <View style={styles.offscreenShareView}>
+          <ViewShot
+            ref={shareViewRef}
+            options={{ format: 'jpg', quality: 0.9 }}
+            style={{ width: Dimensions.get('window').width, backgroundColor: themeColor.primary, paddingBottom: 20 }}
+          >
+            <ProfileDetailHeader
+              item={staticUserdata}
+              onStatsPress={handleStatsPress}
+              unreadMessagesCount={unreadMessagesCount}
+              isShareCard={true}
+            />
+            <ProfileFanithComponent userId={user?.id} disableAnimation={true} />
+          </ViewShot>
+        </View>
+      )}
     </SafeAreaWrapper>
   );
 };
@@ -403,6 +444,11 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       shadowOffset: { width: s(0), height: vs(2) },
       shadowOpacity: 0.1,
       shadowRadius: 3,
+    },
+    offscreenShareView: {
+      position: 'absolute',
+      left: 10000,
+      top: 10000,
     },
     stickyTabs: {
       position: 'absolute',

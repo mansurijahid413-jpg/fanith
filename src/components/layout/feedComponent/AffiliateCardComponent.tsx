@@ -69,7 +69,6 @@ const AffiliateCardComponent = memo(({ item, cardHeight }: AffiliateCardComponen
 
     const hasTrackedImpression = useRef(false);
     const scaleAnim = useRef(new Animated.Value(1)).current;
-    console.log("product------->", item);
 
 
     const [trackImpression] = useTrackAffiliateImpressionMutation();
@@ -92,25 +91,24 @@ const AffiliateCardComponent = memo(({ item, cardHeight }: AffiliateCardComponen
             Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: true }),
         ]).start();
 
-        // Track click — handle 302 redirect product response
         try {
-            console.log("track clisdfghjkl;ck resss----->");
+            const res: any = await trackClick(item.id).unwrap();
+            const productUrl = res?.data?.affiliateUrl || item.clickUrl;
 
-            const res: AffiliateProductResponse = await trackClick(item.id).unwrap();
-            console.log("track click resss----->", res);
-            // Build the product URL from the redirect response
-            const productUrl = buildProductUrl(res, STORE_BASE_URL);
-
-            const canOpen = await Linking.canOpenURL(productUrl);
-            if (canOpen) {
-                await Linking.openURL(productUrl);
+            if (productUrl) {
+                const canOpen = await Linking.canOpenURL(productUrl);
+                if (canOpen) {
+                    await Linking.openURL(productUrl);
+                } else {
+                    console.warn('[Affiliate] Cannot open URL:', productUrl);
+                }
             } else {
-                console.warn('[Affiliate] Cannot open URL:', productUrl);
+                console.warn('[Affiliate] No product URL found in response or item.');
             }
 
-            return; // URL is already opened from redirect response — skip fallback below
+            return; // URL is already opened — skip fallback below
         } catch (e: any) {
-            // console.warn('[Affiliate] Click tracking failed:', e);
+            console.warn('[Affiliate] Click tracking failed:', e);
         }
 
         // Fallback: use the static clickUrl on the card if tracking call failed

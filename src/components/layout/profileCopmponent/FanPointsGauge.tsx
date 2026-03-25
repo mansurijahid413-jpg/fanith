@@ -42,6 +42,7 @@ interface Props {
     totalLifetimePoints: number
     categoryPoints: CategoryPoint[]
     onSegmentPress?: (category: string) => void
+    disableAnimation?: boolean
 }
 
 // const COLORS = ['#FFE04A', '#FFB03B', '#FF6B2C', '#C41E1E']
@@ -148,20 +149,23 @@ const FanPointsGauge: React.FC<Props> = memo(({
     totalLifetimePoints,
     categoryPoints,
     onSegmentPress,
+    disableAnimation,
 }) => {
-    const rotation = useSharedValue(90)
-    const opacity = useSharedValue(0)
+    const rotation = useSharedValue(disableAnimation ? 0 : 90)
+    const opacity = useSharedValue(disableAnimation ? 1 : 0)
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
 
     useEffect(() => {
-        rotation.value = withTiming(0, {
-            duration: 1000,
-            easing: Easing.out(Easing.cubic),
-        })
-        opacity.value = withTiming(1, { duration: 800 })
-    }, [])
+        if (!disableAnimation) {
+            rotation.value = withTiming(0, {
+                duration: 1000,
+                easing: Easing.out(Easing.cubic),
+            })
+            opacity.value = withTiming(1, { duration: 800 })
+        }
+    }, [disableAnimation])
 
     const animatedStyle = useAnimatedStyle(() => ({
         transform: [{ rotateZ: `${rotation.value}deg` }],

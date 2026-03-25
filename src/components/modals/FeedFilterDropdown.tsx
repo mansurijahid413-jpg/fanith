@@ -18,7 +18,7 @@ import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
-export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis';
+export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis' | 'Image' | 'Video';
 
 interface FeedFilterDropdownProps {
     visible: boolean;
@@ -29,6 +29,7 @@ interface FeedFilterDropdownProps {
     onSelectPostType?: (type: PostTypeFilter) => void;
     onSelectEventTag?: (tag: string) => void;
     buttonLayout?: { x: number; y: number; width: number; height: number } | any;
+    excludedPostTypes?: PostTypeFilter[];
 }
 
 const POST_TYPE_OPTIONS: PostTypeFilter[] = [
@@ -40,6 +41,8 @@ const POST_TYPE_OPTIONS: PostTypeFilter[] = [
     'Trivia',
     'News',
     'Analysis',
+    'Image',
+    'Video',
 ];
 
 const POST_TYPE_ICONS: Record<PostTypeFilter, React.FC<any>> = {
@@ -51,6 +54,8 @@ const POST_TYPE_ICONS: Record<PostTypeFilter, React.FC<any>> = {
     'Trivia': FEEDICONS.TriviaIcon,
     'News': FEEDICONS.NewsIcon,
     'Analysis': FEEDICONS.Analysis,
+    'Image': FEEDICONS.GenralIcon,
+    'Video': FEEDICONS.ViewIcon,
 };
 
 const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
@@ -62,6 +67,7 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
     onSelectPostType,
     onSelectEventTag,
     buttonLayout,
+    excludedPostTypes,
 }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -195,7 +201,7 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
                 >
                     {filterType === 'postType' ? (
                         <FlatList
-                            data={POST_TYPE_OPTIONS}
+                            data={POST_TYPE_OPTIONS.filter(option => !excludedPostTypes?.includes(option))}
                             keyExtractor={(item) => item}
                             renderItem={renderPostTypeItem}
                             contentContainerStyle={styles.listContent}

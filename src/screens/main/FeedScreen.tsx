@@ -154,6 +154,7 @@ const FeedScreen = () => {
 
     const mergedFeedData = useMemo(() => {
         let baseData = feedDataApi?.data || [];
+        
         const displayPost = isDeeplink ? fetchedPost : initialPost;
 
         if (displayPost) {
@@ -232,6 +233,12 @@ const FeedScreen = () => {
             setSelectedFeedType(undefined);
         } else if (type === 'Analysis') {
             setSelectedPostType('ANALYSIS');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Image') {
+            setSelectedPostType('IMAGE');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Video') {
+            setSelectedPostType('VIDEO');
             setSelectedFeedType(undefined);
         }
     };

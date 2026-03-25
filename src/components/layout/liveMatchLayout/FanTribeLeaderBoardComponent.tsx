@@ -48,21 +48,23 @@ const FanTribeLeaderBoardComponent = ({ data, isLoading, onSeeAll }: { data: any
             <Text style={styles.seeAll}>See all</Text>
             <RIghtArrowIcon fill={themeColor.text} height={10} width={10} />
           </TouchableOpacity>
-        </View>
+        </View >
       )}
 
-      {isLoading ? (
-        <FanTribeLeaderBoardSkeleton />
-      ) : (
-        <View style={styles.listContainer}>
-          {data?.slice(0, 3).map((item: any) => (
-            <View key={item.id} style={styles.cardWrapper}>
-              <FanTribeLeaderBoardCard item={item} />
-            </View>
-          ))}
-        </View>
-      )}
-    </View>
+      {
+        isLoading ? (
+          <FanTribeLeaderBoardSkeleton />
+        ) : (
+          <View style={styles.listContainer}>
+            {data?.slice(0, 3).map((item: any) => (
+              <View key={item.id} style={styles.cardWrapper}>
+                <FanTribeLeaderBoardCard item={item} />
+              </View>
+            ))}
+          </View>
+        )
+      }
+    </View >
   );
 };
 

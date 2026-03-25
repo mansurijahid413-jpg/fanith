@@ -186,7 +186,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
               backgroundColor="transparent"
               contentStyle={styles.tooltipContent}
             >
-              <TouchableOpacity onPress={() => setShowTooltip(true)} style={{ marginTop: vs(2) }}>
+              <TouchableOpacity onPress={() => setShowTooltip(true)} hitSlop={20} style={{ marginTop: vs(2) }}>
                 <InfoIcon />
               </TouchableOpacity>
             </Tooltip>

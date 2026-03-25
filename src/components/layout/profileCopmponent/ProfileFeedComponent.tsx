@@ -14,30 +14,53 @@ import PostCard from './PostCard';
 import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigateInMain } from '@/utils/navigation.utils';
+import FeedFilterButtons from '@/components/layout/feedComponent/FeedFilterButtons';
+import { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
 
-const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGuest, isLoading, onLikesCountPress }: { postsData?: any[], onCommentPress?: (postId: string) => void, onGuestAction?: () => void, isGuest?: boolean, isLoading?: boolean, onLikesCountPress?: (postId: string) => void }) => {
+const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGuest, isLoading, onLikesCountPress, showUploadButton = false }: { postsData?: any[], onCommentPress?: (postId: string) => void, onGuestAction?: () => void, isGuest?: boolean, isLoading?: boolean, onLikesCountPress?: (postId: string) => void, showUploadButton?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const [activeTab, setActiveTab] = useState(0);
+  const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<PostTypeFilter>('All Post');
+  const [selectedEventTag, setSelectedEventTag] = useState<string | undefined>(undefined);
 
   const posts = useMemo(() => postsData || (isLoading ? [] : profileFeedPosts), [postsData, isLoading]);
 
-  // Filter posts based on active tab
+  const handlePostTypeFilterChange = (type: PostTypeFilter) => {
+    setSelectedPostTypeFilter(type);
+  };
+
+  const handleEventTagChange = (tag: string) => {
+    setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
+  };
+
+  // Filter posts based on active filters
   const filteredPosts = useMemo(() => {
     if (!posts) return [];
-    switch (activeTab) {
-      case 0: // All Feed
-        return posts;
-      case 1: // Photo Feed
-        return posts.filter(post => post.postType === 'MEME' || post.type === 'meme');
-      case 2: // Poll Feed
-        return posts.filter(post => post.postType === 'POLL' || post.type === 'poll');
-      case 3: // Trivia Feed
-        return posts.filter(post => post.postType === 'TRIVIA' || post.type === 'trivia');
-      default:
-        return posts;
+
+    let filtered = posts;
+
+    if (selectedPostTypeFilter !== 'All Post') {
+      filtered = filtered.filter((post: any) => {
+        if (selectedPostTypeFilter === 'Memes') return post.postType === 'MEME' || post.type === 'meme';
+        if (selectedPostTypeFilter === 'Polls') return post.postType === 'POLL' || post.type === 'poll';
+        if (selectedPostTypeFilter === 'Trivia') return post.postType === 'TRIVIA' || post.type === 'trivia';
+        if (selectedPostTypeFilter === 'Stats') return post.postType === 'STATS' || post.type === 'stats';
+        if (selectedPostTypeFilter === 'News') return post.postType === 'NEWS' || post.type === 'news';
+        if (selectedPostTypeFilter === 'Analysis') return post.postType === 'ANALYSIS' || post.type === 'analysis';
+        if (selectedPostTypeFilter === 'Image') return post.postType === 'IMAGE' || post.type === 'image';
+        if (selectedPostTypeFilter === 'Video') return post.postType === 'VIDEO' || post.type === 'video';
+        return true;
+      });
     }
-  }, [activeTab, posts]);
+
+    if (selectedEventTag) {
+      filtered = filtered.filter(post => {
+        return post.eventTag?.name === selectedEventTag || post.eventTag === selectedEventTag;
+      });
+    }
+
+    return filtered;
+  }, [selectedPostTypeFilter, selectedEventTag, posts]);
 
   const { recordView } = useFeedActions();
 
@@ -58,6 +81,12 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
     navigateInMain('PostDetailScreen', { postId });
   };
 
+
+  console.log(
+    "filteredPosts------>", filteredPosts
+  );
+
+
   const renderPost = ({ item }: { item: any }) => {
     return (
       <PostCard
@@ -73,39 +102,15 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
 
   return (
     <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <FlatList
-          data={PROFILE_FEED_CATEGORIES}
-          renderItem={({ item: category }) => (
-            <TouchableOpacity
-              key={category.id}
-              activeOpacity={0.7}
-              style={[
-                styles.categoryTab,
-                activeTab === parseInt(category.id) && styles.categoryTabActive,
-              ]}
-              onPress={() => setActiveTab(parseInt(category.id))}
-            >
-              <Text
-                style={[
-                  styles.categoryText,
-                  activeTab === parseInt(category.id) && styles.categoryTextActive,
-                ]}
-              >
-                {category.label}
-              </Text>
-            </TouchableOpacity>
-          )}
-          keyExtractor={category => category.id}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0 }}
-          contentContainerStyle={[
-            styles.categoriesContainer,
-            { flexDirection: 'row', flexGrow: 1 }
-          ]}
-        />
-      </View>
+      <FeedFilterButtons
+        selectedPostType={selectedPostTypeFilter}
+        selectedEventTag={selectedEventTag}
+        onPostTypeChange={handlePostTypeFilterChange}
+        onEventTagChange={handleEventTagChange}
+        handleGuestAction={onGuestAction}
+        showUploadButton={showUploadButton}
+        excludedPostTypes={['Trending']}
+      />
       {isLoading ? (
         <View style={styles.emptyContainer}>
           <ActivityIndicator color={themeColor.secondery} size="large" />

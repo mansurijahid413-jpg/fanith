@@ -93,6 +93,7 @@ export type TMainStack = {
   };
   ContributorsList: { teamId: string };
   MyRewardsScreen: undefined;
+  ReferralScreen: undefined;
 };
 
 export type TAuthStack = {
@@ -194,4 +195,5 @@ export type TNotificationScreenStackProps = StackScreenProps<TMainStack, 'Notifi
 export type TCmsScreenStackProps = StackScreenProps<TMainStack, 'CmsScreen'>
 export type TAllPredictionScreenStackProps = StackScreenProps<TMainStack, 'AllPredictionScreen'>
 export type TMyRewardsScreenStackProps = StackScreenProps<TMainStack, 'MyRewardsScreen'>
+export type TReferralScreenStackProps = StackScreenProps<TMainStack, 'ReferralScreen'>
 

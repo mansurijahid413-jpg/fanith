@@ -38,6 +38,8 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   const dispatch = useDispatch();
   const [deleteAccount, { isLoading: isDeleting }] = useDeleteAccountMutation();
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
+  console.log("user------>", user);
+
 
 
   const memoizedSettingsData = useMemo(() => {
@@ -96,6 +98,9 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     }
     if (item?.id === 'my-rewards') {
       navigation.navigate('MyRewardsScreen');
+    }
+    if (item?.id === 'successful-referral') {
+      navigation.navigate('ReferralScreen');
     }
   };
 

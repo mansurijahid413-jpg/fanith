@@ -248,11 +248,6 @@ const TeamPediaDetailScreen = ({
 
   const isFollowing = nData?.isFollowing || false;
 
-  // console.log("isFollowing", nData);
-  console.log("playerId", playerId);
-  console.log("teamId000------->", nData);
-
-
 
   const handleFollowToggle = async () => {
     if (isGuest) {
