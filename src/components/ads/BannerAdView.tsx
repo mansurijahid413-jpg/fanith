@@ -21,22 +21,34 @@ interface BannerAdViewProps {
 const BannerAdView: React.FC<BannerAdViewProps> = ({ style, size = BannerAdSize.ANCHORED_ADAPTIVE_BANNER }) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor, size), [themeColor, size]);
+    const [isAdFailed, setIsAdFailed] = React.useState(false);
+    const [isAdLoaded, setIsAdLoaded] = React.useState(false);
+
+    if (isAdFailed) {
+        return null;
+    }
 
     return (
-        <View style={[styles.container, style]}>
+        <View style={[styles.container, style, !isAdLoaded && { height: 0, marginVertical: 0 }]}>
             <BannerAd
                 unitId={adUnitId}
                 size={size}
                 requestOptions={{
                     requestNonPersonalizedAdsOnly: true,
                 }}
+                onAdLoaded={() => {
+                    setIsAdLoaded(true);
+                }}
                 onAdFailedToLoad={(error) => {
                     console.log('Banner ad failed:', error);
+                    setIsAdFailed(true);
                 }}
             />
-            <View style={styles.placeholderContainer}>
-                {/* <Text style={styles.adText}>AD</Text> */}
-            </View>
+            {!isAdLoaded && (
+                <View style={styles.placeholderContainer}>
+                    {/* <Text style={styles.adText}>AD</Text> */}
+                </View>
+            )}
         </View>
     );
 };

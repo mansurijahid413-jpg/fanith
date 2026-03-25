@@ -15,3 +15,7 @@ export const IMAGES = {
   liveMatch: require('../assets/images/liveMatch.png'),
   ShoutOut: require('../assets/images/ShoutOut.png')
 };
+
+export const ANIMATION = {
+  swipeLeft: require('./animations/Left.json'),
+}

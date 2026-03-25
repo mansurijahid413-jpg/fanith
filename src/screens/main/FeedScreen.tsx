@@ -1,5 +1,8 @@
-import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View, BackHandler } from 'react-native';
+import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View, BackHandler, Animated, TouchableOpacity } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
+import LottieView from 'lottie-react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ANIMATION } from '@/assets/index';
 import { useRoute, useFocusEffect, useNavigation } from '@react-navigation/native';
 import FastImage from '@d11/react-native-fast-image';
 import Video from 'react-native-video';
@@ -49,6 +52,41 @@ const FeedScreen = () => {
     const [showTeamModal, setShowTeamModal] = useState(false);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
     const flatListRef = useRef<FlatList>(null);
+
+    // --- Swipe-left hint (first-time only) ---
+    const SWIPE_HINT_KEY = 'feed_swipe_hint_seen';
+    const [showSwipeHint, setShowSwipeHint] = useState(false);
+    const swipeHintOpacity = useRef(new Animated.Value(0)).current;
+
+    useEffect(() => {
+        AsyncStorage.getItem(SWIPE_HINT_KEY).then((value) => {
+            if (value === null) {
+                // First time — show the hint
+                setShowSwipeHint(true);
+                Animated.timing(swipeHintOpacity, {
+                    toValue: 1,
+                    duration: 300,
+                    useNativeDriver: true,
+                }).start();
+
+                // Auto-dismiss after 2.5 s
+                const timer = setTimeout(() => dismissSwipeHint(), 3500);
+                return () => clearTimeout(timer);
+            }
+        });
+    }, []);
+
+    const dismissSwipeHint = useCallback(() => {
+        Animated.timing(swipeHintOpacity, {
+            toValue: 0,
+            duration: 300,
+            useNativeDriver: true,
+        }).start(() => {
+            setShowSwipeHint(false);
+            AsyncStorage.setItem(SWIPE_HINT_KEY, 'true');
+        });
+    }, [swipeHintOpacity]);
+    // -----------------------------------------
 
 
     const route = useRoute<any>();
@@ -154,7 +192,7 @@ const FeedScreen = () => {
 
     const mergedFeedData = useMemo(() => {
         let baseData = feedDataApi?.data || [];
-        
+
         const displayPost = isDeeplink ? fetchedPost : initialPost;
 
         if (displayPost) {
@@ -450,6 +488,27 @@ const FeedScreen = () => {
                 />
             )}
 
+            {/* Swipe-left hint overlay — first-time only */}
+            {showSwipeHint && (
+                <TouchableOpacity
+                    activeOpacity={1}
+                    onPress={dismissSwipeHint}
+                    style={StyleSheet.absoluteFillObject}
+                >
+                    <Animated.View style={[styles.swipeHintOverlay, { opacity: swipeHintOpacity }]}>
+                        <View style={styles.swipeHintCard}>
+                            <LottieView
+                                source={ANIMATION.swipeLeft}
+                                autoPlay
+                                loop
+                                style={styles.swipeHintLottie}
+                            />
+                            <Text style={styles.swipeHintText}>Swipe left to browse posts</Text>
+                        </View>
+                    </Animated.View>
+                </TouchableOpacity>
+            )}
+
         </SafeAreaWrapper>
     );
 }
@@ -486,5 +545,33 @@ const createStyle = (themeColor: themeType) =>
             width: width,
             alignItems: 'center',
             height: vs(400),
+        },
+        swipeHintOverlay: {
+            ...StyleSheet.absoluteFillObject,
+            backgroundColor: 'rgba(0,0,0,0.55)',
+            justifyContent: 'center',
+            alignItems: 'center',
+        },
+        swipeHintCard: {
+            backgroundColor: themeColor.primary,
+            borderRadius: ms(20),
+            paddingVertical: vs(24),
+            paddingHorizontal: s(32),
+            alignItems: 'center',
+            shadowColor: '#000',
+            shadowOpacity: 0.3,
+            shadowRadius: 12,
+            elevation: 10,
+        },
+        swipeHintLottie: {
+            width: s(160),
+            height: s(160),
+        },
+        swipeHintText: {
+            color: themeColor.text,
+            fontSize: ms(14),
+            fontWeight: '600',
+            marginTop: vs(8),
+            textAlign: 'center',
         },
     });

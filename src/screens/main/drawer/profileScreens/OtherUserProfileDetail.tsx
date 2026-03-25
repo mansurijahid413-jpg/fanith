@@ -180,8 +180,8 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress }: any) => {
-    if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress, userName }: any) => {
+    if (activeTab === 0) return <ProfileFanithComponent userId={userId} userName={userName} />;
     if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} />;
     if (activeTab === 2)
         return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} />;
@@ -205,9 +205,6 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const userData = userResponse?.data;
     const userPostsData = postsResponse?.data;
     const userMentionedPostsData = mentionedPostsResponse?.data;
-
-    console.log("userResponse------>", userResponse);
-
 
 
 
@@ -439,7 +436,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                             >
                                 <Text style={styles.reportText}>{userData?.isBlocked ? 'Unblock' : 'Block'}</Text>
                             </TouchableOpacity>
-                        </View>
+                         </View>
                     )}
                 </View>
                 <Animated.View
@@ -472,6 +469,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     isPostsLoading={isPostsLoading}
                     isMentionedPostsLoading={isMentionedPostsLoading}
                     onLikesCountPress={handleLikesCountPress}
+                    userName={userData?.fullName || userData?.username}
                 />
             </Animated.ScrollView>
             <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

@@ -43,6 +43,7 @@ interface Props {
     categoryPoints: CategoryPoint[]
     onSegmentPress?: (category: string) => void
     disableAnimation?: boolean
+    userName?: string
 }
 
 // const COLORS = ['#FFE04A', '#FFB03B', '#FF6B2C', '#C41E1E']
@@ -150,6 +151,7 @@ const FanPointsGauge: React.FC<Props> = memo(({
     categoryPoints,
     onSegmentPress,
     disableAnimation,
+    userName,
 }) => {
     const rotation = useSharedValue(disableAnimation ? 0 : 90)
     const opacity = useSharedValue(disableAnimation ? 1 : 0)
@@ -219,7 +221,7 @@ const FanPointsGauge: React.FC<Props> = memo(({
     return (
         <View style={styles.container}>
             <View style={styles.header}>
-                <Text style={styles.title}>YOU EARNED</Text>
+                <Text style={styles.title}>{userName ? `${userName.toUpperCase()} EARNED` : 'YOU EARNED'}</Text>
                 <Text style={styles.points}>{totalLifetimePoints}<Text style={{ fontSize: ms(26), color: themeColor.text, fontFamily: fontFamily.normalfont }}> Pts</Text></Text>
             </View>
 

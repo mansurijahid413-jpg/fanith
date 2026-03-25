@@ -1,5 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, AppState } from 'react-native';
 import React, { useEffect } from 'react';
+import InAppReview from 'react-native-in-app-review';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TMainStack } from '../interface/navigation.type';
 import DrawerStack from '../screens/main/drawer/DrawerStack';
@@ -29,8 +31,9 @@ import PostDetailScreen from '@/screens/main/PostDetailScreen';
 import messaging from '@react-native-firebase/messaging';
 import notifee, { EventType } from '@notifee/react-native';
 import { onMessageReceived, handleNotificationPress } from '@/utils/notificationSrevice';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { setHasNotifications } from '@/store/ConfigSlice';
+import { RootState } from '../store';
 import CmsScreen from '@/screens/main/CmsScreen';
 import AllPredictionScreen from '@/screens/main/drawer/profileScreens/AllPredictionScreen';
 import ForgotPassOrUserNameScreen from '@/screens/auth/ForgotPassOrUserNameScreen';
@@ -46,6 +49,48 @@ const MainNavigator = createNativeStackNavigator<TMainStack>();
 
 export default function MainStack() {
   const dispatch = useDispatch();
+  const { isGuest } = useSelector((state: RootState) => state.AuthManager);
+
+  // --- In-App Review: prompt after 5 logged-in app opens ---
+  const APP_OPEN_COUNT_KEY = 'app_open_count';
+  const APP_REVIEW_SHOWN_KEY = 'app_review_shown';
+  const REVIEW_TRIGGER_COUNT = 5;
+
+  const requestReviewIfEligible = async () => {
+    if (isGuest) return; // Only for authenticated users
+    try {
+      const alreadyShown = await AsyncStorage.getItem(APP_REVIEW_SHOWN_KEY);
+      if (alreadyShown) return;
+
+      const countStr = await AsyncStorage.getItem(APP_OPEN_COUNT_KEY);
+      const count = countStr ? parseInt(countStr, 10) : 0;
+      const newCount = count + 1;
+
+      await AsyncStorage.setItem(APP_OPEN_COUNT_KEY, String(newCount));
+
+      if (newCount >= REVIEW_TRIGGER_COUNT && InAppReview.isAvailable()) {
+        await InAppReview.RequestInAppReview();
+        await AsyncStorage.setItem(APP_REVIEW_SHOWN_KEY, 'true');
+      }
+    } catch (err) {
+      console.log('In-App Review error:', err);
+    }
+  };
+
+  useEffect(() => {
+    // Count this mount as one open
+    requestReviewIfEligible();
+
+    // Re-check every time app comes back to foreground
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        requestReviewIfEligible();
+      }
+    });
+
+    return () => subscription.remove();
+  }, [isGuest]);
+  // ----------------------------------------------------------
 
   useEffect(() => {
     connectSocket();

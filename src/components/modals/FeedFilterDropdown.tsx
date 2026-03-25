@@ -104,7 +104,7 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
         const Icon = POST_TYPE_ICONS[item];
         const isSelected = selectedPostType === item;
         const iconColor = isSelected ? themeColor.text : themeColor.lightBlack;
-        
+
         return (
             <TouchableOpacity
                 style={[
@@ -116,11 +116,11 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
                 activeOpacity={0.7}
             >
                 {Icon && (
-                    <Icon 
-                        stroke={iconColor} 
-                        fill={item === 'Polls' || item === 'Stats' || item === 'Trivia' || item === 'Memes' ? iconColor : 'none'} 
-                        width={20} 
-                        height={20} 
+                    <Icon
+                        stroke={iconColor}
+                        fill={item === 'Polls' || item === 'Stats' || item === 'Trivia' || item === 'Memes' ? iconColor : 'none'}
+                        width={20}
+                        height={20}
                     />
                 )}
                 <Text
