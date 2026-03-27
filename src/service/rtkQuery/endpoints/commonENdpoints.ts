@@ -22,11 +22,11 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 { type: 'PlayerDetail', id: result?.data?.id || result?.data?._id || result?.id || result?._id }
             ],
         }),
-        getPlayerPosts: builder.query<any, { playerId: string; page?: number; limit?: number; beforeId?: string }>({
-            query: ({ playerId, page, limit, beforeId }) => ({
+        getPlayerPosts: builder.query<any, { playerId: string; page?: number; limit?: number; beforeId?: string; postType?: string; feedType?: string; eventTag?: string }>({
+            query: ({ playerId, page, limit, beforeId, postType, feedType, eventTag }) => ({
                 url: ENDPOINTS.common.GET_PLAYER_POSTS(playerId),
                 method: 'GET',
-                params: { page, limit, beforeId },
+                params: { page, limit, beforeId, postType, feedType, eventTag },
             }),
         }),
         searchPlayers: builder.query<any, { query?: string; limit?: number; leagueId?: string; page?: number }>({
@@ -63,11 +63,11 @@ export const commonEndpoints = baseApi.injectEndpoints({
                 { type: 'TeamDetail', id: result?.data?.id || result?.data?._id || result?.id || result?._id }
             ],
         }),
-        getTeamPosts: builder.query<any, { teamId: string; page?: number; limit?: number; beforeId?: string }>({
-            query: ({ teamId, page, limit, beforeId }) => ({
+        getTeamPosts: builder.query<any, { teamId: string; page?: number; limit?: number; beforeId?: string; postType?: string; feedType?: string; eventTag?: string }>({
+            query: ({ teamId, page, limit, beforeId, postType, feedType, eventTag }) => ({
                 url: ENDPOINTS.common.GET_TEAM_POSTS(teamId),
                 method: 'GET',
-                params: { page, limit, beforeId },
+                params: { page, limit, beforeId, postType, feedType, eventTag },
             }),
         }),
         searchTeams: builder.query<any, { query: string; limit?: number; leagueId?: string; page?: number }>({

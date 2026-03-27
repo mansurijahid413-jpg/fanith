@@ -174,8 +174,8 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
                                         'Trivia': FEEDICONS.TriviaIcon,
                                         'News': FEEDICONS.NewsIcon,
                                         'Analysis': FEEDICONS.Analysis,
-                                        'Image': FEEDICONS.GenralIcon,
-                                        'Video': FEEDICONS.ViewIcon,
+                                        'Images': FEEDICONS.GenralIcon,
+                                        'Videos': FEEDICONS.ViewIcon,
                                     }[selectedPostType as string];
                                     return Icon ? <Icon width={16} height={16} /> : null;
                                 })()}
@@ -202,53 +202,53 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
 
                     {/* UPLOAD OPTIONS (slide right → left + fade) */}
                     {showUploadButton && (
-                    <Animated.View
-                        style={[
-                            styles.absoluteFill,
-                            {
-                                opacity: uploadOpacity,
-                                transform: [{ translateX: uploadTranslateX }],
-                            },
-                        ]}
-                        pointerEvents={showUploadOptions ? 'auto' : 'none'}
-                    >
-                        <ScrollView
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            contentContainerStyle={styles.uploadContainer}
+                        <Animated.View
+                            style={[
+                                styles.absoluteFill,
+                                {
+                                    opacity: uploadOpacity,
+                                    transform: [{ translateX: uploadTranslateX }],
+                                },
+                            ]}
+                            pointerEvents={showUploadOptions ? 'auto' : 'none'}
                         >
-                            {UPLOAD_OPTIONS.map(option => (
-                                <TouchableOpacity
-                                    key={option.id}
-                                    style={styles.uploadOption}
-                                    onPress={() => handleUploadOptionPress(option)}
-                                    activeOpacity={0.7}
-                                >
-                                    <View style={styles.uploadOptionIcon}>
-                                        {renderIcon(option.icon)}
-                                    </View>
-                                    <Text style={styles.uploadOptionText}>
-                                        {option.label}
-                                    </Text>
-                                </TouchableOpacity>
-                            ))}
-                        </ScrollView>
-                    </Animated.View>
+                            <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={styles.uploadContainer}
+                            >
+                                {UPLOAD_OPTIONS.map(option => (
+                                    <TouchableOpacity
+                                        key={option.id}
+                                        style={styles.uploadOption}
+                                        onPress={() => handleUploadOptionPress(option)}
+                                        activeOpacity={0.7}
+                                    >
+                                        <View style={styles.uploadOptionIcon}>
+                                            {renderIcon(option.icon)}
+                                        </View>
+                                        <Text style={styles.uploadOptionText}>
+                                            {option.label}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </ScrollView>
+                        </Animated.View>
                     )}
 
                     {/* ACTION BUTTON (+ / X) */}
                     {showUploadButton && (
-                    <TouchableOpacity
-                        style={styles.actionButton}
-                        onPress={() => setShowUploadOptions(prev => !prev)}
-                        activeOpacity={0.7}
-                    >
-                        {showUploadOptions ? (
-                            <FEEDICONS.CrossIcon width={16} height={16} />
-                        ) : (
-                            <FEEDICONS.PlusIconFeed width={16} height={16} />
-                        )}
-                    </TouchableOpacity>
+                        <TouchableOpacity
+                            style={styles.actionButton}
+                            onPress={() => setShowUploadOptions(prev => !prev)}
+                            activeOpacity={0.7}
+                        >
+                            {showUploadOptions ? (
+                                <FEEDICONS.CrossIcon width={16} height={16} />
+                            ) : (
+                                <FEEDICONS.PlusIconFeed width={16} height={16} />
+                            )}
+                        </TouchableOpacity>
                     )}
                 </View>
             </View>

@@ -18,7 +18,7 @@ import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
-export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis' | 'Image' | 'Video';
+export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis' | 'Images' | 'Videos';
 
 interface FeedFilterDropdownProps {
     visible: boolean;
@@ -41,8 +41,8 @@ const POST_TYPE_OPTIONS: PostTypeFilter[] = [
     'Trivia',
     'News',
     'Analysis',
-    'Image',
-    'Video',
+    'Images',
+    'Videos',
 ];
 
 const POST_TYPE_ICONS: Record<PostTypeFilter, React.FC<any>> = {
@@ -54,8 +54,8 @@ const POST_TYPE_ICONS: Record<PostTypeFilter, React.FC<any>> = {
     'Trivia': FEEDICONS.TriviaIcon,
     'News': FEEDICONS.NewsIcon,
     'Analysis': FEEDICONS.Analysis,
-    'Image': FEEDICONS.GenralIcon,
-    'Video': FEEDICONS.ViewIcon,
+    'Images': FEEDICONS.GenralIcon,
+    'Videos': FEEDICONS.ViewIcon,
 };
 
 const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({

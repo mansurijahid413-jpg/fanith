@@ -272,11 +272,11 @@ const FeedScreen = () => {
         } else if (type === 'Analysis') {
             setSelectedPostType('ANALYSIS');
             setSelectedFeedType(undefined);
-        } else if (type === 'Image') {
-            setSelectedPostType('IMAGE');
+        } else if (type === 'Images') {
+            setSelectedPostType('IMAGES');
             setSelectedFeedType(undefined);
-        } else if (type === 'Video') {
-            setSelectedPostType('VIDEO');
+        } else if (type === 'Videos') {
+            setSelectedPostType('VIDEOS');
             setSelectedFeedType(undefined);
         }
     };
