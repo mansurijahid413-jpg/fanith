@@ -42,6 +42,7 @@ import { getFCMToken } from '@/utils/notificationSrevice';
 import { OtpInput } from 'react-native-otp-entry';
 import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -156,6 +157,18 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     dispatch(setUserData(data));
     dispatch(setProfilePhotoSkipped(true));
     await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, data?.accessToken);
+
+    // Analytics
+    if (data?.user?.email) {
+      FirebaseAnalytics.logLogin('email');
+      FirebaseAnalytics.logLoginByEmail();
+    } else if (data?.user?.mobile) {
+      FirebaseAnalytics.logLogin('phone');
+      FirebaseAnalytics.logLoginByPhone();
+    } else {
+      FirebaseAnalytics.logLogin('unknown');
+    }
+
     navigateAndSimpleReset('MainStack');
   };
 
@@ -204,6 +217,8 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(false));
+        FirebaseAnalytics.logLogin('google');
+        FirebaseAnalytics.logLoginBySocial('google');
         showSuccess(res?.message || 'Successfully signed in with Google');
 
         if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
@@ -263,6 +278,9 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         //   dispatch(setUserData(res?.data));
         //   await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         //   dispatch(setGuest(false));
+        //   dispatch(setGuest(false));
+        //   FirebaseAnalytics.logLogin('apple');
+        //   FirebaseAnalytics.logLoginBySocial('apple');
         //   showSuccess(res?.message || 'Successfully signed in with Apple');
         //
         //   if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {

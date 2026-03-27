@@ -34,6 +34,7 @@ import { useRegisterMutation, useSuggestUsernameMutation } from '../../service/r
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -88,6 +89,7 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
       const response = await register(payload).unwrap();
 
       if (response?.success === true && response?.data?.userId) {
+        FirebaseAnalytics.logRegistrationStep('basic_info_completed');
         navigation.navigate('VerifyOtpSCreen', { identifier, type });
       }
     } catch (error: any) {

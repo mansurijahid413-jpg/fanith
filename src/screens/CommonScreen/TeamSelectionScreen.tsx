@@ -37,6 +37,7 @@ import { Extrapolate, interpolate } from 'react-native-reanimated';
 
 import { ms, wp, hp, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
 import { MetaEvents } from '@/utils/metaEvents';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const ITEM_WIDTH = wp(45);
 const ITEM_HEIGHT = vs(180);
@@ -160,6 +161,9 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                 [leagueSeasonId]: Math.max(0, (prev[leagueSeasonId] || 0) + (isAdding ? 1 : -1)),
             }));
         }
+        if (isAdding) {
+            FirebaseAnalytics.logSelectTeam(teamId);
+        }
     };
 
     const handleSelectAllLeagues = () => {
@@ -192,8 +196,15 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                     teamIds: selectedTeams
                 }).unwrap();
                 if (response?.success) {
-                    selectedTeams.forEach(teamId => MetaEvents.logSelectTeam(teamId));
+                    selectedTeams.forEach(teamId => {
+                        MetaEvents.logSelectTeam(teamId);
+                        FirebaseAnalytics.logSelectTeam(teamId);
+                    });
                     dispatch(updateUser({ onboardingStep: response.data?.onboardingStep ?? 2 }));
+                    if (!isFromPersonalization) {
+                        FirebaseAnalytics.logSignUp('email/phone');
+                        FirebaseAnalytics.logRegistrationCompletion('completed');
+                    }
                     navigateAndSimpleReset('MainStack');
                 }
             } catch (error) {
@@ -289,6 +300,9 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
         const skipStepRes = await skipStep(1);
         console.log('skipStepRes------>', skipStepRes);
         dispatch(updateUser(skipStepRes.data?.data));
+        if (!isFromPersonalization) {
+            FirebaseAnalytics.logRegistrationCompletion('completed_with_skip');
+        }
         navigation.navigate('TeamSelectionScreen', { userId: user?.id });
     };
 

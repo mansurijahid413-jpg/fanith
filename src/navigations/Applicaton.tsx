@@ -19,12 +19,14 @@ import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { updateUser } from '@/store/AuthSlice';
 import { processPendingNotification } from '@/utils/notificationSrevice';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
 export default function Application() {
   const dispatch = useDispatch();
   const [navReady, setNavReady] = React.useState(false);
+  const routeNameRef = React.useRef<string | undefined>(undefined);
   const { isLoading } = useSelector((state: RootState) => state.ConfigManager);
   const { user, isGuest, token: reduxToken } = useSelector((state: RootState) => state.AuthManager);
 
@@ -138,6 +140,19 @@ export default function Application() {
         onReady={() => {
           console.log('✅ Navigation Container is ready');
           setNavReady(true);
+          routeNameRef.current = navigationRef.getCurrentRoute()?.name;
+          if (routeNameRef.current) {
+            FirebaseAnalytics.logScreenView(routeNameRef.current);
+          }
+        }}
+        onStateChange={async () => {
+          const previousRouteName = routeNameRef.current;
+          const currentRouteName = navigationRef.getCurrentRoute()?.name;
+
+          if (previousRouteName !== currentRouteName && currentRouteName) {
+            await FirebaseAnalytics.logScreenView(currentRouteName);
+          }
+          routeNameRef.current = currentRouteName;
         }}
       >
         <RootNavigator.Navigator screenOptions={{ headerShown: false }}>

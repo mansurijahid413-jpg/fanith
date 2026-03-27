@@ -14,6 +14,7 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { setUserData } from '@/store/AuthSlice';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const SetUsernameScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -78,6 +79,7 @@ const SetUsernameScreen = () => {
 
             if (response?.success) {
                 showSuccess(response?.message || 'Username set successfully');
+                FirebaseAnalytics.logRegistrationStep('username_set');
 
                 // Update user data in Redux
                 if (user) {

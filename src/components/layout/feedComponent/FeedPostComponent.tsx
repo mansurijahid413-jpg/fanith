@@ -504,15 +504,15 @@ const PostStats = memo(({
             </TouchableOpacity>
         </View>
         <TouchableOpacity style={styles.statItem} onPress={onCommentPress}>
-            <FEEDICONS.CommentIcon width={20} height={20} />
+            <FEEDICONS.CommentIcon width={20} height={20} fill={themeColor.text} />
             <Text style={styles.statText}>{localCommentCount}</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.statItem} onPress={onShare}>
-            <FEEDICONS.ShareIcon width={20} height={20} />
+            <FEEDICONS.ShareIcon width={20} height={20} stroke={themeColor.text} />
             <Text style={styles.statText}>{shares}</Text>
         </TouchableOpacity>
         <View style={[styles.statItem, { opacity: 0.5 }]}>
-            <FEEDICONS.ViewIcon width={20} height={20} />
+            <FEEDICONS.ViewIcon width={20} height={20} stroke={themeColor.text} />
             <Text style={styles.statText}>{views}</Text>
         </View>
     </View>
