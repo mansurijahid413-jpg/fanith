@@ -32,15 +32,22 @@ export default function FanPediaScreen() {
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const navigation = useNavigation<any>();
     const route = useRoute<any>();
-    const { isFromHome } = route.params || {};
+    const { isFromHome, initialMode } = route.params || {};
 
-    const [pediaMode, setPediaMode] = useState<PediaMode>('team');
+    const [pediaMode, setPediaMode] = useState<PediaMode>(initialMode || 'team');
     const [activeTeamTab, setActiveTeamTab] = useState(0);
 
     const {
         data: teamLeaderboardData,
         isLoading: isTeamLeaderboardLoading,
     } = useGetTeamLeaderboardQuery();
+
+    // Handle initial mode from params
+    useEffect(() => {
+        if (initialMode) {
+            setPediaMode(initialMode);
+        }
+    }, [initialMode]);
 
     // Hardware back handler
     useEffect(() => {

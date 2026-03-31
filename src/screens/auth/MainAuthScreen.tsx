@@ -29,6 +29,7 @@ import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { getFCMToken } from '@/utils/notificationSrevice';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
+import { MetaEvents } from '@/utils/metaEvents';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -85,6 +86,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
         FirebaseAnalytics.logLoginBySocial('google');
         showSuccess(res?.message || 'Successfully signed in with Google');
         if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+          MetaEvents.logRegistration();
           navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
         }
         else if (res?.data?.user?.onboardingStep === 1) {
@@ -151,6 +153,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           showSuccess(res?.message || 'Successfully signed in with Apple');
 
           if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+            MetaEvents.logRegistration();
             navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
           }
           else if (res?.data?.user?.onboardingStep === 1) {

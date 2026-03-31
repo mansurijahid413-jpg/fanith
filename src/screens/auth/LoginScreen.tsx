@@ -26,6 +26,7 @@ import { fontFamily } from '../../utils/fontIcon.utils';
 import { AppleIcon, GoogleIcon } from '../../assets/svg/AuthSvg';
 import {
   useGoogleSignInMutation,
+  useAppleSignInMutation,
   useLoginMutation,
   useSendLoginOtpMutation,
   useVerifyLoginOtpMutation,
@@ -43,6 +44,7 @@ import { OtpInput } from 'react-native-otp-entry';
 import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
+import { MetaEvents } from '@/utils/metaEvents';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -63,6 +65,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
   const [sendLoginOtp] = useSendLoginOtpMutation();
   const [verifyLoginOtp] = useVerifyLoginOtpMutation();
   const [googleSignIn, googleSignInRes] = useGoogleSignInMutation();
+  const [appleSignIn, appleSignInRes] = useAppleSignInMutation();
   const { showError, showSuccess, showInfo } = useToastMessage();
 
   // OTP Timer State
@@ -172,6 +175,12 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     navigateAndSimpleReset('MainStack');
   };
 
+  const handleRegistrationEvent = (data: any) => {
+    if (data?.user?.isOnboarded === false && data?.user?.onboardingStep === 0) {
+      MetaEvents.logRegistration();
+    }
+  };
+
   const handleSendOtp = async (values: any, setFieldValue: any) => {
     const identifier = values.identifier.trim();
     if (!identifier) return;
@@ -220,6 +229,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         FirebaseAnalytics.logLogin('google');
         FirebaseAnalytics.logLoginBySocial('google');
         showSuccess(res?.message || 'Successfully signed in with Google');
+        handleRegistrationEvent(res?.data);
 
         if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
           (navigation as any).navigate('SetUsernameScreen');
@@ -267,35 +277,35 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         const payload = {
           token: identityToken,
           fcmToken: fcmToken || '',
+          deviceType: Platform.OS,
         };
 
         console.log('Apple Sign-In payload:', payload);
 
-        // TODO: Call your backend appleSignIn mutation here once available
-        // const res = await appleSignIn(payload).unwrap();
-        // 
-        // if (res?.success && res?.data) {
-        //   dispatch(setUserData(res?.data));
-        //   await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
-        //   dispatch(setGuest(false));
-        //   dispatch(setGuest(false));
-        //   FirebaseAnalytics.logLogin('apple');
-        //   FirebaseAnalytics.logLoginBySocial('apple');
-        //   showSuccess(res?.message || 'Successfully signed in with Apple');
-        //
-        //   if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
-        //     (navigation as any).navigate('SetUsernameScreen');
-        //   } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
-        //     (navigation as any).navigate('UpdateProfilePhotoScreen', {
-        //       userId: res?.data?.user?.id,
-        //       profilePhoto: res?.data?.user?.profilePhoto,
-        //     });
-        //   } else if (res?.data?.user?.onboardingStep === 1) {
-        //     (navigation as any).navigate('TeamSelectionScreen');
-        //   } else {
-        //     navigateAndSimpleReset('MainStack');
-        //   }
-        // }
+        const res = await appleSignIn(payload).unwrap();
+
+        if (res?.success && res?.data) {
+          dispatch(setUserData(res?.data));
+          await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+          dispatch(setGuest(false));
+          FirebaseAnalytics.logLogin('apple');
+          FirebaseAnalytics.logLoginBySocial('apple');
+          showSuccess(res?.message || 'Successfully signed in with Apple');
+          handleRegistrationEvent(res?.data);
+
+          if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+            (navigation as any).navigate('SetUsernameScreen');
+          } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+            (navigation as any).navigate('UpdateProfilePhotoScreen', {
+              userId: res?.data?.user?.id,
+              profilePhoto: res?.data?.user?.profilePhoto,
+            });
+          } else if (res?.data?.user?.onboardingStep === 1) {
+            (navigation as any).navigate('TeamSelectionScreen');
+          } else {
+            navigateAndSimpleReset('MainStack');
+          }
+        }
       }
     } catch (error: any) {
       console.log('Apple Sign-In error:', error);
@@ -560,7 +570,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                       onPress={handleGoogleLogin}
                       disabled={googleSignInRes.isLoading}
                     >
-                      {googleSignInRes.isLoading ? (
+                      {googleSignInRes.isLoading || appleSignInRes?.isLoading ? (
                         <ActivityIndicator size="small" color={themeColor.secondery} />
                       ) : (
                         <GoogleIcon />
@@ -571,8 +581,13 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                       <TouchableOpacity
                         style={[styles.socialIconWrapper, { backgroundColor: themeColor.primaryLight }]}
                         onPress={handleAppleLogin}
+                        disabled={appleSignInRes?.isLoading || googleSignInRes.isLoading}
                       >
-                        <AppleIcon fill={themeColor.text} />
+                        {appleSignInRes?.isLoading ? (
+                          <ActivityIndicator size="small" color={themeColor.secondery} />
+                        ) : (
+                          <AppleIcon fill={themeColor.text} />
+                        )}
                       </TouchableOpacity>
                     )}
                   </View>

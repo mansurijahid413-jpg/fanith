@@ -168,11 +168,12 @@ const HomeScreen = () => {
         <FanTribeLeaderBoardComponent
           data={teamLeaderboardData?.data?.teams || []}
           isLoading={isTeamLeaderboardLoading}
-          onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true })}
+          onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true, initialMode: 'team' })}
         />
         <TrendingPlayerComponent
           playerLeaderboardData={playerLeaderboardData?.data || playerLeaderboardData || []}
           isLoading={isPlayerLeaderboardLoading}
+          onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true, initialMode: 'player' })}
         />
       </ScrollView>
       <GuestAuthBottomSheet
