@@ -39,7 +39,7 @@ const TopFanithComponent = ({ data, isLoading, onSeeAll }: TopFanithComponentPro
               content={
                 <View>
                   <Text style={styles.tooltipText}>
-                    Discover rising fans and early contributors gaining recognition in the Fanith community.{' '}
+                    These are the Top 5 fans on Fanith right now, ranked by points. Points are earned every time you post, react, predict, or engage. The more you participate, the higher you climb.{' '}
                     {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
                   </Text>
                 </View>
@@ -130,9 +130,10 @@ const createStyle = (themeColor: themeType) =>
     tooltipContent: {
       backgroundColor: '#1c1c1ede',
       padding: ms(12),
-      width: ms(240),
+      width: ms(250),
       borderWidth: 1,
-      borderColor: themeColor.gray
+      borderColor: themeColor.gray,
+      borderRadius: 10
     },
     tooltipText: {
       color: '#FFFFFF',

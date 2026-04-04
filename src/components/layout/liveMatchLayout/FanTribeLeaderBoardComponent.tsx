@@ -29,7 +29,7 @@ const FanTribeLeaderBoardComponent = ({ data, isLoading, onSeeAll }: { data: any
               content={
                 <View>
                   <Text style={styles.tooltipText}>
-                    See which fan tribes are leading through collective fan engagement and points.{' '}
+                    Every team has a tribe. When you post in the Game Room or tag your team in the feed, your points go to your tribe's total. Support your team — every post counts.{' '}
                     {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
                   </Text>
                 </View>
@@ -120,9 +120,10 @@ const createStyle = (themeColor: themeType) =>
     tooltipContent: {
       backgroundColor: '#1c1c1ede',
       padding: ms(12),
-      width: ms(240),
+      width: ms(250),
       borderWidth: 1,
-      borderColor: themeColor.gray
+      borderColor: themeColor.gray,
+      borderRadius: 10
     },
     tooltipText: {
       color: '#FFFFFF',

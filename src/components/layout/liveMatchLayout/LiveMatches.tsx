@@ -176,7 +176,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
               content={
                 <View>
                   <Text style={styles.tooltipText}>
-                    See live match updates and jump into the Fan Room to chat, compete, and react with other fans in real time.{' '}
+                    Live match action happens here. Fans of both teams come together to react, predict, and talk cricket in real time. Join the Game Room to share your take and earn points.{' '}
                     {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
                   </Text>
                 </View>
@@ -310,9 +310,10 @@ const createStyle = (themeColor: themeType) =>
     tooltipContent: {
       backgroundColor: '#1c1c1ede',
       padding: ms(12),
-      width: ms(240),
+      width: ms(250),
       borderWidth: 1,
-      borderColor: themeColor.gray
+      borderColor: themeColor.gray,
+      borderRadius: 10
     },
     tooltipText: {
       color: '#FFFFFF',

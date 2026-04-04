@@ -30,7 +30,7 @@ const TrendingPlayerComponent = ({ playerLeaderboardData, isLoading, onSeeAll }:
             content={
               <View>
                 <Text style={styles.tooltipText}>
-                  Players currently trending based on match performance and fan activity.{' '}
+                  Players trend when fans tag them in posts. The more a player gets tagged, the higher they rank here. Tag your favourite player in your next post and add to their count.{' '}
                   {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
                 </Text>
               </View>
@@ -111,9 +111,10 @@ const createStyle = (themeColor: themeType) =>
     tooltipContent: {
       backgroundColor: '#1c1c1ede',
       padding: ms(12),
-      width: ms(240),
+      width: ms(250),
       borderWidth: 1,
-      borderColor: themeColor.gray
+      borderColor: themeColor.gray,
+      borderRadius: 10
     },
     tooltipText: {
       color: '#FFFFFF',

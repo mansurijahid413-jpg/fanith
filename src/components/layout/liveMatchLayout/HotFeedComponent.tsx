@@ -39,7 +39,7 @@ const HotFeedComponent = ({
             content={
               <View>
                 <Text style={styles.tooltipText}>
-                  Trending fan posts, match opinions, and viral moments from the Fanboard community{' '}
+                  Most talked-about posts from fans like you. The more reactions and comments a post gets, the higher it trends here. Post something in the feed — yours could be next.{' '}
                   {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
                 </Text>
               </View>
@@ -72,7 +72,7 @@ const HotFeedComponent = ({
           content={
             <View>
               <Text style={styles.tooltipText}>
-                Trending fan posts, match opinions, and viral moments from the Fanboard community{' '}
+                Most talked-about posts from fans like you. The more reactions and comments a post gets, the higher it trends here. Post something in the feed — yours could be next.{' '}
                 {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
               </Text>
             </View>
@@ -136,9 +136,10 @@ const createStyle = (themeColor: themeType) =>
     tooltipContent: {
       backgroundColor: '#1c1c1ede',
       padding: ms(12),
-      width: ms(240),
+      width: ms(250),
       borderWidth: 1,
-      borderColor: themeColor.gray
+      borderColor: themeColor.gray,
+      borderRadius: 10
     },
     tooltipText: {
       color: '#FFFFFF',

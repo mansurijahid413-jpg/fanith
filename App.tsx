@@ -15,6 +15,7 @@ import { initializeNotificationService } from '@/utils/notificationSrevice';
 import { navigationRef } from '@/utils/navigation.utils';
 import { AppEventsLogger, Settings } from 'react-native-fbsdk-next';
 import { checkRetentionEvents } from '@/utils/helper.utils';
+import * as Clarity from '@microsoft/react-native-clarity'
 
 
 
@@ -22,6 +23,12 @@ function ThemeInitializer() {
   const systemTheme = useColorScheme();
   const dispatch = useDispatch();
   const hasNavigated = useRef(false);
+
+  useEffect(() => {
+    Clarity.initialize('w4uwjgt3ql', {
+      logLevel: Clarity.LogLevel.Verbose,
+    });
+  }, []);
 
   useEffect(() => {
     dispatch(setSystemTheme(systemTheme));
