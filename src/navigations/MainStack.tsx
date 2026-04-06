@@ -4,6 +4,7 @@ import InAppReview from 'react-native-in-app-review';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TMainStack } from '../interface/navigation.type';
+import { useGetAllMatchesQuery, MatchStatusFilter } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import DrawerStack from '../screens/main/drawer/DrawerStack';
 import TeamPediaPointTableScreen from '@/screens/main/TeamPideaAcreens/TeamPediaPointTableScreen';
 import TeamPediaDetailScreen from '@/screens/main/TeamPideaAcreens/TeamPediaDetailScreen';
@@ -50,6 +51,9 @@ const MainNavigator = createNativeStackNavigator<TMainStack>();
 export default function MainStack() {
   const dispatch = useDispatch();
   const { isGuest } = useSelector((state: RootState) => state.AuthManager);
+
+  // Pre-fetch live matches for landing logic in TabStack
+  useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
 
   // --- In-App Review: prompt after 5 logged-in app opens ---
   const APP_OPEN_COUNT_KEY = 'app_open_count';
