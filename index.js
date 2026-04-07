@@ -18,6 +18,15 @@ messaging().setBackgroundMessageHandler(async remoteMessage => {
     return;
   }
 
+  // If the message already has a `notification` object, Android FCM will
+  // auto-display it as a system tray notification. Calling onMessageReceived
+  // here would trigger Notifee to show a SECOND notification — causing duplicates.
+  // Only display via Notifee for pure data-only messages (no notification field).
+  if (remoteMessage.notification) {
+    console.log('ℹ️ Skipping Notifee display: FCM will auto-show system notification for background message');
+    return;
+  }
+
   await onMessageReceived(remoteMessage);
 });
 
