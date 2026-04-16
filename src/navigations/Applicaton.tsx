@@ -62,10 +62,10 @@ export default function Application() {
       }
 
       // Check if navigation is ready
-      if (!navReady || !navigationRef.isReady()) {
-        console.log('⏳ Navigation not ready yet...');
-        return;
-      }
+      // if (!navReady || !navigationRef.isReady()) {
+      //   console.log('⏳ Navigation not ready yet...');
+      //   return;
+      // }
 
       const token = reduxToken || await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
 

@@ -271,7 +271,7 @@ const ProfileDetailScreen = ({
       try {
         if (shareViewRef.current && shareViewRef.current.capture) {
           const uri = await shareViewRef.current.capture();
-          await Share.open({ url: uri, failOnCancel: false });
+          await Share.open({ url: uri, message: 'hey checkout my profile in fanith app', failOnCancel: false });
         }
       } catch (err) {
         console.log('Error sharing profile', err);

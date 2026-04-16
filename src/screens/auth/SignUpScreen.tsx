@@ -49,7 +49,8 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
   const [apiError, setApiError] = useState<string>('');
   const { showError, showSuccess, showInfo } = useToastMessage();
 
-  const referralCodeFromLink = route.params?.referralCode;
+  const { referralCode: referralCodeFromStore } = useSelector((state: RootState) => state.ConfigManager);
+  const referralCodeFromLink = route.params?.referralCode || referralCodeFromStore;
 
   const initialValues = useMemo(() => ({
     ...signUpInitialValues,

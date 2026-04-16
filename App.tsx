@@ -16,6 +16,7 @@ import { navigationRef } from '@/utils/navigation.utils';
 import { AppEventsLogger, Settings } from 'react-native-fbsdk-next';
 import { checkRetentionEvents } from '@/utils/helper.utils';
 import * as Clarity from '@microsoft/react-native-clarity'
+import { setReferralCode } from './src/store/ConfigSlice';
 
 
 
@@ -26,7 +27,7 @@ function ThemeInitializer() {
 
   useEffect(() => {
     Clarity.initialize('w4uwjgt3ql', {
-      logLevel: Clarity.LogLevel.Verbose,
+      logLevel: Clarity.LogLevel.None,
     });
   }, []);
 
@@ -119,6 +120,7 @@ function ThemeInitializer() {
             console.log('User already logged in, ignoring referral code');
             return;
           }
+          store.dispatch(setReferralCode(referralCode));
           navigationRef.navigate('AuthStack' as any, {
             screen: 'SignUpScreen',
             params: {

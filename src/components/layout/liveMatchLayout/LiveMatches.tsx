@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import MatchCard from './MatchCard';
 import { matches } from '@/utils/content.utils';
@@ -7,20 +7,22 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
-
 import { navigate } from '@/utils/navigation.utils';
 import TeamSelectionModal from '../../modals/TeamSelectionModal';
-
-interface LiveMatchesProps {
-  data: any[];
-  isLoading: boolean;
-}
-
+import { useOfflineCache } from '@/hooks/useOfflineCache';
 import LiveMatchSkeleton from '../../skelotens/LiveMatchSkeleton';
 import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
 import { MetaEvents } from '@/utils/metaEvents';
 import { InfoIcon } from '@/assets/svg/MainSvg';
 import Tooltip from 'react-native-walkthrough-tooltip';
+
+/** Cache TTL for live-matches list: 5 minutes */
+const LIVE_MATCHES_CACHE_TTL = 5 * 60 * 1000;
+
+interface LiveMatchesProps {
+  data: any[];
+  isLoading: boolean;
+}
 
 
 const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
@@ -32,6 +34,26 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   const [showTeamModal, setShowTeamModal] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState<any>(null);
   const [showTooltip, setShowTooltip] = useState(false);
+
+  // ─── Offline cache ────────────────────────────────────────────────────────
+  const {
+    cachedData: cachedMatches,
+    writeCache: writeMatchesCache,
+    isCacheLoading: isMatchesCacheLoading,
+  } = useOfflineCache<any[]>('live-matches-list', { ttl: LIVE_MATCHES_CACHE_TTL });
+
+  // Write fresh data to cache whenever it arrives from the API
+  useEffect(() => {
+    if (data && data.length > 0) {
+      writeMatchesCache(data);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  // Determine what to display: live data > cached data > nothing
+  const hasLiveData = data && data.length > 0;
+  const displayData: any[] = hasLiveData ? data : (cachedMatches ?? []);
+  const isShowingCachedData = !hasLiveData && (cachedMatches?.length ?? 0) > 0;
 
   const handleMatchPress = (item: any) => {
     if (!item.isLive) {
@@ -157,17 +179,28 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
     );
   };
 
-  if (isLoading && (!data || data.length === 0)) {
+  // Show skeleton only when loading AND no data at all (live or cached)
+  if (isLoading && displayData.length === 0 && isMatchesCacheLoading) {
     return <LiveMatchSkeleton />;
   }
 
-  if (!data || data.length === 0) {
+  if (isLoading && displayData.length === 0 && !isMatchesCacheLoading) {
+    return <LiveMatchSkeleton />;
+  }
+
+  if (displayData.length === 0) {
     return null;
   }
 
   return (
     <View style={styles.container}>
-      {data && data.length > 0 && (
+      {/* Offline / stale cache banner */}
+      {isShowingCachedData && (
+        <View style={styles.cacheBanner}>
+          <Text style={styles.cacheBannerText}>📵  Offline — showing last known matches</Text>
+        </View>
+      )}
+      {displayData.length > 0 && (
         <View style={styles.headerRow}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5) }}>
             <Text style={styles.title}>Live Match</Text>
@@ -200,7 +233,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       )}
 
       <FlatList
-        data={data}
+        data={displayData}
         horizontal
         pagingEnabled
         snapToAlignment="center"
@@ -218,16 +251,6 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         keyExtractor={item => item.id.toString()}
         snapToInterval={SCREEN_WIDTH - s(50) + s(20)}
       />
-      {/* {data && data.length > 1 && (
-        <View style={styles.dotContainer}>
-          {data.map((_, i) => (
-            <View
-              key={i}
-              style={[styles.dot, i === activeIndex && styles.activeDot]}
-            />
-          ))}
-        </View>
-      )} */}
       {/* Team Selection Modal */}
       {selectedMatch && (
         <TeamSelectionModal
@@ -252,9 +275,26 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
 
 export default LiveMatches;
 
+
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {},
+    cacheBanner: {
+      backgroundColor: themeColor.lightBlack + '22',
+      borderLeftWidth: 3,
+      borderLeftColor: themeColor.secondery,
+      paddingHorizontal: s(12),
+      paddingVertical: vs(5),
+      marginHorizontal: s(16),
+      marginBottom: vs(6),
+      borderRadius: s(6),
+    },
+    cacheBannerText: {
+      color: themeColor.text,
+      fontSize: ms(11),
+      fontFamily: fontFamily.normalfont,
+      opacity: 0.8,
+    },
     headerRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',

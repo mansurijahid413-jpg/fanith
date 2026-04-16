@@ -19,11 +19,12 @@ import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 const SetUsernameScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
+    const { referralCode: referralCodeFromStore } = useSelector((state: RootState) => state.ConfigManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [setUsername, { isLoading }] = useSetUsernameMutation();
     const [suggestUsername, { isLoading: isSuggesting }] = useSuggestUsernameMutation();
     const [username, setUsernameValue] = useState('');
-    const [referralCode, setReferralCode] = useState('');
+    const [referralCode, setReferralCodeValue] = useState(referralCodeFromStore || '');
     const [error, setError] = useState('');
     const { showError, showSuccess } = useToastMessage();
     const dispatch = useDispatch();
@@ -148,7 +149,7 @@ const SetUsernameScreen = () => {
                     label="Referral Code (Optional)"
                     placeholder="Enter referral code"
                     value={referralCode}
-                    onChangeText={setReferralCode}
+                    onChangeText={setReferralCodeValue}
                     style={{ marginTop: vs(15) }}
                     maxLength={20}
                 />
