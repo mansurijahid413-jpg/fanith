@@ -47,7 +47,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
     if (data && data.length > 0) {
       writeMatchesCache(data);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
   // Determine what to display: live data > cached data > nothing
@@ -195,11 +195,11 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   return (
     <View style={styles.container}>
       {/* Offline / stale cache banner */}
-      {isShowingCachedData && (
+      {/* {isShowingCachedData && (
         <View style={styles.cacheBanner}>
           <Text style={styles.cacheBannerText}>📵  Offline — showing last known matches</Text>
         </View>
-      )}
+      )} */}
       {displayData.length > 0 && (
         <View style={styles.headerRow}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5) }}>

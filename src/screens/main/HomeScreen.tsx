@@ -28,7 +28,7 @@ const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { isGuest, user, token } = useSelector((state: RootState) => state.AuthManager);
-  // console.log("tokenpppp------->", token);
+  console.log("tokenpppp------->", token);
 
 
 
@@ -39,10 +39,15 @@ const HomeScreen = () => {
     data: liveData,
     isLoading: isLiveLoading,
     isFetching: isLiveFetching,
+    isError: isLiveError,
+    error: liveError,
     refetch: refetchLive,
   } = useGetAllMatchesQuery({
     matchStatus: MatchStatusFilter.ONGOING,
   });
+
+  console.log("liveData---->", liveError);
+
 
   const {
     data: upcomingMatchesData,

@@ -187,6 +187,7 @@ export enum NotificationType {
   STREAK_REMINDER = 'STREAK_REMINDER',
   FIRST_SHOUT_STREAK = 'FIRST_SHOUT_STREAK',
   ADMIN_BROADCAST = 'ADMIN_BROADCAST',
+  WELCOME_NOTIFICATION = 'WELCOME_NOTIFICATION',
 }
 
 /**
@@ -297,6 +298,11 @@ export const handleNotificationNavigation = (
         return {
           screen: 'ProfileDetailScreen',
           params: {}
+        };
+
+      case NotificationType.WELCOME_NOTIFICATION:
+        return {
+          screen: 'SettingScreen',
         };
 
       default:

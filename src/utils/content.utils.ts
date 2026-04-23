@@ -1057,11 +1057,16 @@ export const settingsData: SettingSection[] = [
   },
   {
     id: 'rewards',
-    sectionTitle: 'Rewards',
+    sectionTitle: 'Rewards and challenges',
     data: [
       {
         id: 'my-rewards',
         title: 'My Rewards',
+        icon: SING_SCREEN_SVG.RafferarlIcon,
+      },
+      {
+        id: 'weekly-challenge',
+        title: 'Weekly Challenge',
         icon: SING_SCREEN_SVG.RafferarlIcon,
       },
     ],

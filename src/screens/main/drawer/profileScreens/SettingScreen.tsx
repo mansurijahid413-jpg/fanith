@@ -102,6 +102,9 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     if (item?.id === 'successful-referral') {
       navigation.navigate('ReferralScreen');
     }
+    if (item?.id === 'weekly-challenge') {
+      navigation.navigate('WeeklyChallengeScreen');
+    }
   };
 
   const handleLogout = () => {

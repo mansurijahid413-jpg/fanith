@@ -81,6 +81,16 @@ const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOp
   const duration = Date.now() - startTime;
   console.log(`API ENDPOINTS: ${(result?.meta?.request as any)?.url} | Duration: ${duration}ms`);
 
+  // Handle 401 Session logged out
+  if (
+    result?.error &&
+    result.error.status === 401 &&
+    (result.error.data as any)?.message === 'Session has been logged out'
+  ) {
+    const { logoutUser } = require('../../utils/logout.utils');
+    logoutUser(api.dispatch as any);
+  }
+
   // Persist a successful response to AsyncStorage
   if (result.data && !result.error) {
     try {

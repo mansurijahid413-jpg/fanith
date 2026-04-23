@@ -102,21 +102,23 @@ export default function Application() {
             screen: 'SetUsernameScreen',
           } as never);
         });
-      } else if (currentOnboardingStep === 0) {
-        navigateAndSimpleReset('AuthStack');
-        InteractionManager.runAfterInteractions(() => {
-          navigationRef.current?.navigate('AuthStack', {
-            screen: 'UpdateProfilePhotoScreen',
-          } as never);
-        });
-      } else if (currentOnboardingStep === 1) {
-        navigateAndSimpleReset('AuthStack');
-        InteractionManager.runAfterInteractions(() => {
-          navigationRef.current?.navigate('AuthStack', {
-            screen: 'TeamSelectionScreen',
-          } as never);
-        });
-      } else {
+      }
+      // else if (currentOnboardingStep === 0) {
+      //   navigateAndSimpleReset('AuthStack');
+      //   InteractionManager.runAfterInteractions(() => {
+      //     navigationRef.current?.navigate('AuthStack', {
+      //       screen: 'UpdateProfilePhotoScreen',
+      //     } as never);
+      //   });
+      // } else if (currentOnboardingStep === 1) {
+      //   navigateAndSimpleReset('AuthStack');
+      //   InteractionManager.runAfterInteractions(() => {
+      //     navigationRef.current?.navigate('AuthStack', {
+      //       screen: 'TeamSelectionScreen',
+      //     } as never);
+      //   });
+      // }
+      else {
         navigateAndSimpleReset('MainStack');
       }
     };
