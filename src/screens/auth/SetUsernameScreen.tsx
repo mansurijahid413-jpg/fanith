@@ -92,12 +92,14 @@ const SetUsernameScreen = () => {
 
                 // Navigate based on onboarding status
                 if (response?.data?.user?.isOnboarded === false && response?.data?.user?.onboardingStep === 0) {
-                    navigateAndSimpleReset('UpdateProfilePhotoScreen', {
-                        userId: response?.data?.user?.id,
-                        profilePhoto: response?.data?.user?.profilePhoto,
-                    });
+                    // navigateAndSimpleReset('UpdateProfilePhotoScreen', {
+                    //     userId: response?.data?.user?.id,
+                    //     profilePhoto: response?.data?.user?.profilePhoto,
+                    // });
+                    navigateAndSimpleReset('MainStack');
                 } else if (response?.data?.user?.onboardingStep === 1) {
-                    navigateAndSimpleReset('TeamSelectionScreen');
+                    // navigateAndSimpleReset('TeamSelectionScreen');
+                    navigateAndSimpleReset('MainStack');
                 } else {
                     navigateAndSimpleReset('MainStack');
                 }

@@ -234,12 +234,14 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
           (navigation as any).navigate('SetUsernameScreen');
         } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
-          (navigation as any).navigate('UpdateProfilePhotoScreen', {
-            userId: res?.data?.user?.id,
-            profilePhoto: res?.data?.user?.profilePhoto,
-          });
+          // (navigation as any).navigate('UpdateProfilePhotoScreen', {
+          //   userId: res?.data?.user?.id,
+          //   profilePhoto: res?.data?.user?.profilePhoto,
+          // });
+          navigateAndSimpleReset('MainStack');
         } else if (res?.data?.user?.onboardingStep === 1) {
-          (navigation as any).navigate('TeamSelectionScreen');
+          // (navigation as any).navigate('TeamSelectionScreen');
+          navigateAndSimpleReset('MainStack');
         } else {
           navigateAndSimpleReset('MainStack');
         }

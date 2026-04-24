@@ -1,5 +1,6 @@
 import { StyleSheet, AppState } from 'react-native';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
 import InAppReview from 'react-native-in-app-review';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -30,7 +31,6 @@ import ThemeScreen from '@/screens/main/drawer/profileScreens/ThemeScreen';
 import ChangePasswordScreen from '@/screens/main/drawer/profileScreens/ChangePasswordScreen';
 import PostDetailScreen from '@/screens/main/PostDetailScreen';
 import messaging from '@react-native-firebase/messaging';
-import notifee, { EventType } from '@notifee/react-native';
 import { onMessageReceived, handleNotificationPress } from '@/utils/notificationSrevice';
 import { useDispatch, useSelector } from 'react-redux';
 import { setHasNotifications } from '@/store/ConfigSlice';
@@ -51,7 +51,9 @@ const MainNavigator = createNativeStackNavigator<TMainStack>();
 
 export default function MainStack() {
   const dispatch = useDispatch();
-  const { isGuest } = useSelector((state: RootState) => state.AuthManager);
+  const { isGuest, user } = useSelector((state: RootState) => state.AuthManager);
+  const welcomeNotifFiredRef = useRef(false);
+  const welcomeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Pre-fetch live matches for landing logic in TabStack
   useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
@@ -95,6 +97,49 @@ export default function MainStack() {
 
     return () => subscription.remove();
   }, [isGuest]);
+  // ----------------------------------------------------------
+
+  // --- Welcome notification for new signups (fires 7s after landing on main app) ---
+  useEffect(() => {
+    if (isGuest || !user || welcomeNotifFiredRef.current) return;
+    let isSignup = false;
+    if (user?.createdAt) {
+      const diffMs = Math.abs(new Date().getTime() - new Date(user.createdAt).getTime());
+      if (diffMs < 5 * 60 * 1000) isSignup = true;
+    } else if (user?.onboardingStep === 0) {
+      isSignup = true;
+    }
+
+    if (!isSignup) return;
+
+    welcomeNotifFiredRef.current = true;
+
+    // Store timer in a ref so it is NOT cancelled when user object re-renders
+    welcomeTimerRef.current = setTimeout(async () => {
+      try {
+        await notifee.displayNotification({
+          title: 'Welcome!',
+          body: 'You can customize your profile, add a photo, and set your favorite teams in Settings anytime.',
+          android: {
+            channelId: 'default',
+            importance: AndroidImportance.HIGH,
+          },
+          data: {
+            type: 'WELCOME_NOTIFICATION',
+          },
+        });
+      } catch (error) {
+        console.error('Failed to trigger welcome notification', error);
+      }
+    }, 7000);
+  }, [isGuest, user]);
+
+  // Only cancel the welcome timer when MainStack actually unmounts
+  useEffect(() => {
+    return () => {
+      if (welcomeTimerRef.current) clearTimeout(welcomeTimerRef.current);
+    };
+  }, []);
   // ----------------------------------------------------------
 
   useEffect(() => {

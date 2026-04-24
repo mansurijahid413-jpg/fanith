@@ -40,7 +40,7 @@ const GuestAuthBottomSheet = forwardRef<BottomSheet, GuestAuthBottomSheetProps>(
                                     index: 1,
                                     routes: [
                                         { name: 'InitialAuthScreen' },
-                                        { name: 'SignUpScreen' },
+                                        { name: 'MainAuthScreen' },
                                     ],
                                 },
                             },

@@ -85,12 +85,17 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
         FirebaseAnalytics.logLogin('google');
         FirebaseAnalytics.logLoginBySocial('google');
         showSuccess(res?.message || 'Successfully signed in with Google');
-        if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+        if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+          (navigation as any).navigate('SetUsernameScreen');
+        } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
           MetaEvents.logRegistration();
-          navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+          // navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });  we will stoping this flow for npw
+          navigateAndSimpleReset('MainStack');
+
         }
         else if (res?.data?.user?.onboardingStep === 1) {
-          navigation.navigate('TeamSelectionScreen', {});
+          // navigation.navigate('TeamSelectionScreen', {}); we will stoping this flow for npw
+          navigateAndSimpleReset('MainStack');
         }
         else {
           navigateAndSimpleReset('MainStack');
