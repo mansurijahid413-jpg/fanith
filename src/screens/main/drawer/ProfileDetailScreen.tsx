@@ -38,6 +38,8 @@ import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
+import { DEEP_LINK_URL } from '@/service/config';
+
 
 const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -211,42 +213,42 @@ const ProfileDetailScreen = ({
   const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
 
   const handlePostTypeFilterChange = useCallback((type: any) => {
-      setSelectedPostTypeFilter(type);
-      if (type === 'All Post') {
-          setSelectedPostType(undefined);
-          setSelectedFeedType(undefined);
-      } else if (type === 'Memes') {
-          setSelectedPostType('MEME');
-          setSelectedFeedType('HOT');
-      } else if (type === 'Polls') {
-          setSelectedPostType('POLL');
-          setSelectedFeedType(undefined);
-      } else if (type === 'Trivia') {
-          setSelectedPostType('TRIVIA');
-          setSelectedFeedType(undefined);
-      } else if (type === 'Trending') {
-          setSelectedPostType(undefined);
-          setSelectedFeedType('TRENDING');
-      } else if (type === 'Stats') {
-          setSelectedPostType('STATS');
-          setSelectedFeedType(undefined);
-      } else if (type === 'News') {
-          setSelectedPostType('NEWS');
-          setSelectedFeedType(undefined);
-      } else if (type === 'Analysis') {
-          setSelectedPostType('ANALYSIS');
-          setSelectedFeedType(undefined);
-      } else if (type === 'Images') {
-          setSelectedPostType('IMAGES');
-          setSelectedFeedType(undefined);
-      } else if (type === 'Videos') {
-          setSelectedPostType('VIDEOS');
-          setSelectedFeedType(undefined);
-      }
+    setSelectedPostTypeFilter(type);
+    if (type === 'All Post') {
+      setSelectedPostType(undefined);
+      setSelectedFeedType(undefined);
+    } else if (type === 'Memes') {
+      setSelectedPostType('MEME');
+      setSelectedFeedType('HOT');
+    } else if (type === 'Polls') {
+      setSelectedPostType('POLL');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Trivia') {
+      setSelectedPostType('TRIVIA');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Trending') {
+      setSelectedPostType(undefined);
+      setSelectedFeedType('TRENDING');
+    } else if (type === 'Stats') {
+      setSelectedPostType('STATS');
+      setSelectedFeedType(undefined);
+    } else if (type === 'News') {
+      setSelectedPostType('NEWS');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Analysis') {
+      setSelectedPostType('ANALYSIS');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Images') {
+      setSelectedPostType('IMAGES');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Videos') {
+      setSelectedPostType('VIDEOS');
+      setSelectedFeedType(undefined);
+    }
   }, []);
 
   const handleEventTagChange = useCallback((tag: string) => {
-      setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
+    setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
   }, []);
 
   const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag }, { skip: !user?.id });
@@ -271,7 +273,9 @@ const ProfileDetailScreen = ({
       try {
         if (shareViewRef.current && shareViewRef.current.capture) {
           const uri = await shareViewRef.current.capture();
-          await Share.open({ url: uri, message: 'hey checkout my profile in fanith app', failOnCancel: false });
+          const referralLink = user?.referralCode ? `${DEEP_LINK_URL}ref?code=${user.referralCode}` : 'https://fanith.com/app';
+          const shareMessage = `Just leveled up my Fandom Score on Fanith! 🏆 Check out my latest badges and help me lead our tribe to the top of the leaderboard. 🏏 See you in the Game Room. ${referralLink}\n\nhttps://fanith.com/app`;
+          await Share.open({ url: uri, message: shareMessage, failOnCancel: false });
         }
       } catch (err) {
         console.log('Error sharing profile', err);

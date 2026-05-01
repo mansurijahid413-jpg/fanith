@@ -82,8 +82,10 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(false));
-        FirebaseAnalytics.logLogin('google');
-        FirebaseAnalytics.logLoginBySocial('google');
+        // This screen is Sign-Up: fire sign-up events (not login events)
+        FirebaseAnalytics.logSignUp('google');
+        FirebaseAnalytics.logSignUpBySocial('google');
+        FirebaseAnalytics.logSignUpByGoogle();
         showSuccess(res?.message || 'Successfully signed in with Google');
         if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
           (navigation as any).navigate('SetUsernameScreen');
@@ -153,8 +155,10 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           dispatch(setUserData(res?.data));
           await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
           dispatch(setGuest(false));
-          FirebaseAnalytics.logLogin('apple');
-          FirebaseAnalytics.logLoginBySocial('apple');
+          // This screen is Sign-Up: fire sign-up events (not login events)
+          FirebaseAnalytics.logSignUp('apple');
+          FirebaseAnalytics.logSignUpBySocial('apple');
+          FirebaseAnalytics.logSignUpByApple();
           showSuccess(res?.message || 'Successfully signed in with Apple');
 
           if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
@@ -181,6 +185,11 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
   };
 
   const guestLogin = async () => {
+    // Track: user tapped "Continue as Guest" from sign-up screen
+    FirebaseAnalytics.logButtonTap('guest_continue_btn', 'MainAuthScreen');
+    // Client-requested distinct event: fires at intent moment (before API)
+    FirebaseAnalytics.logEnterGuestMode('MainAuthScreen');
+
     const payload = {
       platform: Platform.OS,
       deviceId: '',
@@ -197,6 +206,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(true));
         FirebaseAnalytics.logLogin('guest');
+        FirebaseAnalytics.logGuestLogin();
         // showSuccess(res?.message);
         navigateAndSimpleReset('MainStack');
       }
@@ -270,6 +280,8 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
             { backgroundColor: themeColor.secondery },
           ]}
           onPress={() => {
+            // Track: user tapped Create Account (email/phone registration)
+            FirebaseAnalytics.logButtonTap('create_account_btn', 'MainAuthScreen');
             navigation.navigate('SignUpScreen');
           }}
         />

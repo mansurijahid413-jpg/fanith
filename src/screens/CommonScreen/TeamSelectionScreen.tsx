@@ -161,9 +161,8 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                 [leagueSeasonId]: Math.max(0, (prev[leagueSeasonId] || 0) + (isAdding ? 1 : -1)),
             }));
         }
-        if (isAdding) {
-            FirebaseAnalytics.logSelectTeam(teamId);
-        }
+        // NOTE: We do NOT fire analytics here (per-tap) to avoid the ~9x anomaly.
+        // Analytics are fired in handleContinue once the selection is finalized.
     };
 
     const handleSelectAllLeagues = () => {
@@ -196,10 +195,12 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                     teamIds: selectedTeams
                 }).unwrap();
                 if (response?.success) {
+                    // Fire once per finalized selection (not per tap) — fixes ~9x anomaly
                     selectedTeams.forEach(teamId => {
                         MetaEvents.logSelectTeam(teamId);
-                        FirebaseAnalytics.logSelectTeam(teamId);
+                        FirebaseAnalytics.logTeamPreferenceChange(teamId, 'add');
                     });
+                    FirebaseAnalytics.logRegistrationStep('team_selected');
                     dispatch(updateUser({ onboardingStep: response.data?.onboardingStep ?? 2 }));
                     if (!isFromPersonalization) {
                         FirebaseAnalytics.logSignUp('email/phone');
@@ -300,6 +301,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
         const skipStepRes = await skipStep(1);
         console.log('skipStepRes------>', skipStepRes);
         dispatch(updateUser(skipStepRes.data?.data));
+        FirebaseAnalytics.logRegistrationStep('team_selection_skipped');
         if (!isFromPersonalization) {
             FirebaseAnalytics.logRegistrationCompletion('completed_with_skip');
         }

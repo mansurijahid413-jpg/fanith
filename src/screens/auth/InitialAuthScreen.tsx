@@ -17,6 +17,7 @@ import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -26,14 +27,23 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
   const dispatch = useDispatch();
 
   const onPressSignUp = useCallback(() => {
+    // Track: user tapped "Sign Up" on the initial screen
+    FirebaseAnalytics.logButtonTap('signup_btn', 'InitialAuthScreen');
     navigation.navigate('MainAuthScreen');
   }, []);
 
   const onPressLogin = useCallback(() => {
+    // Track: user tapped "Login" on the initial screen
+    FirebaseAnalytics.logButtonTap('login_btn', 'InitialAuthScreen');
     navigation.navigate('LoginScreen');
   }, []);
 
   const guestLogin = async () => {
+    // Track: user tapped "Continue as Guest"
+    FirebaseAnalytics.logButtonTap('guest_continue_btn', 'InitialAuthScreen');
+    // Client-requested distinct event: fires at intent moment (before API)
+    FirebaseAnalytics.logEnterGuestMode('InitialAuthScreen');
+
     const payload = {
       platform: Platform.OS,
       deviceId: '',
@@ -46,6 +56,9 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(true));
+        // Track: guest login succeeded
+        FirebaseAnalytics.logLogin('guest');
+        FirebaseAnalytics.logGuestLogin();
         navigateAndSimpleReset('MainStack');
       }
     } catch (error: any) {

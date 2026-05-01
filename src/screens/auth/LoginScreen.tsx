@@ -161,12 +161,17 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
     dispatch(setProfilePhotoSkipped(true));
     await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, data?.accessToken);
 
-    // Analytics
-    if (data?.user?.email) {
-      FirebaseAnalytics.logLogin('email');
-      FirebaseAnalytics.logLoginByEmail();
-    } else if (data?.user?.mobile) {
-      FirebaseAnalytics.logLogin('phone');
+    // Analytics — distinguish the exact login method
+    if (loginMode === 'password') {
+      FirebaseAnalytics.logLogin('password');
+      FirebaseAnalytics.logLoginByPassword();
+      if (data?.user?.email) {
+        FirebaseAnalytics.logLoginByEmail();
+      } else if (data?.user?.mobile) {
+        FirebaseAnalytics.logLoginByPhone();
+      }
+    } else if (loginMode === 'otp') {
+      FirebaseAnalytics.logLogin('otp');
       FirebaseAnalytics.logLoginByPhone();
     } else {
       FirebaseAnalytics.logLogin('unknown');
@@ -226,8 +231,10 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(false));
+        // This is a LOGIN flow: fire login events
         FirebaseAnalytics.logLogin('google');
         FirebaseAnalytics.logLoginBySocial('google');
+        FirebaseAnalytics.logLoginByGoogle();
         showSuccess(res?.message || 'Successfully signed in with Google');
         handleRegistrationEvent(res?.data);
 
@@ -290,8 +297,10 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
           dispatch(setUserData(res?.data));
           await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
           dispatch(setGuest(false));
+          // This is a LOGIN flow: fire login events
           FirebaseAnalytics.logLogin('apple');
           FirebaseAnalytics.logLoginBySocial('apple');
+          FirebaseAnalytics.logLoginByApple();
           showSuccess(res?.message || 'Successfully signed in with Apple');
           handleRegistrationEvent(res?.data);
 
@@ -508,6 +517,8 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                           showInfo('Please use password login for username');
                           return;
                         }
+                        // Track: user chose OTP login method
+                        FirebaseAnalytics.logButtonTap('login_with_otp_btn', 'LoginScreen');
                         handleSendOtp(values, setFieldValue);
                       }}
                       mainStyle={[
@@ -543,6 +554,8 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
                           setFieldError('identifier', 'Please enter identifier first');
                           return;
                         }
+                        // Track: user chose password login method
+                        FirebaseAnalytics.logButtonTap('login_with_password_btn', 'LoginScreen');
                         setLoginMode('password');
                       }}
                       mainStyle={styles.selectionButton}

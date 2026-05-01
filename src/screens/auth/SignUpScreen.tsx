@@ -91,6 +91,10 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
 
       if (response?.success === true && response?.data?.userId) {
         FirebaseAnalytics.logRegistrationStep('basic_info_completed');
+        // Fire referral_success if a referral code was used — primary growth metric
+        if (values.referralCode?.trim()) {
+          FirebaseAnalytics.logReferralSuccess(values.referralCode.trim());
+        }
         navigation.navigate('VerifyOtpSCreen', { identifier, type });
       }
     } catch (error: any) {

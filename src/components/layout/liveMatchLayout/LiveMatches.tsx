@@ -15,6 +15,7 @@ import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
 import { MetaEvents } from '@/utils/metaEvents';
 import { InfoIcon } from '@/assets/svg/MainSvg';
 import Tooltip from 'react-native-walkthrough-tooltip';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 /** Cache TTL for live-matches list: 5 minutes */
 const LIVE_MATCHES_CACHE_TTL = 5 * 60 * 1000;
@@ -77,8 +78,9 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       };
 
       const team = item.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
-      // console.log('hello');
       MetaEvents.logJoinFanRoom(item.id);
+      // Track: user entering game room (direct path — already has team participation)
+      FirebaseAnalytics.logGameroomEntry(String(item.id), 'live');
 
       navigate('LiveChat', {
         matchId: item.id,
@@ -114,6 +116,8 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       logo: { uri: selectedMatch.awayTeam?.logoUrl },
     };
     MetaEvents.logJoinFanRoom(selectedMatch.id);
+    // Track: user entering game room (team-selection modal path)
+    FirebaseAnalytics.logGameroomEntry(String(selectedMatch.id), 'live');
 
     navigate('LiveChat', {
       matchId: selectedMatch.id,

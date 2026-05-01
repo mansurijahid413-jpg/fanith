@@ -11,12 +11,15 @@ import {
 import { useSelector } from 'react-redux';
 import { ms, s, vs } from '@/utils/responsive.utils';
 import TextTicker from 'react-native-text-ticker';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 interface LiveScoreTickerProps {
     scoreText: string;
     onPressGameRoom?: () => void;
     isLocked?: boolean;
     matchType?: 'LIVE' | 'UPCOMING';
+    /** Pass the active match ID so gameroom_entry can be logged with match_id */
+    matchId?: string;
 }
 
 const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
@@ -24,6 +27,7 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
     onPressGameRoom,
     isLocked,
     matchType = 'LIVE',
+    matchId,
 }) => {
     const { themeColor } = useSelector(
         (state: RootState) => state.ThemeManager
@@ -61,7 +65,16 @@ const LiveScoreTicker: React.FC<LiveScoreTickerProps> = ({
             <TouchableOpacity
                 activeOpacity={0.8}
                 style={[styles.gameRoomBtn, isLocked && styles.gameRoomBtnLocked]}
-                onPress={onPressGameRoom}
+                onPress={() => {
+                    // Track: user tapped Fan Room button on ScoreMarquee
+                    if (matchId) {
+                        FirebaseAnalytics.logGameroomEntry(
+                            matchId,
+                            matchType === 'LIVE' ? 'live' : 'upcoming',
+                        );
+                    }
+                    onPressGameRoom?.();
+                }}
                 disabled={isLocked}
             >
                 <Text style={styles.gameRoomText}>Fan Room {'>>'}</Text>

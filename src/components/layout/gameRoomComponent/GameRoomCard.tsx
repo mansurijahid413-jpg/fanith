@@ -20,6 +20,7 @@ import { ms, s, vs } from '@/utils/responsive.utils';
 
 import SponsorBanner, { Sponsor } from '../SponsorBanner';
 import { MetaEvents } from '@/utils/metaEvents';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 interface GameRoomCardProps {
   item: {
@@ -117,6 +118,8 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
     if (item.myParticipation?.supportedTeamId) {
       const team = item.myParticipation.supportedTeamId === item.teamA.id ? 'teamA' : 'teamB';
       MetaEvents.logJoinFanRoom(item.id);
+      // Track gameroom_entry — direct path (already has team participation)
+      FirebaseAnalytics.logGameroomEntry(String(item.id), 'live');
       navigate('LiveChat', {
         matchId: item.id,
         team: team,
@@ -135,6 +138,8 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
     setShowTeamModal(false);
     MetaEvents.logSelectTeam(team === 'teamA' ? item.teamA.name : item.teamB.name);
     MetaEvents.logJoinFanRoom(item.id);
+    // Track gameroom_entry — team-selection modal path
+    FirebaseAnalytics.logGameroomEntry(String(item.id), 'live');
     navigate('LiveChat', {
       matchId: item.id,
       team: team,

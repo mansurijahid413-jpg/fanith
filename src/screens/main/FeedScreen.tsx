@@ -33,6 +33,7 @@ import FeedFilterButtons from '@/components/layout/feedComponent/FeedFilterButto
 import { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import AffiliateCardComponent from '@/components/layout/feedComponent/AffiliateCardComponent';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 
 const FeedScreen = () => {
@@ -52,6 +53,12 @@ const FeedScreen = () => {
     const [showTeamModal, setShowTeamModal] = useState(false);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
     const flatListRef = useRef<FlatList>(null);
+
+    // ─── Scroll depth tracking ────────────────────────────────────────────────
+    // Tracks which checkpoints (25/50/75) have already fired this feed session.
+    // Resets on filter change so each new content view gets fresh checkpoints.
+    const scrollDepthFired = useRef(new Set<number>());
+    const scrollableContentWidth = useRef(0); // total content width - visible width
 
     // --- Swipe-left hint (first-time only) ---
     const SWIPE_HINT_KEY = 'feed_swipe_hint_seen';
@@ -248,6 +255,25 @@ const FeedScreen = () => {
         flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
         setSelectedPostTypeFilter(type);
 
+        // Map display label → analytics filter_type string
+        const filterTypeMap: Partial<Record<PostTypeFilter, string>> = {
+            'All Post': 'all',
+            'Memes': 'meme',
+            'Polls': 'poll',
+            'Trivia': 'trivia',
+            'Trending': 'trending',
+            'Stats': 'stat',
+            'News': 'news',
+            'Analysis': 'analysis',
+            'Images': 'image',
+            'Videos': 'video',
+        };
+        const filterType = filterTypeMap[type] || type.toLowerCase();
+        FirebaseAnalytics.logFeedFilterApplied(filterType);
+
+        // Reset scroll depth so checkpoints can re-fire for the new content set
+        scrollDepthFired.current.clear();
+
         if (type === 'All Post') {
             setSelectedPostType(undefined);
             setSelectedFeedType(undefined);
@@ -296,6 +322,26 @@ const FeedScreen = () => {
             }
         }
     };
+
+    /**
+     * Fired on every scroll tick of the horizontal feed FlatList.
+     * Calculates what % of the feed has been scrolled and fires
+     * scroll_25, scroll_50, or scroll_75 once per filter session.
+     */
+    const handleFeedScroll = useCallback((e: any) => {
+        const offsetX = e.nativeEvent.contentOffset.x;
+        const maxScroll = scrollableContentWidth.current;
+        if (maxScroll <= 0) return;
+
+        const pct = (offsetX / maxScroll) * 100;
+        const checkpoints: Array<25 | 50 | 75> = [25, 50, 75];
+        checkpoints.forEach((checkpoint) => {
+            if (pct >= checkpoint && !scrollDepthFired.current.has(checkpoint)) {
+                scrollDepthFired.current.add(checkpoint);
+                FirebaseAnalytics.logScrollDepth(checkpoint);
+            }
+        });
+    }, []);
 
     const onLayout = (e: LayoutChangeEvent) => {
         setAvailableHeight(e.nativeEvent.layout.height);
@@ -400,6 +446,7 @@ const FeedScreen = () => {
                     onPressGameRoom={handleGameRoomPress}
                     isLocked={activeMatchData?.type !== 'LIVE'}
                     matchType={activeMatchData?.type as any}
+                    matchId={activeMatchData?.data?.id ? String(activeMatchData.data.id) : undefined}
                 />
             )}
             <FlashUpdateMarquee />
@@ -457,6 +504,13 @@ const FeedScreen = () => {
                             onRefresh={onRefresh}
                             onEndReached={loadMore}
                             onEndReachedThreshold={3}
+                            // ── Scroll depth tracking ──────────────────────
+                            scrollEventThrottle={200}
+                            onScroll={handleFeedScroll}
+                            onContentSizeChange={(contentW, _contentH) => {
+                                // maxScroll = total content width minus the visible FlatList width
+                                scrollableContentWidth.current = contentW - (availableHeight > 0 ? availableHeight : contentW);
+                            }}
                         />
                     )
                 )}

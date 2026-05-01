@@ -28,7 +28,7 @@ const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { isGuest, user, token } = useSelector((state: RootState) => state.AuthManager);
-  console.log("tokenpppp------->", token);
+  // console.log("tokenpppp------->", token);
 
 
 
@@ -46,7 +46,7 @@ const HomeScreen = () => {
     matchStatus: MatchStatusFilter.ONGOING,
   });
 
-  console.log("liveData---->", liveError);
+  // console.log("liveData---->", liveError);
 
 
   const {
@@ -58,13 +58,6 @@ const HomeScreen = () => {
     matchStatus: MatchStatusFilter.SCHEDULED,
   });
 
-
-  // const {
-  //   data: userPostsData,
-  //   isLoading: userPostsLoading,
-  //   isFetching: userPostsFetching,
-  //   refetch: refetchUserPosts
-  // } = useGetUserPostsQuery({});
 
   const { data: userPostsData, isLoading: userPostsLoading, isFetching: userPostsFetching, refetch: refetchUserPosts } = useGetFeedQuery({
     feedType: 'TRENDING',
@@ -83,10 +76,6 @@ const HomeScreen = () => {
     isFetching: isPlayerLeaderboardFetching,
     refetch: refetchPlayerLeaderboard
   } = useGetPlayerLeaderboardQuery();
-
-  // console.log("playerLeaderboardData", playerLeaderboardData);
-
-
 
 
   const {
