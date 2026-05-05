@@ -19,7 +19,7 @@ import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { updateUser } from '@/store/AuthSlice';
 import { processPendingNotification } from '@/utils/notificationSrevice';
-import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
+import { trackScreen, routeToScreenName } from '@/utils/analytics';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
@@ -143,9 +143,11 @@ export default function Application() {
         onReady={() => {
           console.log('✅ Navigation Container is ready');
           setNavReady(true);
-          routeNameRef.current = navigationRef.getCurrentRoute()?.name;
-          if (routeNameRef.current) {
-            FirebaseAnalytics.logScreenView(routeNameRef.current);
+          const routeName = navigationRef.getCurrentRoute()?.name;
+          routeNameRef.current = routeName;
+          if (routeName) {
+            // trackScreen fires to both Firebase Analytics & Clarity
+            trackScreen(routeToScreenName(routeName));
           }
         }}
         onStateChange={async () => {
@@ -153,7 +155,8 @@ export default function Application() {
           const currentRouteName = navigationRef.getCurrentRoute()?.name;
 
           if (previousRouteName !== currentRouteName && currentRouteName) {
-            await FirebaseAnalytics.logScreenView(currentRouteName);
+            // Automatic screen tracking on every navigation event
+            await trackScreen(routeToScreenName(currentRouteName));
           }
           routeNameRef.current = currentRouteName;
         }}
