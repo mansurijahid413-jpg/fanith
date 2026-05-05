@@ -87,21 +87,24 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
         FirebaseAnalytics.logSignUpBySocial('google');
         FirebaseAnalytics.logSignUpByGoogle();
         showSuccess(res?.message || 'Successfully signed in with Google');
-        if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
-          (navigation as any).navigate('SetUsernameScreen');
-        } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
-          MetaEvents.logRegistration();
-          // navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });  we will stoping this flow for npw
-          navigateAndSimpleReset('MainStack');
 
+        // NOTE: Backend now auto-generates username — no SetUsernameScreen needed.
+        // To re-enable the username/onboarding flow, uncomment the block below:
+        // if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+        //   (navigation as any).navigate('SetUsernameScreen');
+        // } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+        //   MetaEvents.logRegistration();
+        //   navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+        // } else if (res?.data?.user?.onboardingStep === 1) {
+        //   navigation.navigate('TeamSelectionScreen', {});
+        // } else {
+        //   navigateAndSimpleReset('MainStack');
+        // }
+
+        if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+          MetaEvents.logRegistration();
         }
-        else if (res?.data?.user?.onboardingStep === 1) {
-          // navigation.navigate('TeamSelectionScreen', {}); we will stoping this flow for npw
-          navigateAndSimpleReset('MainStack');
-        }
-        else {
-          navigateAndSimpleReset('MainStack');
-        }
+        navigateAndSimpleReset('MainStack');
       }
     } catch (error: any) {
       console.log('Google Sign-In error:', error);
@@ -161,16 +164,23 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           FirebaseAnalytics.logSignUpByApple();
           showSuccess(res?.message || 'Successfully signed in with Apple');
 
+          // NOTE: Backend now auto-generates username — no SetUsernameScreen needed.
+          // To re-enable the username/onboarding flow, uncomment the block below:
+          // if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+          //   (navigation as any).navigate('SetUsernameScreen');
+          // } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+          //   MetaEvents.logRegistration();
+          //   navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+          // } else if (res?.data?.user?.onboardingStep === 1) {
+          //   navigation.navigate('TeamSelectionScreen', {});
+          // } else {
+          //   navigateAndSimpleReset('MainStack');
+          // }
+
           if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
             MetaEvents.logRegistration();
-            navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
           }
-          else if (res?.data?.user?.onboardingStep === 1) {
-            navigation.navigate('TeamSelectionScreen', {});
-          }
-          else {
-            navigateAndSimpleReset('MainStack');
-          }
+          navigateAndSimpleReset('MainStack');
         }
 
       }

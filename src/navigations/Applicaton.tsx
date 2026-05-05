@@ -94,16 +94,16 @@ export default function Application() {
 
       const currentOnboardingStep = user?.onboardingStep;
 
-      // Check if username is null or empty - highest priority
-      if (!user?.username || user?.username.trim() === '') {
-        navigateAndSimpleReset('AuthStack');
-        InteractionManager.runAfterInteractions(() => {
-          navigationRef.current?.navigate('AuthStack', {
-            screen: 'SetUsernameScreen',
-          } as never);
-        });
-      }
-      // else if (currentOnboardingStep === 0) {
+      // NOTE: Backend now auto-generates username — SetUsernameScreen redirect is disabled.
+      // To re-enable this flow, uncomment the block below:
+      // if (!user?.username || user?.username.trim() === '') {
+      //   navigateAndSimpleReset('AuthStack');
+      //   InteractionManager.runAfterInteractions(() => {
+      //     navigationRef.current?.navigate('AuthStack', {
+      //       screen: 'SetUsernameScreen',
+      //     } as never);
+      //   });
+      // } else if (currentOnboardingStep === 0) {
       //   navigateAndSimpleReset('AuthStack');
       //   InteractionManager.runAfterInteractions(() => {
       //     navigationRef.current?.navigate('AuthStack', {
@@ -117,10 +117,11 @@ export default function Application() {
       //       screen: 'TeamSelectionScreen',
       //     } as never);
       //   });
+      // } else {
+      //   navigateAndSimpleReset('MainStack');
       // }
-      else {
-        navigateAndSimpleReset('MainStack');
-      }
+
+      navigateAndSimpleReset('MainStack');
     };
     if (!navigationHandledRef.current || lastOnboardingStepRef.current !== user?.onboardingStep || lastTokenRef.current !== reduxToken) {
       handleNavigation();

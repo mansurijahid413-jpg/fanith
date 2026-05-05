@@ -238,20 +238,19 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         showSuccess(res?.message || 'Successfully signed in with Google');
         handleRegistrationEvent(res?.data);
 
-        if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
-          (navigation as any).navigate('SetUsernameScreen');
-        } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
-          // (navigation as any).navigate('UpdateProfilePhotoScreen', {
-          //   userId: res?.data?.user?.id,
-          //   profilePhoto: res?.data?.user?.profilePhoto,
-          // });
-          navigateAndSimpleReset('MainStack');
-        } else if (res?.data?.user?.onboardingStep === 1) {
-          // (navigation as any).navigate('TeamSelectionScreen');
-          navigateAndSimpleReset('MainStack');
-        } else {
-          navigateAndSimpleReset('MainStack');
-        }
+        // NOTE: Backend now auto-generates username — no SetUsernameScreen needed.
+        // To re-enable the username/onboarding flow, uncomment the block below:
+        // if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+        //   (navigation as any).navigate('SetUsernameScreen');
+        // } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+        //   (navigation as any).navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+        // } else if (res?.data?.user?.onboardingStep === 1) {
+        //   (navigation as any).navigate('TeamSelectionScreen');
+        // } else {
+        //   navigateAndSimpleReset('MainStack');
+        // }
+
+        navigateAndSimpleReset('MainStack');
       }
     } catch (error: any) {
       console.log('Google Sign-In error:', error);
@@ -304,18 +303,19 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
           showSuccess(res?.message || 'Successfully signed in with Apple');
           handleRegistrationEvent(res?.data);
 
-          if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
-            (navigation as any).navigate('SetUsernameScreen');
-          } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
-            (navigation as any).navigate('UpdateProfilePhotoScreen', {
-              userId: res?.data?.user?.id,
-              profilePhoto: res?.data?.user?.profilePhoto,
-            });
-          } else if (res?.data?.user?.onboardingStep === 1) {
-            (navigation as any).navigate('TeamSelectionScreen');
-          } else {
-            navigateAndSimpleReset('MainStack');
-          }
+          // NOTE: Backend now auto-generates username — no SetUsernameScreen needed.
+          // To re-enable the username/onboarding flow, uncomment the block below:
+          // if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+          //   (navigation as any).navigate('SetUsernameScreen');
+          // } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+          //   (navigation as any).navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+          // } else if (res?.data?.user?.onboardingStep === 1) {
+          //   (navigation as any).navigate('TeamSelectionScreen');
+          // } else {
+          //   navigateAndSimpleReset('MainStack');
+          // }
+
+          navigateAndSimpleReset('MainStack');
         }
       }
     } catch (error: any) {

@@ -55,6 +55,9 @@ export default function MainStack() {
   const welcomeNotifFiredRef = useRef(false);
   const welcomeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  console.log("user------>", user);
+
+
   // Pre-fetch live matches for landing logic in TabStack
   useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
 
@@ -105,7 +108,9 @@ export default function MainStack() {
     let isSignup = false;
     if (user?.createdAt) {
       const diffMs = Math.abs(new Date().getTime() - new Date(user.createdAt).getTime());
-      if (diffMs < 5 * 60 * 1000) isSignup = true;
+      console.log("diffMs---->", diffMs);
+
+      if (diffMs < 1 * 60 * 1000) isSignup = true;
     } else if (user?.onboardingStep === 0) {
       isSignup = true;
     }
