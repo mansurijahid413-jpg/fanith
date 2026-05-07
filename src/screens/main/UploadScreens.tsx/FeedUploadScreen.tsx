@@ -10,6 +10,7 @@ import {
     Alert,
     Dimensions,
 } from 'react-native';
+import { EnrichedTextInput, EnrichedTextInputInstance } from 'react-native-enriched';
 import { useDispatch, useSelector } from 'react-redux';
 import Svg, { Path } from 'react-native-svg';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -78,7 +79,7 @@ const FeedUploadScreen = () => {
     console.log("ustokener------>", token);
     const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading || isPollLoading || isTriviaLoading;
     const { uploadType = 'General Post', isLiveChat = false, roomId, replyToId } = route.params || {};
-    const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
+    const { selectedMedia, pickFromGallery, takePhoto, clearMedia, setSelectedMedia } = useMediaPicker();
     console.log('Selected Media:', selectedMedia);
     const [text, setText] = useState('');
     const [mediaUrl, setMediaUrl] = useState<string | null>(null);
@@ -95,6 +96,7 @@ const FeedUploadScreen = () => {
     const iosDatePickerSheetRef = useRef<BottomSheet>(null);
     const mentionSheetRef = useRef<BottomSheet>(null);
     const mentionInputRef = useRef<TextInput>(null);
+    const enrichedInputRef = useRef<EnrichedTextInputInstance>(null);
     const [tagSearch, setTagSearch] = useState('');
     const [mentionSearch, setMentionSearch] = useState('');
     const dispatch = useDispatch()
@@ -247,15 +249,17 @@ const FeedUploadScreen = () => {
         }
 
         const tagWithHash = tag.startsWith('#') ? tag : `#${tag}`;
-        setText(prev => {
-            const trimmed = prev.trim();
-            return trimmed ? `${trimmed} ${tagWithHash} ` : `${tagWithHash} `;
-        });
+        const trimmed = text.trim();
+        const newText = trimmed ? `${trimmed} ${tagWithHash} ` : `${tagWithHash} `;
+        setText(newText);
+        enrichedInputRef.current?.setValue(newText);
         tagsSheetRef.current?.close();
         setTagSearch('');
     };
 
     const handleTextChange = (val: string) => {
+        // EnrichedTextInput might send more than 280 characters if not careful, 
+        // but we'll let the user type and show the counter.
         const match = val.match(IMAGE_URL_REGEX);
 
         if (match) {
@@ -267,6 +271,7 @@ const FeedUploadScreen = () => {
             // Remove full matched URL using regex
             const cleanedText = val.replace(IMAGE_URL_REGEX, '').trim();
             setText(cleanedText);
+            enrichedInputRef.current?.setValue(cleanedText);
 
             return;
         }
@@ -278,15 +283,31 @@ const FeedUploadScreen = () => {
         }
     };
 
+    const handlePasteImages = (e: any) => {
+        const images = e.nativeEvent.images;
+        if (images && images.length > 0) {
+            const firstImage = images[0];
+            setSelectedMedia({
+                uri: firstImage.uri,
+                type: firstImage.type || 'image/gif',
+                name: `keyboard_${Date.now()}.${firstImage.type?.split('/')[1] || 'gif'}`,
+                width: firstImage.width,
+                height: firstImage.height,
+            });
+            setMediaUrl(null); // Clear media URL if we have a local file
+        }
+    };
+
     const handleMentionSelect = (mention: string) => {
-        setText(prev => {
-            // Find the last '@' to replace it with the mention
-            const lastAtIndex = prev.lastIndexOf('@');
-            if (lastAtIndex !== -1) {
-                return prev.substring(0, lastAtIndex) + '@' + mention.replace(/\s+/g, '') + ' ';
-            }
-            return prev + '@' + mention.replace(/\s+/g, '') + ' ';
-        });
+        const lastAtIndex = text.lastIndexOf('@');
+        let newText;
+        if (lastAtIndex !== -1) {
+            newText = text.substring(0, lastAtIndex) + '@' + mention.replace(/\s+/g, '') + ' ';
+        } else {
+            newText = text + '@' + mention.replace(/\s+/g, '') + ' ';
+        }
+        setText(newText);
+        enrichedInputRef.current?.setValue(newText);
         mentionSheetRef.current?.close();
         setMentionSearch('');
     };
@@ -934,14 +955,14 @@ const FeedUploadScreen = () => {
         <View style={styles.contentContainer}>
             {/* <Text style={styles.sectionLabel}>Caption</Text> */}
             <View style={styles.inputWrapper}>
-                <TextInput
+                <EnrichedTextInput
+                    ref={enrichedInputRef}
                     style={styles.textInput}
                     placeholder="Write something..."
                     placeholderTextColor={themeColor.gray}
-                    multiline
-                    maxLength={280}
-                    onChangeText={handleTextChange}
-                    value={text}
+                    onChangeText={(e) => handleTextChange(e.nativeEvent.value)}
+                    onPasteImages={handlePasteImages}
+                    defaultValue={text}
                 />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280

@@ -119,5 +119,6 @@ export const useMediaPicker = () => {
         pickFromGallery,
         takePhoto,
         clearMedia,
+        setSelectedMedia,
     };
 };

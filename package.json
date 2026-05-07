@@ -43,6 +43,7 @@
     "react": "19.1.1",
     "react-native": "0.82.1",
     "react-native-calendars": "^1.1313.0",
+    "react-native-enriched": "^0.7.0",
     "react-native-fbsdk-next": "^13.4.3",
     "react-native-gesture-handler": "^2.29.1",
     "react-native-gifted-charts": "^1.4.69",

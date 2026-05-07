@@ -809,7 +809,7 @@ export const staticUserdata = {
   teamName: 'test name',
   teamLogo: IMAGES.normalUser,
   teamBackgroundImg: '',
-  status: 'testnkjb',
+  status: '',
   fans: '300',
   posts: '27',
   iAmFan: '150',
