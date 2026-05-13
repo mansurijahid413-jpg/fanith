@@ -425,6 +425,8 @@ const FeedScreen = () => {
     );
 
 
+    console.log("mixfeeeeeddddd", mergedFeedData);
+
 
 
     return (

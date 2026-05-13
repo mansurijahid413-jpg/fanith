@@ -6,15 +6,17 @@ interface S3UploadParams {
         name?: string;
         size: number;
     };
-    getPresignedUrl: (data: { contentType: string; contentLength: number; originalName?: string }) => Promise<any>;
+    getPresignedUrl: (data: { contentType: string; contentLength?: number; originalName?: string }) => Promise<any>;
     onProgress?: (percent: number) => void;
 }
 
 export const uploadFileToS3 = async ({ file, getPresignedUrl, onProgress }: S3UploadParams) => {
     // 1. Get presigned URL
+    console.log("file=======>", file);
+
     const presignedResponse = await getPresignedUrl({
         contentType: file.type,
-        contentLength: file.size,
+        ...(file.size > 0 && { contentLength: file.size }),
         originalName: file.name,
     });
 

@@ -46,7 +46,7 @@ const HomeScreen = () => {
     matchStatus: MatchStatusFilter.ONGOING,
   });
 
-  // console.log("liveData---->", liveError);
+  console.log("liveData----0>", liveError);
 
 
   const {

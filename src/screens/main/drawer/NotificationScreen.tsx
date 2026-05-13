@@ -286,7 +286,7 @@ const NotificationScreen = ({ navigation, route }: TNotificationScreenStackProps
                 {/* Center Text */}
                 <View style={styles.textContainer}>
                     <Text style={styles.notificationText} numberOfLines={2}>
-                        <Text style={styles.username}>{username} </Text>
+                        {/* <Text style={styles.username}>{username} </Text> */}
                         {item.body}
                     </Text>
 
