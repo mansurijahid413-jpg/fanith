@@ -128,7 +128,16 @@ function ThemeInitializer() {
 
         if (referralCode) {
           if (token) {
-            console.log('User already logged in, ignoring referral code');
+            console.log('User already logged in, navigating to FeedScreen');
+            navigationRef.navigate('MainStack' as any, {
+              screen: 'DrawerStack',
+              params: {
+                screen: 'TabStack',
+                params: {
+                  screen: 'FeedScreen'
+                }
+              }
+            });
             return;
           }
           store.dispatch(setReferralCode(referralCode));
