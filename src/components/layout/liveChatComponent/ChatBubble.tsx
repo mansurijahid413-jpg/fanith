@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Pressable, ActivityIndicator } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -346,9 +346,14 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         ) : (
           <FastImage
             source={{ uri: mediaUrl }}
-            style={[styles.whatsappMedia, { alignSelf: 'center' }]}
+            style={[styles.whatsappMedia, { alignSelf: 'center' }, message.isUploading && { opacity: 0.5 }]}
             resizeMode="cover"
           />
+        )}
+        {message.isUploading && (
+          <View style={[StyleSheet.absoluteFill, { justifyContent: 'center', alignItems: 'center', zIndex: 10 }]}>
+            <ActivityIndicator size="large" color={themeColor.primary || '#FFFFFF'} />
+          </View>
         )}
         {caption && (
           <View style={styles.whatsappCaptionContainer}>

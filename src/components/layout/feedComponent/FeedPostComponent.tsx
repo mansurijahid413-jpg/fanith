@@ -146,7 +146,7 @@ const PostHeader = memo(({
                 <Text style={styles.handle}>{moment(createdAt).fromNow()}</Text>
             </Pressable>
             <View style={styles.headerRight}>
-                {(item.postType !== 'REGULAR' || (item.postType === 'REGULAR' && item.mediaType)) && (
+                {(item.postType !== 'REGULAR' || (item.postType === 'REGULAR' && item.mediaType && item.mediaType !== 'GIF')) && (
                     <View style={styles.typeBadge}>
                         <Icon width={14} height={14} fill={themeColor.text} />
                         <Text style={styles.typeText}>{item.postType === 'REGULAR' ? item.mediaType : (item.postType || 'POST')}</Text>

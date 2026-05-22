@@ -44,6 +44,10 @@ import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarCom
 import { ShareIcon } from '@/assets/svg/FeedSvg';
 import ReactionsBottomSheet from '@/components/modals/ReactionsBottomSheet';
 import { TrophyIcon } from '@/assets/svg/GameRoomComponentSvg';
+import { showLoading, hideLoading } from '@/store/ConfigSlice';
+import { uploadFileToS3 } from '@/utils/s3Upload.utils';
+import { useGetPresignedUrlMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useToastMessage } from '@/hooks/useToastMessage';
 
 const tabsArray = ['DISCUSSION', 'F POINT'];
 
@@ -160,6 +164,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [hasNoMoreOldMessages, setHasNoMoreOldMessages] = useState(false);
   const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' }, { skip: !roomInfo?.id });
   const { data: roomCouponsData } = useGetRoomCouponsQuery(roomInfo?.id || '', { skip: !roomInfo?.id });
+  const [getPresignedUrl] = useGetPresignedUrlMutation();
+  const { showError, showSuccess } = useToastMessage();
 
   // Socket context
   const {
@@ -186,6 +192,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onDoublePointsHourStarted,
     onDoublePointsHourEnded,
     onFirstShoutEarned,
+    createMediaPost,
   } = useSocket();
 
   console.log("roomCouponsData-------->", roomCouponsData);
@@ -938,10 +945,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     setShowScrollToBottom(false);
     setNewMessagesCount(0);
 
-    // Send message via socket
     socketSendMessage(roomInfo.id.toString(), content, tempId, replyToId, (response) => {
       if (response && mountedRef.current) {
         setMessages((prev) => {
+          const realId = response.id || response._id;
+          const alreadyExists = prev.some(m => m.id === realId && !m.id.startsWith('temp-'));
+          if (alreadyExists) {
+            return prev.filter(m => m.id !== tempId);
+          }
           const idx = prev.findIndex((m) => m.id === tempId);
           if (idx !== -1) {
             const newMessages = [...prev];
@@ -1053,6 +1064,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }, (response) => {
       if (response && mountedRef.current) {
         setMessages((prev) => {
+          const realId = response.id || response._id;
+          const alreadyExists = prev.some(m => m.id === realId && !m.id.startsWith('temp-'));
+          if (alreadyExists) {
+            return prev.filter(m => m.id !== tempId);
+          }
           const idx = prev.findIndex((m) => m.id === tempId);
           if (idx !== -1) {
             const newMessages = [...prev];
@@ -1077,6 +1093,97 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     if (!roomInfo?.id) return;
     unreactFromMessage({ messageId, roomId: roomInfo.id.toString() });
   }, [roomInfo?.id, unreactFromMessage]);
+
+  const handlePasteImage = useCallback(async (image: any) => {
+    if (!roomInfo?.id) return;
+    
+    const uri = image.uri || image.url || image.sourceUri;
+    const type = image.type || 'image/gif';
+    const name = image.name || `keyboard_${Date.now()}.${type.split('/')[1] || 'gif'}`;
+
+    if (!uri) return;
+
+    const tempId = `temp-gif-${Date.now()}-${Math.random()}`;
+    const optimisticMessage: Message = {
+      id: tempId,
+      userId: user?.id || '',
+      userName: user?.username || user?.name || 'You',
+      userAvatar: user?.profilePhoto,
+      content: '',
+      team: selectedTeam || 'teamA',
+      supportedTeamId: supportedTeamIdRef.current,
+      timestamp: new Date().toISOString(),
+      type: 'media_post',
+      messageType: 'media_post',
+      mediaPost: {
+        id: tempId,
+        postType: 'REGULAR',
+        mediaUrl: uri,
+        mediaType: 'IMAGE',
+      },
+      isUploading: true,
+      replyToId: replyingTo?.id,
+      replyTo: replyingTo || undefined,
+    };
+
+    setMessages(prev => [optimisticMessage, ...prev]);
+    requestAnimationFrame(() => scrollToLatest(true));
+
+    try {
+      // 1. Get presigned URL and upload to S3
+      const s3Result = await uploadFileToS3({
+        file: {
+          uri,
+          type,
+          name,
+          size: image.fileSize || 0,
+        },
+        getPresignedUrl,
+      });
+
+      const uploadKey = s3Result?.uploadKey;
+      if (!uploadKey) {
+        throw new Error('Failed to get upload key from S3');
+      }
+
+      // 2. Emit media_post:create via socket with KEYBOARD_GIF flag
+      createMediaPost({
+        roomId: roomInfo.id.toString(),
+        mediaSource: 'KEYBOARD_GIF',
+        uploadKey,
+        contentType: type,
+        replyToId: replyingTo?.id,
+      }, (response) => {
+        if (response && mountedRef.current) {
+          setMessages(prev => {
+            const realId = response.id || response._id;
+            const alreadyExists = prev.some(m => m.id === realId && !m.id.startsWith('temp-'));
+            if (alreadyExists) {
+              return prev.filter(m => m.id !== tempId);
+            }
+            const idx = prev.findIndex(m => m.id === tempId);
+            if (idx !== -1) {
+              const newMessages = [...prev];
+              newMessages[idx] = transformMessage(response, prev);
+              return newMessages;
+            }
+            return prev;
+          });
+        } else {
+          setMessages(prev =>
+            prev.map(msg =>
+              msg.id === tempId ? { ...msg, isUploading: false } : msg
+            )
+          );
+        }
+      });
+
+      setReplyingTo(null);
+    } catch (error: any) {
+      console.error('Keyboard GIF upload failed:', error);
+      setMessages(prev => prev.filter(m => m.id !== tempId));
+    }
+  }, [roomInfo?.id, user, selectedTeam, replyingTo, getPresignedUrl, createMediaPost, scrollToLatest]);
 
   // Bottom sheet handlers
   const handleCreatePoll = useCallback(() => {
@@ -1569,6 +1676,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           onCancelReply={handleCancelReply}
           isChatEnabled={roomInfo?.chatEnabled || false}
           onFocus={() => setActiveReplyId(null)}
+          onPasteImage={handlePasteImage}
         />
 
         {activeDoublePointsHour && (

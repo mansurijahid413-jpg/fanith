@@ -687,10 +687,10 @@ const FeedUploadScreen = () => {
 
             if (uploadType === 'Stats') {
                 const parsedStat = parseFloat(statValue.trim());
-                if (Number.isNaN(parsedStat)) {
-                    showError('Please enter a valid stat value (number)');
-                    return;
-                }
+                // if (Number.isNaN(parsedStat)) {
+                //     showError('Please enter a valid stat value (number)');
+                //     return;
+                // }
                 if (!textRef.current.trim()) {
                     showError('Please enter a description');
                     return;
@@ -1175,7 +1175,7 @@ const FeedUploadScreen = () => {
 
     const renderStatsContent = () => (
         <View style={styles.contentContainer}>
-            <Text style={styles.sectionLabel}>Stat Value :</Text>
+            {/* <Text style={styles.sectionLabel}>Stat Value :</Text>
             <TextInput
                 style={styles.statsValueInput}
                 placeholder="Stat Value"
@@ -1183,7 +1183,7 @@ const FeedUploadScreen = () => {
                 value={statValue}
                 onChangeText={setStatValue}
                 keyboardType="decimal-pad"
-            />
+            /> */}
             <Text style={styles.sectionLabel}>Description :</Text>
             <View style={styles.inputWrapper}>
                 <TextInput

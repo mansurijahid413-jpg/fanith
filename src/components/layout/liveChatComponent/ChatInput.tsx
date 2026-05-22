@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   TextInput,
@@ -24,6 +24,7 @@ import FastImage from '@d11/react-native-fast-image';
 import { LockIcon } from '@/assets/svg/AuthSvg';
 import { useGetGameRoomStickersQuery, Sticker, useGetStickerCategoriesQuery, StickerCategory } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { s, vs } from '@/utils/responsive.utils';
+import { EnrichedTextInput, EnrichedTextInputInstance } from 'react-native-enriched';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -35,6 +36,7 @@ interface ChatInputProps {
   onSendSticker?: (sticker: Sticker) => void;
   isChatEnabled?: boolean;
   onFocus?: () => void;
+  onPasteImage?: (image: any) => void;
 }
 
 const ChatInput: React.FC<ChatInputProps> = ({
@@ -47,8 +49,10 @@ const ChatInput: React.FC<ChatInputProps> = ({
   onSendSticker,
   isChatEnabled = false,
   onFocus,
+  onPasteImage,
 }) => {
   const [message, setMessage] = useState('');
+  const inputRef = useRef<EnrichedTextInputInstance>(null);
   const [showStickerPicker, setShowStickerPicker] = useState(false);
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -120,6 +124,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
     if (isTyping && !disabled) {
       onSend(message.trim());
       setMessage('');
+      inputRef.current?.setValue('');
     }
   };
 
@@ -157,6 +162,15 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
   console.log("allStickers-------->", allStickers);
 
+  const handlePasteImages = (e: any) => {
+    const images = e?.nativeEvent?.images;
+    if (images && images.length > 0) {
+      const firstImage = images[0];
+      if (onPasteImage) {
+        onPasteImage(firstImage);
+      }
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -204,16 +218,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
             <StickerSelectionSvg />
           </TouchableOpacity>
 
-          <TextInput
+          <EnrichedTextInput
+            ref={inputRef}
             style={styles.input}
-            value={message}
-            onChangeText={setMessage}
+            onChangeText={(e: any) => setMessage(e?.nativeEvent?.text ?? e?.nativeEvent?.value ?? (typeof e === 'string' ? e : ''))}
             placeholder={placeholder}
             placeholderTextColor={themeColor.lightBlack}
             multiline
             maxLength={500}
             editable={!disabled}
             onFocus={handleFocusInput}
+            onPasteImages={handlePasteImages}
           />
 
           <TouchableOpacity
