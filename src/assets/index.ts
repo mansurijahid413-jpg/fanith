@@ -1,7 +1,6 @@
 export const VIDEOS = {
-  authVideo: require('../assets/video/authVideo.mp4'),
-  authVideo2: require('../assets/video/authVideo2.mp4'),
-  FanithAuth: require('../assets/images/FanithAuth.gif')
+  FanithAuth: require('../assets/images/FanithAuth.gif'),
+  FanithAuthVideo: require('../assets/video/fanithauthvideo.mp4')
 };
 
 export const IMAGES = {

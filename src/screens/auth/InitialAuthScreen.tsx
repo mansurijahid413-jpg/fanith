@@ -74,10 +74,14 @@ const InitialAuthScreen = ({ navigation }: TInitialAuthScreenStackProps) => {
       statusBarColor="transparent"
     >
       <View style={styles.container}>
-        <FastImage
-          source={VIDEOS.FanithAuth}
+        <Video
+          source={VIDEOS.FanithAuthVideo}
           style={styles.video}
-          resizeMode={FastImage.resizeMode.cover}
+          muted={true}
+          repeat={true}
+          controls={false}
+          resizeMode='cover'
+        // resizeMode={FastImage.resizeMode.cover}
         />
 
         <View style={styles.bottomContainer}>

@@ -1329,7 +1329,7 @@ export const profileFeedPosts: ProfilePost[] = [
     },
     timestamp: '1d ago',
     text: 'Behind the scenes from our latest training session. Watch till the end! 🎥',
-    video: require('@/assets/video/authVideo.mp4'),
+    video: require('@/assets/video/fanithauthvideo.mp4'),
     hashtags: ['#CSK', '#Dhoni', '#Cricket'],
     stats: {
       likes: 25000,
@@ -1365,7 +1365,7 @@ export const profileFeedPosts: ProfilePost[] = [
     },
     timestamp: '6h ago',
     text: 'Match highlights from yesterday! What a game! 🔥',
-    video: require('@/assets/video/authVideo.mp4'),
+    video: require('@/assets/video/fanithauthvideo.mp4'),
     hashtags: ['#RCB', '#PlayBold', '#IPL2024'],
     stats: {
       likes: 30000,

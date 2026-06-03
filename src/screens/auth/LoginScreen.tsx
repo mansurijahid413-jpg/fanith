@@ -57,6 +57,7 @@ type TLoginMode = 'selection' | 'password' | 'otp';
 
 const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const { referralCode } = useSelector((state: RootState) => state.ConfigManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const dispatch = useDispatch();
 
@@ -67,6 +68,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
   const [googleSignIn, googleSignInRes] = useGoogleSignInMutation();
   const [appleSignIn, appleSignInRes] = useAppleSignInMutation();
   const { showError, showSuccess, showInfo } = useToastMessage();
+  const normalizedReferralCode = referralCode?.trim() || undefined;
 
   // OTP Timer State
   const [timer, setTimer] = useState(30);
@@ -224,7 +226,11 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
         return;
       }
       const fcmToken = await getFCMToken();
-      const payload = { token: idToken, fcmToken: fcmToken || '' };
+      const payload = {
+        token: idToken,
+        fcmToken: fcmToken || '',
+        referralCode: normalizedReferralCode,
+      };
       const res = await googleSignIn(payload).unwrap();
 
       if (res?.success && res?.data) {
@@ -286,6 +292,7 @@ const LoginScreen = ({ navigation }: TLoginScreenStackProps) => {
           token: identityToken,
           fcmToken: fcmToken || '',
           deviceType: Platform.OS,
+          referralCode: normalizedReferralCode,
         };
 
         console.log('Apple Sign-In payload:', payload);

@@ -40,12 +40,14 @@ GoogleSignin.configure({
 
 const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const { referralCode } = useSelector((state: RootState) => state.ConfigManager);
   const [guestSignIn, guestSignInres] = useGuestOnboardingMutation();
   const [googleSignIn, googleSignInRes] = useGoogleSignInMutation();
   const [appleSignIn, appleSignInRes] = useAppleSignInMutation();
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
   const { showError, showSuccess, showInfo } = useToastMessage();
   const dispatch = useDispatch();
+  const normalizedReferralCode = referralCode?.trim() || undefined;
 
   const handleGoogleSignIn = async () => {
     try {
@@ -69,6 +71,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
       const payload = {
         token: idToken,
         fcmToken: fcmToken || '',
+        referralCode: normalizedReferralCode,
       };
 
       console.log('Google Sign-In payload:', payload);
@@ -148,6 +151,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           token: identityToken,
           fcmToken: fcmToken || '',
           deviceType: Platform.OS,
+          referralCode: normalizedReferralCode,
         };
 
         console.log('Apple Sign-In payload:', payload);
