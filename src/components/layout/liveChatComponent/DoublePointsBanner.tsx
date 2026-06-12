@@ -10,6 +10,8 @@ import { CloseIcon } from '@/assets/svg/UploadSvg';
 import LinearGradient from 'react-native-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { LightningIcon } from '@/assets/svg/GameRoomComponentSvg';
+import SponsorBanner from '../SponsorBanner';
+import { s, vs } from '@/utils/responsive.utils';
 
 export interface DoublePointsHourData {
     id: string;
@@ -23,10 +25,11 @@ export interface DoublePointsHourData {
 interface DoublePointsBannerProps {
     data: DoublePointsHourData;
     onRemove: () => void;
+    activeSponsor?: any;
 }
 
 
-const DoublePointsBanner = ({ data, onRemove }: DoublePointsBannerProps) => {
+const DoublePointsBanner = ({ data, onRemove, activeSponsor }: DoublePointsBannerProps) => {
     const [timeLeft, setTimeLeft] = useState('');
 
     const calculateTimeLeft = useCallback(() => {
@@ -90,6 +93,11 @@ const DoublePointsBanner = ({ data, onRemove }: DoublePointsBannerProps) => {
                     <CloseIcon color="#fff" />
                 </TouchableOpacity>
             </LinearGradient>
+            {activeSponsor && (
+                <View style={styles.sponsorOverlay}>
+                    <SponsorBanner sponsor={activeSponsor} containerStyle={styles.sponsorBanner} />
+                </View>
+            )}
         </Animated.View>
     );
 
@@ -167,6 +175,31 @@ const styles = StyleSheet.create({
         top: 25,
         right: 25
     },
+    sponsorOverlay: {
+        position: 'absolute',
+        bottom: -15, // Partially overlap the bottom
+        left: 0,
+        right: 0,
+        alignItems: 'center',
+        zIndex: 1001,
+    },
+    sponsorBanner: {
+        position: 'relative',
+        top: 0,
+        paddingVertical: vs(0),
+        paddingHorizontal: s(10),
+        borderRadius: s(10),
+        borderWidth: 2,
+        backgroundColor: '#FFFFFF',
+        elevation: 10,
+        shadowColor: "#000",
+        shadowOffset: {
+            width: 0,
+            height: 4,
+        },
+        shadowOpacity: 0.3,
+        shadowRadius: 4.65,
+    }
 });
 
 

@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import FanTribeLeaderBoardCard from './FanTribeLeaderBoardCard';
 import { themeType } from '@/interface/theme.type';
@@ -9,36 +9,62 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import FanTribeLeaderBoardSkeleton from '@/components/skelotens/FanTribeLeaderBoardSkeleton';
 import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
 import { ms, s, vs } from '@/utils/responsive.utils';
+import { InfoIcon } from '@/assets/svg/MainSvg';
+import Tooltip from 'react-native-walkthrough-tooltip';
 
 const FanTribeLeaderBoardComponent = ({ data, isLoading, onSeeAll }: { data: any, isLoading?: boolean, onSeeAll?: () => void }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const [showTooltip, setShowTooltip] = useState(false);
 
 
   return (
     <View style={styles.container}>
       {!isLoading && (
         <View style={styles.header}>
-          <Text style={styles.title}>Fan Tribe Leaderboard</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5) }}>
+            <Text style={styles.title}>Fan Tribe Leaderboard</Text>
+            <Tooltip
+              isVisible={showTooltip}
+              content={
+                <View>
+                  <Text style={styles.tooltipText}>
+                    Every team has a tribe. When you post in the Game Room or tag your team in the feed, your points go to your tribe's total. Support your team — every post counts.{' '}
+                    {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
+                  </Text>
+                </View>
+              }
+              placement="bottom"
+              onClose={() => setShowTooltip(false)}
+              backgroundColor="transparent"
+              contentStyle={styles.tooltipContent}
+            >
+              <TouchableOpacity onPress={() => setShowTooltip(true)} style={{ marginTop: vs(2) }}>
+                <InfoIcon />
+              </TouchableOpacity>
+            </Tooltip>
+          </View>
           <TouchableOpacity onPress={onSeeAll} style={styles.seeAllContainer}>
             <Text style={styles.seeAll}>See all</Text>
             <RIghtArrowIcon fill={themeColor.text} height={10} width={10} />
           </TouchableOpacity>
-        </View>
+        </View >
       )}
 
-      {isLoading ? (
-        <FanTribeLeaderBoardSkeleton />
-      ) : (
-        <View style={styles.listContainer}>
-          {data?.slice(0, 3).map((item: any) => (
-            <View key={item.id} style={styles.cardWrapper}>
-              <FanTribeLeaderBoardCard item={item} />
-            </View>
-          ))}
-        </View>
-      )}
-    </View>
+      {
+        isLoading ? (
+          <FanTribeLeaderBoardSkeleton />
+        ) : (
+          <View style={styles.listContainer}>
+            {data?.slice(0, 3).map((item: any) => (
+              <View key={item.id} style={styles.cardWrapper}>
+                <FanTribeLeaderBoardCard item={item} />
+              </View>
+            ))}
+          </View>
+        )
+      }
+    </View >
   );
 };
 
@@ -90,6 +116,25 @@ const createStyle = (themeColor: themeType) =>
       fontFamily: fontFamily.mediumfont,
       fontSize: ms(14),
       marginTop: 2
+    },
+    tooltipContent: {
+      backgroundColor: '#1c1c1ede',
+      padding: ms(12),
+      width: ms(250),
+      borderWidth: 1,
+      borderColor: themeColor.gray,
+      borderRadius: 10
+    },
+    tooltipText: {
+      color: '#FFFFFF',
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(12),
+      lineHeight: ms(18),
+    },
+    watchVideoText: {
+      color: themeColor.secondery,
+      fontFamily: fontFamily.mediumfont,
+      textDecorationLine: 'underline',
     },
   });
 

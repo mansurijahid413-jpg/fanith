@@ -15,6 +15,7 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const SetPasswordScreen = ({
   route,
@@ -59,6 +60,7 @@ const SetPasswordScreen = ({
       if (response?.success === true && response?.data) {
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
         dispatch(setUserData(response?.data));
+        FirebaseAnalytics.logRegistrationStep('password_set');
 
         // Don't navigate manually - let Application.tsx handle navigation based on onboardingStep
         // This prevents double navigation
@@ -89,6 +91,7 @@ const SetPasswordScreen = ({
       if (response?.success === true && response?.data) {
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, response?.data?.accessToken);
         dispatch(setUserData(response?.data));
+        FirebaseAnalytics.logRegistrationStep('password_reset');
 
         // If user has profile photo, they're already onboarded - navigate to MainStack
         // Otherwise, let Application.tsx handle navigation based on onboardingStep

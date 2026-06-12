@@ -5,6 +5,7 @@ import { useSelector } from 'react-redux';
 import ShareModal from 'react-native-share'
 import { BASE_URL, DEEP_LINK_URL } from '@/service/config';
 import { useSharePostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { MetaEvents } from '@/utils/metaEvents';
 
 export const formatDateToDDMMYYYY = (date: Date | string): string => {
   const dateObj = typeof date === 'string' ? new Date(date) : date;
@@ -186,6 +187,7 @@ export enum NotificationType {
   STREAK_REMINDER = 'STREAK_REMINDER',
   FIRST_SHOUT_STREAK = 'FIRST_SHOUT_STREAK',
   ADMIN_BROADCAST = 'ADMIN_BROADCAST',
+  WELCOME_NOTIFICATION = 'WELCOME_NOTIFICATION',
 }
 
 /**
@@ -298,6 +300,11 @@ export const handleNotificationNavigation = (
           params: {}
         };
 
+      case NotificationType.WELCOME_NOTIFICATION:
+        return {
+          screen: 'SettingScreen',
+        };
+
       default:
         console.log('ℹ️ Unknown notification type:', type || 'none', '- Falling back to NotificationScreen');
         return {
@@ -390,4 +397,33 @@ export const useShareLiveChat = () => {
   };
 
   return { shareLiveChat };
+};
+
+const INSTALL_DATE_KEY = 'META_INSTALL_DATE';
+const D1_LOGGED_KEY = 'META_D1_LOGGED';
+const D7_LOGGED_KEY = 'META_D7_LOGGED';
+
+export const checkRetentionEvents = async () => {
+  const now = Date.now();
+  const installDate = await AsyncStorage.getItem(INSTALL_DATE_KEY);
+
+  if (!installDate) {
+    await AsyncStorage.setItem(INSTALL_DATE_KEY, now.toString());
+    return;
+  }
+
+  const installTimestamp = parseInt(installDate, 10);
+  const daysSinceInstall = (now - installTimestamp) / (1000 * 60 * 60 * 24);
+
+  const d1Logged = await AsyncStorage.getItem(D1_LOGGED_KEY);
+  if (!d1Logged && daysSinceInstall >= 1 && daysSinceInstall < 2) {
+    MetaEvents.logD1Retention();
+    await AsyncStorage.setItem(D1_LOGGED_KEY, 'true');
+  }
+
+  const d7Logged = await AsyncStorage.getItem(D7_LOGGED_KEY);
+  if (!d7Logged && daysSinceInstall >= 7 && daysSinceInstall < 8) {
+    MetaEvents.logD7Retention();
+    await AsyncStorage.setItem(D7_LOGGED_KEY, 'true');
+  }
 };

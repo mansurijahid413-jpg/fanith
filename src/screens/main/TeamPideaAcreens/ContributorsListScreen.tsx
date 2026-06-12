@@ -33,12 +33,23 @@ const ContributorsListScreen = ({ route, navigation }: any) => {
         { skip: !teamId }
     );
 
+    console.log("contributorsData------>", contributorsData);
+    console.log("pagep----------->", page);
+
+
+
     useEffect(() => {
         if (contributorsData) {
             if (page === 1) {
                 setAllContributors(contributorsData);
             } else {
-                setAllContributors(prev => [...prev, ...contributorsData]);
+                setAllContributors(prev => {
+                    const existingIds = new Set(prev.map(item => item.id || item.userId));
+                    const newItems = contributorsData.filter(
+                        (item: any) => !existingIds.has(item.id || item.userId)
+                    );
+                    return newItems.length > 0 ? [...prev, ...newItems] : prev;
+                });
             }
         }
     }, [contributorsData, page]);

@@ -25,4 +25,6 @@ export interface themeType {
   golderColor: string;
   chatBubble: string;
   textReverse: string;
+  gredientFirst: string;
+  gredientSecond: string;
 }

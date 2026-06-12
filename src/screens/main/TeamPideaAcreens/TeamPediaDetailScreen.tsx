@@ -120,10 +120,10 @@ const StickyTabs = memo(({ activeTab, setActiveTab, styles, tabs }: any) => (
 StickyTabs.displayName = 'StickyTabs';
 
 /* ---------------- Tab Content ---------------- */
-const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading, playerStats, teamLeaderboardData }: any) => {
+const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading, playerStats, teamLeaderboardData, selectedPostTypeFilter, selectedEventTag, onPostTypeFilterChange, onEventTagChange }: any) => {
   if (activeTab === 0)
     return <TeamPlayerDetailScreen playerData={playerData} />;
-  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} selectedPostTypeFilter={selectedPostTypeFilter} selectedEventTag={selectedEventTag} onPostTypeFilterChange={onPostTypeFilterChange} onEventTagChange={onEventTagChange} />;
   if (activeTab === 2) {
     if (playerData?.isTeam) {
       return <TeamTribeComponent teamData={playerData} />
@@ -155,11 +155,55 @@ const TeamPediaDetailScreen = ({
   const scrollY = useRef(new Animated.Value(0)).current;
   const [showStickyHeader, setShowStickyHeader] = useState(false);
 
+  const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<any>('All Post');
+  const [selectedEventTag, setSelectedEventTag] = useState<string | undefined>(undefined);
+  const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
+  const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
+
+  const handlePostTypeFilterChange = useCallback((type: any) => {
+      setSelectedPostTypeFilter(type);
+      if (type === 'All Post') {
+          setSelectedPostType(undefined);
+          setSelectedFeedType(undefined);
+      } else if (type === 'Memes') {
+          setSelectedPostType('MEME');
+          setSelectedFeedType('HOT');
+      } else if (type === 'Polls') {
+          setSelectedPostType('POLL');
+          setSelectedFeedType(undefined);
+      } else if (type === 'Trivia') {
+          setSelectedPostType('TRIVIA');
+          setSelectedFeedType(undefined);
+      } else if (type === 'Trending') {
+          setSelectedPostType(undefined);
+          setSelectedFeedType('TRENDING');
+      } else if (type === 'Stats') {
+          setSelectedPostType('STATS');
+          setSelectedFeedType(undefined);
+      } else if (type === 'News') {
+          setSelectedPostType('NEWS');
+          setSelectedFeedType(undefined);
+      } else if (type === 'Analysis') {
+          setSelectedPostType('ANALYSIS');
+          setSelectedFeedType(undefined);
+      } else if (type === 'Images') {
+          setSelectedPostType('IMAGES');
+          setSelectedFeedType(undefined);
+      } else if (type === 'Videos') {
+          setSelectedPostType('VIDEOS');
+          setSelectedFeedType(undefined);
+      }
+  }, []);
+
+  const handleEventTagChange = useCallback((tag: string) => {
+      setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
+  }, []);
+
   const { data: playerData, isLoading: isPlayerLoading } = useGetPlayerDetailQuery(playerId ? (playerId as string) : skipToken);
   const { data: teamData, isLoading: isTeamLoading } = useGetTeamDetailQuery(teamId ? (teamId as string) : skipToken);
 
-  const { data: playerPostsResponse, isLoading: isPlayerPostsLoading } = useGetPlayerPostsQuery(playerId ? { playerId: playerId as string } : skipToken);
-  const { data: teamPostsResponse, isLoading: isTeamPostsLoading, refetch } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string } : skipToken);
+  const { data: playerPostsResponse, isLoading: isPlayerPostsLoading } = useGetPlayerPostsQuery(playerId ? { playerId: playerId as string, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag } : skipToken);
+  const { data: teamPostsResponse, isLoading: isTeamPostsLoading, refetch } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag } : skipToken);
   const { data: playerStatesResponse, isLoading: isPlayerStatesLoading } = useGetPlayerStatesQuery(playerId ? (playerId as string) : skipToken);
   const { data: teamLeaderboardData } = useGetTeamLeaderboardQuery(teamId ? undefined : skipToken);
 
@@ -247,11 +291,6 @@ const TeamPediaDetailScreen = ({
   }, [nData, playerId]);
 
   const isFollowing = nData?.isFollowing || false;
-
-  // console.log("isFollowing", nData);
-  console.log("playerId", playerId);
-  console.log("teamId000------->", nData);
-
 
 
   const handleFollowToggle = async () => {
@@ -399,6 +438,10 @@ const TeamPediaDetailScreen = ({
           isPostsLoading={isPostsLoading}
           playerStats={playerStatesResponse}
           teamLeaderboardData={teamLeaderboardData}
+          selectedPostTypeFilter={selectedPostTypeFilter}
+          selectedEventTag={selectedEventTag}
+          onPostTypeFilterChange={handlePostTypeFilterChange}
+          onEventTagChange={handleEventTagChange}
         />
       </ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

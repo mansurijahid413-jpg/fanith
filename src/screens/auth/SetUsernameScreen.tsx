@@ -14,14 +14,17 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { setUserData } from '@/store/AuthSlice';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const SetUsernameScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
+    const { referralCode: referralCodeFromStore } = useSelector((state: RootState) => state.ConfigManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [setUsername, { isLoading }] = useSetUsernameMutation();
     const [suggestUsername, { isLoading: isSuggesting }] = useSuggestUsernameMutation();
     const [username, setUsernameValue] = useState('');
+    const [referralCode, setReferralCodeValue] = useState(referralCodeFromStore || '');
     const [error, setError] = useState('');
     const { showError, showSuccess } = useToastMessage();
     const dispatch = useDispatch();
@@ -68,11 +71,16 @@ const SetUsernameScreen = () => {
         }
 
         try {
-            const response = await setUsername({ username: username.trim().toLowerCase() }).unwrap();
+            const payload: any = { username: username.trim().toLowerCase() };
+            if (referralCode.trim()) {
+                payload.referral = referralCode.trim();
+            }
+            const response = await setUsername(payload).unwrap();
             console.log('Set Username Response:', response);
 
             if (response?.success) {
                 showSuccess(response?.message || 'Username set successfully');
+                FirebaseAnalytics.logRegistrationStep('username_set');
 
                 // Update user data in Redux
                 if (user) {
@@ -84,12 +92,14 @@ const SetUsernameScreen = () => {
 
                 // Navigate based on onboarding status
                 if (response?.data?.user?.isOnboarded === false && response?.data?.user?.onboardingStep === 0) {
-                    navigateAndSimpleReset('UpdateProfilePhotoScreen', {
-                        userId: response?.data?.user?.id,
-                        profilePhoto: response?.data?.user?.profilePhoto,
-                    });
+                    // navigateAndSimpleReset('UpdateProfilePhotoScreen', {
+                    //     userId: response?.data?.user?.id,
+                    //     profilePhoto: response?.data?.user?.profilePhoto,
+                    // });
+                    navigateAndSimpleReset('MainStack');
                 } else if (response?.data?.user?.onboardingStep === 1) {
-                    navigateAndSimpleReset('TeamSelectionScreen');
+                    // navigateAndSimpleReset('TeamSelectionScreen');
+                    navigateAndSimpleReset('MainStack');
                 } else {
                     navigateAndSimpleReset('MainStack');
                 }
@@ -134,6 +144,15 @@ const SetUsernameScreen = () => {
                     onChangeText={handleUsernameChange}
                     errorMsg={error}
                     style={{ marginTop: vs(20) }}
+                    maxLength={20}
+                />
+
+                <CustomTextInput
+                    label="Referral Code (Optional)"
+                    placeholder="Enter referral code"
+                    value={referralCode}
+                    onChangeText={setReferralCodeValue}
+                    style={{ marginTop: vs(15) }}
                     maxLength={20}
                 />
 

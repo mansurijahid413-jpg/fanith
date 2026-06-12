@@ -5,6 +5,7 @@ import { useLazyGetRoomInfoQuery } from '@/service/rtkQuery/endpoints/gameRoomEn
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 export default function GameRoomRedirectScreen({ route }: any) {
   const { matchId, matchTitle, teamA, teamB } = route.params;
@@ -37,7 +38,8 @@ export default function GameRoomRedirectScreen({ route }: any) {
 
         if (info.myParticipation?.supportedTeamId) {
           const team = info.myParticipation.supportedTeamId === teamAObj.id ? 'teamA' : 'teamB';
-
+          // Track gameroom_entry (direct path - already has participation)
+          FirebaseAnalytics.logGameroomEntry(matchId, 'live');
           navigateAndSimpleReset('LiveChat', {
             matchId: matchId || info?.matchId || info?.id,
             team,
@@ -84,7 +86,8 @@ export default function GameRoomRedirectScreen({ route }: any) {
 
     const matchTitleValue = (teamAObj.name && teamBObj.name) ? `${teamAObj.shortName} Vs ${teamBObj.shortName}` : (matchTitle || 'Match Chat');
     const supportedTeamId = team === 'teamA' ? teamAObj.id : teamBObj.id;
-
+    // Track gameroom_entry (team-selection path)
+    FirebaseAnalytics.logGameroomEntry(matchId || info?.matchId || info?.id, 'live');
     navigateAndSimpleReset('LiveChat', {
       matchId: matchId || info?.matchId || info?.id,
       team,

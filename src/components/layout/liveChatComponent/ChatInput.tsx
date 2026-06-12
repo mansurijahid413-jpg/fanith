@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   TextInput,
@@ -22,8 +22,9 @@ import { Message } from '@/service/socket/socketService';
 import { LiveChatStikers } from '@/assets/stikers/LiveChatStikers';
 import FastImage from '@d11/react-native-fast-image';
 import { LockIcon } from '@/assets/svg/AuthSvg';
-import { useGetGameRoomStickersQuery, Sticker } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
+import { useGetGameRoomStickersQuery, Sticker, useGetStickerCategoriesQuery, StickerCategory } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { s, vs } from '@/utils/responsive.utils';
+import { EnrichedTextInput, EnrichedTextInputInstance } from 'react-native-enriched';
 
 interface ChatInputProps {
   onSend: (message: string) => void;
@@ -35,6 +36,7 @@ interface ChatInputProps {
   onSendSticker?: (sticker: Sticker) => void;
   isChatEnabled?: boolean;
   onFocus?: () => void;
+  onPasteImage?: (image: any) => void;
 }
 
 const ChatInput: React.FC<ChatInputProps> = ({
@@ -47,8 +49,10 @@ const ChatInput: React.FC<ChatInputProps> = ({
   onSendSticker,
   isChatEnabled = false,
   onFocus,
+  onPasteImage,
 }) => {
   const [message, setMessage] = useState('');
+  const inputRef = useRef<EnrichedTextInputInstance>(null);
   const [showStickerPicker, setShowStickerPicker] = useState(false);
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -59,14 +63,19 @@ const ChatInput: React.FC<ChatInputProps> = ({
   const [stickerPage, setStickerPage] = useState(1);
   const [allStickers, setAllStickers] = useState<Sticker[]>([]);
   const [hasMoreStickers, setHasMoreStickers] = useState(true);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+
+  const { data: categoriesData } = useGetStickerCategoriesQuery(undefined, { skip: !showStickerPicker });
+  const categories = categoriesData?.data || [];
 
   const { data: currentStickers, isFetching } = useGetGameRoomStickersQuery({
     search: debouncedSearch,
+    categoryId: selectedCategoryId || undefined,
     page: stickerPage,
     limit: 20
   }, { skip: !showStickerPicker });
 
-  console.log("currentStickers--->", currentStickers);
+  console.log("categoriesData--->", categoriesData);
 
 
 
@@ -99,6 +108,10 @@ const ChatInput: React.FC<ChatInputProps> = ({
     }
   }, [currentStickers, stickerPage, isFetching]);
 
+  useEffect(() => {
+    setStickerPage(1);
+  }, [selectedCategoryId]);
+
   const loadMoreStickers = () => {
     if (!isFetching && hasMoreStickers) {
       setStickerPage(prev => prev + 1);
@@ -111,6 +124,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
     if (isTyping && !disabled) {
       onSend(message.trim());
       setMessage('');
+      inputRef.current?.setValue('');
     }
   };
 
@@ -146,8 +160,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
     onFocus?.();
   };
 
-  console.log("replyingTo-------->", replyingTo);
+  console.log("allStickers-------->", allStickers);
 
+  const handlePasteImages = (e: any) => {
+    const images = e?.nativeEvent?.images;
+    if (images && images.length > 0) {
+      const firstImage = images[0];
+      if (onPasteImage) {
+        onPasteImage(firstImage);
+      }
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -195,16 +218,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
             <StickerSelectionSvg />
           </TouchableOpacity>
 
-          <TextInput
+          <EnrichedTextInput
+            ref={inputRef}
             style={styles.input}
-            value={message}
-            onChangeText={setMessage}
+            onChangeText={(e: any) => setMessage(e?.nativeEvent?.text ?? e?.nativeEvent?.value ?? (typeof e === 'string' ? e : ''))}
             placeholder={placeholder}
             placeholderTextColor={themeColor.lightBlack}
             multiline
             maxLength={500}
             editable={!disabled}
             onFocus={handleFocusInput}
+            onPasteImages={handlePasteImages}
           />
 
           <TouchableOpacity
@@ -238,6 +262,49 @@ const ChatInput: React.FC<ChatInputProps> = ({
               placeholder="Search stickers..."
               placeholderTextColor={themeColor.lightBlack}
             />
+          </View>
+          <View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.categoryListContainer}
+            >
+              <TouchableOpacity
+                style={[
+                  styles.categoryPill,
+                  selectedCategoryId === null && styles.categoryPillSelected
+                ]}
+                onPress={() => setSelectedCategoryId(null)}
+              >
+                <Text
+                  style={[
+                    styles.categoryPillText,
+                    selectedCategoryId === null && styles.categoryPillTextSelected
+                  ]}
+                >
+                  All
+                </Text>
+              </TouchableOpacity>
+              {categories.map((category) => (
+                <TouchableOpacity
+                  key={category.id}
+                  style={[
+                    styles.categoryPill,
+                    selectedCategoryId === category.id && styles.categoryPillSelected
+                  ]}
+                  onPress={() => setSelectedCategoryId(category.id)}
+                >
+                  <Text
+                    style={[
+                      styles.categoryPillText,
+                      selectedCategoryId === category.id && styles.categoryPillTextSelected
+                    ]}
+                  >
+                    {category.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </View>
           <FlatList
             data={allStickers}
@@ -379,6 +446,32 @@ const createStyle = (themeColor: themeType) =>
       borderRadius: 8,
       paddingHorizontal: 12,
       color: themeColor.text,
+    },
+    categoryListContainer: {
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      marginBottom: 8,
+    },
+    categoryPill: {
+      paddingHorizontal: 16,
+      paddingVertical: 6,
+      borderRadius: 16,
+      backgroundColor: themeColor.primaryLight,
+      marginRight: 8,
+      borderWidth: 1,
+      borderColor: themeColor.gray,
+    },
+    categoryPillSelected: {
+      backgroundColor: themeColor.secondery,
+      borderColor: themeColor.secondery,
+    },
+    categoryPillText: {
+      color: themeColor.text,
+      fontFamily: fontFamily.normalfont,
+      fontSize: 13,
+    },
+    categoryPillTextSelected: {
+      color: '#FFFFFF',
     },
     loaderContainer: {
       padding: 10,

@@ -19,6 +19,8 @@ import { useSetReminderMutation } from '@/service/rtkQuery/endpoints/gameRoomEnd
 import { ms, s, vs } from '@/utils/responsive.utils';
 
 import SponsorBanner, { Sponsor } from '../SponsorBanner';
+import { MetaEvents } from '@/utils/metaEvents';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 interface GameRoomCardProps {
   item: {
@@ -63,7 +65,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
   const [timeLeft, setTimeLeft] = useState('');
   const [reminderEnabled, setReminderEnabled] = useState(item.reminderEnabled);
   const [setReminder] = useSetReminderMutation();
-
+  // console.log('item--->', item);
   useEffect(() => {
     setReminderEnabled(item.reminderEnabled);
   }, [item.reminderEnabled]);
@@ -111,9 +113,13 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
     if (item.status === 'UPCOMING') {
       return;
     }
+    MetaEvents.logJoinFanRoom(item.id);
 
     if (item.myParticipation?.supportedTeamId) {
       const team = item.myParticipation.supportedTeamId === item.teamA.id ? 'teamA' : 'teamB';
+      MetaEvents.logJoinFanRoom(item.id);
+      // Track gameroom_entry — direct path (already has team participation)
+      FirebaseAnalytics.logGameroomEntry(String(item.id), 'live');
       navigate('LiveChat', {
         matchId: item.id,
         team: team,
@@ -130,8 +136,10 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
 
   const handleTeamSelect = (team: 'teamA' | 'teamB') => {
     setShowTeamModal(false);
-
-
+    MetaEvents.logSelectTeam(team === 'teamA' ? item.teamA.name : item.teamB.name);
+    MetaEvents.logJoinFanRoom(item.id);
+    // Track gameroom_entry — team-selection modal path
+    FirebaseAnalytics.logGameroomEntry(String(item.id), 'live');
     navigate('LiveChat', {
       matchId: item.id,
       team: team,
@@ -144,6 +152,7 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
   return (
     <>
       <View style={styles.container}>
+
         <View style={styles.svgContainer}>
           <GameRoomCardSvg
             width="100%"
@@ -153,10 +162,9 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
           />
         </View>
 
-        {item.activeSponsor && <SponsorBanner sponsor={item.activeSponsor} />}
 
         <View style={styles.contentContainer}>
-          <View style={[styles.header, item.activeSponsor && { marginTop: vs(12) }]}>
+          <View style={[styles.header]}>
             <Text style={styles.matchTitle}>{item.teamA.shortName} V/s {item.teamB.shortName}</Text>
           </View>
 
@@ -234,6 +242,8 @@ const GameRoomCard = ({ item }: GameRoomCardProps) => {
             isLocked={item.status === 'UPCOMING'}
           />
         </View>
+        {item.activeSponsor && <SponsorBanner sponsor={item.activeSponsor} containerStyle={{ position: 'absolute', bottom: vs(-10), zIndex: 999, borderRadius: 5 }} />}
+
       </View>
 
       <TeamSelectionModal

@@ -1,6 +1,9 @@
 package com.fanithapp
 
 import android.app.Application
+import com.fanithapp.BuildConfig
+import com.facebook.FacebookSdk
+import com.facebook.appevents.AppEventsLogger
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
@@ -14,14 +17,19 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
-          // Packages that cannot be autolinked yet can be added manually here, for example:
-          // add(MyReactNativePackage())
+          // Add custom packages here if needed
         },
     )
   }
 
   override fun onCreate() {
     super.onCreate()
+
+    FacebookSdk.sdkInitialize(applicationContext)
+    FacebookSdk.setIsDebugEnabled(BuildConfig.DEBUG)
+    FacebookSdk.setAutoLogAppEventsEnabled(true)
+    FacebookSdk.setAdvertiserIDCollectionEnabled(true)
+    AppEventsLogger.activateApp(this)
     loadReactNative(this)
   }
 }

@@ -14,7 +14,6 @@ import { useGetAllMatchesQuery, MatchStatusFilter } from '@/service/rtkQuery/end
 import { navigate } from '@/utils/navigation.utils';
 import { TouchableOpacity } from 'react-native';
 import { fontFamily } from '@/utils/fontIcon.utils';
-
 import GameRoomSkeleton from '@/components/skelotens/GameRoomSkeleton';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import MainHeader from '@/components/headers/MainHeader';
@@ -171,7 +170,9 @@ export default function GameRoomScreen() {
             ) : (
                 <FlatList
                     data={filteredData}
-                    renderItem={({ item }) => <GameRoomCard item={item} />}
+                    renderItem={({ item }) => (
+                        <GameRoomCard item={item} />
+                    )}
                     keyExtractor={item => item.id.toString()}
                     contentContainerStyle={styles.listContent}
                     showsVerticalScrollIndicator={false}

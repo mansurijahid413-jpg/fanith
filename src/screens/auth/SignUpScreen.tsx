@@ -34,6 +34,7 @@ import { useRegisterMutation, useSuggestUsernameMutation } from '../../service/r
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -48,7 +49,8 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
   const [apiError, setApiError] = useState<string>('');
   const { showError, showSuccess, showInfo } = useToastMessage();
 
-  const referralCodeFromLink = route.params?.referralCode;
+  const { referralCode: referralCodeFromStore } = useSelector((state: RootState) => state.ConfigManager);
+  const referralCodeFromLink = route.params?.referralCode || referralCodeFromStore;
 
   const initialValues = useMemo(() => ({
     ...signUpInitialValues,
@@ -88,6 +90,11 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
       const response = await register(payload).unwrap();
 
       if (response?.success === true && response?.data?.userId) {
+        FirebaseAnalytics.logRegistrationStep('basic_info_completed');
+        // Fire referral_success if a referral code was used — primary growth metric
+        if (values.referralCode?.trim()) {
+          FirebaseAnalytics.logReferralSuccess(values.referralCode.trim());
+        }
         navigation.navigate('VerifyOtpSCreen', { identifier, type });
       }
     } catch (error: any) {
@@ -151,8 +158,6 @@ const SignUpScreen = ({ navigation, route }: TSignUpScreenStackProps) => {
                   if (values.fullName?.trim() && !values.userName?.trim() && !isSuggesting) {
                     try {
                       const res = await suggestUsername({ fullName: values.fullName }).unwrap();
-                      console.log("res000-00------>", res);
-
                       const suggestedName = res?.data?.[0] || res?.[0] || res?.data?.username || res?.username || res?.data || res;
                       if (suggestedName && typeof suggestedName === 'string') {
                         setFieldValue('userName', suggestedName);

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Application from './src/navigations/Applicaton';
-import { Provider, useDispatch } from 'react-redux';
+import { Provider, useDispatch, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/lib/integration/react';
 import { persistor, store } from './src/store';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -13,15 +13,43 @@ import { initAds } from '@/utils/ads';
 import { SocketProvider } from '@/service/socket';
 import { initializeNotificationService } from '@/utils/notificationSrevice';
 import { navigationRef } from '@/utils/navigation.utils';
+import { AppEventsLogger, Settings } from 'react-native-fbsdk-next';
+import { checkRetentionEvents } from '@/utils/helper.utils';
+import * as Clarity from '@microsoft/react-native-clarity'
+import { setReferralCode } from './src/store/ConfigSlice';
+import { initAnalytics, trackAuthStateChange } from '@/utils/analytics';
+
+
 
 function ThemeInitializer() {
   const systemTheme = useColorScheme();
   const dispatch = useDispatch();
   const hasNavigated = useRef(false);
+  const { isGuest, token } = useSelector((state: any) => state.AuthManager);
+
+  useEffect(() => {
+    Clarity.initialize('w4uwjgt3ql', {
+      logLevel: Clarity.LogLevel.None,
+    });
+    initAnalytics('Guest');
+  }, []);
+
+  useEffect(() => {
+    if (token && !isGuest) {
+      trackAuthStateChange('Registered');
+    } else {
+      trackAuthStateChange('Guest');
+    }
+  }, [isGuest, token]);
 
   useEffect(() => {
     dispatch(setSystemTheme(systemTheme));
   }, [systemTheme]);
+
+  useEffect(() => {
+    Settings.initializeSDK();
+    Settings.setAdvertiserTrackingEnabled(true);
+  }, []);
 
   useEffect(() => {
     initAds();
@@ -31,6 +59,9 @@ function ThemeInitializer() {
     initializeNotificationService();
   }, []);
 
+  useEffect(() => {
+    checkRetentionEvents();
+  }, []);
 
   useEffect(() => {
     const sub = Appearance.addChangeListener(({ colorScheme }) => {
@@ -54,7 +85,7 @@ function ThemeInitializer() {
       postId = customSchemePostMatch[1];
     }
 
-    const customSchemeReferralMatch = url.match(/referral\?code=([^&]+)/);
+    const customSchemeReferralMatch = url.match(/ref\?code=([^&]+)/);
     if (customSchemeReferralMatch) {
       referralCode = customSchemeReferralMatch[1];
     }
@@ -97,9 +128,19 @@ function ThemeInitializer() {
 
         if (referralCode) {
           if (token) {
-            console.log('User already logged in, ignoring referral code');
+            console.log('User already logged in, navigating to FeedScreen');
+            navigationRef.navigate('MainStack' as any, {
+              screen: 'DrawerStack',
+              params: {
+                screen: 'TabStack',
+                params: {
+                  screen: 'FeedScreen'
+                }
+              }
+            });
             return;
           }
+          store.dispatch(setReferralCode(referralCode));
           navigationRef.navigate('AuthStack' as any, {
             screen: 'SignUpScreen',
             params: {

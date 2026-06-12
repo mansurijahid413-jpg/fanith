@@ -34,9 +34,10 @@ export interface WeeklyChallengeData {
 
 interface WeeklyChallengeComponentProps {
     data: WeeklyChallengeData;
+    isShowTitlw?: boolean
 }
 
-const WeeklyChallengeComponent = ({ data }: WeeklyChallengeComponentProps) => {
+const WeeklyChallengeComponent = ({ data, isShowTitlw = true }: WeeklyChallengeComponentProps) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = createStyle(themeColor);
 
@@ -49,7 +50,7 @@ const WeeklyChallengeComponent = ({ data }: WeeklyChallengeComponentProps) => {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.sectionTitle}>Weekly Challenges</Text>
+            {isShowTitlw && <Text style={styles.sectionTitle}>Weekly Challenges</Text>}
             {data.challenges.map((challenge) => {
                 const safeProgress = Math.min(challenge.progressPercentage, 100);
 

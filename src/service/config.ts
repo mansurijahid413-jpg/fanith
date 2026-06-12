@@ -71,9 +71,11 @@ export const ENDPOINTS = {
     ALL_TRIVIA: (roomId: string) => `rooms/${roomId}/trivias`,
     OLD_GAME_ROOM_MESSAGES: (roomId: string) => `rooms/${roomId}/messages`,
     GAME_ROOM_STICKERS: 'stickers',
+    STICKER_CATEGORIES: 'sticker-categories',
     GET_TAGS: 'rooms/event-tags/search',
     ROOM_REMINDER: (roomId: string) => `rooms/${roomId}/reminder`,
     GET_MESSAGE_REACTIONS: (messageId: string) => `rooms/messages/${messageId}/reactions`,
+    GET_ROOM_COUPONS: (roomId: string) => `public/coupons/rooms/${roomId}`,
   },
   feedUpload: {
     GET_AND_UPDATE_PRESIGNED_URL: 'posts/upload/presigned-url',
@@ -132,6 +134,7 @@ export const ENDPOINTS = {
     GET_PREDICTIONS_TODAY: 'streaks/predictions/today',
     BLOCK_USER: (userId: string) => `users/${userId}/block`,
     UNBLOCK_USER: (userId: string) => `users/${userId}/block`,
+    ME_REWARDS: 'users/me/rewards',
   },
   chat: {
     GET_ALL_CONVERSATIONS: 'dm/conversations',

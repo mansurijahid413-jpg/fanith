@@ -12,7 +12,8 @@ import FastImage from '@d11/react-native-fast-image';
 import moment from 'moment';
 import { IMAGES } from '@/assets';
 
-import SponsorBanner, { Sponsor } from '../SponsorBanner';
+import SponsorBanner from '../SponsorBanner';
+import { Sponsor } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 
 interface TeamInfo {
   logo: any;
@@ -101,6 +102,8 @@ const MatchCard = ({
                 {teamA.shortName} vs {teamB.shortName} - {leagueName}
               </Text>
             </View>
+            {activeSponsor && <SponsorBanner sponsor={activeSponsor} containerStyle={{
+            }} />}
 
             <View style={styles.contentRow}>
               <View style={styles.teamSide}>
@@ -136,9 +139,7 @@ const MatchCard = ({
 
                 <View style={styles.vsBox}>
                   <Text style={styles.vsText}>V/s</Text>
-                  {activeSponsor && <SponsorBanner sponsor={activeSponsor} containerStyle={{
-                    top: vs(22),
-                  }} />}
+
                 </View>
 
               </View>
@@ -257,7 +258,7 @@ const createStyle = (themeColor: themeType) =>
       flex: 1,
     },
     scoreContainer: {
-      height: vs(35),
+      height: vs(25),
       justifyContent: 'center',
       alignItems: 'center',
     },
@@ -268,7 +269,7 @@ const createStyle = (themeColor: themeType) =>
       backgroundColor: themeColor.white,
       justifyContent: 'center',
       alignItems: 'center',
-      marginBottom: vs(4),
+      marginBottom: vs(8),
       overflow: 'hidden',
     },
     logoInside: {

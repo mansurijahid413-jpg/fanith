@@ -4,12 +4,14 @@ export interface ConfigState {
   isLoading: boolean;
   hasNotifications: boolean;
   notificationPermissionStatus: boolean;
+  referralCode: string | null;
 }
 
 const initialState: ConfigState = {
   isLoading: false,
   hasNotifications: false,
   notificationPermissionStatus: false,
+  referralCode: null,
 };
 
 const ConfigSlice = createSlice({
@@ -31,9 +33,19 @@ const ConfigSlice = createSlice({
     setNotificationPermissionStatus: (state, action: PayloadAction<boolean>) => {
       state.notificationPermissionStatus = action.payload;
     },
+    setReferralCode: (state, action: PayloadAction<string | null>) => {
+      state.referralCode = action.payload;
+    },
   },
 });
 
-export const { showLoading, hideLoading, setLoading, setHasNotifications, setNotificationPermissionStatus } = ConfigSlice.actions;
+export const {
+  showLoading,
+  hideLoading,
+  setLoading,
+  setHasNotifications,
+  setNotificationPermissionStatus,
+  setReferralCode,
+} = ConfigSlice.actions;
 
 export default ConfigSlice.reducer;

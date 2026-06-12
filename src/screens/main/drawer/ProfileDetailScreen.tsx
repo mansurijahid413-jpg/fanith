@@ -6,8 +6,11 @@ import {
   Animated,
   Image,
   TouchableOpacity,
+  Dimensions,
 } from 'react-native';
-import React, { useState, useRef, useCallback, memo } from 'react';
+import React, { useState, useRef, useCallback, memo, useEffect } from 'react';
+import ViewShot from 'react-native-view-shot';
+import Share from 'react-native-share';
 import { TProfileDetailScreenStackProps } from '@/interface/navigation.type';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
@@ -35,6 +38,8 @@ import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
+import { DEEP_LINK_URL } from '@/service/config';
+
 
 const tabsArray = ['FANITH', 'BOARD', 'PEDIA'];
 const STICKY_HEADER_THRESHOLD = 290;
@@ -150,11 +155,11 @@ StickyTabs.displayName = 'StickyTabs';
 
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress }: any) => {
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress, selectedPostTypeFilter, selectedEventTag, onPostTypeFilterChange, onEventTagChange }: any) => {
   if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} />;
+  if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} showUploadButton={true} selectedPostTypeFilter={selectedPostTypeFilter} selectedEventTag={selectedEventTag} onPostTypeFilterChange={onPostTypeFilterChange} onEventTagChange={onEventTagChange} />;
   if (activeTab === 2)
-    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} />;
+    return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} showUploadButton={true} selectedPostTypeFilter={selectedPostTypeFilter} selectedEventTag={selectedEventTag} onPostTypeFilterChange={onPostTypeFilterChange} onEventTagChange={onEventTagChange} />;
   return null;
 });
 
@@ -201,12 +206,57 @@ const ProfileDetailScreen = ({
     { useNativeDriver: true }
   ), [scrollY]);
   const { user, isGuest, token } = useSelector((state: RootState) => state.AuthManager);
-  const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id }, { skip: !user?.id });
+
+  const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<any>('All Post');
+  const [selectedEventTag, setSelectedEventTag] = useState<string | undefined>(undefined);
+  const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
+  const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
+
+  const handlePostTypeFilterChange = useCallback((type: any) => {
+    setSelectedPostTypeFilter(type);
+    if (type === 'All Post') {
+      setSelectedPostType(undefined);
+      setSelectedFeedType(undefined);
+    } else if (type === 'Memes') {
+      setSelectedPostType('MEME');
+      setSelectedFeedType('HOT');
+    } else if (type === 'Polls') {
+      setSelectedPostType('POLL');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Trivia') {
+      setSelectedPostType('TRIVIA');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Trending') {
+      setSelectedPostType(undefined);
+      setSelectedFeedType('TRENDING');
+    } else if (type === 'Stats') {
+      setSelectedPostType('STATS');
+      setSelectedFeedType(undefined);
+    } else if (type === 'News') {
+      setSelectedPostType('NEWS');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Analysis') {
+      setSelectedPostType('ANALYSIS');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Images') {
+      setSelectedPostType('IMAGES');
+      setSelectedFeedType(undefined);
+    } else if (type === 'Videos') {
+      setSelectedPostType('VIDEOS');
+      setSelectedFeedType(undefined);
+    }
+  }, []);
+
+  const handleEventTagChange = useCallback((tag: string) => {
+    setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
+  }, []);
+
+  const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: user?.id, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag }, { skip: !user?.id });
   const userPostsData = postsResponse?.data;
   const { data: userProfileData } = useGetUserQuery({ id: user?.id }, { skip: !user?.id })
   const unreadMessagesCount = userProfileData?.data?.unreadDmCountByPeople;
 
-  const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: user?.id, hasMentions: true }, { skip: !user?.id });
+  const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: user?.id, hasMentions: true, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag }, { skip: !user?.id });
   const userMentionedPostsData = mentionedPostsResponse?.data;
 
   const [activePostId, setActivePostId] = useState<string | null>(null);
@@ -214,6 +264,26 @@ const ProfileDetailScreen = ({
   const commentSheetRef = useRef<BottomSheet>(null);
   const likesBottomSheetRef = useRef<BottomSheet>(null);
   const guestAuthSheetRef = useRef<BottomSheet>(null);
+  const shareViewRef = useRef<ViewShot>(null);
+  const [isSharing, setIsSharing] = useState(false);
+
+  const handleShareProfile = useCallback(() => {
+    setIsSharing(true);
+    setTimeout(async () => {
+      try {
+        if (shareViewRef.current && shareViewRef.current.capture) {
+          const uri = await shareViewRef.current.capture();
+          const referralLink = user?.referralCode ? `${DEEP_LINK_URL}ref?code=${user.referralCode}` : 'https://fanith.com/app';
+          const shareMessage = `Just leveled up my Fandom Score on Fanith! 🏆 Check out my latest badges and help me lead our tribe to the top of the leaderboard. 🏏 See you in the Game Room. ${referralLink}\n\nhttps://fanith.com/app`;
+          await Share.open({ url: uri, message: shareMessage, failOnCancel: false });
+        }
+      } catch (err) {
+        console.log('Error sharing profile', err);
+      } finally {
+        setIsSharing(false);
+      }
+    }, 1000); // wait for render and layout
+  }, []);
 
   const handleCommentPress = (postId: string) => {
     setActivePostId(postId);
@@ -329,6 +399,7 @@ const ProfileDetailScreen = ({
           onBackPress={() => {
             navigateBack()
           }}
+          onSharePress={handleShareProfile}
         />
         <Animated.View
           style={{
@@ -360,11 +431,34 @@ const ProfileDetailScreen = ({
           isPostsLoading={isPostsLoading}
           isMentionedPostsLoading={isMentionedPostsLoading}
           onLikesCountPress={handleLikesCountPress}
+          selectedPostTypeFilter={selectedPostTypeFilter}
+          selectedEventTag={selectedEventTag}
+          onPostTypeFilterChange={handlePostTypeFilterChange}
+          onEventTagChange={handleEventTagChange}
         />
       </Animated.ScrollView>
       <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />
       <LikesBottomSheet ref={likesBottomSheetRef} postId={selectedPostIdForLikes || ''} />
       <GuestAuthBottomSheet ref={guestAuthSheetRef} />
+
+      {/* Share View (Off-screen) */}
+      {isSharing && (
+        <View style={styles.offscreenShareView}>
+          <ViewShot
+            ref={shareViewRef}
+            options={{ format: 'jpg', quality: 0.9 }}
+            style={{ width: Dimensions.get('window').width, backgroundColor: themeColor.primary, paddingBottom: 20 }}
+          >
+            <ProfileDetailHeader
+              item={staticUserdata}
+              onStatsPress={handleStatsPress}
+              unreadMessagesCount={unreadMessagesCount}
+              isShareCard={true}
+            />
+            <ProfileFanithComponent userId={user?.id} disableAnimation={true} />
+          </ViewShot>
+        </View>
+      )}
     </SafeAreaWrapper>
   );
 };
@@ -403,6 +497,11 @@ const createStyle = (themeColor: themeType, safeAreaTop: number) =>
       shadowOffset: { width: s(0), height: vs(2) },
       shadowOpacity: 0.1,
       shadowRadius: 3,
+    },
+    offscreenShareView: {
+      position: 'absolute',
+      left: 10000,
+      top: 10000,
     },
     stickyTabs: {
       position: 'absolute',

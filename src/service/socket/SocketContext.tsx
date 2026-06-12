@@ -43,7 +43,8 @@ interface SocketContextType {
         contentType: string;
         caption?: string;
         replyToId?: string;
-    }) => void;
+        mediaSource?: 'KEYBOARD_GIF';
+    }, callback?: (response: any) => void) => void;
     reactToMessage: (payload: { messageId: string; emoji: string; roomId: string }) => void;
     unreactFromMessage: (payload: { messageId: string; roomId: string }) => void;
 
@@ -294,8 +295,9 @@ export const SocketProvider: React.FC<SocketProviderProps> = ({ children }) => {
         contentType: string;
         caption?: string;
         replyToId?: string;
-    }) => {
-        socketService.createMediaPost(payload);
+        mediaSource?: 'KEYBOARD_GIF';
+    }, callback?: (response: any) => void) => {
+        socketService.createMediaPost(payload, callback);
     }, []);
 
     const reactToMessage = useCallback((payload: { messageId: string; emoji: string; roomId: string }) => {

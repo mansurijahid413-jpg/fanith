@@ -47,13 +47,16 @@ interface AffiliateProductResponse {
 // Build a Shopify-style product URL from the handle if no explicit URL is returned
 const buildProductUrl = (product: AffiliateProductResponse, baseStoreUrl: string): string => {
     if (product.redirectUrl) return product.redirectUrl;
+
     if (product.url) return product.url;
     if (product.handle) return `${baseStoreUrl}/products/${product.handle}`;
     return baseStoreUrl;
 };
 
 // Replace with your actual Shopify store domain
-const STORE_BASE_URL = 'https://your-store.myshopify.com';
+const STORE_BASE_URL = '';
+
+
 
 interface AffiliateCardComponentProps {
     item: AffiliateCard;
@@ -66,6 +69,7 @@ const AffiliateCardComponent = memo(({ item, cardHeight }: AffiliateCardComponen
 
     const hasTrackedImpression = useRef(false);
     const scaleAnim = useRef(new Animated.Value(1)).current;
+
 
     const [trackImpression] = useTrackAffiliateImpressionMutation();
     const [trackClick] = useTrackAffiliateClickMutation();
@@ -87,21 +91,22 @@ const AffiliateCardComponent = memo(({ item, cardHeight }: AffiliateCardComponen
             Animated.timing(scaleAnim, { toValue: 1, duration: 80, useNativeDriver: true }),
         ]).start();
 
-        // Track click — handle 302 redirect product response
         try {
-            const res: AffiliateProductResponse = await trackClick(item.id).unwrap();
+            const res: any = await trackClick(item.id).unwrap();
+            const productUrl = res?.data?.affiliateUrl || item.clickUrl;
 
-            // Build the product URL from the redirect response
-            const productUrl = buildProductUrl(res, STORE_BASE_URL);
-
-            const canOpen = await Linking.canOpenURL(productUrl);
-            if (canOpen) {
-                await Linking.openURL(productUrl);
+            if (productUrl) {
+                const canOpen = await Linking.canOpenURL(productUrl);
+                if (canOpen) {
+                    await Linking.openURL(productUrl);
+                } else {
+                    console.warn('[Affiliate] Cannot open URL:', productUrl);
+                }
             } else {
-                console.warn('[Affiliate] Cannot open URL:', productUrl);
+                console.warn('[Affiliate] No product URL found in response or item.');
             }
 
-            return; // URL is already opened from redirect response — skip fallback below
+            return; // URL is already opened — skip fallback below
         } catch (e: any) {
             console.warn('[Affiliate] Click tracking failed:', e);
         }

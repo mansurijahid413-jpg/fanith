@@ -16,8 +16,9 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { SearchIcon } from '@/assets/svg/MainSvg';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
-export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis';
+export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis' | 'Images' | 'Videos';
 
 interface FeedFilterDropdownProps {
     visible: boolean;
@@ -28,6 +29,7 @@ interface FeedFilterDropdownProps {
     onSelectPostType?: (type: PostTypeFilter) => void;
     onSelectEventTag?: (tag: string) => void;
     buttonLayout?: { x: number; y: number; width: number; height: number } | any;
+    excludedPostTypes?: PostTypeFilter[];
 }
 
 const POST_TYPE_OPTIONS: PostTypeFilter[] = [
@@ -39,7 +41,22 @@ const POST_TYPE_OPTIONS: PostTypeFilter[] = [
     'Trivia',
     'News',
     'Analysis',
+    'Images',
+    'Videos',
 ];
+
+const POST_TYPE_ICONS: Record<PostTypeFilter, React.FC<any>> = {
+    'All Post': FEEDICONS.AllPostIcon,
+    'Trending': FEEDICONS.FireIcon,
+    'Stats': FEEDICONS.StatsIcon,
+    'Memes': FEEDICONS.MemeIcon,
+    'Polls': FEEDICONS.PollIcon,
+    'Trivia': FEEDICONS.TriviaIcon,
+    'News': FEEDICONS.NewsIcon,
+    'Analysis': FEEDICONS.Analysis,
+    'Images': FEEDICONS.GenralIcon,
+    'Videos': FEEDICONS.ViewIcon,
+};
 
 const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
     visible,
@@ -50,6 +67,7 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
     onSelectPostType,
     onSelectEventTag,
     buttonLayout,
+    excludedPostTypes,
 }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -82,25 +100,41 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
     }, [onSelectEventTag, onClose]);
 
     // Memoized render functions
-    const renderPostTypeItem = useCallback(({ item }: { item: PostTypeFilter }) => (
-        <TouchableOpacity
-            style={[
-                styles.optionItem,
-                selectedPostType === item && styles.optionItemSelected,
-            ]}
-            onPress={() => handlePostTypeSelect(item)}
-            activeOpacity={0.7}
-        >
-            <Text
+    const renderPostTypeItem = useCallback(({ item }: { item: PostTypeFilter }) => {
+        const Icon = POST_TYPE_ICONS[item];
+        const isSelected = selectedPostType === item;
+        const iconColor = isSelected ? themeColor.text : themeColor.lightBlack;
+
+        return (
+            <TouchableOpacity
                 style={[
-                    styles.optionText,
-                    selectedPostType === item && styles.optionTextSelected,
+                    styles.optionItem,
+                    styles.postTypeItem,
+                    isSelected && styles.optionItemSelected,
                 ]}
+                onPress={() => handlePostTypeSelect(item)}
+                activeOpacity={0.7}
             >
-                {item}
-            </Text>
-        </TouchableOpacity>
-    ), [selectedPostType, styles, handlePostTypeSelect]);
+                {Icon && (
+                    <Icon
+                        stroke={iconColor}
+                        fill={item === 'Polls' || item === 'Stats' || item === 'Trivia' || item === 'Memes' ? iconColor : 'none'}
+                        width={20}
+                        height={20}
+                    />
+                )}
+                <Text
+                    style={[
+                        styles.optionText,
+                        isSelected && styles.optionTextSelected,
+                        { marginLeft: 12 }
+                    ]}
+                >
+                    {item}
+                </Text>
+            </TouchableOpacity>
+        );
+    }, [selectedPostType, styles, handlePostTypeSelect, themeColor]);
 
     const renderEventTagItem = useCallback(({ item }: { item: any }) => {
         const isSelected = selectedEventTag === item.name || (!selectedEventTag && item.name === 'All Tag');
@@ -167,7 +201,7 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
                 >
                     {filterType === 'postType' ? (
                         <FlatList
-                            data={POST_TYPE_OPTIONS}
+                            data={POST_TYPE_OPTIONS.filter(option => !excludedPostTypes?.includes(option))}
                             keyExtractor={(item) => item}
                             renderItem={renderPostTypeItem}
                             contentContainerStyle={styles.listContent}
@@ -267,6 +301,11 @@ const createStyle = (themeColor: themeType) =>
             paddingVertical: 12,
             paddingHorizontal: 16,
             alignItems: 'center',
+            flexDirection: 'row',
+        },
+        postTypeItem: {
+            justifyContent: 'flex-start',
+            paddingLeft: 24,
         },
         optionItemSelected: {
             backgroundColor: themeColor.primaryLight,

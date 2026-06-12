@@ -20,6 +20,7 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import FastImage from '@d11/react-native-fast-image';
 import { BackIcon, HeaderNavBackIcon } from '@/assets/svg/MainSvg';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { MetaEvents } from '@/utils/metaEvents';
 
 const OneToOneChatScreen = () => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
@@ -264,6 +265,8 @@ const OneToOneChatScreen = () => {
 
         // Push locally for instant feedback
         setMessages((prev) => [optimisticMessage, ...prev]);
+        MetaEvents.logSendMessage();
+
 
         sendDMMessage({
             receiverId: receiverId,

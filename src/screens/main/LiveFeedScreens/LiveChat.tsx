@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken, BackHandler, AppState, AppStateStatus } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken, BackHandler, AppState, AppStateStatus, Image } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
+import { useChatOfflineCache } from '@/hooks/useOfflineCache';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import { useSelector, useDispatch } from 'react-redux';
@@ -22,6 +23,7 @@ import {
   useLazyGetOldGameRoomMessagesQuery,
   useGetGameRoomLeaderboardQuery,
   Sticker,
+  useGetRoomCouponsQuery,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { Message } from '@/service/socket/socketService';
 import { Platform } from 'react-native';
@@ -41,6 +43,11 @@ import FirstShoutBanner, { FirstShoutData } from '@/components/layout/liveChatCo
 import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
 import { ShareIcon } from '@/assets/svg/FeedSvg';
 import ReactionsBottomSheet from '@/components/modals/ReactionsBottomSheet';
+import { TrophyIcon } from '@/assets/svg/GameRoomComponentSvg';
+import { showLoading, hideLoading } from '@/store/ConfigSlice';
+import { uploadFileToS3 } from '@/utils/s3Upload.utils';
+import { useGetPresignedUrlMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { useToastMessage } from '@/hooks/useToastMessage';
 
 const tabsArray = ['DISCUSSION', 'F POINT'];
 
@@ -70,16 +77,51 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const supportedTeamId = route?.params?.supportedTeamId;
   const isHome = route?.params?.isHome;
   const isFromNotification = route?.params?.isFromNotification;
-
-  // Stable ref — captures supportedTeamId once on mount and NEVER goes null afterwards.
-  // Route params can theoretically become undefined during re-renders after long
-  // backgrounds, so we always fall back to this ref when something sensitive needs it.
   const supportedTeamIdRef = useRef<string>(supportedTeamId ?? '');
   useEffect(() => {
     if (supportedTeamId) supportedTeamIdRef.current = supportedTeamId;
   }, [supportedTeamId]);
 
   const { shareLiveChat } = useShareLiveChat();
+
+  // ─── Offline Chat Cache ──────────────────────────────────────────────────
+  // roomId is only known after getRoomInfo resolves; we store it separately
+  // so the hook can be called unconditionally (rules of hooks).
+  const [cacheRoomId, setCacheRoomId] = useState<string | null>(null);
+  const {
+    cachedMessages,
+    cachedRoomMeta,
+    cachedStoredAt,
+    isCacheLoading: isChatCacheLoading,
+    writeChatCache,
+    appendToChatCache,
+  } = useChatOfflineCache<Message>(cacheRoomId);
+
+  // Tracks whether we've already written the first full cache snapshot for
+  // this room. We avoid writing again until the initial batch finishes.
+  const hasWrittenInitialCacheRef = useRef(false);
+
+  // Debounce timer for socket-message cache appends
+  const cacheAppendTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Accumulates messages received between debounce ticks
+  const pendingCacheMessagesRef = useRef<Message[]>([]);
+
+  /** Debounced append: batches socket messages then writes once every 3 s */
+  const scheduleCacheAppend = useCallback(
+    (msg: Message) => {
+      pendingCacheMessagesRef.current = [msg, ...pendingCacheMessagesRef.current];
+      if (cacheAppendTimerRef.current) return; // already scheduled
+      cacheAppendTimerRef.current = setTimeout(() => {
+        const batch = pendingCacheMessagesRef.current;
+        pendingCacheMessagesRef.current = [];
+        cacheAppendTimerRef.current = null;
+        if (batch.length > 0) {
+          appendToChatCache(batch, (m) => m.timestamp);
+        }
+      }, 3000);
+    },
+    [appendToChatCache],
+  );
 
   // Local state
   const [messages, setMessages] = useState<Message[]>([]);
@@ -95,10 +137,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const contentHeight = useRef(0);
   const layoutHeight = useRef(0);
   const pendingScrollRef = useRef(false);
-  // When true, the FlatList's onContentSizeChange will scroll to the bottom
-  // immediately after the list finishes measuring its new content. This is the
-  // only reliable way to scroll after prepending items — setTimeout/rAF fire
-  // before the layout pass completes on slower devices.
   const needsScrollToBottomRef = useRef(false);
   const messagesRef = useRef<Message[]>([]);
   const pagingInFlightRef = useRef(false);
@@ -125,6 +163,9 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [getOldGameRoomMessages, { isLoading: isOldMessagesLoading }] = useLazyGetOldGameRoomMessagesQuery();
   const [hasNoMoreOldMessages, setHasNoMoreOldMessages] = useState(false);
   const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' }, { skip: !roomInfo?.id });
+  const { data: roomCouponsData } = useGetRoomCouponsQuery(roomInfo?.id || '', { skip: !roomInfo?.id });
+  const [getPresignedUrl] = useGetPresignedUrlMutation();
+  const { showError, showSuccess } = useToastMessage();
 
   // Socket context
   const {
@@ -151,7 +192,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onDoublePointsHourStarted,
     onDoublePointsHourEnded,
     onFirstShoutEarned,
+    createMediaPost,
   } = useSocket();
+
+  console.log("roomCouponsData-------->", roomCouponsData);
+
 
   // Memoized message transformation function
   const transformMessage = useCallback((msg: any, allMessages?: Message[]): Message => {
@@ -241,11 +286,34 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     });
   }, []);
 
+  // ── Seed messages from cache immediately while API loads ─────────────────
+  // As soon as the cache resolves (isChatCacheLoading flips false) and we
+  // haven't yet received live data, pre-populate the message list so the
+  // user can read previous chats instantly — even offline.
+  useEffect(() => {
+    if (isChatCacheLoading) return; // still reading AsyncStorage
+    if (messages.length > 0) return; // live data already arrived
+    if (!cachedMessages || cachedMessages.length === 0) return;
+
+    // Restore room meta if API hasn't responded yet
+    if (!roomInfo && cachedRoomMeta) {
+      setRoomInfo(cachedRoomMeta as any);
+    }
+
+    setMessages(cachedMessages);
+    // Scroll to top (latest) after seeding
+    requestAnimationFrame(() => {
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isChatCacheLoading, cachedMessages]);
+
   // Initialize chat room
   useEffect(() => {
     mountedRef.current = true;
     initialScrollDone.current = false;
     pendingScrollRef.current = true;
+    hasWrittenInitialCacheRef.current = false;
 
     const initializeChat = async () => {
       if (!matchId || !selectedTeam || !supportedTeamId) {
@@ -314,6 +382,8 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         }
 
         joinedRoomIdRef.current = roomId.toString();
+        // Expose roomId to the cache hook (triggers AsyncStorage load for this room)
+        setCacheRoomId(String(roomId));
 
         // Step 3: Join socket room
         socketJoinRoom(roomId, supportedTeamId);
@@ -339,6 +409,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         const initialMessages = mergeIncomingMessages([], messagesResult, 'append');
         setMessages(initialMessages);
         setHasNoMoreOldMessages((messagesResult?.length || 0) < INITIAL_MESSAGES_PAGE_SIZE);
+
+        // ── Write first full cache snapshot ──────────────────────────────
+        // We do this AFTER setMessages so the cache always reflects what the
+        // user actually sees. roomInfo is safe to use here as a meta snapshot.
+        if (!hasWrittenInitialCacheRef.current && initialMessages.length > 0) {
+          hasWrittenInitialCacheRef.current = true;
+          writeChatCache(initialMessages, roomInfoResult as any).catch(() => {});
+        }
 
         // Use requestAnimationFrame for smooth initial scroll
         requestAnimationFrame(() => {
@@ -377,11 +455,21 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     // Cleanup on unmount
     return () => {
       mountedRef.current = false;
+      // Flush any pending debounced cache append
+      if (cacheAppendTimerRef.current) {
+        clearTimeout(cacheAppendTimerRef.current);
+        cacheAppendTimerRef.current = null;
+        const batch = pendingCacheMessagesRef.current;
+        pendingCacheMessagesRef.current = [];
+        if (batch.length > 0) {
+          appendToChatCache(batch, (m) => m.timestamp).catch(() => {});
+        }
+      }
       if (joinedRoomIdRef.current) {
         socketLeaveRoom(joinedRoomIdRef.current);
       }
     };
-  }, [matchId, selectedTeam, supportedTeamId, getOldGameRoomMessages, getRoomInfo, connectSocket, socketJoinRoom, socketLeaveRoom, transformMessage, mergeIncomingMessages, scrollToLatest]);
+  }, [matchId, selectedTeam, supportedTeamId, getOldGameRoomMessages, getRoomInfo, connectSocket, socketJoinRoom, socketLeaveRoom, transformMessage, mergeIncomingMessages, scrollToLatest, writeChatCache, appendToChatCache]);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -641,6 +729,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         return [enrichedMessage, ...prev];
       });
 
+      // ── Persist to cache (debounced, 3-second batching) ──────────────────
+      // Only persist real (non-temp) messages from the server.
+      if (isTrulyNew && transformedMessage.id && !transformedMessage.id.startsWith('temp-')) {
+        scheduleCacheAppend(transformedMessage);
+      }
+
       // ✅ Use the pre-captured isAtBottom value
       if (isAtBottom && initialScrollDone.current) {
         requestAnimationFrame(() => scrollToLatest(true));
@@ -851,10 +945,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     setShowScrollToBottom(false);
     setNewMessagesCount(0);
 
-    // Send message via socket
     socketSendMessage(roomInfo.id.toString(), content, tempId, replyToId, (response) => {
       if (response && mountedRef.current) {
         setMessages((prev) => {
+          const realId = response.id || response._id;
+          const alreadyExists = prev.some(m => m.id === realId && !m.id.startsWith('temp-'));
+          if (alreadyExists) {
+            return prev.filter(m => m.id !== tempId);
+          }
           const idx = prev.findIndex((m) => m.id === tempId);
           if (idx !== -1) {
             const newMessages = [...prev];
@@ -966,6 +1064,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }, (response) => {
       if (response && mountedRef.current) {
         setMessages((prev) => {
+          const realId = response.id || response._id;
+          const alreadyExists = prev.some(m => m.id === realId && !m.id.startsWith('temp-'));
+          if (alreadyExists) {
+            return prev.filter(m => m.id !== tempId);
+          }
           const idx = prev.findIndex((m) => m.id === tempId);
           if (idx !== -1) {
             const newMessages = [...prev];
@@ -990,6 +1093,97 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     if (!roomInfo?.id) return;
     unreactFromMessage({ messageId, roomId: roomInfo.id.toString() });
   }, [roomInfo?.id, unreactFromMessage]);
+
+  const handlePasteImage = useCallback(async (image: any) => {
+    if (!roomInfo?.id) return;
+    
+    const uri = image.uri || image.url || image.sourceUri;
+    const type = image.type || 'image/gif';
+    const name = image.name || `keyboard_${Date.now()}.${type.split('/')[1] || 'gif'}`;
+
+    if (!uri) return;
+
+    const tempId = `temp-gif-${Date.now()}-${Math.random()}`;
+    const optimisticMessage: Message = {
+      id: tempId,
+      userId: user?.id || '',
+      userName: user?.username || user?.name || 'You',
+      userAvatar: user?.profilePhoto,
+      content: '',
+      team: selectedTeam || 'teamA',
+      supportedTeamId: supportedTeamIdRef.current,
+      timestamp: new Date().toISOString(),
+      type: 'media_post',
+      messageType: 'media_post',
+      mediaPost: {
+        id: tempId,
+        postType: 'REGULAR',
+        mediaUrl: uri,
+        mediaType: 'IMAGE',
+      },
+      isUploading: true,
+      replyToId: replyingTo?.id,
+      replyTo: replyingTo || undefined,
+    };
+
+    setMessages(prev => [optimisticMessage, ...prev]);
+    requestAnimationFrame(() => scrollToLatest(true));
+
+    try {
+      // 1. Get presigned URL and upload to S3
+      const s3Result = await uploadFileToS3({
+        file: {
+          uri,
+          type,
+          name,
+          size: image.fileSize || 0,
+        },
+        getPresignedUrl,
+      });
+
+      const uploadKey = s3Result?.uploadKey;
+      if (!uploadKey) {
+        throw new Error('Failed to get upload key from S3');
+      }
+
+      // 2. Emit media_post:create via socket with KEYBOARD_GIF flag
+      createMediaPost({
+        roomId: roomInfo.id.toString(),
+        mediaSource: 'KEYBOARD_GIF',
+        uploadKey,
+        contentType: type,
+        replyToId: replyingTo?.id,
+      }, (response) => {
+        if (response && mountedRef.current) {
+          setMessages(prev => {
+            const realId = response.id || response._id;
+            const alreadyExists = prev.some(m => m.id === realId && !m.id.startsWith('temp-'));
+            if (alreadyExists) {
+              return prev.filter(m => m.id !== tempId);
+            }
+            const idx = prev.findIndex(m => m.id === tempId);
+            if (idx !== -1) {
+              const newMessages = [...prev];
+              newMessages[idx] = transformMessage(response, prev);
+              return newMessages;
+            }
+            return prev;
+          });
+        } else {
+          setMessages(prev =>
+            prev.map(msg =>
+              msg.id === tempId ? { ...msg, isUploading: false } : msg
+            )
+          );
+        }
+      });
+
+      setReplyingTo(null);
+    } catch (error: any) {
+      console.error('Keyboard GIF upload failed:', error);
+      setMessages(prev => prev.filter(m => m.id !== tempId));
+    }
+  }, [roomInfo?.id, user, selectedTeam, replyingTo, getPresignedUrl, createMediaPost, scrollToLatest]);
 
   // Bottom sheet handlers
   const handleCreatePoll = useCallback(() => {
@@ -1301,6 +1495,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         onShowReplyMenu={setActiveReplyId}
         onReact={handleReact}
         onUnreact={handleUnreact}
+        activeSponsor={roomInfo?.activeSponsor}
         onProfilePress={handleProfilePress}
         onReplyPress={handleScrollToMessage}
         senderTeamColor={senderTeamColor}
@@ -1313,8 +1508,23 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     item.id || index.toString(),
     []);
 
+  /** Formats a Unix-ms timestamp as a human-readable relative string */
+  const formatCacheAge = (storedAt: number | null): string => {
+    if (!storedAt) return '';
+    const diffMs = Date.now() - storedAt;
+    const diffMin = Math.floor(diffMs / 60000);
+    if (diffMin < 1) return 'just now';
+    if (diffMin < 60) return `${diffMin}m ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr}h ago`;
+    return `${Math.floor(diffHr / 24)}d ago`;
+  };
+
   const renderLiveFeed = () => {
-    if (isInitializing || isRoomInfoLoading) {
+    // Show spinner ONLY when cache has no data to display
+    const hasCachedContent = (cachedMessages?.length ?? 0) > 0;
+
+    if ((isInitializing || isRoomInfoLoading) && !hasCachedContent) {
       return (
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={themeColor.secondery} />
@@ -1323,7 +1533,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       );
     }
 
-    if (!isConnected) {
+    if (!isConnected && messages.length === 0) {
       return (
         <View style={styles.centerContainer}>
           <Text style={styles.errorText}>Not connected to chat</Text>
@@ -1333,12 +1543,33 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     }
 
 
+    // Show offline / cache banner
+    const showOfflineBanner = !isConnected && messages.length > 0;
+    const showCacheBanner = isConnected && (isInitializing || isRoomInfoLoading) && hasCachedContent;
+
     return (
       <KeyboardAvoidingView
         style={styles.chatContainer}
         behavior={'padding'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 210 : 140}
       >
+        {/* Offline banner */}
+        {showOfflineBanner && (
+          <View style={styles.offlineBanner}>
+            <Text style={styles.offlineBannerText}>
+              📵  Offline — showing cached messages from {formatCacheAge(cachedStoredAt)}
+            </Text>
+          </View>
+        )}
+        {/* Live-loading + cache banner */}
+        {showCacheBanner && (
+          <View style={styles.cacheBanner}>
+            <ActivityIndicator size="small" color={themeColor.white} style={{ marginRight: 6 }} />
+            <Text style={styles.cacheBannerText}>
+              Catching up… showing messages from {formatCacheAge(cachedStoredAt)}
+            </Text>
+          </View>
+        )}
         <View
           style={{ flex: 1 }}
         >
@@ -1445,6 +1676,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           onCancelReply={handleCancelReply}
           isChatEnabled={roomInfo?.chatEnabled || false}
           onFocus={() => setActiveReplyId(null)}
+          onPasteImage={handlePasteImage}
         />
 
         {activeDoublePointsHour && (
@@ -1454,6 +1686,61 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           />
         )}
       </KeyboardAvoidingView>
+    );
+  };
+
+  const MEDAL_EMOJIS = ['🥇', '🥈', '🥉'];
+
+  const renderRewardsBanner = () => {
+    const coupons: any[] = roomCouponsData?.data ?? [];
+    if (!coupons || coupons.length === 0) return null;
+
+    console.log("coupons------>", coupons);
+
+
+    return (
+      <View style={styles.rewardsBanner}>
+        {/* LEFT — Trophy + Title */}
+        <View style={styles.rewardsBannerLeft}>
+          <TrophyIcon width={s(48)} height={s(48)} />
+          <Text style={styles.rewardsBannerLeftTitle}>{'TOP FANS\nWIN REWARDS'}</Text>
+        </View>
+
+        {/* RIGHT — Coupon rows */}
+        <View style={styles.rewardsBannerRight}>
+          {coupons.slice(0, 3).map((coupon: any, idx: number) => {
+            const medal = MEDAL_EMOJIS[idx] ?? `#${coupon.rank}`;
+            return (
+              <View key={`coupon-${idx}`} style={styles.rewardRow}>
+                {/* Medal */}
+                <Text style={styles.medalEmoji}>{medal}</Text>
+
+                {/* Amount */}
+                {coupon.amount != null && (
+                  <Text style={styles.rewardAmount}>{`: ₹${coupon.amount}`}</Text>
+                )}
+
+                {/* Brand logo */}
+                {(coupon.imageUrl || coupon.brandImageUrl) ? (
+                  <Image
+                    source={{ uri: coupon.imageUrl || coupon.brandImageUrl }}
+                    style={styles.brandLogoSmall}
+                    resizeMode="cover"
+                  />
+                ) : null}
+
+                {/* Brand name */}
+                <Text style={styles.rewardAmount} numberOfLines={1}>
+                  {coupon.brandName}
+                </Text>
+
+                {/* "Coupon" label */}
+                {/* <Text style={styles.couponLabel}>Coupon</Text> */}
+              </View>
+            );
+          })}
+        </View>
+      </View>
     );
   };
 
@@ -1580,18 +1867,23 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         {activeFirstShout && (
           <FirstShoutBanner
             data={activeFirstShout}
+            activeSponsor={roomInfo?.activeSponsor}
             onRemove={() => setActiveFirstShout(null)}
           />
         )}
         {activeDoublePointsHour && (
           <DoublePointsBanner
             data={activeDoublePointsHour}
+            activeSponsor={roomInfo?.activeSponsor}
             onRemove={() => setActiveDoublePointsHour(null)}
           />
         )}
         {activeTab === 0 && renderLiveFeed()}
         {activeTab === 1 && (
-          <FandomLeaderBoard data={(leaderboardData?.data as any)?.topUsers || leaderboardData?.data || []} style={{ backgroundColor: themeColor.primary }} />
+          <View style={{ flex: 1 }}>
+            {renderRewardsBanner()}
+            <FandomLeaderBoard data={(leaderboardData?.data as any)?.topUsers || leaderboardData?.data || []} style={{ backgroundColor: themeColor.primary }} />
+          </View>
         )}
       </View>
 
@@ -1628,6 +1920,33 @@ const createStyle = (themeColor: themeType) =>
     },
     chatContainer: {
       flex: 1,
+    },
+    offlineBanner: {
+      backgroundColor: '#B91C1C',
+      paddingHorizontal: s(12),
+      paddingVertical: vs(6),
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    offlineBannerText: {
+      color: '#fff',
+      fontSize: ms(12),
+      fontFamily: fontFamily.semifont,
+      textAlign: 'center',
+    },
+    cacheBanner: {
+      backgroundColor: themeColor.secondery + 'CC',
+      paddingHorizontal: s(12),
+      paddingVertical: vs(5),
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    cacheBannerText: {
+      color: '#fff',
+      fontSize: ms(11),
+      fontFamily: fontFamily.normalfont,
     },
     chatHeader: {
       paddingHorizontal: s(16),
@@ -1847,5 +2166,67 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.secondery,
       fontSize: ms(11),
       fontFamily: fontFamily.semifont,
+    },
+    /* ── Rewards Banner ───────────────────────────────────────── */
+    rewardsBanner: {
+      marginHorizontal: s(14),
+      marginTop: vs(12),
+      marginBottom: vs(6),
+      borderRadius: s(16),
+      borderWidth: 1.5,
+      borderColor: '#960018',
+      overflow: 'hidden',
+      flexDirection: 'row',
+    },
+    rewardsBannerLeft: {
+      flex: 0.42,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: vs(16),
+      paddingHorizontal: s(8),
+    },
+    rewardsBannerLeftTitle: {
+      color: themeColor.text,
+      fontFamily: fontFamily.boldfont,
+      fontSize: ms(13),
+      textAlign: 'center',
+      marginTop: vs(6),
+      lineHeight: ms(18),
+      letterSpacing: 0.5,
+    },
+    rewardsBannerRight: {
+      flex: 0.58,
+      paddingVertical: vs(10),
+      paddingHorizontal: s(10),
+      justifyContent: 'center',
+      gap: vs(6),
+    },
+    rewardRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: themeColor.primaryLight,
+      borderRadius: s(20),
+      paddingVertical: vs(6),
+      paddingHorizontal: s(10),
+      gap: s(6),
+    },
+    medalEmoji: {
+      fontSize: ms(16),
+    },
+    rewardAmount: {
+      color: themeColor.text,
+      fontSize: ms(13),
+      fontFamily: fontFamily.boldfont,
+    },
+    brandLogoSmall: {
+      width: s(20),
+      height: s(20),
+      borderRadius: s(10),
+      backgroundColor: themeColor.gray
+    },
+    couponLabel: {
+      color: themeColor.lightBlack,
+      fontSize: ms(11),
+      fontFamily: fontFamily.normalfont,
     },
   });

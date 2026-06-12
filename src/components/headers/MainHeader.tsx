@@ -162,7 +162,7 @@ const MainHeader: React.FC<MainHeaderProps> = ({
           activeOpacity={0.7}
         >
           <BellIcon width={24} height={24} fill={themeColor.text} />
-          {unreadCount > 0 && (
+          {!isGuest && unreadCount > 0 && (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>
                 {unreadCount > 99 ? '99+' : unreadCount}

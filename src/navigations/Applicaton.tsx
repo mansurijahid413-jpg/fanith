@@ -19,12 +19,14 @@ import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { updateUser } from '@/store/AuthSlice';
 import { processPendingNotification } from '@/utils/notificationSrevice';
+import { trackScreen, routeToScreenName } from '@/utils/analytics';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
 export default function Application() {
   const dispatch = useDispatch();
   const [navReady, setNavReady] = React.useState(false);
+  const routeNameRef = React.useRef<string | undefined>(undefined);
   const { isLoading } = useSelector((state: RootState) => state.ConfigManager);
   const { user, isGuest, token: reduxToken } = useSelector((state: RootState) => state.AuthManager);
 
@@ -60,10 +62,10 @@ export default function Application() {
       }
 
       // Check if navigation is ready
-      if (!navReady || !navigationRef.isReady()) {
-        console.log('⏳ Navigation not ready yet...');
-        return;
-      }
+      // if (!navReady || !navigationRef.isReady()) {
+      //   console.log('⏳ Navigation not ready yet...');
+      //   return;
+      // }
 
       const token = reduxToken || await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
 
@@ -92,31 +94,34 @@ export default function Application() {
 
       const currentOnboardingStep = user?.onboardingStep;
 
-      // Check if username is null or empty - highest priority
-      if (!user?.username || user?.username.trim() === '') {
-        navigateAndSimpleReset('AuthStack');
-        InteractionManager.runAfterInteractions(() => {
-          navigationRef.current?.navigate('AuthStack', {
-            screen: 'SetUsernameScreen',
-          } as never);
-        });
-      } else if (currentOnboardingStep === 0) {
-        navigateAndSimpleReset('AuthStack');
-        InteractionManager.runAfterInteractions(() => {
-          navigationRef.current?.navigate('AuthStack', {
-            screen: 'UpdateProfilePhotoScreen',
-          } as never);
-        });
-      } else if (currentOnboardingStep === 1) {
-        navigateAndSimpleReset('AuthStack');
-        InteractionManager.runAfterInteractions(() => {
-          navigationRef.current?.navigate('AuthStack', {
-            screen: 'TeamSelectionScreen',
-          } as never);
-        });
-      } else {
-        navigateAndSimpleReset('MainStack');
-      }
+      // NOTE: Backend now auto-generates username — SetUsernameScreen redirect is disabled.
+      // To re-enable this flow, uncomment the block below:
+      // if (!user?.username || user?.username.trim() === '') {
+      //   navigateAndSimpleReset('AuthStack');
+      //   InteractionManager.runAfterInteractions(() => {
+      //     navigationRef.current?.navigate('AuthStack', {
+      //       screen: 'SetUsernameScreen',
+      //     } as never);
+      //   });
+      // } else if (currentOnboardingStep === 0) {
+      //   navigateAndSimpleReset('AuthStack');
+      //   InteractionManager.runAfterInteractions(() => {
+      //     navigationRef.current?.navigate('AuthStack', {
+      //       screen: 'UpdateProfilePhotoScreen',
+      //     } as never);
+      //   });
+      // } else if (currentOnboardingStep === 1) {
+      //   navigateAndSimpleReset('AuthStack');
+      //   InteractionManager.runAfterInteractions(() => {
+      //     navigationRef.current?.navigate('AuthStack', {
+      //       screen: 'TeamSelectionScreen',
+      //     } as never);
+      //   });
+      // } else {
+      //   navigateAndSimpleReset('MainStack');
+      // }
+
+      navigateAndSimpleReset('MainStack');
     };
     if (!navigationHandledRef.current || lastOnboardingStepRef.current !== user?.onboardingStep || lastTokenRef.current !== reduxToken) {
       handleNavigation();
@@ -138,6 +143,22 @@ export default function Application() {
         onReady={() => {
           console.log('✅ Navigation Container is ready');
           setNavReady(true);
+          const routeName = navigationRef.getCurrentRoute()?.name;
+          routeNameRef.current = routeName;
+          if (routeName) {
+            // trackScreen fires to both Firebase Analytics & Clarity
+            trackScreen(routeToScreenName(routeName));
+          }
+        }}
+        onStateChange={async () => {
+          const previousRouteName = routeNameRef.current;
+          const currentRouteName = navigationRef.getCurrentRoute()?.name;
+
+          if (previousRouteName !== currentRouteName && currentRouteName) {
+            // Automatic screen tracking on every navigation event
+            await trackScreen(routeToScreenName(currentRouteName));
+          }
+          routeNameRef.current = currentRouteName;
         }}
       >
         <RootNavigator.Navigator screenOptions={{ headerShown: false }}>

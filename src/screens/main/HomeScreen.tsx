@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, RefreshControl } from 'react-native'
-import React, { useMemo, useCallback, useRef } from 'react'
+import React, { useMemo, useCallback, useRef, useEffect } from 'react'
 import { useFocusEffect } from '@react-navigation/native';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
@@ -22,6 +22,7 @@ import { LeaderboardPeriod } from '@/service/config';
 import { useGetPlayerLeaderboardQuery, useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
+import { MetaEvents } from '@/utils/metaEvents';
 
 const HomeScreen = () => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
@@ -38,10 +39,15 @@ const HomeScreen = () => {
     data: liveData,
     isLoading: isLiveLoading,
     isFetching: isLiveFetching,
+    isError: isLiveError,
+    error: liveError,
     refetch: refetchLive,
   } = useGetAllMatchesQuery({
     matchStatus: MatchStatusFilter.ONGOING,
   });
+
+  console.log("liveData----0>", liveError);
+
 
   const {
     data: upcomingMatchesData,
@@ -52,13 +58,6 @@ const HomeScreen = () => {
     matchStatus: MatchStatusFilter.SCHEDULED,
   });
 
-
-  // const {
-  //   data: userPostsData,
-  //   isLoading: userPostsLoading,
-  //   isFetching: userPostsFetching,
-  //   refetch: refetchUserPosts
-  // } = useGetUserPostsQuery({});
 
   const { data: userPostsData, isLoading: userPostsLoading, isFetching: userPostsFetching, refetch: refetchUserPosts } = useGetFeedQuery({
     feedType: 'TRENDING',
@@ -77,10 +76,6 @@ const HomeScreen = () => {
     isFetching: isPlayerLeaderboardFetching,
     refetch: refetchPlayerLeaderboard
   } = useGetPlayerLeaderboardQuery();
-
-  // console.log("playerLeaderboardData", playerLeaderboardData);
-
-
 
 
   const {
@@ -167,11 +162,12 @@ const HomeScreen = () => {
         <FanTribeLeaderBoardComponent
           data={teamLeaderboardData?.data?.teams || []}
           isLoading={isTeamLeaderboardLoading}
-          onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true })}
+          onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true, initialMode: 'team' })}
         />
         <TrendingPlayerComponent
           playerLeaderboardData={playerLeaderboardData?.data || playerLeaderboardData || []}
           isLoading={isPlayerLeaderboardLoading}
+          onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true, initialMode: 'player' })}
         />
       </ScrollView>
       <GuestAuthBottomSheet

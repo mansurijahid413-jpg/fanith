@@ -2,6 +2,13 @@ import { baseApi } from '../baseApi';
 import { ENDPOINTS } from '../../config';
 import { WeeklyChallengeData } from '@/components/layout/profileCopmponent/WeeklyChallengeComponent';
 
+export interface Sponsor {
+    logoUrl?: string;
+    name?: string;
+    websiteUrl?: string;
+    id?: string;
+}
+
 export interface RoomInfo {
     id: string;
     matchId: string;
@@ -30,7 +37,9 @@ export interface RoomInfo {
         score?: string;
         wickets?: number;
         colorCode?: string;
+        color?: string;
     };
+    activeSponsor: Sponsor | null;
     finalLeaderboard?: {
         leaderboard: {
             rank: number;
@@ -174,6 +183,19 @@ export interface PaginatedStickersResponse {
     timestamp: string;
 }
 
+export interface StickerCategory {
+    id: string;
+    name: string;
+}
+
+export interface StickerCategoriesResponse {
+    success: boolean;
+    statusCode: number;
+    message: string;
+    data: StickerCategory[];
+    timestamp: string;
+}
+
 const gameRoomEndpoints = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // Get room info by matchId
@@ -246,11 +268,12 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 };
             },
         }),
-        getGameRoomStickers: builder.query<PaginatedStickersResponse, { search?: string; page?: number; limit?: number } | void>({
+        getGameRoomStickers: builder.query<PaginatedStickersResponse, { search?: string; categoryId?: string; page?: number; limit?: number } | void>({
             query: (params) => {
                 const queryParams = new URLSearchParams();
                 if (params) {
                     if (params.search) queryParams.append('search', params.search);
+                    if (params.categoryId) queryParams.append('categoryId', params.categoryId);
                     if (params.page) queryParams.append('page', String(params.page));
                     if (params.limit) queryParams.append('limit', String(params.limit));
                 }
@@ -260,6 +283,12 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                     method: 'GET',
                 };
             },
+        }),
+        getStickerCategories: builder.query<StickerCategoriesResponse, void>({
+            query: () => ({
+                url: ENDPOINTS.gameRoom.STICKER_CATEGORIES,
+                method: 'GET',
+            }),
         }),
         getEventTags: builder.query<{ data: any[] }, { search?: string; limit?: number }>({
             query: ({ search, limit }) => {
@@ -317,6 +346,12 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
+        getRoomCoupons: builder.query<any, string>({
+            query: (roomId) => ({
+                url: ENDPOINTS.gameRoom.GET_ROOM_COUPONS(roomId),
+                method: 'GET',
+            }),
+        }),
     }),
 });
 
@@ -334,6 +369,7 @@ export const {
     useGetAllTriviaQuery,
     useLazyGetOldGameRoomMessagesQuery,
     useGetGameRoomStickersQuery,
+    useGetStickerCategoriesQuery,
     useGetEventTagsQuery,
     useLazyGetEventTagsQuery,
     useGetGameRoomLeaderboardQuery,
@@ -343,4 +379,5 @@ export const {
     useSetReminderMutation,
     useGetMessageReactionsQuery,
     useLazyGetMessageReactionsQuery,
+    useGetRoomCouponsQuery,
 } = gameRoomEndpoints;

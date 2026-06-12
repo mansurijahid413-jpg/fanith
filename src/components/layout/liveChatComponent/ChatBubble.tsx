@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, Pressable, ActivityIndicator } from 'react-native';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -42,6 +42,7 @@ interface ChatBubbleProps {
   onReplyPress?: (messageId: string) => void;
   senderTeamColor?: string;
   onShowReactions?: (messageId: string) => void;
+  activeSponsor?: any;
 }
 
 const ChatBubble: React.FC<ChatBubbleProps> = ({
@@ -58,6 +59,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
   onReplyPress,
   senderTeamColor,
   onShowReactions,
+  activeSponsor
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -65,6 +67,8 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
     () => createStyle(themeColor, isOwnTeam),
     [themeColor, isOwnTeam],
   );
+
+
 
   const isOwnMessage = message.userId === user?.id;
   const showReplyMenu = activeReplyId === message.id;
@@ -205,6 +209,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         <LivePoll
           poll={message.poll}
           messageId={message.id}
+          activeSponsor={activeSponsor}
           onVote={(mid: string, optNum: number) => onVotePoll?.(mid, optNum)}
           themeColor={themeColor}
         />
@@ -247,6 +252,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
       <LiveTrivia
         trivia={message.trivia}
         messageId={message.id}
+        activeSponsor={activeSponsor}
         onVote={(mid, optNum) => onVoteTrivia?.(mid, optNum)}
         themeColor={themeColor}
       />
@@ -340,9 +346,14 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         ) : (
           <FastImage
             source={{ uri: mediaUrl }}
-            style={[styles.whatsappMedia, { alignSelf: 'center' }]}
+            style={[styles.whatsappMedia, { alignSelf: 'center' }, message.isUploading && { opacity: 0.5 }]}
             resizeMode="cover"
           />
+        )}
+        {message.isUploading && (
+          <View style={[StyleSheet.absoluteFill, { justifyContent: 'center', alignItems: 'center', zIndex: 10 }]}>
+            <ActivityIndicator size="large" color={themeColor.primary || '#FFFFFF'} />
+          </View>
         )}
         {caption && (
           <View style={styles.whatsappCaptionContainer}>
@@ -368,6 +379,7 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         username={userName}
         userAvatar={userAvatar}
         data={item || {}}
+        activeSponsor={activeSponsor}
       />
     );
   };

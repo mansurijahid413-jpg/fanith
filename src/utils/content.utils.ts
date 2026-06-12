@@ -809,7 +809,7 @@ export const staticUserdata = {
   teamName: 'test name',
   teamLogo: IMAGES.normalUser,
   teamBackgroundImg: '',
-  status: 'testnkjb',
+  status: '',
   fans: '300',
   posts: '27',
   iAmFan: '150',
@@ -1052,6 +1052,22 @@ export const settingsData: SettingSection[] = [
         id: 'notifications-setting',
         title: 'Notifications Setting',
         icon: SING_SCREEN_SVG.notificationIcon,
+      },
+    ],
+  },
+  {
+    id: 'rewards',
+    sectionTitle: 'Rewards and challenges',
+    data: [
+      {
+        id: 'my-rewards',
+        title: 'My Rewards',
+        icon: SING_SCREEN_SVG.RafferarlIcon,
+      },
+      {
+        id: 'weekly-challenge',
+        title: 'Weekly Challenge',
+        icon: SING_SCREEN_SVG.RafferarlIcon,
       },
     ],
   },
@@ -1313,7 +1329,7 @@ export const profileFeedPosts: ProfilePost[] = [
     },
     timestamp: '1d ago',
     text: 'Behind the scenes from our latest training session. Watch till the end! 🎥',
-    video: require('@/assets/video/authVideo.mp4'),
+    video: require('@/assets/video/fanithauthvideo.mp4'),
     hashtags: ['#CSK', '#Dhoni', '#Cricket'],
     stats: {
       likes: 25000,
@@ -1349,7 +1365,7 @@ export const profileFeedPosts: ProfilePost[] = [
     },
     timestamp: '6h ago',
     text: 'Match highlights from yesterday! What a game! 🔥',
-    video: require('@/assets/video/authVideo.mp4'),
+    video: require('@/assets/video/fanithauthvideo.mp4'),
     hashtags: ['#RCB', '#PlayBold', '#IPL2024'],
     stats: {
       likes: 30000,
@@ -1382,7 +1398,7 @@ export const profileFeedPosts: ProfilePost[] = [
 export const FEED_CATEGORIES = [
   { id: '0', label: 'All' },
   { id: '1', label: 'Trending' },
-  // { id: '2', label: 'Stats' },
+  { id: '2', label: 'Stats' },
   { id: '3', label: 'Memes' },
   { id: '4', label: 'Polls' },
   { id: '5', label: 'Trivia' },
@@ -1404,12 +1420,12 @@ export interface UploadOption {
 
 export const UPLOAD_OPTIONS: UploadOption[] = [
   { id: '1', label: 'General Post', icon: 'GenralIcon' },
-  // { id: '2', label: 'Stats', icon: 'StatsIcon' },
   { id: '3', label: 'Polls', icon: 'PollIcon' },
   { id: '4', label: 'Trivia', icon: 'TriviaIcon' },
   { id: '5', label: 'Memes', icon: 'MemeIcon' },
-  { id: '6', label: 'News', icon: 'GenralIcon' },
-  { id: '7', label: 'Analysis', icon: 'GenralIcon' },
+  { id: '6', label: 'News', icon: 'NewsIcon' },
+  { id: '7', label: 'Analysis', icon: 'Analysis' },
+  { id: '2', label: 'Stats', icon: 'StatsIcon' },
 ];
 export const feedData = [
   {

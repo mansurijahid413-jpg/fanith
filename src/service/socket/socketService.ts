@@ -47,6 +47,8 @@ export interface Message {
     laughCount?: number;
     wowCount?: number;
     sadCount?: number;
+    isUploading?: boolean;
+    isError?: boolean;
 }
 
 export interface Poll {
@@ -372,10 +374,11 @@ export const createMediaPost = (payload: {
     contentType: string;
     caption?: string;
     replyToId?: string;
-}) => {
+    mediaSource?: 'KEYBOARD_GIF';
+}, callback?: (response: any) => void) => {
     if (!socket?.connected) return;
     console.log('📤 Emitting media_post:create:', payload);
-    socket.emit('media_post:create', payload);
+    socket.emit('media_post:create', payload, callback);
 };
 
 export const sendSticker = (payload: { stickerId: string; roomId: string; replyToId?: string }, callback?: (response: any) => void) => {

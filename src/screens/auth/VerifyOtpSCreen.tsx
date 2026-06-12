@@ -20,6 +20,8 @@ import { ASYNC_KEYS } from '@/utils/content.utils';
 import { navigateAndSimpleReset } from '@/utils/navigation.utils';
 import { useToastMessage } from '@/hooks/useToastMessage';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { MetaEvents } from '@/utils/metaEvents';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
   const { identifier, type } = route.params || {};
@@ -75,6 +77,8 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
             ASYNC_KEYS.ACCESS_TOKEN,
             response?.data?.accessToken,
           );
+          FirebaseAnalytics.logLogin('otp');
+          FirebaseAnalytics.logLoginByPhone();
           navigateAndSimpleReset('MainStack');
         }
       } catch (error: any) {
@@ -97,6 +101,8 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
 
 
       if (response?.success === true && response?.data?.userId) {
+        MetaEvents.logRegistration();
+        FirebaseAnalytics.logRegistrationStep('otp_verified');
         navigation.navigate('SetPasswordScreen', {
           userId: response?.data?.userId,
           verificationToken: response?.data?.verificationToken
@@ -127,7 +133,7 @@ const VerifyOtpScreen = ({ navigation, route }: TVerifyOtpSCreenStackProps) => {
     setTimer(30);
     setCanResend(false);
     setOtp('');
-    Alert.alert('Success', 'OTP has been resent!');
+    showSuccess('OTP has been resent!');
   };
 
   return (

@@ -6,15 +6,19 @@ import { fontFamily } from '@/utils/fontIcon.utils';
 import PollOption from './PollOption';
 import moment from 'moment';
 import { formatDuration } from '@/utils/helper.utils';
+import SponsorBanner from '../SponsorBanner';
+import { s, vs } from '@/utils/responsive.utils';
 
 interface LivePollProps {
     poll: Poll;
     messageId: string;
     onVote: (messageId: string, optionNumber: number) => void;
     themeColor: themeType;
+    activeSponsor?: any;
 }
 
-const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, themeColor }) => {
+const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, themeColor, activeSponsor }) => {
+    // console.log("activeSponsodrr------>", activeSponsor);
     const [timeLeft, setTimeLeft] = useState<number>(0);
 
     useEffect(() => {
@@ -63,12 +67,16 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
     return (
-        <View style={styles.container}>
-            <Text style={styles.question}>🚨 Flash Poll 🚨</Text>
-            <Text style={styles.question2}> {poll.question} </Text>
+        <View style={[styles.container, activeSponsor && { paddingVertical: 2, padding: 2 }]}>
+            {activeSponsor && <SponsorBanner sponsor={activeSponsor} containerStyle={styles.sponsorView} />}
+            <Text style={[styles.question, { paddingHorizontal: 15 }]}>🚨 Flash Poll 🚨</Text>
+            <Text style={[styles.question2, { paddingHorizontal: 15 }]}> {poll.question} </Text>
 
 
-            <View style={styles.optionsContainer}>
+            <View style={[styles.optionsContainer, {
+                paddingVertical: 0,
+                paddingHorizontal: 15,
+            }]}>
                 {options.map((opt) => {
                     const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
                     return (
@@ -88,7 +96,10 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
                 })}
             </View>
 
-            <View style={styles.footer}>
+            <View style={[styles.footer, {
+                paddingVertical: 0,
+                paddingHorizontal: 15,
+            }]}>
                 <View style={{ justifyContent: 'center' }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text style={styles.votesText}>{totalVotes} {totalVotes === 1 ? 'vote ' : 'votes '}</Text>
@@ -125,7 +136,8 @@ const createStyle = (themeColor: themeType) =>
         container: {
             width: '100%',
             paddingVertical: 15,
-            padding: 15
+            padding: 15,
+
         },
         question: {
             color: themeColor.text,
@@ -177,6 +189,29 @@ const createStyle = (themeColor: themeType) =>
             fontFamily: fontFamily.normalfont,
             opacity: 0.7,
         },
+        sponsorView: {
+            alignSelf: 'center',
+            zIndex: 99,
+            flexDirection: 'row',
+            alignItems: 'center',
+            width: '100%',
+            backgroundColor: '#FFFFFF',
+            paddingVertical: vs(5),
+            paddingHorizontal: s(10),
+            marginBottom: vs(5),
+            maxWidth: '100%',
+            borderRadius: s(0),
+            borderTopRightRadius: s(12),
+            borderTopLeftRadius: s(12),
+            borderWidth: 0,
+            shadowOffset: {
+                width: 0,
+                height: 0,
+            },
+            shadowOpacity: 0,
+            shadowRadius: 0,
+            elevation: 0,
+        }
 
     });
 

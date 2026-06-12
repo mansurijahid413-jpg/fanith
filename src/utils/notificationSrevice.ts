@@ -113,7 +113,9 @@ export async function getFCMToken(): Promise<string | null> {
     }
 }
 
-let lastNotificationId: string | null = null;
+// Rolling set of recent notification IDs to prevent duplicates
+const MAX_DEDUP_SIZE = 10;
+const recentNotificationIds = new Set<string>();
 
 // Display notification
 
@@ -134,14 +136,21 @@ export async function onMessageReceived(remoteMessage: any) {
         return;
     }
 
-    // Prevent duplicate notifications
+    // Prevent duplicate notifications using a rolling Set
     const messageId = remoteMessage.messageId || data?.messageId;
-    if (messageId && messageId === lastNotificationId) {
-        console.log('ℹ️ Skipping duplicate notification:', messageId);
-        return;
-    }
     if (messageId) {
-        lastNotificationId = messageId;
+        if (recentNotificationIds.has(messageId)) {
+            console.log('ℹ️ Skipping duplicate notification:', messageId);
+            return;
+        }
+        recentNotificationIds.add(messageId);
+        // Keep the set from growing indefinitely
+        if (recentNotificationIds.size > MAX_DEDUP_SIZE) {
+            const firstEntry = recentNotificationIds.values().next().value;
+            if (firstEntry !== undefined) {
+                recentNotificationIds.delete(firstEntry);
+            }
+        }
     }
 
     try {

@@ -13,7 +13,8 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { EditArrowIcon, HeaderNavBackIcon, ProfileChatIcon } from '@/assets/svg/MainSvg';
+import { EditArrowIcon, HeaderNavBackIcon, ProfileChatIcon, ProfileShareIcon } from '@/assets/svg/MainSvg';
+import { ShareIcon } from '@/assets/svg/FeedSvg';
 import { navigate, navigateBack } from '@/utils/navigation.utils';
 import { SettingIcon } from '@/assets/svg/DrawerIcon';
 import ImageViewing from 'react-native-image-viewing';
@@ -24,7 +25,7 @@ import FastImage from '@d11/react-native-fast-image';
 
 const { width } = Dimensions.get('window');
 
-const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount, onBackPress }: { item?: any, onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void, unreadMessagesCount?: number, onBackPress?: () => void }) => {
+const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount, onBackPress, onSharePress, isShareCard }: { item?: any, onStatsPress?: (type: 'Fans' | 'Following' | 'Posts') => void, unreadMessagesCount?: number, onBackPress?: () => void, onSharePress?: () => void, isShareCard?: boolean }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = createStyle(themeColor);
   const { user } = useSelector((state: RootState) => state.AuthManager);
@@ -65,33 +66,42 @@ const ProfileDetailHeader = ({ item, onStatsPress, unreadMessagesCount, onBackPr
         >
           {/* Header Icons Overlay */}
           <View style={styles.headerOverlay}>
-            <TouchableOpacity onPress={onBackPress ? onBackPress : () => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.text }]}>
-              <HeaderNavBackIcon fill={themeColor.text} width={18} height={18} />
-            </TouchableOpacity>
+            {!isShareCard && (
+              <TouchableOpacity onPress={onBackPress ? onBackPress : () => navigateBack()} style={[styles.headerIconCircle, { height: 35, width: 35, backgroundColor: 'transparent', borderWidth: 2, borderColor: themeColor.text }]}>
+                <HeaderNavBackIcon fill={themeColor.text} width={18} height={18} />
+              </TouchableOpacity>
+            )}
 
-            <View style={styles.rightHeaderIcons}>
-              <TouchableOpacity onPress={() => navigate('AllMessageScreen')} style={styles.headerIconCircle}>
-                <ProfileChatIcon fill={themeColor.white} width={22} height={22} />
-                {unreadMessagesCount ? (
-                  <View style={styles.countBadge}>
-                    <Text style={styles.countBadgeText}>{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</Text>
-                  </View>
-                ) : null}
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => navigate('SettingScreen')} style={styles.headerIconCircle}>
-                <SettingIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => navigate('NotificationScreen')} style={styles.headerIconCircle}>
-                <BellIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
-                {unreadNotificationCount > 0 && (
-                  <View style={styles.countBadge}>
-                    <Text style={styles.countBadgeText}>
-                      {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
-                    </Text>
-                  </View>
+            {!isShareCard && (
+              <View style={styles.rightHeaderIcons}>
+                {onSharePress && (
+                  <TouchableOpacity onPress={onSharePress} style={styles.headerIconCircle}>
+                    <ProfileShareIcon fill={themeColor.white} />
+                  </TouchableOpacity>
                 )}
-              </TouchableOpacity>
-            </View>
+                <TouchableOpacity onPress={() => navigate('AllMessageScreen')} style={styles.headerIconCircle}>
+                  <ProfileChatIcon fill={themeColor.white} width={22} height={22} />
+                  {unreadMessagesCount ? (
+                    <View style={styles.countBadge}>
+                      <Text style={styles.countBadgeText}>{unreadMessagesCount > 9 ? '9+' : unreadMessagesCount}</Text>
+                    </View>
+                  ) : null}
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigate('SettingScreen')} style={styles.headerIconCircle}>
+                  <SettingIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => navigate('NotificationScreen')} style={styles.headerIconCircle}>
+                  <BellIcon fill={themeColor.white} width={22} height={22} stroke={themeColor.white} />
+                  {unreadNotificationCount > 0 && (
+                    <View style={styles.countBadge}>
+                      <Text style={styles.countBadgeText}>
+                        {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         </ImageBackground>
       </TouchableOpacity>

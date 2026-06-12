@@ -6,7 +6,8 @@ import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import CustomBottomSheet from './CustomBottomSheet';
 import CustomButton from '../buttons/CustomButton';
-import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { navigationRef } from '@/utils/navigation.utils';
+import { CommonActions } from '@react-navigation/native';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 import { resetUser } from '@/store/AuthSlice';
@@ -28,7 +29,25 @@ const GuestAuthBottomSheet = forwardRef<BottomSheet, GuestAuthBottomSheetProps>(
             (ref as any).current?.close();
             dispatch(resetUser());
             await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, '');
-            navigateAndSimpleReset('AuthStack');
+            if (navigationRef.isReady()) {
+                navigationRef.dispatch(
+                    CommonActions.reset({
+                        index: 0,
+                        routes: [
+                            {
+                                name: 'AuthStack',
+                                state: {
+                                    index: 1,
+                                    routes: [
+                                        { name: 'InitialAuthScreen' },
+                                        { name: 'MainAuthScreen' },
+                                    ],
+                                },
+                            },
+                        ],
+                    })
+                );
+            }
         };
 
         return (

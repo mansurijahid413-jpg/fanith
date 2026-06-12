@@ -180,11 +180,11 @@ const StickyTabs = memo(
 StickyTabs.displayName = 'StickyTabs';
 
 // Memoized Tab Content Component
-const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress }: any) => {
-    if (activeTab === 0) return <ProfileFanithComponent userId={userId} />;
-    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} />;
+const TabContent = memo(({ activeTab, themeColor, postsData, mentionedPostsData, onCommentPress, onGuestAction, isGuest, userId, isPostsLoading, isMentionedPostsLoading, onLikesCountPress, userName, selectedPostTypeFilter, selectedEventTag, onPostTypeFilterChange, onEventTagChange }: any) => {
+    if (activeTab === 0) return <ProfileFanithComponent userId={userId} userName={userName} />;
+    if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} onLikesCountPress={onLikesCountPress} selectedPostTypeFilter={selectedPostTypeFilter} selectedEventTag={selectedEventTag} onPostTypeFilterChange={onPostTypeFilterChange} onEventTagChange={onEventTagChange} />;
     if (activeTab === 2)
-        return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} />;
+        return <ProfileFeedComponent postsData={mentionedPostsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isMentionedPostsLoading} onLikesCountPress={onLikesCountPress} selectedPostTypeFilter={selectedPostTypeFilter} selectedEventTag={selectedEventTag} onPostTypeFilterChange={onPostTypeFilterChange} onEventTagChange={onEventTagChange} />;
     return null;
 });
 
@@ -194,8 +194,53 @@ TabContent.displayName = 'TabContent';
 const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailStackProps) => {
     const { userId, isFromHome } = route.params;
     const { data: userResponse } = useGetOtherUserProfileQuery(userId);
-    const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: userId });
-    const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: userId, hasMentions: true });
+
+    const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<any>('All Post');
+    const [selectedEventTag, setSelectedEventTag] = useState<string | undefined>(undefined);
+    const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
+    const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
+
+    const handlePostTypeFilterChange = useCallback((type: any) => {
+        setSelectedPostTypeFilter(type);
+        if (type === 'All Post') {
+            setSelectedPostType(undefined);
+            setSelectedFeedType(undefined);
+        } else if (type === 'Memes') {
+            setSelectedPostType('MEME');
+            setSelectedFeedType('HOT');
+        } else if (type === 'Polls') {
+            setSelectedPostType('POLL');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Trivia') {
+            setSelectedPostType('TRIVIA');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Trending') {
+            setSelectedPostType(undefined);
+            setSelectedFeedType('TRENDING');
+        } else if (type === 'Stats') {
+            setSelectedPostType('STATS');
+            setSelectedFeedType(undefined);
+        } else if (type === 'News') {
+            setSelectedPostType('NEWS');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Analysis') {
+            setSelectedPostType('ANALYSIS');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Images') {
+            setSelectedPostType('IMAGES');
+            setSelectedFeedType(undefined);
+        } else if (type === 'Videos') {
+            setSelectedPostType('VIDEOS');
+            setSelectedFeedType(undefined);
+        }
+    }, []);
+
+    const handleEventTagChange = useCallback((tag: string) => {
+        setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
+    }, []);
+
+    const { data: postsResponse, isLoading: isPostsLoading } = useGetUserPostsQuery({ authorId: userId, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag });
+    const { data: mentionedPostsResponse, isLoading: isMentionedPostsLoading } = useGetUserPostsQuery({ authorId: userId, hasMentions: true, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag });
     const [followUser, { isLoading: isFollowingLoading }] = useFollowUserMutation();
     const [unfollowUser, { isLoading: isUnfollowingLoading }] = useUnfollowUserMutation();
     const [blockUser, { isLoading: isBlockingLoading }] = useBlockUserMutation();
@@ -205,9 +250,6 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
     const userData = userResponse?.data;
     const userPostsData = postsResponse?.data;
     const userMentionedPostsData = mentionedPostsResponse?.data;
-
-    console.log("userResponse------>", userResponse);
-
 
 
 
@@ -439,7 +481,7 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                             >
                                 <Text style={styles.reportText}>{userData?.isBlocked ? 'Unblock' : 'Block'}</Text>
                             </TouchableOpacity>
-                        </View>
+                         </View>
                     )}
                 </View>
                 <Animated.View
@@ -472,6 +514,11 @@ const OtherUserProfileDetail = ({ route, navigation }: TOtherUserProfileDetailSt
                     isPostsLoading={isPostsLoading}
                     isMentionedPostsLoading={isMentionedPostsLoading}
                     onLikesCountPress={handleLikesCountPress}
+                    userName={userData?.fullName || userData?.username}
+                    selectedPostTypeFilter={selectedPostTypeFilter}
+                    selectedEventTag={selectedEventTag}
+                    onPostTypeFilterChange={handlePostTypeFilterChange}
+                    onEventTagChange={handleEventTagChange}
                 />
             </Animated.ScrollView>
             <CommentBottomSheet ref={commentSheetRef} postId={activePostId || ''} />

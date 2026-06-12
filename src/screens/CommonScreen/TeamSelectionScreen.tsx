@@ -36,6 +36,8 @@ import { AfterSelectedBorder, BeforeSelectedBorder, SearchIcon } from '@/assets/
 import { Extrapolate, interpolate } from 'react-native-reanimated';
 
 import { ms, wp, hp, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
+import { MetaEvents } from '@/utils/metaEvents';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const ITEM_WIDTH = wp(45);
 const ITEM_HEIGHT = vs(180);
@@ -69,6 +71,8 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
     const { data: internationalTeamsData } = useGetInternationalTeamsQuery({});
     const [selectTeam, { isLoading: isUpdating }] = useSelectTeamMutation();
     const { data: selectedTeamData } = useGetSelectedTeamQuery(user?.id, { skip: !user?.id });
+    console.log("leagueTeamsData------?", leagueTeamsData);
+
 
     const allLeaguesFromApi = leaguesData?.data?.leagues ?? [];
     const leagues = allLeaguesFromApi;
@@ -157,6 +161,8 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                 [leagueSeasonId]: Math.max(0, (prev[leagueSeasonId] || 0) + (isAdding ? 1 : -1)),
             }));
         }
+        // NOTE: We do NOT fire analytics here (per-tap) to avoid the ~9x anomaly.
+        // Analytics are fired in handleContinue once the selection is finalized.
     };
 
     const handleSelectAllLeagues = () => {
@@ -189,7 +195,17 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                     teamIds: selectedTeams
                 }).unwrap();
                 if (response?.success) {
+                    // Fire once per finalized selection (not per tap) — fixes ~9x anomaly
+                    selectedTeams.forEach(teamId => {
+                        MetaEvents.logSelectTeam(teamId);
+                        FirebaseAnalytics.logTeamPreferenceChange(teamId, 'add');
+                    });
+                    FirebaseAnalytics.logRegistrationStep('team_selected');
                     dispatch(updateUser({ onboardingStep: response.data?.onboardingStep ?? 2 }));
+                    if (!isFromPersonalization) {
+                        FirebaseAnalytics.logSignUp('email/phone');
+                        FirebaseAnalytics.logRegistrationCompletion('completed');
+                    }
                     navigateAndSimpleReset('MainStack');
                 }
             } catch (error) {
@@ -249,7 +265,13 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                     {/* 🎽 Card Content */}
                     <View style={styles.teamCardContent}>
                         <Image
-                            source={item.logoUrl ? { uri: item.logoUrl } : IMAGES.normalUser}
+                            source={
+                                item.jerseyUrl
+                                    ? { uri: item.jerseyUrl }
+                                    : item.logoUrl
+                                        ? { uri: item.logoUrl }
+                                        : IMAGES.normalUser
+                            }
                             style={styles.jerseyImage}
                         />
 
@@ -279,6 +301,10 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
         const skipStepRes = await skipStep(1);
         console.log('skipStepRes------>', skipStepRes);
         dispatch(updateUser(skipStepRes.data?.data));
+        FirebaseAnalytics.logRegistrationStep('team_selection_skipped');
+        if (!isFromPersonalization) {
+            FirebaseAnalytics.logRegistrationCompletion('completed_with_skip');
+        }
         navigation.navigate('TeamSelectionScreen', { userId: user?.id });
     };
 
@@ -465,7 +491,7 @@ const TeamSelectionScreen = ({ navigation, route }: any) => {
                         disable={selectedTeams.length === 0}
                         mainStyle={[styles.continueButton, selectedTeams.length === 0 && styles.disabledButton]}
                     />
-                    <Pressable onPress={() => navigateAndSimpleReset('MainStack')}>
+                    <Pressable onPress={handleSkip}>
                         <Text style={styles.skipText}>Skip</Text>
                     </Pressable>
                 </View>

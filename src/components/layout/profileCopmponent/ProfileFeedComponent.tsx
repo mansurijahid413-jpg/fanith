@@ -14,30 +14,63 @@ import PostCard from './PostCard';
 import { fontSizes } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigateInMain } from '@/utils/navigation.utils';
+import FeedFilterButtons from '@/components/layout/feedComponent/FeedFilterButtons';
+import { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
 
-const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGuest, isLoading, onLikesCountPress }: { postsData?: any[], onCommentPress?: (postId: string) => void, onGuestAction?: () => void, isGuest?: boolean, isLoading?: boolean, onLikesCountPress?: (postId: string) => void }) => {
+const ProfileFeedComponent = ({
+  postsData,
+  onCommentPress,
+  onGuestAction,
+  isGuest,
+  isLoading,
+  onLikesCountPress,
+  showUploadButton = false,
+  selectedPostTypeFilter,
+  selectedEventTag,
+  onPostTypeFilterChange,
+  onEventTagChange,
+  onEndReached
+}: {
+  postsData?: any[],
+  onCommentPress?: (postId: string) => void,
+  onGuestAction?: () => void,
+  isGuest?: boolean,
+  isLoading?: boolean,
+  onLikesCountPress?: (postId: string) => void,
+  showUploadButton?: boolean,
+  selectedPostTypeFilter?: PostTypeFilter,
+  selectedEventTag?: string,
+  onPostTypeFilterChange?: (type: PostTypeFilter) => void,
+  onEventTagChange?: (tag: string) => void,
+  onEndReached?: () => void
+}) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const [activeTab, setActiveTab] = useState(0);
+
+  // Fallback local state if props aren't provided
+  const [localSelectedPostTypeFilter, setLocalSelectedPostTypeFilter] = useState<PostTypeFilter>('All Post');
+  const [localSelectedEventTag, setLocalSelectedEventTag] = useState<string | undefined>(undefined);
 
   const posts = useMemo(() => postsData || (isLoading ? [] : profileFeedPosts), [postsData, isLoading]);
 
-  // Filter posts based on active tab
-  const filteredPosts = useMemo(() => {
-    if (!posts) return [];
-    switch (activeTab) {
-      case 0: // All Feed
-        return posts;
-      case 1: // Photo Feed
-        return posts.filter(post => post.postType === 'MEME' || post.type === 'meme');
-      case 2: // Poll Feed
-        return posts.filter(post => post.postType === 'POLL' || post.type === 'poll');
-      case 3: // Trivia Feed
-        return posts.filter(post => post.postType === 'TRIVIA' || post.type === 'trivia');
-      default:
-        return posts;
+  const activePostTypeFilter = selectedPostTypeFilter !== undefined ? selectedPostTypeFilter : localSelectedPostTypeFilter;
+  const activeEventTag = selectedEventTag !== undefined ? selectedEventTag : localSelectedEventTag;
+
+  const handlePostTypeFilterChange = (type: PostTypeFilter) => {
+    if (onPostTypeFilterChange) {
+      onPostTypeFilterChange(type);
+    } else {
+      setLocalSelectedPostTypeFilter(type);
     }
-  }, [activeTab, posts]);
+  };
+
+  const handleEventTagChange = (tag: string) => {
+    if (onEventTagChange) {
+      onEventTagChange(tag);
+    } else {
+      setLocalSelectedEventTag(tag === 'All Tag' ? undefined : tag);
+    }
+  };
 
   const { recordView } = useFeedActions();
 
@@ -58,6 +91,7 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
     navigateInMain('PostDetailScreen', { postId });
   };
 
+
   const renderPost = ({ item }: { item: any }) => {
     return (
       <PostCard
@@ -73,52 +107,30 @@ const ProfileFeedComponent = ({ postsData, onCommentPress, onGuestAction, isGues
 
   return (
     <View style={styles.container}>
-      <View style={styles.headerRow}>
-        <FlatList
-          data={PROFILE_FEED_CATEGORIES}
-          renderItem={({ item: category }) => (
-            <TouchableOpacity
-              key={category.id}
-              activeOpacity={0.7}
-              style={[
-                styles.categoryTab,
-                activeTab === parseInt(category.id) && styles.categoryTabActive,
-              ]}
-              onPress={() => setActiveTab(parseInt(category.id))}
-            >
-              <Text
-                style={[
-                  styles.categoryText,
-                  activeTab === parseInt(category.id) && styles.categoryTextActive,
-                ]}
-              >
-                {category.label}
-              </Text>
-            </TouchableOpacity>
-          )}
-          keyExtractor={category => category.id}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0 }}
-          contentContainerStyle={[
-            styles.categoriesContainer,
-            { flexDirection: 'row', flexGrow: 1 }
-          ]}
-        />
-      </View>
+      <FeedFilterButtons
+        selectedPostType={activePostTypeFilter}
+        selectedEventTag={activeEventTag}
+        onPostTypeChange={handlePostTypeFilterChange}
+        onEventTagChange={handleEventTagChange}
+        handleGuestAction={onGuestAction}
+        showUploadButton={showUploadButton}
+        excludedPostTypes={['Trending']}
+      />
       {isLoading ? (
         <View style={styles.emptyContainer}>
           <ActivityIndicator color={themeColor.secondery} size="large" />
         </View>
-      ) : filteredPosts.length > 0 ? (
+      ) : posts.length > 0 ? (
         <FlatList
-          data={filteredPosts}
+          data={posts}
           renderItem={renderPost}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
           // onViewableItemsChanged={onViewableItemsChanged}
           viewabilityConfig={viewabilityConfig}
+          onEndReached={onEndReached}
+          onEndReachedThreshold={3}
         />
       ) : (
         <View style={styles.emptyContainer}>

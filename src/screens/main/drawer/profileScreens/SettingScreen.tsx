@@ -38,6 +38,8 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   const dispatch = useDispatch();
   const [deleteAccount, { isLoading: isDeleting }] = useDeleteAccountMutation();
   const [showDeleteModal, setShowDeleteModal] = React.useState(false);
+  console.log("user------>", user);
+
 
 
   const memoizedSettingsData = useMemo(() => {
@@ -93,6 +95,15 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
     }
     if (item?.id === 'help-centre') {
       Linking.openURL('https://www.fanith.com/contact');
+    }
+    if (item?.id === 'my-rewards') {
+      navigation.navigate('MyRewardsScreen');
+    }
+    if (item?.id === 'successful-referral') {
+      navigation.navigate('ReferralScreen');
+    }
+    if (item?.id === 'weekly-challenge') {
+      navigation.navigate('WeeklyChallengeScreen');
     }
   };
 

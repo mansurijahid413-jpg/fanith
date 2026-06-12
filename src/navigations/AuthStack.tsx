@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TAuthStack } from '../interface/navigation.type';
 import InitialAuthScreen from '../screens/auth/InitialAuthScreen';
@@ -13,12 +13,28 @@ import MainAuthScreen from '@/screens/auth/MainAuthScreen';
 import TeamSelectionScreen from '@/screens/CommonScreen/TeamSelectionScreen';
 import SetUsernameScreen from '@/screens/auth/SetUsernameScreen';
 import CmsScreen from '@/screens/main/CmsScreen';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const AuthNavigator = createNativeStackNavigator<TAuthStack>();
 
 export default function AuthStack() {
+  // Automatically log every auth screen view to Firebase Analytics
+  const handleScreenFocus = useCallback((screenName: string) => {
+    FirebaseAnalytics.logScreenView(screenName, `AuthStack/${screenName}`);
+  }, []);
+
+  const screenListeners = useCallback(
+    ({ route }: any) => ({
+      focus: () => handleScreenFocus(route.name),
+    }),
+    [handleScreenFocus],
+  );
+
   return (
-    <AuthNavigator.Navigator screenOptions={{ headerShown: false }}>
+    <AuthNavigator.Navigator
+      screenOptions={{ headerShown: false }}
+      screenListeners={screenListeners}
+    >
       <AuthNavigator.Screen
         component={InitialAuthScreen}
         name="InitialAuthScreen"

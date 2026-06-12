@@ -22,6 +22,7 @@ import { useSkipStepMutation } from '@/service/rtkQuery/endpoints/authEndpoints'
 import { useGetProfilePhotoPresignedUrlMutation, useConfirmProfilePhotoMutation } from '@/service/rtkQuery/endpoints/userEndpoints';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
 
 const UpdateProfilePhotoScreen = ({
   navigation,
@@ -90,6 +91,7 @@ const UpdateProfilePhotoScreen = ({
     const skipStepRes = await skipStep(0);
     console.log('skipStepRes------>', skipStepRes);
     dispatch(updateUser(skipStepRes.data?.data));
+    FirebaseAnalytics.logRegistrationStep('profile_photo_skipped');
     navigation.navigate('TeamSelectionScreen', { userId: user?.id });
   };
 
@@ -136,6 +138,7 @@ const UpdateProfilePhotoScreen = ({
               onboardingStep: response.data.onboardingStep ?? 1,
             }),
           );
+          FirebaseAnalytics.logRegistrationStep('profile_photo_set');
         }
       }
     } catch (error) {

@@ -28,6 +28,8 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { appleAuth } from '@invertase/react-native-apple-authentication';
 import { getFCMToken } from '@/utils/notificationSrevice';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
+import { MetaEvents } from '@/utils/metaEvents';
 
 // Configure Google Sign-In
 GoogleSignin.configure({
@@ -38,12 +40,14 @@ GoogleSignin.configure({
 
 const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+  const { referralCode } = useSelector((state: RootState) => state.ConfigManager);
   const [guestSignIn, guestSignInres] = useGuestOnboardingMutation();
   const [googleSignIn, googleSignInRes] = useGoogleSignInMutation();
   const [appleSignIn, appleSignInRes] = useAppleSignInMutation();
   const styles = useMemo(() => createStyles(themeColor), [themeColor]);
   const { showError, showSuccess, showInfo } = useToastMessage();
   const dispatch = useDispatch();
+  const normalizedReferralCode = referralCode?.trim() || undefined;
 
   const handleGoogleSignIn = async () => {
     try {
@@ -67,6 +71,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
       const payload = {
         token: idToken,
         fcmToken: fcmToken || '',
+        referralCode: normalizedReferralCode,
       };
 
       console.log('Google Sign-In payload:', payload);
@@ -80,16 +85,29 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(false));
+        // This screen is Sign-Up: fire sign-up events (not login events)
+        FirebaseAnalytics.logSignUp('google');
+        FirebaseAnalytics.logSignUpBySocial('google');
+        FirebaseAnalytics.logSignUpByGoogle();
         showSuccess(res?.message || 'Successfully signed in with Google');
+
+        // NOTE: Backend now auto-generates username — no SetUsernameScreen needed.
+        // To re-enable the username/onboarding flow, uncomment the block below:
+        // if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+        //   (navigation as any).navigate('SetUsernameScreen');
+        // } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+        //   MetaEvents.logRegistration();
+        //   navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+        // } else if (res?.data?.user?.onboardingStep === 1) {
+        //   navigation.navigate('TeamSelectionScreen', {});
+        // } else {
+        //   navigateAndSimpleReset('MainStack');
+        // }
+
         if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
-          navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+          MetaEvents.logRegistration();
         }
-        else if (res?.data?.user?.onboardingStep === 1) {
-          navigation.navigate('TeamSelectionScreen', {});
-        }
-        else {
-          navigateAndSimpleReset('MainStack');
-        }
+        navigateAndSimpleReset('MainStack');
       }
     } catch (error: any) {
       console.log('Google Sign-In error:', error);
@@ -133,6 +151,7 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           token: identityToken,
           fcmToken: fcmToken || '',
           deviceType: Platform.OS,
+          referralCode: normalizedReferralCode,
         };
 
         console.log('Apple Sign-In payload:', payload);
@@ -143,17 +162,29 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
           dispatch(setUserData(res?.data));
           await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
           dispatch(setGuest(false));
+          // This screen is Sign-Up: fire sign-up events (not login events)
+          FirebaseAnalytics.logSignUp('apple');
+          FirebaseAnalytics.logSignUpBySocial('apple');
+          FirebaseAnalytics.logSignUpByApple();
           showSuccess(res?.message || 'Successfully signed in with Apple');
 
+          // NOTE: Backend now auto-generates username — no SetUsernameScreen needed.
+          // To re-enable the username/onboarding flow, uncomment the block below:
+          // if (!res?.data?.user?.username || res?.data?.user?.username.trim() === '') {
+          //   (navigation as any).navigate('SetUsernameScreen');
+          // } else if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
+          //   MetaEvents.logRegistration();
+          //   navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+          // } else if (res?.data?.user?.onboardingStep === 1) {
+          //   navigation.navigate('TeamSelectionScreen', {});
+          // } else {
+          //   navigateAndSimpleReset('MainStack');
+          // }
+
           if (res?.data?.user?.isOnboarded === false && res?.data?.user?.onboardingStep === 0) {
-            navigation.navigate('UpdateProfilePhotoScreen', { userId: res?.data?.user?.id, profilePhoto: res?.data?.user?.profilePhoto });
+            MetaEvents.logRegistration();
           }
-          else if (res?.data?.user?.onboardingStep === 1) {
-            navigation.navigate('TeamSelectionScreen', {});
-          }
-          else {
-            navigateAndSimpleReset('MainStack');
-          }
+          navigateAndSimpleReset('MainStack');
         }
 
       }
@@ -168,6 +199,11 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
   };
 
   const guestLogin = async () => {
+    // Track: user tapped "Continue as Guest" from sign-up screen
+    FirebaseAnalytics.logButtonTap('guest_continue_btn', 'MainAuthScreen');
+    // Client-requested distinct event: fires at intent moment (before API)
+    FirebaseAnalytics.logEnterGuestMode('MainAuthScreen');
+
     const payload = {
       platform: Platform.OS,
       deviceId: '',
@@ -183,6 +219,8 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
         dispatch(setUserData(res?.data));
         await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
         dispatch(setGuest(true));
+        FirebaseAnalytics.logLogin('guest');
+        FirebaseAnalytics.logGuestLogin();
         // showSuccess(res?.message);
         navigateAndSimpleReset('MainStack');
       }
@@ -256,6 +294,8 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
             { backgroundColor: themeColor.secondery },
           ]}
           onPress={() => {
+            // Track: user tapped Create Account (email/phone registration)
+            FirebaseAnalytics.logButtonTap('create_account_btn', 'MainAuthScreen');
             navigation.navigate('SignUpScreen');
           }}
         />

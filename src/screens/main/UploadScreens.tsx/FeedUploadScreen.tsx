@@ -10,6 +10,7 @@ import {
     Alert,
     Dimensions,
 } from 'react-native';
+import { EnrichedTextInput, EnrichedTextInputInstance } from 'react-native-enriched';
 import { useDispatch, useSelector } from 'react-redux';
 import Svg, { Path } from 'react-native-svg';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -39,11 +40,13 @@ import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/gameRoomEndpo
 import { useSearchTaggingQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import { hideLoading, showLoading } from '@/store/ConfigSlice';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { MetaEvents } from '@/utils/metaEvents';
 
 
 const { width } = Dimensions.get('window');
 
 const IMAGE_URL_REGEX = /https?:\/\/\S+\.(?:png|jpg|jpeg|gif|webp|svg|bmp|ico|tiff)(?:\?\S*)?/i;
+const REMOTE_URL_REGEX = /^https?:\/\//i;
 
 const getUrlContentType = (url: string) => {
     const ext = url.split('.').pop()?.split(/[?#]/)[0].toLowerCase();
@@ -57,6 +60,8 @@ const getUrlContentType = (url: string) => {
         default: return 'image/gif';
     }
 };
+
+const isRemoteUrl = (url?: string) => !!url && REMOTE_URL_REGEX.test(url);
 
 type FeedUploadScreenRouteProp = RouteProp<TMainStack, 'FeedUploadScreen'>;
 
@@ -77,9 +82,11 @@ const FeedUploadScreen = () => {
     console.log("ustokener------>", token);
     const isLoading = isPresignedLoading || isPostLoading || isTextPostLoading || isPollLoading || isTriviaLoading;
     const { uploadType = 'General Post', isLiveChat = false, roomId, replyToId } = route.params || {};
-    const { selectedMedia, pickFromGallery, takePhoto, clearMedia } = useMediaPicker();
+    const { selectedMedia, pickFromGallery, takePhoto, clearMedia, setSelectedMedia } = useMediaPicker();
+    console.log('Selected Media:', selectedMedia);
     const [text, setText] = useState('');
     const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+    const [mediaUrlContentType, setMediaUrlContentType] = useState<string | null>(null);
     const [statValue, setStatValue] = useState('');
     const [pollOptions, setPollOptions] = useState(['', '']);
     const [pollDuration, setPollDuration] = useState('1 hour');
@@ -93,6 +100,10 @@ const FeedUploadScreen = () => {
     const iosDatePickerSheetRef = useRef<BottomSheet>(null);
     const mentionSheetRef = useRef<BottomSheet>(null);
     const mentionInputRef = useRef<TextInput>(null);
+    const enrichedInputRef = useRef<EnrichedTextInputInstance>(null);
+    const textInputRef = useRef<TextInput>(null);
+    const textRef = useRef('');
+    const debounceTimeout = useRef<NodeJS.Timeout | null>(null);
     const [tagSearch, setTagSearch] = useState('');
     const [mentionSearch, setMentionSearch] = useState('');
     const dispatch = useDispatch()
@@ -132,6 +143,7 @@ const FeedUploadScreen = () => {
         return unsubscribe;
     }, [navigation, text, selectedMedia, mediaUrl, statValue, pollOptions]);
 
+    console.log("selectedMedia------>", selectedMedia);
 
 
     const DURATION_OPTIONS = [
@@ -245,46 +257,102 @@ const FeedUploadScreen = () => {
         }
 
         const tagWithHash = tag.startsWith('#') ? tag : `#${tag}`;
-        setText(prev => {
-            const trimmed = prev.trim();
-            return trimmed ? `${trimmed} ${tagWithHash} ` : `${tagWithHash} `;
-        });
+        const currentText = textRef.current;
+        const trimmed = currentText.trim();
+        const newText = trimmed ? `${trimmed} ${tagWithHash} ` : `${tagWithHash} `;
+        setText(newText);
+        textRef.current = newText;
+        enrichedInputRef.current?.setValue(newText);
+        textInputRef.current?.setNativeProps({ text: newText });
         tagsSheetRef.current?.close();
         setTagSearch('');
     };
 
     const handleTextChange = (val: string) => {
-        const match = val.match(IMAGE_URL_REGEX);
+        textRef.current = val;
 
-        if (match) {
-            const detectedUrl = match[0];
-
-            clearMedia();
-            setMediaUrl(detectedUrl);
-
-            // Remove full matched URL using regex
-            const cleanedText = val.replace(IMAGE_URL_REGEX, '').trim();
-            setText(cleanedText);
-
-            return;
+        if (debounceTimeout.current) {
+            clearTimeout(debounceTimeout.current);
         }
 
-        setText(val);
+        debounceTimeout.current = setTimeout(() => {
+            const match = val.match(IMAGE_URL_REGEX);
 
-        if (!isLiveChat && val.endsWith('@')) {
-            mentionSheetRef.current?.expand();
+            if (match) {
+                const detectedUrl = match[0];
+
+                clearMedia();
+                setMediaUrl(detectedUrl);
+                setMediaUrlContentType(getUrlContentType(detectedUrl));
+
+                // Remove full matched URL using regex
+                const cleanedText = val.replace(IMAGE_URL_REGEX, '').trim();
+                setText(cleanedText);
+                textRef.current = cleanedText;
+                enrichedInputRef.current?.setValue(cleanedText);
+                textInputRef.current?.setNativeProps({ text: cleanedText });
+
+                return;
+            }
+
+            setText(val);
+
+            if (!isLiveChat && val.endsWith('@')) {
+                mentionSheetRef.current?.expand();
+            }
+        }, 300);
+    };
+
+    const handlePasteImages = (e: any) => {
+        console.log("e------->", e.nativeEvent);
+        const images = e.nativeEvent.images;
+        console.log("images------->", images);
+
+        if (images && images.length > 0) {
+            const firstImage = images[0];
+            const pastedUri = firstImage.uri || firstImage.url || firstImage.sourceUri || '';
+            if (!pastedUri) return;
+
+            const pastedType = firstImage.type || getUrlContentType(pastedUri);
+
+            if (isRemoteUrl(pastedUri)) {
+                clearMedia();
+                setMediaUrl(pastedUri);
+                setMediaUrlContentType(pastedType);
+                return;
+            }
+
+            setSelectedMedia({
+                uri: pastedUri,
+                type: pastedType || 'image/gif',
+                name: `keyboard_${Date.now()}.${pastedType?.split('/')[1] || 'gif'}`,
+                width: firstImage.width,
+                height: firstImage.height,
+            });
+            setMediaUrl(null); // Clear media URL if we have a local file
+            setMediaUrlContentType(null);
         }
     };
 
+    const getMediaContentType = (fallback: string = 'image/jpeg') => (
+        mediaUrl
+            ? (mediaUrlContentType || getUrlContentType(mediaUrl))
+            : (selectedMedia?.type || fallback)
+    );
+
     const handleMentionSelect = (mention: string) => {
-        setText(prev => {
-            // Find the last '@' to replace it with the mention
-            const lastAtIndex = prev.lastIndexOf('@');
-            if (lastAtIndex !== -1) {
-                return prev.substring(0, lastAtIndex) + '@' + mention.replace(/\s+/g, '') + ' ';
-            }
-            return prev + '@' + mention.replace(/\s+/g, '') + ' ';
-        });
+        const currentText = textRef.current;
+        const lastAtIndex = currentText.lastIndexOf('@');
+        let newText;
+        if (lastAtIndex !== -1) {
+            newText = currentText.substring(0, lastAtIndex) + '@' + mention.replace(/\s+/g, '') + ' ';
+        } else {
+            newText = currentText + '@' + mention.replace(/\s+/g, '') + ' ';
+        }
+        setText(newText);
+        textRef.current = newText;
+        enrichedInputRef.current?.setValue(newText);
+        textInputRef.current?.setNativeProps({ text: newText });
         mentionSheetRef.current?.close();
         setMentionSearch('');
     };
@@ -363,7 +431,7 @@ const FeedUploadScreen = () => {
             return;
         }
 
-        if (!text.trim()) {
+        if (!textRef.current.trim()) {
             showError('Please enter a poll question');
             return;
         }
@@ -380,7 +448,7 @@ const FeedUploadScreen = () => {
             replyToId?: string;
         } = {
             roomId: roomId,
-            question: text.trim(),
+            question: textRef.current.trim(),
             option1: validOptions[0].trim(),
             option2: validOptions[1].trim(),
             durationSeconds: durationSeconds,
@@ -418,7 +486,7 @@ const FeedUploadScreen = () => {
             return;
         }
 
-        if (!text.trim()) {
+        if (!textRef.current.trim()) {
             showError('Please enter a trivia question');
             return;
         }
@@ -442,7 +510,7 @@ const FeedUploadScreen = () => {
             replyToId?: string;
         } = {
             roomId: roomId,
-            question: text.trim(),
+            question: textRef.current.trim(),
             option1: validOptions[0].trim(),
             option2: validOptions[1].trim(),
             correctOption: correctAnswer,
@@ -475,7 +543,7 @@ const FeedUploadScreen = () => {
             return;
         }
 
-        if (!text.trim()) {
+        if (!textRef.current.trim()) {
             showError('Please enter a poll question');
             return;
         }
@@ -485,7 +553,7 @@ const FeedUploadScreen = () => {
         try {
             dispatch(showLoading());
             await createPollPost({
-                question: text.trim(),
+                question: textRef.current.trim(),
                 options: validOptions,
                 durationSeconds: durationSeconds,
             }).unwrap();
@@ -507,7 +575,7 @@ const FeedUploadScreen = () => {
             return;
         }
 
-        if (!text.trim()) {
+        if (!textRef.current.trim()) {
             showError('Please enter a trivia question');
             return;
         }
@@ -522,7 +590,7 @@ const FeedUploadScreen = () => {
         try {
             dispatch(showLoading());
             await createTriviaPost({
-                question: text.trim(),
+                question: textRef.current.trim(),
                 options: validOptions,
                 correctOption: correctAnswer,
                 durationSeconds: durationSeconds,
@@ -585,11 +653,14 @@ const FeedUploadScreen = () => {
                     postType: (uploadType === 'Meme' || uploadType === 'Memes') ? 'MEME' : 'REGULAR',
                     uploadKey,
                     mediaUrl: mediaUrl || undefined,
-                    contentType: mediaUrl ? getUrlContentType(mediaUrl) : (selectedMedia?.type || 'image/jpeg'),
-                    caption: text.trim() || undefined,
+                    contentType: getMediaContentType(),
+                    caption: textRef.current.trim() || undefined,
                     replyToId: replyToId,
                 });
 
+                if (uploadType === 'Meme' || uploadType === 'Memes') {
+                    MetaEvents.logShareMeme(roomId || '');
+                }
                 showSuccess('Post uploaded to chat');
                 dispatch(hideLoading());
                 isSubmitted.current = true;
@@ -616,11 +687,11 @@ const FeedUploadScreen = () => {
 
             if (uploadType === 'Stats') {
                 const parsedStat = parseFloat(statValue.trim());
-                if (Number.isNaN(parsedStat)) {
-                    showError('Please enter a valid stat value (number)');
-                    return;
-                }
-                if (!text.trim()) {
+                // if (Number.isNaN(parsedStat)) {
+                //     showError('Please enter a valid stat value (number)');
+                //     return;
+                // }
+                if (!textRef.current.trim()) {
                     showError('Please enter a description');
                     return;
                 }
@@ -630,7 +701,7 @@ const FeedUploadScreen = () => {
                         dispatch(showLoading());
                         await createTextPost({
                             postType: 'STATS',
-                            caption: text.trim(),
+                            caption: textRef.current.trim(),
                             statValue: parsedStat,
                         }).unwrap();
                         showSuccess('Stats post created successfully');
@@ -663,8 +734,8 @@ const FeedUploadScreen = () => {
                         mediaUrl: mediaUrl || undefined,
                         postType: 'STATS',
                         statValue: parsedStat,
-                        caption: text.trim(),
-                        contentType: mediaUrl ? getUrlContentType(mediaUrl) : (selectedMedia?.type || 'image/jpeg'),
+                        caption: textRef.current.trim(),
+                        contentType: getMediaContentType(),
                     }).unwrap();
                     showSuccess('Stats post created successfully');
                     dispatch(hideLoading());
@@ -687,14 +758,14 @@ const FeedUploadScreen = () => {
                             showError('Please select an image or video for your meme');
                             return;
                         }
-                        if (!text.trim()) {
+                        if (!textRef.current.trim()) {
                             showError('Please enter some text or select media');
                             return;
                         }
                         dispatch(showLoading());
                         const result = await createTextPost({
                             postType,
-                            caption: text,
+                            caption: textRef.current,
                         }).unwrap();
 
                         console.log('Text Post Creation Result:', result);
@@ -734,16 +805,19 @@ const FeedUploadScreen = () => {
                         uploadKey,
                         mediaUrl: mediaUrl || undefined,
                         postType,
-                        caption: text,
-                        contentType: mediaUrl ? getUrlContentType(mediaUrl) : (selectedMedia?.type || 'image/jpeg'),
+                        caption: textRef.current,
+                        contentType: getMediaContentType(),
                     }).unwrap();
                     dispatch(hideLoading());
                     console.log('Post Creation Result:', result);
+                    if (postType === 'MEME') {
+                        MetaEvents.logShareMeme(result?.data?.id || '');
+                    }
                     showSuccess('Post created successfully');
                     navigateToFeedWithFilter();
 
                 } catch (error: any) {
-                    console.error('Post creation failed:', error);
+                    console.error('Post creation failed:--------->', error);
                     showError(error?.message || 'Failed to create post. Please try again.');
                     dispatch(hideLoading());
                 }
@@ -752,7 +826,7 @@ const FeedUploadScreen = () => {
 
             const postData = {
                 type: uploadType,
-                content: text,
+                content: textRef.current,
                 media: selectedMedia,
                 pollData: isPoll ? {
                     options: pollOptions,
@@ -808,7 +882,11 @@ const FeedUploadScreen = () => {
         const selectedLiveTag = liveTagMatch ? liveTagMatch[0] : null;
 
         const removeSelectedTag = () => {
-            setText(prev => prev.replace(/#\S+/g, '').replace(/\s{2,}/g, ' ').trim());
+            const newText = textRef.current.replace(/#\S+/g, '').replace(/\s{2,}/g, ' ').trim();
+            setText(newText);
+            textRef.current = newText;
+            enrichedInputRef.current?.setValue(newText);
+            textInputRef.current?.setNativeProps({ text: newText });
         };
 
         return (
@@ -866,6 +944,7 @@ const FeedUploadScreen = () => {
                     onPress={() => {
                         clearMedia();
                         setMediaUrl(null);
+                        setMediaUrlContentType(null);
                     }}
                 >
                     <CloseIcon color="white" />
@@ -926,14 +1005,13 @@ const FeedUploadScreen = () => {
         <View style={styles.contentContainer}>
             {/* <Text style={styles.sectionLabel}>Caption</Text> */}
             <View style={styles.inputWrapper}>
-                <TextInput
+                <EnrichedTextInput
+                    ref={enrichedInputRef}
                     style={styles.textInput}
                     placeholder="Write something..."
                     placeholderTextColor={themeColor.gray}
-                    multiline
-                    maxLength={280}
-                    onChangeText={handleTextChange}
-                    value={text}
+                    onChangeText={(e) => handleTextChange(e.nativeEvent.value)}
+                    onPasteImages={handlePasteImages}
                 />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280
@@ -948,13 +1026,13 @@ const FeedUploadScreen = () => {
             {/* <Text style={styles.sectionLabel}>Caption</Text> */}
             <View style={styles.inputWrapper}>
                 <TextInput
+                    ref={textInputRef}
                     style={styles.textInput}
                     placeholder="Ask something to the fans..."
                     placeholderTextColor={themeColor.gray}
                     multiline
                     maxLength={280}
                     onChangeText={handleTextChange}
-                    value={text}
                 />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280
@@ -1012,13 +1090,13 @@ const FeedUploadScreen = () => {
             {/* <Text style={styles.sectionLabel}>Caption</Text> */}
             <View style={styles.inputWrapper}>
                 <TextInput
+                    ref={textInputRef}
                     style={styles.textInput}
                     placeholder="Ask something to the fans..."
                     placeholderTextColor={themeColor.gray}
                     multiline
                     maxLength={280}
                     onChangeText={handleTextChange}
-                    value={text}
                 />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280
@@ -1097,7 +1175,7 @@ const FeedUploadScreen = () => {
 
     const renderStatsContent = () => (
         <View style={styles.contentContainer}>
-            <Text style={styles.sectionLabel}>Stat Value :</Text>
+            {/* <Text style={styles.sectionLabel}>Stat Value :</Text>
             <TextInput
                 style={styles.statsValueInput}
                 placeholder="Stat Value"
@@ -1105,17 +1183,17 @@ const FeedUploadScreen = () => {
                 value={statValue}
                 onChangeText={setStatValue}
                 keyboardType="decimal-pad"
-            />
+            /> */}
             <Text style={styles.sectionLabel}>Description :</Text>
             <View style={styles.inputWrapper}>
                 <TextInput
+                    ref={textInputRef}
                     style={styles.textInput}
                     placeholder="Run-chase average this season"
                     placeholderTextColor={themeColor.gray}
                     multiline
                     maxLength={280}
                     onChangeText={handleTextChange}
-                    value={text}
                 />
                 <Text style={styles.charCounter}>
                     {text.length.toString().padStart(3, '0')}/280
@@ -1131,7 +1209,7 @@ const FeedUploadScreen = () => {
                 {/* Pick Image */}
                 <TouchableOpacity
                     style={styles.mediaButton}
-                    onPress={() => pickFromGallery('photo')}
+                    onPress={() => pickFromGallery('photo', true)}
                 >
                     <GalleryIcon width={24} height={24} fill={themeColor.text} />
                 </TouchableOpacity>
@@ -1153,7 +1231,7 @@ const FeedUploadScreen = () => {
                             'Select capture type',
                             [
                                 { text: 'Cancel', style: 'cancel' },
-                                { text: 'Take Photo', onPress: () => takePhoto('photo') },
+                                { text: 'Take Photo', onPress: () => takePhoto('photo', true) },
                                 { text: 'Record Video', onPress: () => takePhoto('video') },
                             ]
                         );
