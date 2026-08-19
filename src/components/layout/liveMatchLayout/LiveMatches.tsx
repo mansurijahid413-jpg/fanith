@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import MatchCard from './MatchCard';
-import { matches } from '@/utils/content.utils';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -25,9 +24,40 @@ interface LiveMatchesProps {
   isLoading: boolean;
 }
 
+const HOME_TEAM_FALLBACK_COLOR = '#9E1D1D';
+const AWAY_TEAM_FALLBACK_COLOR = '#1E5AA8';
+
+const getTeamColor = (colorCode: unknown, fallback: string) => {
+  if (typeof colorCode !== 'string') return fallback;
+
+  const color = colorCode.trim();
+  return /^#[0-9a-f]{3,8}$/i.test(color) ? color : fallback;
+};
+
+const formatTeamScore = (liveTeamScore: any, matchScore: any) => {
+  const scoreData = liveTeamScore || matchScore;
+  if (!scoreData) {
+    return { score: '', overs: '' };
+  }
+
+  const isCricketScore = scoreData.wickets !== undefined || scoreData.overs !== undefined;
+
+  if (isCricketScore) {
+    return {
+      score: `${scoreData.score ?? 0}/${scoreData.wickets ?? 0}`,
+      overs: scoreData.overs !== undefined ? `(${scoreData.overs})` : '',
+    };
+  }
+
+  return {
+    score: scoreData.score !== undefined ? String(scoreData.score) : '',
+    overs: '',
+  };
+};
+
 
 const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
-  const { themeColor, isDarkTheme } = useSelector(
+  const { themeColor } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -54,8 +84,6 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   // Determine what to display: live data > cached data > nothing
   const hasLiveData = data && data.length > 0;
   const displayData: any[] = hasLiveData ? data : (cachedMatches ?? []);
-  const isShowingCachedData = !hasLiveData && (cachedMatches?.length ?? 0) > 0;
-
   const handleMatchPress = (item: any) => {
     if (!item.isLive) {
       return;
@@ -131,39 +159,27 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   };
 
   const renderMatchItem = ({ item, index }: { item: any; index: number }) => {
-    const homeScore = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
-    const awayScore = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
+    const homeScore = item.runs?.find((r: any) => String(r.team_id) === String(item.homeTeam?.id));
+    const awayScore = item.runs?.find((r: any) => String(r.team_id) === String(item.awayTeam?.id));
     const liveScore = item.liveScore;
 
-    // Use consistency with GameRoomScreen logic
-    const homeTeamScore = liveScore?.homeTeam
-      ? `${liveScore.homeTeam.score || 0}/${liveScore.homeTeam.wickets || 0}`
-      : (homeScore ? `${homeScore.score || 0}/${homeScore.wickets || 0}` : '0/0');
-
-    const homeTeamOvers = liveScore?.homeTeam
-      ? `(${liveScore.homeTeam.overs || 0})`
-      : (homeScore ? `(${homeScore.overs || 0})` : '(0)');
-
-    const awayTeamScore = liveScore?.awayTeam
-      ? `${liveScore.awayTeam.score || 0}/${liveScore.awayTeam.wickets || 0}`
-      : (awayScore ? `${awayScore.score || 0}/${awayScore.wickets || 0}` : '0/0');
-
-    const awayTeamOvers = liveScore?.awayTeam
-      ? `(${liveScore.awayTeam.overs || 0})`
-      : (awayScore ? `(${awayScore.overs || 0})` : '(0)');
+    const homeTeamScore = formatTeamScore(liveScore?.homeTeam, homeScore);
+    const awayTeamScore = formatTeamScore(liveScore?.awayTeam, awayScore);
 
     const matchProps = {
       teamA: {
         logo: item.homeTeam.logoUrl ? { uri: item.homeTeam.logoUrl } : null,
-        score: homeTeamScore,
-        overs: homeTeamOvers,
-        shortName: item?.homeTeam?.shortName
+        score: homeTeamScore.score,
+        overs: homeTeamScore.overs,
+        shortName: item?.homeTeam?.shortName,
+        color: getTeamColor(item?.homeTeam?.colorCode, HOME_TEAM_FALLBACK_COLOR),
       },
       teamB: {
         logo: item.awayTeam.logoUrl ? { uri: item.awayTeam.logoUrl } : null,
-        score: awayTeamScore,
-        overs: awayTeamOvers,
-        shortName: item?.awayTeam?.shortName
+        score: awayTeamScore.score,
+        overs: awayTeamScore.overs,
+        shortName: item?.awayTeam?.shortName,
+        color: getTeamColor(item?.awayTeam?.colorCode, AWAY_TEAM_FALLBACK_COLOR),
       },
       leagueName: item.leagueName,
       weekday: new Date(item.startTime).toLocaleDateString('en-US', { weekday: 'short' }),

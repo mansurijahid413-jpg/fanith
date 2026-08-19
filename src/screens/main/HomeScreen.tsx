@@ -17,7 +17,7 @@ import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/Trendin
 import { MatchStatusFilter, useGetAllMatchesQuery, useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import { useGetFeedQuery, useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
-import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
+import { useGetNearMePointLeaderboardQuery, useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
 import { LeaderboardPeriod } from '@/service/config';
 import { useGetPlayerLeaderboardQuery, useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
@@ -46,7 +46,7 @@ const HomeScreen = () => {
     matchStatus: MatchStatusFilter.ONGOING,
   });
 
-  console.log("liveData----0>", liveError);
+  // console.log("liveData----0>", liveError);
 
 
   const {
@@ -58,6 +58,8 @@ const HomeScreen = () => {
     matchStatus: MatchStatusFilter.SCHEDULED,
   });
 
+
+  console.log("upcomingMatchesData----0>", upcomingMatchesData);
 
   const { data: userPostsData, isLoading: userPostsLoading, isFetching: userPostsFetching, refetch: refetchUserPosts } = useGetFeedQuery({
     feedType: 'TRENDING',
@@ -83,22 +85,38 @@ const HomeScreen = () => {
   } = useGetUserQuery(undefined);
 
   const {
-    data: leaderboardData,
-    isLoading: isLeaderboardLoading,
+    data: nearLeaderboardData,
+    isLoading: isNearLeaderboardLoading,
+    isFetching: isNearLeaderboardFetching,
+    refetch: refetchNearLeaderboard,
+  } = useGetNearMePointLeaderboardQuery({
+    period: LeaderboardPeriod.OVERALL,
+    window: 5,
+  });
+
+  const {
+    data: globalLeaderboardData,
+    isLoading: isGlobalLeaderboardLoading,
+    isFetching: isGlobalLeaderboardFetching,
     refetch: refetchLeaderboard
-  } = useGetPointLeaderboardQuery({ period: LeaderboardPeriod.OVERALL });
+  } = useGetPointLeaderboardQuery({
+    period: LeaderboardPeriod.OVERALL,
+    page: 1,
+    limit: 20,
+  });
 
   const onRefresh = useCallback(() => {
     refetchLive();
     refetchUpcoming();
     refetchUserPosts();
     refetchUser();
+    refetchNearLeaderboard();
     refetchLeaderboard();
     refetchTeamLeaderboard();
     refetchPlayerLeaderboard();
-  }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser, refetchLeaderboard, refetchTeamLeaderboard, refetchPlayerLeaderboard]);
+  }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser, refetchNearLeaderboard, refetchLeaderboard, refetchTeamLeaderboard, refetchPlayerLeaderboard]);
 
-  const isRefreshing = isLiveFetching || upcomingFetching;
+  const isRefreshing = isLiveFetching || upcomingFetching || isNearLeaderboardFetching || isGlobalLeaderboardFetching;
 
 
 
@@ -155,8 +173,10 @@ const HomeScreen = () => {
           refetch={refetchUserPosts}
         />
         <TopFanithComponent
-          data={leaderboardData?.data?.topUsers}
-          isLoading={isLeaderboardLoading}
+          nearData={nearLeaderboardData?.data}
+          globalData={globalLeaderboardData?.data}
+          nearIsLoading={isNearLeaderboardLoading}
+          globalIsLoading={isGlobalLeaderboardLoading}
           onSeeAll={() => navigate('FanithScreen')}
         />
         <FanTribeLeaderBoardComponent

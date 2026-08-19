@@ -80,7 +80,14 @@ export type TMainStack = {
   NotificationScreen: undefined;
   ThemeScreen: undefined;
   ChangePasswordScreen: undefined;
-  PostDetailScreen: { postId: string, isHome?: boolean };
+  PostDetailScreen: {
+    postId: string;
+    isHome?: boolean;
+    /** Present only when the post was opened by tapping a feed image. */
+    initialPost?: any;
+    heroImageUri?: string;
+    heroSourceFrame?: { x: number; y: number; width: number; height: number };
+  };
   CmsScreen: { type: 'TERMS_AND_CONDITIONS' | 'PRIVACY_POLICY' };
   AllPredictionScreen: undefined;
   ForgotPassOrUserNameScreen: { type: string };

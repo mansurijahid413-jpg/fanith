@@ -27,6 +27,7 @@ import StackHeader from '@/components/headers/StackHeader';
 import FastImage from '@d11/react-native-fast-image';
 import { navigate } from '@/utils/navigation.utils';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 dayjs.extend(relativeTime);
 
@@ -304,7 +305,9 @@ const PostHeader = memo(({
     commentsCount,
     themeColor,
     styles,
-    onLikesCountPress
+    onLikesCountPress,
+    onMediaLayout,
+    mediaOpacity,
 }: any) => {
     if (isLoading) {
         return (
@@ -334,6 +337,8 @@ const PostHeader = memo(({
                 isGuest={isGuest}
                 isDetailView={true}
                 onLikesCountPress={onLikesCountPress}
+                onMediaLayout={onMediaLayout}
+                mediaOpacity={mediaOpacity}
             />
             <View style={styles.commentsSectionHeader}>
                 <Text style={styles.commentsSectionTitle}>
@@ -349,7 +354,9 @@ const PostHeader = memo(({
         prevProps.postData?.id === nextProps.postData?.id &&
         prevProps.isGuest === nextProps.isGuest &&
         prevProps.commentsCount === nextProps.commentsCount &&
-        prevProps.onLikesCountPress === nextProps.onLikesCountPress
+        prevProps.onLikesCountPress === nextProps.onLikesCountPress &&
+        prevProps.onMediaLayout === nextProps.onMediaLayout &&
+        prevProps.mediaOpacity === nextProps.mediaOpacity
     );
 });
 
@@ -466,7 +473,16 @@ const PostDetailScreen = () => {
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const { bottom } = useSafeAreaInsets();
     const route = useRoute<any>();
-    const { postId, isHome } = route.params || {};
+    const { postId, isHome, initialPost, heroImageUri, heroSourceFrame } = route.params || {};
+    const hasHeroTransition = !!(heroImageUri && heroSourceFrame);
+    const [heroPhase, setHeroPhase] = useState<'entering' | 'ready' | 'leaving'>(
+        hasHeroTransition ? 'entering' : 'ready'
+    );
+    const [heroDestinationFrame, setHeroDestinationFrame] = useState<any>(null);
+    const heroX = useSharedValue(heroSourceFrame?.x || 0);
+    const heroY = useSharedValue(heroSourceFrame?.y || 0);
+    const heroWidth = useSharedValue(heroSourceFrame?.width || 0);
+    const heroHeight = useSharedValue(heroSourceFrame?.height || 0);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
     const likesBottomSheetRef = useRef<BottomSheet>(null);
     const flatListRef = useRef<FlatList>(null);
@@ -487,6 +503,9 @@ const PostDetailScreen = () => {
     const { data: postData, isLoading: isLoadingPost, error: postError } = useGetPostByIdQuery(postId, {
         skip: !postId
     });
+    // The feed snapshot lets the destination image mount immediately, while the
+    // query still refreshes the post in the background.
+    const displayedPost = postData || initialPost;
 
     // Fetch comments
     const { data: commentsData, isLoading: isLoadingComments } = useGetCommentsQuery(
@@ -505,14 +524,53 @@ const PostDetailScreen = () => {
 
     const isSending = isSendingComment || isUploadingMedia || isUpdatingComment || isS3Uploading;
 
+    const finishHeroEntry = useCallback(() => setHeroPhase('ready'), []);
+    const finishHeroExit = useCallback(() => navigation.goBack(), [navigation]);
+
+    React.useEffect(() => {
+        if (!hasHeroTransition || !heroDestinationFrame || heroPhase !== 'entering') return;
+
+        heroX.value = heroSourceFrame.x;
+        heroY.value = heroSourceFrame.y;
+        heroWidth.value = heroSourceFrame.width;
+        heroHeight.value = heroSourceFrame.height;
+        const config = { duration: 320, easing: Easing.out(Easing.cubic) };
+        heroX.value = withTiming(heroDestinationFrame.x, config);
+        heroY.value = withTiming(heroDestinationFrame.y, config);
+        heroWidth.value = withTiming(heroDestinationFrame.width, config);
+        heroHeight.value = withTiming(heroDestinationFrame.height, config, finished => {
+            if (finished) runOnJS(finishHeroEntry)();
+        });
+    }, [finishHeroEntry, hasHeroTransition, heroDestinationFrame, heroHeight, heroPhase, heroSourceFrame, heroWidth, heroX, heroY]);
+
+    const handleBackPress = useCallback(() => {
+        if (hasHeroTransition && heroPhase === 'ready') {
+            setHeroPhase('leaving');
+            const config = { duration: 280, easing: Easing.inOut(Easing.cubic) };
+            heroX.value = withTiming(heroSourceFrame.x, config);
+            heroY.value = withTiming(heroSourceFrame.y, config);
+            heroWidth.value = withTiming(heroSourceFrame.width, config);
+            heroHeight.value = withTiming(heroSourceFrame.height, config, finished => {
+                if (finished) runOnJS(finishHeroExit)();
+            });
+            return;
+        }
+
+        if (isHome) {
+            (navigation as any).navigate('DrawerStack', {
+                screen: 'TabStack',
+                params: { screen: 'FeedScreen' }
+            } as any);
+            return;
+        }
+        navigation.goBack();
+    }, [finishHeroExit, hasHeroTransition, heroHeight, heroPhase, heroSourceFrame, heroWidth, heroX, heroY, isHome, navigation]);
+
     // Hardware back handler
     React.useEffect(() => {
         const backAction = () => {
-            if (isHome) {
-                navigation.navigate('DrawerStack', {
-                    screen: 'TabStack',
-                    params: { screen: 'FeedScreen' }
-                } as any);
+            if (hasHeroTransition || isHome) {
+                handleBackPress();
                 return true;
             }
             return false;
@@ -520,7 +578,14 @@ const PostDetailScreen = () => {
 
         const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
         return () => backHandler.remove();
-    }, [isHome, navigation]);
+    }, [handleBackPress, hasHeroTransition, isHome]);
+
+    const heroImageStyle = useAnimatedStyle(() => ({
+        left: heroX.value,
+        top: heroY.value,
+        width: heroWidth.value,
+        height: heroHeight.value,
+    }));
 
     const handlePickMedia = useCallback(async (isGif: boolean = false) => {
         try {
@@ -688,17 +753,19 @@ const PostDetailScreen = () => {
 
     const renderHeader = useCallback(() => (
         <PostHeader
-            isLoading={isLoadingPost}
-            error={postError}
-            postData={postData}
+            isLoading={isLoadingPost && !displayedPost}
+            error={postError && !displayedPost}
+            postData={displayedPost}
             onGuestAction={handleGuestAction}
             isGuest={isGuest}
             commentsCount={commentsData?.length || 0}
             themeColor={themeColor}
             styles={styles}
             onLikesCountPress={handleLikesCountPress}
+            onMediaLayout={setHeroDestinationFrame}
+            mediaOpacity={hasHeroTransition && heroPhase !== 'ready' ? 0 : 1}
         />
-    ), [isLoadingPost, postError, postData, handleGuestAction, isGuest, commentsData, themeColor, styles, handleLikesCountPress]);
+    ), [isLoadingPost, postError, displayedPost, handleGuestAction, isGuest, commentsData, themeColor, styles, handleLikesCountPress, hasHeroTransition, heroPhase]);
 
     const renderEmpty = useCallback(() => {
         if (isLoadingPost || isLoadingComments) return null;
@@ -723,16 +790,7 @@ const PostDetailScreen = () => {
             <StackHeader
                 title='Post'
                 titleColor={themeColor.text}
-                onBackPress={() => {
-                    if (isHome) {
-                        navigation.navigate('DrawerStack', {
-                            screen: 'TabStack',
-                            params: { screen: 'FeedScreen' }
-                        } as any);
-                    } else {
-                        navigation.goBack();
-                    }
-                }}
+                onBackPress={handleBackPress}
             />
             <KeyboardAvoidingView
                 style={styles.keyboardView}
@@ -780,6 +838,13 @@ const PostDetailScreen = () => {
                 ref={likesBottomSheetRef}
                 postId={selectedPostIdForLikes || ''}
             />
+            {hasHeroTransition && heroPhase !== 'ready' && (
+                <Animated.Image
+                    source={{ uri: heroImageUri }}
+                    resizeMode="contain"
+                    style={[styles.heroImage, heroImageStyle]}
+                />
+            )}
         </SafeAreaWrapper>
     );
 };
@@ -835,6 +900,13 @@ const createStyle = (themeColor: themeType) =>
         },
         listContent: {
             paddingBottom: '65%',
+        },
+        heroImage: {
+            position: 'absolute',
+            zIndex: 100,
+            elevation: 100,
+            borderRadius: 10,
+            overflow: 'hidden',
         },
         emptyText: {
             textAlign: 'center',

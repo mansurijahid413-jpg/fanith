@@ -204,13 +204,25 @@ const MainAuthScreen = ({ navigation }: TMainAuthScreenStackProps) => {
     // Client-requested distinct event: fires at intent moment (before API)
     FirebaseAnalytics.logEnterGuestMode('MainAuthScreen');
 
-    const payload = {
-      platform: Platform.OS,
-      deviceId: '',
-      deviceModel: '',
-    };
-
     try {
+      const { getUniqueId, getModel } = require('react-native-device-info');
+      const { getNotificationPermissionStatus, getFCMToken } = require('@/utils/notificationSrevice');
+      
+      const hasPermission = await getNotificationPermissionStatus();
+      const fcmToken = hasPermission ? await getFCMToken() : null;
+      const deviceId = await getUniqueId();
+      const deviceModel = getModel();
+
+      const payload: any = {
+        platform: Platform.OS,
+        deviceId,
+        deviceModel,
+      };
+
+      if (fcmToken) {
+        payload.fcmToken = fcmToken;
+      }
+
       const res = await guestSignIn(payload).unwrap();
 
       console.log("ressss------>", res);

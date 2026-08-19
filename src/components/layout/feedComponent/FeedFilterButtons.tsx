@@ -120,10 +120,6 @@ const FeedFilterButtons: React.FC<FeedFilterButtonsProps> = ({
     }, []);
 
     const handleUploadOptionPress = useCallback((option: any) => {
-        if (isGuest) {
-            handleGuestAction?.();
-            return;
-        }
         navigation.navigate('FeedUploadScreen', {
             uploadType: option.label,
         });

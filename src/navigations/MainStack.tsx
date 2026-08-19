@@ -5,7 +5,6 @@ import InAppReview from 'react-native-in-app-review';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { TMainStack } from '../interface/navigation.type';
-import { useGetAllMatchesQuery, MatchStatusFilter } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import DrawerStack from '../screens/main/drawer/DrawerStack';
 import TeamPediaPointTableScreen from '@/screens/main/TeamPideaAcreens/TeamPediaPointTableScreen';
 import TeamPediaDetailScreen from '@/screens/main/TeamPideaAcreens/TeamPediaDetailScreen';
@@ -56,10 +55,6 @@ export default function MainStack() {
   const welcomeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   console.log("user------>", user);
-
-
-  // Pre-fetch live matches for landing logic in TabStack
-  useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
 
   // --- In-App Review: prompt after 5 logged-in app opens ---
   const APP_OPEN_COUNT_KEY = 'app_open_count';
@@ -209,7 +204,14 @@ export default function MainStack() {
       <MainNavigator.Screen component={NotificationScreen} name="NotificationScreen" />
       <MainNavigator.Screen component={ThemeScreen} name="ThemeScreen" />
       <MainNavigator.Screen component={ChangePasswordScreen} name="ChangePasswordScreen" />
-      <MainNavigator.Screen component={PostDetailScreen} name="PostDetailScreen" />
+      <MainNavigator.Screen
+        component={PostDetailScreen}
+        name="PostDetailScreen"
+        options={({ route }) => ({
+          // The detail screen supplies its own image transition for image taps.
+          animation: route.params?.heroImageUri ? 'none' : 'fade_from_bottom',
+        })}
+      />
       <MainNavigator.Screen component={CmsScreen} name="CmsScreen" />
       <MainNavigator.Screen component={AllPredictionScreen} name="AllPredictionScreen" />
       <MainNavigator.Screen

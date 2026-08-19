@@ -178,10 +178,6 @@ const FeedScreen = () => {
     };
 
     const handleTeamSelect = (team: 'teamA' | 'teamB') => {
-        if (isGuest) {
-            handleGuestAction();
-            return;
-        }
         if (activeMatchData?.type === 'LIVE') {
             const item = activeMatchData.data;
             setShowTeamModal(false);

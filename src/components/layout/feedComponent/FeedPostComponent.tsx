@@ -102,7 +102,11 @@ interface PostProps {
     isDetailView?: boolean;
     onLikesCountPress?: (postId: string) => void;
     isVisible?: boolean;
+    onMediaLayout?: (frame: MediaFrame) => void;
+    mediaOpacity?: number;
 }
+
+type MediaFrame = { x: number; y: number; width: number; height: number };
 
 // Memoized sub-components for better performance
 const PostHeader = memo(({
@@ -436,13 +440,25 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor, author, isCreator
 
 TriviaView.displayName = 'TriviaView';
 
-const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight, isVisible }: any) => {
+const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight, isVisible, onMediaLayout, mediaOpacity = 1 }: any) => {
+    const mediaRef = useRef<View>(null);
+
+    const reportFrame = useCallback((callback?: (frame: MediaFrame) => void) => {
+        mediaRef.current?.measureInWindow((x, y, width, height) => {
+            if (width > 0 && height > 0) callback?.({ x, y, width, height });
+        });
+    }, []);
+
     if (item.postType === 'POLL' || item.postType === 'TRIVIA' || (!item.mediaUrl && !(item as any).image)) return null;
 
     const mediaHeight = cardHeight ? cardHeight * 0.55 : 300;
 
     return (
-        <View style={[styles.imageContainer, { height: isDetailView ? 300 : mediaHeight }]}>
+        <View
+            ref={mediaRef}
+            onLayout={() => requestAnimationFrame(() => reportFrame(onMediaLayout))}
+            style={[styles.imageContainer, { height: isDetailView ? 300 : mediaHeight, opacity: mediaOpacity }]}
+        >
             {item.mediaType === 'VIDEO' ? (
                 <Video
                     source={{ uri: item.mediaUrl || (item as any).image }}
@@ -458,7 +474,10 @@ const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight, 
             ) : (
                 <TouchableOpacity
                     activeOpacity={0.9}
-                    onPress={onImagePress}
+                    onPress={(event) => {
+                        event.stopPropagation();
+                        reportFrame(onImagePress);
+                    }}
                     style={{ width: '100%', height: '100%' }}
                 >
                     <FastImage
@@ -520,7 +539,7 @@ const PostStats = memo(({
 
 PostStats.displayName = 'PostStats';
 
-const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest, isDetailView, onLikesCountPress, isVisible }: PostProps) => {
+const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest, isDetailView, onLikesCountPress, isVisible, onMediaLayout, mediaOpacity }: PostProps) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -597,11 +616,7 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
         }
     }, [isVisible, showReportButton]);
 
-    const handleLike = useCallback(() => {
-        if (isGuest) {
-            onGuestAction?.();
-            return;
-        }
+    const handleLike = useCallback(async () => {
         const newIsLiked = !localIsLiked;
         setLocalIsLiked(newIsLiked);
         setLocalLikeCount(prev => newIsLiked ? Number(prev) + 1 : Math.max(0, Number(prev) - 1));
@@ -654,26 +669,14 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
     };
 
     const handleCommentPress = useCallback(() => {
-        if (isGuest) {
-            onGuestAction?.();
-            return;
-        }
         onCommentPress?.(item.id);
     }, [item.id, onCommentPress, isGuest, onGuestAction]);
 
-    const handleShare = useCallback(() => {
-        if (isGuest) {
-            onGuestAction?.();
-            return;
-        }
+    const handleShare = useCallback(async () => {
         sharePost(item.id, item.caption || item.poll?.question || item.trivia?.question || '');
     }, [item.id, item.caption, item.poll?.question, item.trivia?.question, sharePost, isGuest, onGuestAction]);
 
     const handleVotePoll = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
-        if (isGuest) {
-            onGuestAction?.();
-            return;
-        }
         try {
             await votePoll({ postId: item.id, optionNumber }).unwrap();
             showSuccess('Vote recorded successfully');
@@ -684,10 +687,6 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
     }, [item.id, votePoll, showSuccess, showError, isGuest, onGuestAction]);
 
     const handleVoteTrivia = useCallback(async (optionNumber: 1 | 2 | 3 | 4) => {
-        if (isGuest) {
-            onGuestAction?.();
-            return;
-        }
         if (user?.id && item.author?.id && user.id === item.author.id) {
             showError('You cannot answer your own trivia question');
             return;
@@ -701,12 +700,22 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
         }
     }, [item.id, item.author?.id, user?.id, voteTrivia, showSuccess, showError, isGuest, onGuestAction]);
 
-    const handlePostPress = useCallback(() => {
+    const handlePostPress = useCallback((sourceFrame?: MediaFrame) => {
         if (!isDetailView) {
             setShowReportButton(false);
+            const heroImageUri = item.mediaUrl || (typeof (item as any).image === 'string' ? (item as any).image : undefined);
+            if (sourceFrame && heroImageUri) {
+                navigate('PostDetailScreen', {
+                    postId: item.id,
+                    initialPost: item,
+                    heroImageUri,
+                    heroSourceFrame: sourceFrame,
+                });
+                return;
+            }
             navigate('PostDetailScreen', { postId: item.id });
         }
-    }, [isDetailView, item.id]);
+    }, [isDetailView, item, item.id]);
 
     const handleFlagPost = useCallback(async (reason: FlagReason) => {
         try {
@@ -782,11 +791,13 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
                     item={item}
                     styles={styles}
                     isDetailView={isDetailView}
-                    onImagePress={() => {
-                        isDetailView ? setIsImageViewerVisible(true) : handlePostPress()
+                    onImagePress={(sourceFrame: MediaFrame) => {
+                        isDetailView ? setIsImageViewerVisible(true) : handlePostPress(sourceFrame)
                     }}
                     cardHeight={cardHeight}
                     isVisible={isVisible}
+                    onMediaLayout={onMediaLayout}
+                    mediaOpacity={mediaOpacity}
                 />
             </PostWrapper>
 

@@ -305,7 +305,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     requestAnimationFrame(() => {
       flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
     });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isChatCacheLoading, cachedMessages]);
 
   // Initialize chat room
@@ -415,7 +415,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         // user actually sees. roomInfo is safe to use here as a meta snapshot.
         if (!hasWrittenInitialCacheRef.current && initialMessages.length > 0) {
           hasWrittenInitialCacheRef.current = true;
-          writeChatCache(initialMessages, roomInfoResult as any).catch(() => {});
+          writeChatCache(initialMessages, roomInfoResult as any).catch(() => { });
         }
 
         // Use requestAnimationFrame for smooth initial scroll
@@ -462,7 +462,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         const batch = pendingCacheMessagesRef.current;
         pendingCacheMessagesRef.current = [];
         if (batch.length > 0) {
-          appendToChatCache(batch, (m) => m.timestamp).catch(() => {});
+          appendToChatCache(batch, (m) => m.timestamp).catch(() => { });
         }
       }
       if (joinedRoomIdRef.current) {
@@ -979,14 +979,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   }, []);
 
   // Vote poll handler
-  const handleVotePoll = useCallback((messageId: string, optionNumber: number) => {
+  const handleVotePoll = useCallback((messageId: string, optionNumber: 1 | 2 | 3 | 4) => {
     setActiveReplyId(null);
-    if (isGuest) {
-      guestAuthSheetRef.current?.expand();
-      return;
-    }
     dispatch(markAsVoted(messageId));
-    socketVotePoll(messageId, optionNumber as 1 | 2 | 3 | 4);
+    socketVotePoll(messageId, optionNumber);
 
     // Optimistic update
     setMessages((prev) =>
@@ -996,15 +992,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           : msg
       )
     );
-  }, [socketVotePoll, isGuest]);
+  }, [socketVotePoll]);
 
   // Vote trivia handler
-  const handleVoteTrivia = useCallback((messageId: string, optionNumber: number) => {
+  const handleVoteTrivia = useCallback((messageId: string, optionNumber: 1 | 2 | 3 | 4) => {
     setActiveReplyId(null);
-    if (isGuest) {
-      guestAuthSheetRef.current?.expand();
-      return;
-    }
     // Prevent trivia creator from answering their own trivia
     const targetMsg = messagesRef.current.find((m) => m.id === messageId);
     if (targetMsg && user?.id && targetMsg.userId === user.id) {
@@ -1013,7 +1005,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     console.log("socketVoteTrivia---->", messageId);
 
     dispatch(markAsVoted(messageId));
-    socketVoteTrivia(messageId, optionNumber as 1 | 2 | 3 | 4);
+    socketVoteTrivia(messageId, optionNumber);
 
     // Optimistic update
     setMessages((prev) =>
@@ -1023,7 +1015,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
           : msg
       )
     );
-  }, [socketVoteTrivia, isGuest, user?.id]);
+  }, [socketVoteTrivia, user?.id]);
 
   // Send sticker handler
   const handleSendSticker = useCallback(async (sticker: Sticker) => {
@@ -1096,7 +1088,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
   const handlePasteImage = useCallback(async (image: any) => {
     if (!roomInfo?.id) return;
-    
+
     const uri = image.uri || image.url || image.sourceUri;
     const type = image.type || 'image/gif';
     const name = image.name || `keyboard_${Date.now()}.${type.split('/')[1] || 'gif'}`;
@@ -1668,10 +1660,10 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         )}
 
         <ChatInput
-          onSend={(text) => isGuest ? handleGuestAction() : handleSendMessage(text)}
-          onSendSticker={(sticker) => isGuest ? handleGuestAction() : handleSendSticker(sticker)}
+          onSend={(text) => handleSendMessage(text)}
+          onSendSticker={(sticker) => handleSendSticker(sticker)}
           disabled={!isConnected}
-          onOpenBottomSheet={isGuest ? handleGuestAction : handleOpenBottomSheet}
+          onOpenBottomSheet={handleOpenBottomSheet}
           replyingTo={replyingTo}
           onCancelReply={handleCancelReply}
           isChatEnabled={roomInfo?.chatEnabled || false}

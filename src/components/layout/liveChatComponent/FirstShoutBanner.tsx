@@ -157,22 +157,22 @@ const styles = StyleSheet.create({
         borderRadius: 100,
         // borderRadius: 100,
         // shadowColor: '#ff3b3b',
-        shadowOpacity: 0.6,
-        marginVertical: 12,
-        marginHorizontal: 16,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 0 },
-        elevation: 8,
+        // shadowOpacity: 0.6,
+        // marginVertical: 12,
+        // marginHorizontal: 16,
+        // shadowRadius: 10,
+        // shadowOffset: { width: 0, height: 0 },
+        // elevation: 8,
 
     },
 
     gradient: {
         borderRadius: 100,
-        shadowColor: '#000000ff',
-        shadowOpacity: 0.6,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 0 },
-        elevation: 8,
+        // shadowColor: '#000000ff',
+        // shadowOpacity: 0.6,
+        // shadowRadius: 10,
+        // shadowOffset: { width: 0, height: 0 },
+        // elevation: 8,
     },
 
     bubbleContainer: {

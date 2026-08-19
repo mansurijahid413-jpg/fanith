@@ -10,7 +10,7 @@ import { width } from '@/utils/helper.utils';
 import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
 import { useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
 import { LeaderboardPeriod } from '@/service/config';
-import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { vs } from '@/utils/responsive.utils';
 
 const tabsArray = ['TODAY', 'OVERALL'];
 
@@ -26,25 +26,33 @@ const FanithScreen = () => {
     period: activeTab === 0
       ? LeaderboardPeriod.TODAY
       : LeaderboardPeriod.OVERALL,
+    page: 1,
+    limit: 20,
   });
 
-  console.log("data----->", data);
-
-
-
   const finalLeaderboardData = useMemo(() => {
-    const topUsers = data?.data?.topUsers || [];
-    const currentUser = data?.data?.currentUser;
+    const users = data?.data?.users || [];
+    const currentUser = data?.data?.currentUser
+      ? {
+        ...data.data.currentUser,
+        rank: data.data.currentUser.rank ?? data.data.currentUserRank ?? 0,
+      }
+      : undefined;
 
-    if (!currentUser) return topUsers;
+    if (!currentUser) return users;
 
-    const isInTop10 = topUsers.some(
+    const isInTop10 = users.some(
       user => user.userId === currentUser.userId
     );
 
-    if (isInTop10) return topUsers;
+    if (isInTop10) {
+      return users.map(user => ({
+        ...user,
+        isCurrentUser: user.userId === currentUser.userId,
+      }));
+    }
 
-    return [...topUsers, { ...currentUser, isCurrentUser: true }];
+    return [...users, { ...currentUser, isCurrentUser: true }];
   }, [data]);
 
   return (

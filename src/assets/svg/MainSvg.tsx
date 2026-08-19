@@ -1,5 +1,5 @@
 import * as React from 'react';
-import Svg, { SvgProps, Path, G, Defs, ClipPath, Rect, Ellipse, LinearGradient, Stop, Polyline, Line } from 'react-native-svg';
+import Svg, { SvgProps, Path, G, Defs, Ellipse, LinearGradient, Stop } from 'react-native-svg';
 export const HomeIcon = (props: SvgProps) => (
   <Svg
     width={25}
@@ -575,5 +575,38 @@ export const ProfileShareIcon = (props: SvgProps) => (
       d="M11.293 2.293a1 1 0 0 1 1.414 0l3 3a1 1 0 0 1-1.414 1.414L13 5.414V15a1 1 0 1 1-2 0V5.414L9.707 6.707a1 1 0 0 1-1.414-1.414l3-3zM4 11a2 2 0 0 1 2-2h2a1 1 0 0 1 0 2H6v9h12v-9h-2a1 1 0 1 1 0-2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"
       fill={props.fill || "#0D0D0D"}
     />
+  </Svg>
+);
+
+
+export const LiveMatchRectangle = (props: SvgProps) => (
+  <Svg
+    width={236}
+    height={144}
+    viewBox="0 0 236 144"
+    fill="none"
+    {...props}
+  >
+    <Path
+      d="M83.6289 22.4834L183.834 51.9453L196.654 63.8623C200.09 67.5567 206.231 73.1497 213.287 79.8057C220.281 86.4031 228.197 94.0671 235.354 102.031L216.403 127.703L216.398 127.711L216.393 127.719L205.637 143.5H0.5V0.647461L83.6289 22.4834Z"
+      fill={props.fill || "transparent"}
+      fillOpacity={props.fillOpacity ?? 0.78}
+      stroke="url(#paint0_linear_111_291)"
+    />
+    <Defs>
+      <LinearGradient
+        id="paint0_linear_111_291"
+        x1={95.098}
+        y1={28}
+        x2={96.8172}
+        y2={138.494}
+        gradientUnits="userSpaceOnUse"
+      >
+        <Stop offset={0.195474} stopColor={props.fill || "#BF030F"} />
+        <Stop offset={0.617788} stopColor={props.fill || "#BF030F"} />
+        <Stop offset={0.691106} stopColor={props.fill || "#BF030F"} />
+        <Stop offset={0.951705} stopColor={props.fill || "#BF030F"} />
+      </LinearGradient>
+    </Defs>
   </Svg>
 );

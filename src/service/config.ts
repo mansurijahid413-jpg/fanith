@@ -1,13 +1,13 @@
 // const IS_PROD = !__DEV__;
-const IS_PROD = true
+const IS_PROD = false
 
 export const BASE_URL = IS_PROD
   ? 'https://live.fanith.com/api/v1/'
-  : 'https://dev.fanith.com/api/v1/';
+  : 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
 
 export const DEEP_LINK_URL = IS_PROD
   ? 'https://live.fanith.com/'
-  : 'https://dev.fanith.com/';
+  : 'https://47xd5c27-4000.inc1.devtunnels.ms/';
 
 
 export const ENDPOINTS = {
@@ -162,6 +162,7 @@ export const ENDPOINTS = {
   },
   points: {
     GET_POINT_LEADERBOARD: 'points/leaderboard',
+    GET_NEAR_ME_POINT_LEADERBOARD: 'points/leaderboard/near-me',
   }
 };
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { InteractionManager, AppState } from 'react-native';
+import { InteractionManager, AppState, Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { TRootStack } from '../interface/navigation.type';
@@ -10,16 +10,17 @@ import {
 import SplashScreen from '../screens/splash/SplashScreen';
 import AuthStack from './AuthStack';
 import MainStack from './MainStack';
-import { getAsyncStorage } from '../utils/helper.utils';
+import { getAsyncStorage, setAsyncStorage } from '../utils/helper.utils';
 import { ASYNC_KEYS } from '../utils/content.utils';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../store';
 import Loading from '@/components/layout/Loading';
-import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
+import { useGetUserQuery, useGuestOnboardingMutation } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { skipToken } from '@reduxjs/toolkit/query/react';
-import { updateUser } from '@/store/AuthSlice';
-import { processPendingNotification } from '@/utils/notificationSrevice';
-import { trackScreen, routeToScreenName } from '@/utils/analytics';
+import { updateUser, setGuest, setUserData } from '@/store/AuthSlice';
+import { processPendingNotification, getNotificationPermissionStatus, getFCMToken } from '@/utils/notificationSrevice';
+import { trackScreen, routeToScreenName, FirebaseAnalytics } from '@/utils/analytics';
+import { getUniqueId, getModel } from 'react-native-device-info';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
@@ -35,6 +36,7 @@ export default function Application() {
   const { data, isLoading: isLoadingUser } = useGetUserQuery(
     shouldFetchUser ? {} : skipToken
   );
+  const [guestSignIn, { isLoading: isGuestSigningIn }] = useGuestOnboardingMutation();
   const navigationHandledRef = useRef(false);
   const lastOnboardingStepRef = useRef<number | undefined>(user?.onboardingStep);
   const lastTokenRef = useRef<string | null | undefined>(reduxToken);
@@ -77,7 +79,41 @@ export default function Application() {
       if (!token && !isGuest) {
         if (!navigationHandledRef.current) {
           navigationHandledRef.current = true;
-          navigateAndSimpleReset('AuthStack');
+
+          // Auto-login as guest for "Guest First Flow"
+          try {
+            const hasPermission = await getNotificationPermissionStatus();
+            const fcmToken = hasPermission ? await getFCMToken() : null;
+            const deviceId = await getUniqueId();
+            const deviceModel = getModel();
+
+            const payload: any = {
+              platform: Platform.OS,
+              deviceId,
+              deviceModel,
+            };
+            if (fcmToken) {
+              payload.fcmToken = fcmToken;
+            }
+
+            console.log("Guest First Flow : ", payload);
+            const res = await guestSignIn(payload).unwrap();
+            console.log("res-------------res-------------res", res);
+
+            if (res?.success && res?.data) {
+              dispatch(setUserData(res?.data));
+              await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
+              dispatch(setGuest(true));
+              FirebaseAnalytics.logLogin('guest');
+              FirebaseAnalytics.logGuestLogin();
+              navigateAndSimpleReset('MainStack');
+            } else {
+              navigateAndSimpleReset('AuthStack');
+            }
+          } catch (error) {
+            console.log('Guest auto-login error:', error);
+            navigateAndSimpleReset('AuthStack');
+          }
         }
         return;
       }
