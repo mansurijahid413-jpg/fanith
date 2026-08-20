@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
-import BannerAdView from '@/components/ads/BannerAdView';
+// import BannerAdView from '@/components/ads/BannerAdView';
 import { fontSizes, useSharePost, width, formatDuration } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import FastImage from '@d11/react-native-fast-image';
@@ -23,7 +23,7 @@ import PollOption from '../liveChatComponent/PollOption';
 import TriviaOption from '../liveChatComponent/TriviaOption';
 import moment from 'moment';
 import { IMAGES } from '@/assets';
-import { BannerAdSize } from 'react-native-google-mobile-ads';
+// import { BannerAdSize } from 'react-native-google-mobile-ads';
 import ImageViewing from 'react-native-image-viewing';
 import LikesBottomSheet from '../../modals/LikesBottomSheet';
 
@@ -95,7 +95,6 @@ interface PostProps {
         };
         createdAt: string;
     },
-    cardHeight?: number;
     onCommentPress?: (postId: string) => void;
     onGuestAction?: () => void;
     isGuest?: boolean;
@@ -440,8 +439,12 @@ const TriviaView = memo(({ trivia, styles, onVote, themeColor, author, isCreator
 
 TriviaView.displayName = 'TriviaView';
 
-const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight, isVisible, onMediaLayout, mediaOpacity = 1 }: any) => {
+const MediaView = memo(({ item, styles, isDetailView, onImagePress, isVisible, onMediaLayout, mediaOpacity = 1 }: any) => {
     const mediaRef = useRef<View>(null);
+    const [isPausedByUser, setIsPausedByUser] = useState(false);
+    const [playbackFeedback, setPlaybackFeedback] = useState<'pause' | 'play' | null>(null);
+    const playbackFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const shouldAutoPlay = Boolean(isDetailView || isVisible);
 
     const reportFrame = useCallback((callback?: (frame: MediaFrame) => void) => {
         mediaRef.current?.measureInWindow((x, y, width, height) => {
@@ -449,28 +452,78 @@ const MediaView = memo(({ item, styles, isDetailView, onImagePress, cardHeight, 
         });
     }, []);
 
-    if (item.postType === 'POLL' || item.postType === 'TRIVIA' || (!item.mediaUrl && !(item as any).image)) return null;
+    useEffect(() => {
+        if (!shouldAutoPlay) {
+            setIsPausedByUser(false);
+            setPlaybackFeedback(null);
+        }
+    }, [shouldAutoPlay]);
 
-    const mediaHeight = cardHeight ? cardHeight * 0.55 : 300;
+    useEffect(() => () => {
+        if (playbackFeedbackTimer.current) clearTimeout(playbackFeedbackTimer.current);
+    }, []);
+
+    const showPlaybackFeedback = useCallback((isPaused: boolean) => {
+        if (playbackFeedbackTimer.current) clearTimeout(playbackFeedbackTimer.current);
+
+        setPlaybackFeedback(isPaused ? 'pause' : 'play');
+        playbackFeedbackTimer.current = setTimeout(() => {
+            playbackFeedbackTimer.current = null;
+            setPlaybackFeedback(null);
+        }, 650);
+    }, []);
+
+    const handleVideoPress = useCallback((event: any) => {
+        event.stopPropagation();
+        setIsPausedByUser((wasPaused) => {
+            const isNowPaused = !wasPaused;
+            showPlaybackFeedback(isNowPaused);
+            if (__DEV__) {
+                console.debug('[FeedPost] video_playback_toggled', { isPaused: isNowPaused });
+            }
+            return isNowPaused;
+        });
+    }, [showPlaybackFeedback]);
+
+    if (item.postType === 'POLL' || item.postType === 'TRIVIA' || (!item.mediaUrl && !(item as any).image)) return null;
 
     return (
         <View
             ref={mediaRef}
             onLayout={() => requestAnimationFrame(() => reportFrame(onMediaLayout))}
-            style={[styles.imageContainer, { height: isDetailView ? 300 : mediaHeight, opacity: mediaOpacity }]}
+            style={[
+                styles.imageContainer,
+                isDetailView ? styles.imageContainerDetail : styles.imageContainerFeed,
+                { opacity: mediaOpacity },
+            ]}
         >
             {item.mediaType === 'VIDEO' ? (
-                <Video
-                    source={{ uri: item.mediaUrl || (item as any).image }}
-                    style={styles.postImage}
-                    resizeMode="cover"
-                    repeat
-                    paused={!isVisible}
-                    muted
-                    controls={true}
-                    playWhenInactive={false}
-                    ignoreSilentSwitch="obey"
-                />
+                <View style={styles.videoTouchTarget}>
+                    <Video
+                        source={{ uri: item.mediaUrl || (item as any).image }}
+                        style={styles.postImage}
+                        resizeMode="cover"
+                        repeat
+                        paused={!shouldAutoPlay || isPausedByUser}
+                        muted
+                        controls={false}
+                        playWhenInactive={false}
+                        ignoreSilentSwitch="obey"
+                    />
+                    <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={isPausedByUser ? 'Play video' : 'Pause video'}
+                        onPress={handleVideoPress}
+                        style={styles.videoPressTarget}
+                    />
+                    {shouldAutoPlay && (playbackFeedback || isPausedByUser) && (
+                        <View pointerEvents="none" style={styles.videoPlaybackIndicator}>
+                            <Text style={styles.videoPlaybackIcon}>
+                                {playbackFeedback === 'pause' ? 'Ⅱ' : '▶'}
+                            </Text>
+                        </View>
+                    )}
+                </View>
             ) : (
                 <TouchableOpacity
                     activeOpacity={0.9}
@@ -539,7 +592,7 @@ const PostStats = memo(({
 
 PostStats.displayName = 'PostStats';
 
-const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestAction, isGuest, isDetailView, onLikesCountPress, isVisible, onMediaLayout, mediaOpacity }: PostProps) => {
+const FeedPostComponent = memo(({ item, onCommentPress, onGuestAction, isGuest, isDetailView, onLikesCountPress, isVisible, onMediaLayout, mediaOpacity }: PostProps) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const { user } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -592,16 +645,21 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
         shares: item.shareCount ?? item.stats?.shares ?? 0,
     }), [item.viewCount, item.shareCount, item.stats]);
 
-    const adSize = useMemo(() => {
-        if (item.postType === 'POLL' || item.postType === 'TRIVIA') {
-            return BannerAdSize.BANNER;
-        } else if (!item.mediaUrl && !(item as any).image) {
-            return BannerAdSize.MEDIUM_RECTANGLE;
-        } else if (item.mediaUrl || (item as any).image) {
-            return BannerAdSize.BANNER;
-        }
-        return null;
-    }, [item.mediaUrl, (item as any).image, item.postType]);
+    /*
+     * Feed ads are temporarily disabled. Keep the original sizing logic
+     * commented for a low-risk re-enable.
+     *
+     * const adSize = useMemo(() => {
+     *     if (item.postType === 'POLL' || item.postType === 'TRIVIA') {
+     *         return BannerAdSize.BANNER;
+     *     } else if (!item.mediaUrl && !(item as any).image) {
+     *         return BannerAdSize.MEDIUM_RECTANGLE;
+     *     } else if (item.mediaUrl || (item as any).image) {
+     *         return BannerAdSize.BANNER;
+     *     }
+     *     return null;
+     * }, [item.mediaUrl, (item as any).image, item.postType]);
+     */
 
     useEffect(() => {
         setLocalLikeCount(item.likeCount ?? (item.stats?.likes ? parseInt(item.stats.likes) : 0));
@@ -734,7 +792,7 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
     const postWrapperProps = isDetailView ? {} : { activeOpacity: 0.9, onPress: handlePostPress };
 
     return (
-        <View style={[styles.container, cardHeight ? { height: cardHeight } : {}]}>
+        <View style={[styles.container, isDetailView && styles.detailContainer]}>
             <PostWrapper
                 {...(postWrapperProps as any)}
             >
@@ -794,7 +852,6 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
                     onImagePress={(sourceFrame: MediaFrame) => {
                         isDetailView ? setIsImageViewerVisible(true) : handlePostPress(sourceFrame)
                     }}
-                    cardHeight={cardHeight}
                     isVisible={isVisible}
                     onMediaLayout={onMediaLayout}
                     mediaOpacity={mediaOpacity}
@@ -827,11 +884,7 @@ const FeedPostComponent = memo(({ item, cardHeight, onCommentPress, onGuestActio
                 />
             </View>
 
-            {adSize && (
-                <View style={{ marginTop: 'auto', alignItems: 'center', width: '100%' }}>
-                    <BannerAdView size={adSize} />
-                </View>
-            )}
+            {/* Feed banner ads are temporarily disabled. */}
 
             {!onLikesCountPress && (
                 <LikesBottomSheet
@@ -927,37 +980,17 @@ FeedPostComponent.displayName = 'FeedPostComponent';
 
 export default FeedPostComponent;
 
-// Constants for snap scroll
 const CARD_WIDTH = width;
-const CARD_MARGIN = 0;
-const SNAP_INTERVAL = CARD_WIDTH;
-
-// Optimized FlatList configuration
-export const getFeedListProps = () => ({
-    snapToInterval: SNAP_INTERVAL,
-    snapToAlignment: 'start' as const,
-    decelerationRate: 'fast' as const,
-    disableIntervalMomentum: true,
-    removeClippedSubviews: true,
-    maxToRenderPerBatch: 5,
-    updateCellsBatchingPeriod: 50,
-    initialNumToRender: 3,
-    windowSize: 5,
-    showsHorizontalScrollIndicator: false,
-    pagingEnabled: false,
-    getItemLayout: (data: any, index: number) => ({
-        length: SNAP_INTERVAL,
-        offset: SNAP_INTERVAL * index,
-        index,
-    }),
-});
 
 const createStyle = (themeColor: themeType) => StyleSheet.create({
     container: {
         width: CARD_WIDTH,
-        borderRadius: 16,
         padding: 12,
-        marginRight: CARD_MARGIN,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: `${themeColor.lightBlack}26`,
+    },
+    detailContainer: {
+        borderBottomWidth: 0,
     },
     header: {
         flexDirection: 'row',
@@ -1029,9 +1062,36 @@ const createStyle = (themeColor: themeType) => StyleSheet.create({
     imageContainerDetail: {
         height: 300,
     },
+    imageContainerFeed: {
+        aspectRatio: 16 / 9,
+    },
     postImage: {
         width: '100%',
         height: '100%',
+    },
+    videoTouchTarget: {
+        width: '100%',
+        height: '100%',
+        position: 'relative',
+    },
+    videoPressTarget: {
+        ...StyleSheet.absoluteFillObject,
+    },
+    videoPlaybackIndicator: {
+        position: 'absolute',
+        alignSelf: 'center',
+        top: '42%',
+        width: 52,
+        height: 52,
+        borderRadius: 26,
+        backgroundColor: 'rgba(0,0,0,0.56)',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    videoPlaybackIcon: {
+        color: '#FFFFFF',
+        fontSize: 20,
+        marginLeft: 3,
     },
     pollContainer: {
         marginBottom: 12,

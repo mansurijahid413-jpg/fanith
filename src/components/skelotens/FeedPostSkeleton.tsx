@@ -6,20 +6,19 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 
 interface FeedPostSkeletonProps {
-    cardHeight?: number;
+    showMedia?: boolean;
 }
 
-const FeedPostSkeleton = ({ cardHeight }: FeedPostSkeletonProps) => {
+const FeedPostSkeleton = ({ showMedia = true }: FeedPostSkeletonProps) => {
     const { isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
-    const skeletonHeight = cardHeight && cardHeight > 0 ? cardHeight : 600;
 
     return (
-        <View style={[styles.container, { height: skeletonHeight }]}>
+        <View style={styles.container}>
             <SkeletonPlaceholder
                 backgroundColor={isDarkTheme ? '#1A1D21' : '#E1E9EE'}
                 highlightColor={isDarkTheme ? '#24272B' : '#F2F8FC'}
             >
-                <View style={{ flex: 1 }}>
+                <View>
                     {/* Header */}
                     <View style={styles.header}>
                         <View style={styles.avatar} />
@@ -33,11 +32,10 @@ const FeedPostSkeleton = ({ cardHeight }: FeedPostSkeletonProps) => {
                     {/* Content */}
                     <View style={styles.contentContainer}>
                         <View style={styles.textLine} />
-                        <View style={[styles.textLine, { width: '80%', }]} />
+                        <View style={[styles.textLine, styles.shortTextLine]} />
                     </View>
 
-                    {/* Media */}
-                    <View style={styles.mediaPlaceholder} />
+                    {showMedia && <View style={styles.mediaPlaceholder} />}
 
                     {/* Stats */}
                     <View style={styles.statsContainer}>
@@ -58,6 +56,8 @@ const styles = StyleSheet.create({
     container: {
         width: width,
         padding: 12,
+        borderBottomWidth: StyleSheet.hairlineWidth,
+        borderBottomColor: '#0000001A',
     },
     header: {
         flexDirection: 'row',
@@ -97,20 +97,23 @@ const styles = StyleSheet.create({
         height: 14,
         borderRadius: 4,
         marginBottom: 6,
-        marginTop: 20
+        marginTop: 4,
+    },
+    shortTextLine: {
+        width: '80%',
     },
     mediaPlaceholder: {
         width: '100%',
-        height: 400,
+        height: (width - 24) * 9 / 16,
         borderRadius: 10,
         marginBottom: 12,
-        marginTop: 30
+        marginTop: 12,
     },
     statsContainer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginTop: 'auto',
+        marginTop: 12,
         paddingTop: 12,
     },
     statItem: {

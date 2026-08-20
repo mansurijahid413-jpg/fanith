@@ -25,13 +25,19 @@ export const useFeedActions = () => {
         }
     }, [likePostApi, unlikePostApi]);
 
-    const recordView = useCallback(async (postId: string) => {
+    const recordViews = useCallback(async (postIds: string[]) => {
+        if (postIds.length === 0) return;
+
         try {
-            await viewPostApi({ postIds: [postId] }).unwrap();
-        } catch (error) {
-            console.error('Error recording view:', error);
+            await viewPostApi({ postIds }).unwrap();
+        } catch {
+            if (__DEV__) {
+                console.error('[FeedActions] record_post_views_failed', { count: postIds.length });
+            }
         }
     }, [viewPostApi]);
+
+    const recordView = useCallback((postId: string) => recordViews([postId]), [recordViews]);
 
     const addComment = useCallback(async (postId: string, content: string) => {
         try {
@@ -44,6 +50,7 @@ export const useFeedActions = () => {
     return {
         toggleLike,
         recordView,
+        recordViews,
         addComment,
     };
 };

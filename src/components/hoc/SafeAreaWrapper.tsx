@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet, ViewStyle, StatusBar, Platform } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { LightThemeColors } from '../../utils/theme.utils';
+import { View, ViewStyle, StatusBar, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
@@ -18,21 +17,24 @@ const SafeAreaWrapper = ({
   children,
   useSafeArea = true,
   style,
-  statusBarColor = LightThemeColors.primary,
-  StatusBarStyle = 'dark-content',
+  statusBarColor,
+  StatusBarStyle,
 }: SafeAreaWrapperProps) => {
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const Wrapper = useSafeArea ? SafeAreaView : View;
+  const resolvedStatusBarColor = statusBarColor ?? themeColor.primary;
+  const resolvedStatusBarStyle =
+    StatusBarStyle ?? (isDarkTheme ? 'light-content' : 'dark-content');
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.root}>
       <StatusBar
-        backgroundColor={statusBarColor}
-        barStyle={StatusBarStyle}
-        translucent={!useSafeArea}
+        backgroundColor={resolvedStatusBarColor}
+        barStyle={resolvedStatusBarStyle}
+        translucent={useSafeArea}
       />
-      <Wrapper style={[{ flex: 1, backgroundColor: themeColor.primary }, style]}>
+      <Wrapper style={[styles.wrapper, style]}>
         {children}
       </Wrapper>
     </View>
@@ -41,11 +43,12 @@ const SafeAreaWrapper = ({
 
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
-    outer: {
+    root: {
       flex: 1,
     },
-    container: {
+    wrapper: {
       flex: 1,
+      backgroundColor: themeColor.primary,
     },
   });
 

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import Svg, { SvgProps, Path, G, Defs, Ellipse, LinearGradient, Stop } from 'react-native-svg';
+import Svg, { SvgProps, Path, G, Defs, Ellipse, LinearGradient, Stop, Rect, Pattern, Use, Image } from 'react-native-svg';
 export const HomeIcon = (props: SvgProps) => (
   <Svg
     width={25}
@@ -607,6 +607,64 @@ export const LiveMatchRectangle = (props: SvgProps) => (
         <Stop offset={0.691106} stopColor={props.fill || "#BF030F"} />
         <Stop offset={0.951705} stopColor={props.fill || "#BF030F"} />
       </LinearGradient>
+    </Defs>
+  </Svg>
+);
+
+export const PredictionIcon = (props: SvgProps) => (
+  <Svg
+    width={29}
+    height={29}
+    viewBox="0 0 29 29"
+    fill="none"
+    {...props}
+  >
+    <Rect width={29} height={29} fill="url(#pattern0_1662_1744)" />
+    <Defs>
+      <Pattern
+        id="pattern0_1662_1744"
+        patternContentUnits="objectBoundingBox"
+        width={1}
+        height={1}
+      >
+        <Use xlinkHref="#image0_1662_1744" transform="scale(0.01)" />
+      </Pattern>
+      <Image
+        id="image0_1662_1744"
+        width={100}
+        height={100}
+        preserveAspectRatio="none"
+        xlinkHref="data:image/png;base64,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"
+      />
+    </Defs>
+  </Svg>
+);
+
+export const ResultIcon = (props: SvgProps) => (
+  <Svg
+    width={20}
+    height={20}
+    viewBox="0 0 20 20"
+    fill="none"
+    {...props}
+  >
+    <Rect width={20} height={20} fill="url(#pattern0_1876_6270)" />
+    <Defs>
+      <Pattern
+        id="pattern0_1876_6270"
+        patternContentUnits="objectBoundingBox"
+        width={1}
+        height={1}
+      >
+        <Use xlinkHref="#image0_1876_6270" transform="scale(0.01)" />
+      </Pattern>
+      <Image
+        id="image0_1876_6270"
+        width={100}
+        height={100}
+        preserveAspectRatio="none"
+        xlinkHref="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAACXBIWXMAAAsTAAALEwEAmpwYAAABfklEQVR4nO3dsY0UURBF0U4CH3ux8bHWwC+DGEhik0B/qqSJgHiIZxEB/GGMlva1dK7Udk2/447UxyFJkiRJkiTp0t3v90/d/XbGs9b6/tHvc/lm5kt3v5/x3G63Xx/9PpdvgGQFJKwBkhWQsAZIVkDCGiBZAQlrgGQFJKwBkhWQsAZIVkDCGiBZAQlrgGQFJKy5Ckh3V3f/PuNZa70coc2FQN7O+qFrrW9HaAMkKyBhDZCsgIQ1QLICEtYAyQpIWAMkKyBhDZCsgIQ1QLICEtYAyQpIWAMkKyBhDZCsgDy++drdf8541lo/nrkJ5P//dHk/aZyfz9wE8vhmAdmPA6SBFJD9OEAaSAHZjwOkgRSQ/ThAGkgB2Y8DpIEUkP04QBpIAdmPA6SBFJD9OEAaSAHZjwOkgRSQ/ThAGkgB2Y8DpIEUkP04QBpIAdmPA6SBFJD9OEAaSAHZjwOkgRSQTf9GPPGTpJ+fvPly1s3u/vrMTZ9elSRJkiRJko6H/QV/0/jIsIz+DgAAAABJRU5ErkJggg=="
+      />
     </Defs>
   </Svg>
 );

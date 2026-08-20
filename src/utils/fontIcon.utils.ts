@@ -4,6 +4,7 @@ const fontFamily = {
   boldfont: 'Poppins-Bold',
   mediumfont: 'Poppins-Medium',
   semifont: 'Poppins-SemiBold',
+  dseg7ClassicRegular: 'DSEG7Classic-Regular',
 };
 
 export { fontFamily };

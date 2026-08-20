@@ -15,6 +15,7 @@ import { MetaEvents } from '@/utils/metaEvents';
 import { InfoIcon } from '@/assets/svg/MainSvg';
 import Tooltip from 'react-native-walkthrough-tooltip';
 import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
+import { createPredictionScreenParams } from '@/utils/predictionNavigation.utils';
 
 /** Cache TTL for live-matches list: 5 minutes */
 const LIVE_MATCHES_CACHE_TTL = 5 * 60 * 1000;
@@ -26,6 +27,10 @@ interface LiveMatchesProps {
 
 const HOME_TEAM_FALLBACK_COLOR = '#9E1D1D';
 const AWAY_TEAM_FALLBACK_COLOR = '#1E5AA8';
+const MATCH_CARD_WIDTH = SCREEN_WIDTH - s(50);
+const MATCH_CARD_GAP = s(20);
+const MATCH_CARD_SNAP_INTERVAL = MATCH_CARD_WIDTH + MATCH_CARD_GAP;
+const MATCH_CAROUSEL_SIDE_PADDING = (SCREEN_WIDTH - MATCH_CARD_WIDTH) / 2;
 
 const getTeamColor = (colorCode: unknown, fallback: string) => {
   if (typeof colorCode !== 'string') return fallback;
@@ -126,6 +131,27 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
     setShowTeamModal(true);
   };
 
+  const handlePredictionPress = (item: any) => {
+    const predictionParams = createPredictionScreenParams(item);
+
+    if (!predictionParams) {
+      if (__DEV__) {
+        console.warn('[LiveMatches] prediction_entry_skipped', {
+          reason: 'missing_match_id',
+        });
+      }
+      return;
+    }
+
+    if (__DEV__) {
+      console.debug('[LiveMatches] prediction_entry_requested', {
+        matchId: predictionParams.matchId,
+      });
+    }
+
+    navigate('PredictionScreen', predictionParams);
+  };
+
   const handleTeamSelect = (team: 'teamA' | 'teamB') => {
     setShowTeamModal(false);
     if (!selectedMatch) return;
@@ -195,6 +221,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         {...matchProps}
         isActive={index === activeIndex}
         onPress={() => handleMatchPress(item)}
+        onPredictionPress={() => handlePredictionPress(item)}
       />
     );
   };
@@ -255,21 +282,21 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       <FlatList
         data={displayData}
         horizontal
-        pagingEnabled
-        snapToAlignment="center"
         decelerationRate="fast"
-        onScroll={e => {
+        disableIntervalMomentum
+        onMomentumScrollEnd={e => {
           const index = Math.round(
-            e.nativeEvent.contentOffset.x / (SCREEN_WIDTH - s(50) + s(20)),
+            e.nativeEvent.contentOffset.x / MATCH_CARD_SNAP_INTERVAL,
           );
-          setActiveIndex(index);
+          setActiveIndex(Math.max(0, Math.min(index, displayData.length - 1)));
         }}
-        scrollEventThrottle={16}
-        contentContainerStyle={{ paddingHorizontal: 10 }}
+        contentContainerStyle={{
+          paddingHorizontal: MATCH_CAROUSEL_SIDE_PADDING,
+        }}
         showsHorizontalScrollIndicator={false}
         renderItem={renderMatchItem}
         keyExtractor={item => item.id.toString()}
-        snapToInterval={SCREEN_WIDTH - s(50) + s(20)}
+        snapToInterval={MATCH_CARD_SNAP_INTERVAL}
       />
       {/* Team Selection Modal */}
       {selectedMatch && (

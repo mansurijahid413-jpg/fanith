@@ -62,6 +62,7 @@
 	<true/>
 	<key>UIAppFonts</key>
 	<array>
+		<string>DSEG7Classic-Regular.ttf</string>
 		<string>Poppins-Bold.ttf</string>
 		<string>Poppins-ExtraBold.ttf</string>
 		<string>Poppins-Light.ttf</string>

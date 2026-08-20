@@ -10,6 +10,7 @@
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		1A99A5ADCF74FAADD74911D2 /* Pods_sportrsApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 231EC81226AE8F2E96BE3117 /* Pods_sportrsApp.framework */; };
 		304A580E2EE98E9E00D1C397 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 304A580D2EE98E9E00D1C397 /* GoogleService-Info.plist */; };
+		D5E7A0022F00000100000001 /* DSEG7Classic-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D5E7A0012F00000100000001 /* DSEG7Classic-Regular.ttf */; };
 		305EA23E2EF675E100C4CB9B /* Poppins-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 305EA2392EF675E100C4CB9B /* Poppins-Medium.ttf */; };
 		305EA23F2EF675E100C4CB9B /* Poppins-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 305EA23B2EF675E100C4CB9B /* Poppins-SemiBold.ttf */; };
 		305EA2402EF675E100C4CB9B /* Poppins-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 305EA23C2EF675E100C4CB9B /* Poppins-Thin.ttf */; };
@@ -29,6 +30,7 @@
 		13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = PrivacyInfo.xcprivacy; path = sportrsApp/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		231EC81226AE8F2E96BE3117 /* Pods_sportrsApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_sportrsApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		304A580D2EE98E9E00D1C397 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		D5E7A0012F00000100000001 /* DSEG7Classic-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "DSEG7Classic-Regular.ttf"; sourceTree = "<group>"; };
 		305EA2362EF675E100C4CB9B /* Poppins-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Poppins-Bold.ttf"; sourceTree = "<group>"; };
 		305EA2372EF675E100C4CB9B /* Poppins-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Poppins-ExtraBold.ttf"; sourceTree = "<group>"; };
 		305EA2382EF675E100C4CB9B /* Poppins-Light.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Poppins-Light.ttf"; sourceTree = "<group>"; };
@@ -83,6 +85,7 @@
 		305EA23D2EF675E100C4CB9B /* fonts */ = {
 			isa = PBXGroup;
 			children = (
+				D5E7A0012F00000100000001 /* DSEG7Classic-Regular.ttf */,
 				305EA2362EF675E100C4CB9B /* Poppins-Bold.ttf */,
 				305EA2372EF675E100C4CB9B /* Poppins-ExtraBold.ttf */,
 				305EA2382EF675E100C4CB9B /* Poppins-Light.ttf */,
@@ -194,6 +197,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D5E7A0022F00000100000001 /* DSEG7Classic-Regular.ttf in Resources */,
 				305EA23E2EF675E100C4CB9B /* Poppins-Medium.ttf in Resources */,
 				305EA23F2EF675E100C4CB9B /* Poppins-SemiBold.ttf in Resources */,
 				305EA2402EF675E100C4CB9B /* Poppins-Thin.ttf in Resources */,

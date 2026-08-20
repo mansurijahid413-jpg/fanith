@@ -1,11 +1,13 @@
-import { LiveMatchRectangle } from '@/assets/svg/MainSvg';
+import { LiveMatchRectangle, PredictionIcon } from '@/assets/svg/MainSvg';
 import { VSIcon } from '@/assets/svg/GameRoomComponentSvg';
+import { CalenderIcon, LockIcon } from '@/assets/svg/AuthSvg';
+import { SING_SCREEN_SVG } from '@/assets/svg/SettingScreenSvg';
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
-import React, { useMemo, useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
+import React, { useMemo, useEffect, useRef, useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-native';
 import { useSelector } from 'react-redux';
 import FastImage from '@d11/react-native-fast-image';
 import MaskedView from '@react-native-masked-view/masked-view';
@@ -34,6 +36,7 @@ interface MatchCardProps {
   startTime?: string;
   isActive?: boolean;
   onPress?: () => void;
+  onPredictionPress?: () => void;
   activeSponsor?: Sponsor | null;
 }
 
@@ -45,6 +48,7 @@ const MatchCard = ({
   startTime,
   isActive = false,
   onPress,
+  onPredictionPress,
   status,
   statusReason,
   activeSponsor,
@@ -55,6 +59,8 @@ const MatchCard = ({
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
   const blinkAnim = useRef(new Animated.Value(1)).current;
+  const predictionCtaAnim = useRef(new Animated.Value(0)).current;
+  const [isPredictionCtaMounted, setIsPredictionCtaMounted] = useState(false);
 
   useEffect(() => {
     if (isLive) {
@@ -79,6 +85,45 @@ const MatchCard = ({
 
   // Handle score display logic like GameRoomCard
   const showScore = isLive || status === 'ONGOING' || status === 'LIVE';
+  const showPredictionCta = !isLive && isActive;
+
+  useEffect(() => {
+    if (showPredictionCta) {
+      setIsPredictionCtaMounted(true);
+    }
+
+    const animation = Animated.timing(predictionCtaAnim, {
+      toValue: showPredictionCta ? 1 : 0,
+      duration: showPredictionCta ? 260 : 180,
+      easing: showPredictionCta
+        ? Easing.out(Easing.cubic)
+        : Easing.in(Easing.cubic),
+      useNativeDriver: false,
+    });
+
+    animation.start(({ finished }) => {
+      if (finished && !showPredictionCta) {
+        setIsPredictionCtaMounted(false);
+      }
+    });
+
+    return () => animation.stop();
+  }, [predictionCtaAnim, showPredictionCta]);
+
+  const predictionCtaAnimatedStyle = {
+    opacity: predictionCtaAnim,
+    height: predictionCtaAnim.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0, vs(50)],
+    }),
+    transform: [{
+      translateY: predictionCtaAnim.interpolate({
+        inputRange: [0, 1],
+        outputRange: [vs(10), 0],
+      }),
+    }],
+  };
+
   const teamAColor = teamA.color || '#9E1D1D';
   const teamBColor = teamB.color || '#1E5AA8';
 
@@ -240,19 +285,94 @@ const MatchCard = ({
             </View>
 
 
-            <View style={styles.statusContainer}>
-              <Text style={styles.statusText}>
-                {statusReason ? statusReason : (isLive ? (status || ``) : (`${moment(startTime).format('DD MMM, h:mm a')}`))}
-              </Text>
-            </View>
+            {isLive ? (
+              <View style={styles.statusContainer}>
+                <Text style={styles.statusText}>
+                  {statusReason || status || ''}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.upcomingDateTimeContainer}>
+                <View style={styles.upcomingDateTimeItem}>
+                  <CalenderIcon
+                    width={s(18)}
+                    height={s(18)}
+                    fill={themeColor.white}
+                    fillOpacity={1}
+                  />
+                  <Text style={styles.upcomingDateTimeText}>
+                    {moment(startTime).format('MMM Do')}
+                  </Text>
+                </View>
+                <View style={styles.upcomingDateTimeItem}>
+                  <SING_SCREEN_SVG.ClockIcon
+                    width={s(18)}
+                    height={s(18)}
+                  />
+                  <Text style={styles.upcomingDateTimeText}>
+                    {moment(startTime).format('h.mm a')}
+                  </Text>
+                </View>
+              </View>
+            )}
 
             <View style={styles.buttonWrapper}>
-              <View style={styles.actionButton}>
-                <Text style={styles.actionButtonText}>
+              <View style={[styles.actionButton, !isLive && styles.upcomingActionButton]}>
+                {!isLive && (
+                  <View
+                    style={styles.upcomingLockOverlay}
+                    pointerEvents="none"
+                  >
+                    <LockIcon
+                      width={s(24)}
+                      height={s(24)}
+                      fill="#C98F94"
+                      fillOpacity={1}
+                    />
+                  </View>
+                )}
+                <Text style={[
+                  styles.actionButtonText,
+                  !isLive && styles.upcomingActionButtonText,
+                ]}>
                   {isLive ? 'Enter Fan Room' : `Starts in ${moment(startTime).fromNow(true)}`}
                 </Text>
               </View>
             </View>
+
+            {isPredictionCtaMounted && (
+              <Animated.View
+                style={[
+                  styles.predictionCtaAnimatedWrapper,
+                  predictionCtaAnimatedStyle,
+                ]}
+              >
+                <View style={styles.predictionRow}>
+                  <View style={styles.predictionCopy}>
+                    <PredictionIcon
+                      width={s(31)}
+                      height={s(31)}
+                      style={styles.predictionIcon}
+                    />
+                    <View style={styles.predictionTextWrapper}>
+                      <Text style={styles.predictionTitle}>Today&apos;s Prediction</Text>
+                      <Text style={styles.predictionSubtitle} numberOfLines={1}>
+                        Start your prediction · Win up to 60 FPts
+                      </Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.predictButton}
+                    onPress={onPredictionPress}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Start prediction"
+                  >
+                    <Text style={styles.predictButtonText}>Predict</Text>
+                  </TouchableOpacity>
+                </View>
+              </Animated.View>
+            )}
           </TouchableOpacity>
         </View>
       </View>
@@ -378,7 +498,7 @@ const createStyle = (themeColor: themeType) =>
       transform: [{ translateX: s(48) }],
     },
     awayTeamSide: {
-      transform: [{ translateX: -s(48)  }],
+      transform: [{ translateX: -s(48) }],
     },
     teamName: {
       color: '#FFFFFF',
@@ -409,7 +529,7 @@ const createStyle = (themeColor: themeType) =>
     teamNamePlaceholder: {
       fontSize: ms(14),
       fontFamily: fontFamily.boldfont,
-      color: themeColor.primary,
+      color: themeColor.black,
       includeFontPadding: false,
     },
     middleCol: {
@@ -469,6 +589,26 @@ const createStyle = (themeColor: themeType) =>
       fontSize: ms(12),
       includeFontPadding: false,
     },
+    upcomingDateTimeContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      columnGap: s(9),
+      marginTop: vs(4),
+      marginBottom: vs(8),
+    },
+    upcomingDateTimeItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    upcomingDateTimeText: {
+      color: themeColor.white,
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(13),
+      fontStyle: 'italic',
+      includeFontPadding: false,
+      marginLeft: s(5),
+    },
     buttonWrapper: {
       alignItems: 'center',
       marginBottom: vs(10),
@@ -479,6 +619,7 @@ const createStyle = (themeColor: themeType) =>
       height: vs(38),
       paddingHorizontal: s(25),
       width: '88%',
+      flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       shadowColor: '#000',
@@ -487,7 +628,77 @@ const createStyle = (themeColor: themeType) =>
       shadowRadius: s(2.5),
       elevation: 4,
     },
+    upcomingActionButton: {
+      backgroundColor: 'rgba(157, 28, 38, 0.56)',
+      position: 'relative',
+      shadowOpacity: 0,
+      elevation: 0,
+    },
+    upcomingLockOverlay: {
+      ...StyleSheet.absoluteFillObject,
+      alignItems: 'center',
+      justifyContent: 'center',
+      zIndex: 1,
+    },
     actionButtonText: {
+      color: themeColor.white,
+      fontFamily: fontFamily.semifont,
+      fontSize: ms(14),
+      includeFontPadding: false,
+    },
+    upcomingActionButtonText: {
+      color: 'rgba(255, 255, 255, 0.32)',
+    },
+    predictionCtaAnimatedWrapper: {
+      overflow: 'hidden',
+    },
+    predictionRow: {
+      minHeight: vs(50),
+      paddingHorizontal: s(12),
+      paddingVertical: vs(8),
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      columnGap: s(10),
+      backgroundColor: 'rgba(10, 12, 18, 0.88)',
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: 'rgba(255, 255, 255, 0.16)',
+    },
+    predictionCopy: {
+      flex: 1,
+      minWidth: 0,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    predictionIcon: {
+      marginRight: s(9),
+    },
+    predictionTextWrapper: {
+      flex: 1,
+    },
+    predictionTitle: {
+      color: themeColor.white,
+      fontFamily: fontFamily.semifont,
+      fontSize: ms(14),
+      includeFontPadding: false,
+    },
+    predictionSubtitle: {
+      color: 'rgba(255, 255, 255, 0.68)',
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(8),
+      includeFontPadding: false,
+      marginTop: vs(2),
+    },
+    predictButton: {
+      minWidth: s(82),
+      height: vs(35),
+      borderRadius: s(20),
+      backgroundColor: '#A51F27',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: s(16),
+    },
+    predictButtonText: {
       color: themeColor.white,
       fontFamily: fontFamily.semifont,
       fontSize: ms(14),

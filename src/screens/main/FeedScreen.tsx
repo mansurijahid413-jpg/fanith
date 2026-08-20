@@ -1,22 +1,18 @@
-import { FlatList, LayoutChangeEvent, Platform, StyleSheet, Text, View, BackHandler, Animated, TouchableOpacity } from 'react-native';
+import { FlatList, LayoutChangeEvent, StyleSheet, Text, View, BackHandler, Animated, TouchableOpacity } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import LottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ANIMATION } from '@/assets/index';
 import { useRoute, useFocusEffect, useNavigation } from '@react-navigation/native';
-import FastImage from '@d11/react-native-fast-image';
-import Video from 'react-native-video';
 import { useFeedActions } from '@/hooks/useFeedActions';
 import { useSelector } from 'react-redux';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootState } from '../../store';
 import { themeType } from '../../interface/theme.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import MainHeader from '@/components/headers/MainHeader';
-import FeedHeaderComponent from '@/components/layout/feedComponent/FeedHeaderComponent';
 import ScoreMarquee from '@/components/layout/feedComponent/ScoreMarquee';
 import { navigate } from '@/utils/navigation.utils';
-import FeedPostComponent, { getFeedListProps } from '@/components/layout/feedComponent/FeedPostComponent';
+import FeedPostComponent from '@/components/layout/feedComponent/FeedPostComponent';
 import FlashUpdateMarquee from '@/components/layout/feedComponent/FlashUpdateMarquee';
 import { useGetFeedQuery, useGetPostByIdQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
@@ -24,30 +20,29 @@ import { skipToken } from '@reduxjs/toolkit/query/react';
 import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import FeedPostSkeleton from '@/components/skelotens/FeedPostSkeleton';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { MatchStatusFilter, useGetAllMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { fontSizes, width } from '@/utils/helper.utils';
 import FeedFilterButtons from '@/components/layout/feedComponent/FeedFilterButtons';
 import { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
-import { s, vs, ms, mvs } from '@/utils/responsive.utils';
-import AffiliateCardComponent from '@/components/layout/feedComponent/AffiliateCardComponent';
+import { s, vs, ms } from '@/utils/responsive.utils';
+// import AffiliateCardComponent from '@/components/layout/feedComponent/AffiliateCardComponent';
 import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
+import { FeedItemLayout, getMostVisibleVideoId } from '@/utils/feedViewport.utils';
 
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
     const { isGuest } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-    const insets = useSafeAreaInsets();
-    const [availableHeight, setAvailableHeight] = useState(0);
+    const [feedViewportHeight, setFeedViewportHeight] = useState(0);
     const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<PostTypeFilter>('All Post');
     const [selectedEventTag, setSelectedEventTag] = useState<string | undefined>(undefined);
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
     const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
-    const [activeVisibleId, setActiveVisibleId] = useState<string | null>(null);
+    const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
     const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const commentSheetRef = React.useRef<BottomSheet>(null);
     const [showTeamModal, setShowTeamModal] = useState(false);
@@ -58,10 +53,17 @@ const FeedScreen = () => {
     // Tracks which checkpoints (25/50/75) have already fired this feed session.
     // Resets on filter change so each new content view gets fresh checkpoints.
     const scrollDepthFired = useRef(new Set<number>());
-    const scrollableContentWidth = useRef(0); // total content width - visible width
+    const scrollableContentHeight = useRef(0); // total content height - visible height
+    const viewedPostIds = useRef(new Set<string>());
+    const queuedViewedPostIds = useRef(new Set<string>());
+    const viewBatchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const feedItemLayouts = useRef(new Map<string, FeedItemLayout>());
+    const feedScrollOffset = useRef(0);
+    const isFeedScrolling = useRef(false);
+    const activeVideoIdRef = useRef<string | null>(null);
 
-    // --- Swipe-left hint (first-time only) ---
-    const SWIPE_HINT_KEY = 'feed_swipe_hint_seen';
+    // --- Swipe-up hint (first-time only) ---
+    const SWIPE_HINT_KEY = 'feed_vertical_swipe_hint_seen';
     const [showSwipeHint, setShowSwipeHint] = useState(false);
     const swipeHintOpacity = useRef(new Animated.Value(0)).current;
 
@@ -206,48 +208,54 @@ const FeedScreen = () => {
         return baseData;
     }, [feedDataApi, initialPost, fetchedPost, isDeeplink]);
 
-    /**
-     * Build the mixed feed list:
-     * Every 5 feed posts, insert one affiliate card (cycling through available cards).
-     * Pattern: [post, post, post, post, post, affiliate, post, post, post, post, post, affiliate, ...]
+    /*
+     * Affiliate cards are temporarily disabled. Keep the original insertion
+     * logic commented for a low-risk re-enable without changing the API.
+     *
+     * const AFFILIATE_INTERVAL = 5;
+     * const mixedFeedData = useMemo(() => {
+     *     const affiliateCards: any[] = feedDataApi?.affiliateCards || [];
+     *     if (!affiliateCards.length) return mergedFeedData;
+     *
+     *     const result: any[] = [];
+     *     let affiliateIdx = 0;
+     *     mergedFeedData.forEach((post: any, index: number) => {
+     *         result.push(post);
+     *         if ((index + 1) % AFFILIATE_INTERVAL === 0) {
+     *             const card = affiliateCards[affiliateIdx % affiliateCards.length];
+     *             result.push({ ...card, _listKey: `affiliate-${affiliateIdx}-${card.id}` });
+     *             affiliateIdx++;
+     *         }
+     *     });
+     *     return result;
+     * }, [mergedFeedData, feedDataApi?.affiliateCards]);
      */
-    const AFFILIATE_INTERVAL = 5;
-
-    const mixedFeedData = useMemo(() => {
-        const affiliateCards: any[] = feedDataApi?.affiliateCards || [];
-        if (!affiliateCards.length) return mergedFeedData;
-
-        const result: any[] = [];
-        let affiliateIdx = 0;
-
-        mergedFeedData.forEach((post: any, index: number) => {
-            result.push(post);
-            // After every 5th post, insert an affiliate card
-            if ((index + 1) % AFFILIATE_INTERVAL === 0) {
-                const card = affiliateCards[affiliateIdx % affiliateCards.length];
-                // Unique key prefix to avoid key collision with real posts
-                result.push({ ...card, _listKey: `affiliate-${affiliateIdx}-${card.id}` });
-                affiliateIdx++;
-            }
-        });
-
-        return result;
-    }, [mergedFeedData, feedDataApi?.affiliateCards]);
+    const feedListData = mergedFeedData;
 
     const [isRefreshing, setIsRefreshing] = useState(false);
+
+    const clearActiveVideo = useCallback(() => {
+        feedItemLayouts.current.clear();
+        feedScrollOffset.current = 0;
+        isFeedScrolling.current = false;
+        activeVideoIdRef.current = null;
+        setActiveVideoId(null);
+    }, []);
 
     const { refetch: refetchUser } = useGetUserQuery(undefined);
 
     const onRefresh = React.useCallback(async () => {
         setIsRefreshing(true);
         setBeforeId(undefined);
+        clearActiveVideo();
         await Promise.all([refetch(), refetchUser()]);
         setIsRefreshing(false);
         flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-    }, [refetch, refetchUser]);
+    }, [clearActiveVideo, refetch, refetchUser]);
 
     const handlePostTypeFilterChange = (type: PostTypeFilter) => {
         setBeforeId(undefined);
+        clearActiveVideo();
         flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
         setSelectedPostTypeFilter(type);
 
@@ -305,31 +313,99 @@ const FeedScreen = () => {
 
     const handleEventTagChange = (tag: string) => {
         setBeforeId(undefined);
+        clearActiveVideo();
+        scrollDepthFired.current.clear();
         flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
         setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
     };
 
-    const loadMore = () => {
+    const loadMore = useCallback(() => {
         if (!isFetching && feedDataApi?.meta?.hasNext) {
             const lastItem = mergedFeedData[mergedFeedData.length - 1];
             if (lastItem?.id) {
-                console.log("Loading more data with beforeId:", lastItem.id);
+                if (__DEV__) {
+                    console.debug('[FeedScreen] feed_pagination_request', { beforeId: lastItem.id });
+                }
                 setBeforeId(lastItem.id);
             }
         }
-    };
+    }, [feedDataApi?.meta?.hasNext, isFetching, mergedFeedData]);
+
+    const { recordViews } = useFeedActions();
+
+    const flushViewedPosts = useCallback(() => {
+        viewBatchTimer.current = null;
+        const postIds = Array.from(queuedViewedPostIds.current);
+        queuedViewedPostIds.current.clear();
+        recordViews(postIds);
+    }, [recordViews]);
+
+    const queueViewedPosts = useCallback((postIds: string[]) => {
+        if (postIds.length === 0) return;
+        postIds.forEach((postId) => queuedViewedPostIds.current.add(postId));
+        if (viewBatchTimer.current) return;
+
+        viewBatchTimer.current = setTimeout(flushViewedPosts, 350);
+    }, [flushViewedPosts]);
+
+    useEffect(() => () => {
+        if (viewBatchTimer.current) clearTimeout(viewBatchTimer.current);
+    }, [flushViewedPosts]);
+
+    const updateActiveVideo = useCallback((offsetY: number) => {
+        const nextVideoId = getMostVisibleVideoId(feedItemLayouts.current.values(), {
+            offsetY,
+            height: feedViewportHeight,
+        });
+
+        if (activeVideoIdRef.current === nextVideoId) return;
+
+        activeVideoIdRef.current = nextVideoId;
+        setActiveVideoId(nextVideoId);
+        if (__DEV__) {
+            console.debug('[FeedScreen] active_video_changed', {
+                hasActiveVideo: Boolean(nextVideoId),
+                offsetY: Math.round(offsetY),
+            });
+        }
+    }, [feedViewportHeight]);
+
+    const handleFeedLayout = useCallback((e: LayoutChangeEvent) => {
+        setFeedViewportHeight(e.nativeEvent.layout.height);
+    }, []);
+
+    const handleFeedItemLayout = useCallback((item: any, e: LayoutChangeEvent) => {
+        if (item.mediaType !== 'VIDEO' || (!item.mediaUrl && !item.image)) return;
+
+        const { y, height } = e.nativeEvent.layout;
+        feedItemLayouts.current.set(item.id, {
+            id: item.id,
+            isVideo: true,
+            y,
+            height,
+        });
+        if (!isFeedScrolling.current) updateActiveVideo(feedScrollOffset.current);
+    }, [updateActiveVideo]);
+
+    useEffect(() => {
+        const livePostIds = new Set(feedListData.map((item: any) => item.id));
+        feedItemLayouts.current.forEach((_layout, id) => {
+            if (!livePostIds.has(id)) feedItemLayouts.current.delete(id);
+        });
+        if (!isFeedScrolling.current) updateActiveVideo(feedScrollOffset.current);
+    }, [feedListData, updateActiveVideo]);
 
     /**
-     * Fired on every scroll tick of the horizontal feed FlatList.
-     * Calculates what % of the feed has been scrolled and fires
-     * scroll_25, scroll_50, or scroll_75 once per filter session.
+     * Tracks scroll depth and promotes the video with the largest visible area.
      */
     const handleFeedScroll = useCallback((e: any) => {
-        const offsetX = e.nativeEvent.contentOffset.x;
-        const maxScroll = scrollableContentWidth.current;
+        const offsetY = e.nativeEvent.contentOffset.y;
+        feedScrollOffset.current = offsetY;
+
+        const maxScroll = scrollableContentHeight.current;
         if (maxScroll <= 0) return;
 
-        const pct = (offsetX / maxScroll) * 100;
+        const pct = (offsetY / maxScroll) * 100;
         const checkpoints: Array<25 | 50 | 75> = [25, 50, 75];
         checkpoints.forEach((checkpoint) => {
             if (pct >= checkpoint && !scrollDepthFired.current.has(checkpoint)) {
@@ -339,38 +415,43 @@ const FeedScreen = () => {
         });
     }, []);
 
-    const onLayout = (e: LayoutChangeEvent) => {
-        setAvailableHeight(e.nativeEvent.layout.height);
-    };
+    const settleActiveVideo = useCallback((e: any) => {
+        const offsetY = e.nativeEvent.contentOffset.y;
+        feedScrollOffset.current = offsetY;
+        isFeedScrolling.current = false;
+        updateActiveVideo(offsetY);
+    }, [updateActiveVideo]);
 
-    const cardHeight = useMemo(() => {
-        if (!availableHeight) return 0;
-        return availableHeight
-    }, [availableHeight, insets.bottom]);
+    const handleFeedScrollBeginDrag = useCallback(() => {
+        isFeedScrolling.current = true;
+    }, []);
 
-    const { recordView } = useFeedActions();
+    const handleFeedScrollEndDrag = useCallback((e: any) => {
+        const velocityY = e.nativeEvent.velocity?.y ?? 0;
+        if (Math.abs(velocityY) < 0.1) settleActiveVideo(e);
+    }, [settleActiveVideo]);
 
-    const onViewableItemsChanged = React.useRef(({ viewableItems }: any) => {
-        if (viewableItems.length > 0) {
-            const firstItem = viewableItems[0].item;
-            if (firstItem) {
-                setActiveVisibleId(firstItem.id);
-                if (!firstItem.isViewedByUser) {
-                    recordView(firstItem.id);
-                }
-            }
-        }
-    }).current;
+    const onViewableItemsChanged = useCallback(({ viewableItems }: any) => {
+        const newlyViewedPostIds: string[] = [];
+        viewableItems.forEach(({ item, isViewable }: any) => {
+            if (!isViewable || !item?.id || item.isViewedByUser || viewedPostIds.current.has(item.id)) return;
+
+            viewedPostIds.current.add(item.id);
+            newlyViewedPostIds.push(item.id);
+        });
+        queueViewedPosts(newlyViewedPostIds);
+    }, [queueViewedPosts]);
 
     const viewabilityConfig = React.useRef({
-        itemVisiblePercentThreshold: 50
+        itemVisiblePercentThreshold: 50,
+        minimumViewTime: 250,
     }).current;
 
-    const handleCommentPress = (postId: string) => {
+    const handleCommentPress = useCallback((postId: string) => {
         setActivePostId(postId);
         setIsCommentSheetOpen(true);
         commentSheetRef.current?.expand();
-    };
+    }, []);
 
     const handleCommentSheetClose = useCallback(() => {
         setIsCommentSheetOpen(false);
@@ -379,6 +460,18 @@ const FeedScreen = () => {
     const handleGuestAction = useCallback(() => {
         guestAuthSheetRef.current?.expand();
     }, []);
+
+    const renderFeedItem = useCallback(({ item }: { item: any }) => (
+        <View onLayout={(e) => handleFeedItemLayout(item, e)}>
+            <FeedPostComponent
+                item={item}
+                onCommentPress={handleCommentPress}
+                onGuestAction={handleGuestAction}
+                isGuest={isGuest}
+                isVisible={activeVideoId === item.id}
+            />
+        </View>
+    ), [activeVideoId, handleCommentPress, handleFeedItemLayout, handleGuestAction, isGuest]);
 
     // Handle hardware back button
     useFocusEffect(
@@ -421,10 +514,6 @@ const FeedScreen = () => {
     );
 
 
-    console.log("mixfeeeeeddddd", mergedFeedData);
-
-
-
     return (
         <SafeAreaWrapper
             useSafeArea
@@ -456,44 +545,24 @@ const FeedScreen = () => {
                 handleGuestAction={handleGuestAction}
             />
 
-            <View style={{ flex: 1 }} onLayout={onLayout}>
+            <View style={{ flex: 1 }} onLayout={handleFeedLayout}>
                 {isLoading ? (
-                    <View style={[StyleSheet.absoluteFillObject, { flexDirection: 'row' }]}>
-                        <FeedPostSkeleton cardHeight={cardHeight - 60} />
-                        <FeedPostSkeleton cardHeight={cardHeight - 60} />
+                    <View style={StyleSheet.absoluteFillObject}>
+                        <FeedPostSkeleton />
+                        <FeedPostSkeleton showMedia={false} />
                     </View>
                 ) : (
-                    availableHeight > 0 && (
+                    feedViewportHeight > 0 && (
                         <FlatList
                             ref={flatListRef}
-                            data={mixedFeedData}
-                            keyExtractor={(item) => item._listKey || item.id}
-                            horizontal
-                            renderItem={({ item }) => {
-                                if (item.type === 'affiliate') {
-                                    return (
-                                        <AffiliateCardComponent
-                                            item={item}
-                                            cardHeight={cardHeight - 60}
-                                        />
-                                    );
-                                }
-                                return (
-                                    <FeedPostComponent
-                                        item={item as any}
-                                        cardHeight={cardHeight - 60}
-                                        onCommentPress={handleCommentPress}
-                                        onGuestAction={handleGuestAction}
-                                        isGuest={isGuest}
-                                        isVisible={activeVisibleId === (item as any).id}
-                                    />
-                                );
-                            }}
+                            data={feedListData}
+                            keyExtractor={(item: any) => item._listKey || item.id}
+                            renderItem={renderFeedItem}
+                            extraData={activeVideoId}
                             contentContainerStyle={styles.feedListContent}
-                            {...getFeedListProps()}
                             onViewableItemsChanged={onViewableItemsChanged}
                             ListEmptyComponent={
-                                <View style={styles.emptyContainer}>
+                                <View style={[styles.emptyContainer, { height: feedViewportHeight }]}>
                                     <Text style={styles.emptyText}>No posts available</Text>
                                 </View>
                             }
@@ -501,13 +570,21 @@ const FeedScreen = () => {
                             refreshing={isRefreshing}
                             onRefresh={onRefresh}
                             onEndReached={loadMore}
-                            onEndReachedThreshold={3}
-                            // ── Scroll depth tracking ──────────────────────
+                            onEndReachedThreshold={0.5}
+                            removeClippedSubviews={true}
+                            maxToRenderPerBatch={4}
+                            updateCellsBatchingPeriod={16}
+                            initialNumToRender={6}
+                            windowSize={5}
+                            showsVerticalScrollIndicator={false}
                             scrollEventThrottle={200}
                             onScroll={handleFeedScroll}
-                            onContentSizeChange={(contentW, _contentH) => {
-                                // maxScroll = total content width minus the visible FlatList width
-                                scrollableContentWidth.current = contentW - (availableHeight > 0 ? availableHeight : contentW);
+                            onScrollBeginDrag={handleFeedScrollBeginDrag}
+                            onScrollEndDrag={handleFeedScrollEndDrag}
+                            onMomentumScrollEnd={settleActiveVideo}
+                            onContentSizeChange={(_contentW, contentHeight) => {
+                                // maxScroll = total content height minus the visible FlatList height
+                                scrollableContentHeight.current = Math.max(0, contentHeight - feedViewportHeight);
                             }}
                         />
                     )
@@ -540,7 +617,7 @@ const FeedScreen = () => {
                 />
             )}
 
-            {/* Swipe-left hint overlay — first-time only */}
+            {/* Swipe-up hint overlay — first-time only */}
             {showSwipeHint && (
                 <TouchableOpacity
                     activeOpacity={1}
@@ -553,9 +630,9 @@ const FeedScreen = () => {
                                 source={ANIMATION.swipeLeft}
                                 autoPlay
                                 loop
-                                style={styles.swipeHintLottie}
+                                style={[styles.swipeHintLottie, { transform: [{ rotate: '90deg' }] }]}
                             />
-                            <Text style={styles.swipeHintText}>Swipe left to browse posts</Text>
+                            <Text style={styles.swipeHintText}>Swipe up to browse posts</Text>
                         </View>
                     </Animated.View>
                 </TouchableOpacity>
@@ -583,8 +660,8 @@ const createStyle = (themeColor: themeType) =>
             backgroundColor: themeColor.primary,
         },
         feedListContent: {
-            paddingBottom: vs(20),
-            alignItems: 'flex-start',
+            paddingBottom: 0,
+            alignItems: 'stretch',
         },
         emptyText: {
             color: themeColor.text,

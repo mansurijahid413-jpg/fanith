@@ -23,6 +23,22 @@ export type TDrawerStack = {
   TabStack: TBottomTabStack;
 };
 
+export type PredictionTeamContext = {
+  id: string;
+  name: string;
+  shortName: string;
+  colorCode?: string;
+  logoUrl?: string;
+};
+
+export type PredictionScreenParams = {
+  matchId: string;
+  leagueName: string;
+  startTime?: string;
+  homeTeam: PredictionTeamContext;
+  awayTeam: PredictionTeamContext;
+};
+
 export type TMainStack = {
   TabStack: TBottomTabStack;
   DrawerStack: TDrawerStack;
@@ -90,6 +106,7 @@ export type TMainStack = {
   };
   CmsScreen: { type: 'TERMS_AND_CONDITIONS' | 'PRIVACY_POLICY' };
   AllPredictionScreen: undefined;
+  PredictionScreen: PredictionScreenParams;
   ForgotPassOrUserNameScreen: { type: string };
   SetPasswordScreen: { userId?: string; isForgot?: boolean, verificationToken?: string };
   GameRoomRedirectScreen: {

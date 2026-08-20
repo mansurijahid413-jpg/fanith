@@ -36,6 +36,7 @@ import { setHasNotifications } from '@/store/ConfigSlice';
 import { RootState } from '../store';
 import CmsScreen from '@/screens/main/CmsScreen';
 import AllPredictionScreen from '@/screens/main/drawer/profileScreens/AllPredictionScreen';
+import PredictionScreen from '@/screens/main/PredictionScreen';
 import ForgotPassOrUserNameScreen from '@/screens/auth/ForgotPassOrUserNameScreen';
 import SetPasswordScreen from '@/screens/auth/SetPasswordScreen';
 import GameRoomRedirectScreen from '@/screens/main/GameRoomRedirectScreen';
@@ -214,6 +215,7 @@ export default function MainStack() {
       />
       <MainNavigator.Screen component={CmsScreen} name="CmsScreen" />
       <MainNavigator.Screen component={AllPredictionScreen} name="AllPredictionScreen" />
+      <MainNavigator.Screen component={PredictionScreen} name="PredictionScreen" />
       <MainNavigator.Screen
         component={ForgotPassOrUserNameScreen}
         name="ForgotPassOrUserNameScreen"
