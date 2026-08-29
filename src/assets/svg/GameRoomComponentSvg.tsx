@@ -290,12 +290,38 @@ export const TimerIcon = (props: SvgProps) => (
         {...props}
     >
         <Path d="M12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20Z" stroke={props.fill || "#9E1D1D"} strokeWidth="1.5" />
-        <Path d="M12 7V12L15 15" stroke={props.fill || "#9E1D1D"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M12 7V12L15 15" stroke={"#9E1D1D"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         <Path d="M17 2L20 5" stroke={props.fill || "#9E1D1D"} strokeWidth="1.5" strokeLinecap="round" />
         <Path d="M7 2L4 5" stroke={props.fill || "#9E1D1D"} strokeWidth="1.5" strokeLinecap="round" />
         <G transform="translate(14, 14)">
 
         </G>
+    </Svg>
+);
+
+export const CalendarIcon = (props: SvgProps) => (
+    <Svg
+        width={24}
+        height={24}
+        viewBox="0 0 24 24"
+        fill="none"
+        {...props}
+    >
+        <Rect
+            x={3.5}
+            y={5.5}
+            width={17}
+            height={15}
+            rx={2}
+            stroke={props.fill || "#FFFFFF"}
+            strokeWidth={1.8}
+        />
+        <Path
+            d="M7.5 3.5V7.5M16.5 3.5V7.5M3.5 10H20.5"
+            stroke={props.fill || "#FFFFFF"}
+            strokeWidth={1.8}
+            strokeLinecap="round"
+        />
     </Svg>
 );
 

@@ -35,10 +35,14 @@ interface MatchCardProps {
   statusReason?: string;
   startTime?: string;
   isActive?: boolean;
+  isPredictionCtaVisible?: boolean;
+  shouldAnimatePredictionCta?: boolean;
   onPress?: () => void;
   onPredictionPress?: () => void;
   activeSponsor?: Sponsor | null;
 }
+
+const PREDICTION_CTA_WINDOW_HOURS = 24;
 
 const MatchCard = ({
   teamA,
@@ -47,6 +51,8 @@ const MatchCard = ({
   isLive = false,
   startTime,
   isActive = false,
+  isPredictionCtaVisible = false,
+  shouldAnimatePredictionCta = true,
   onPress,
   onPredictionPress,
   status,
@@ -85,11 +91,23 @@ const MatchCard = ({
 
   // Handle score display logic like GameRoomCard
   const showScore = isLive || status === 'ONGOING' || status === 'LIVE';
-  const showPredictionCta = !isLive && isActive;
+  const now = moment();
+  const matchStartTime = moment(startTime);
+  const isUpcomingWithinPredictionWindow =
+    matchStartTime.isValid() &&
+    matchStartTime.isAfter(now) &&
+    matchStartTime.diff(now, 'hours', true) <= PREDICTION_CTA_WINDOW_HOURS;
+  const showPredictionCta =
+    !isLive && isPredictionCtaVisible && isUpcomingWithinPredictionWindow;
 
   useEffect(() => {
     if (showPredictionCta) {
       setIsPredictionCtaMounted(true);
+    }
+
+    if (showPredictionCta && !shouldAnimatePredictionCta) {
+      predictionCtaAnim.setValue(1);
+      return;
     }
 
     const animation = Animated.timing(predictionCtaAnim, {
@@ -108,7 +126,7 @@ const MatchCard = ({
     });
 
     return () => animation.stop();
-  }, [predictionCtaAnim, showPredictionCta]);
+  }, [predictionCtaAnim, shouldAnimatePredictionCta, showPredictionCta]);
 
   const predictionCtaAnimatedStyle = {
     opacity: predictionCtaAnim,

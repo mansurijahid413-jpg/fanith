@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { InteractionManager, AppState, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { NavigationContainer } from '@react-navigation/native';
 import { TRootStack } from '../interface/navigation.type';
@@ -19,8 +19,16 @@ import { useGetUserQuery, useGuestOnboardingMutation } from '@/service/rtkQuery/
 import { skipToken } from '@reduxjs/toolkit/query/react';
 import { updateUser, setGuest, setUserData } from '@/store/AuthSlice';
 import { processPendingNotification, getNotificationPermissionStatus, getFCMToken } from '@/utils/notificationSrevice';
-import { trackScreen, routeToScreenName, FirebaseAnalytics } from '@/utils/analytics';
+import { trackEvent, trackScreen, routeToScreenName } from '@/utils/analytics';
 import { getUniqueId, getModel } from 'react-native-device-info';
+import {
+  setJoinedPredictionChallenges,
+  setPendingPredictionChallenge,
+} from '@/store/ConfigSlice';
+import {
+  loadPredictionChallenges,
+  updateStoredPredictionChallenges,
+} from '@/utils/predictionChallenge.utils';
 
 const RootNavigator = createNativeStackNavigator<TRootStack>();
 
@@ -28,33 +36,66 @@ export default function Application() {
   const dispatch = useDispatch();
   const [navReady, setNavReady] = React.useState(false);
   const routeNameRef = React.useRef<string | undefined>(undefined);
-  const { isLoading } = useSelector((state: RootState) => state.ConfigManager);
+  const {
+    isLoading,
+    pendingPredictionChallenge,
+  } = useSelector((state: RootState) => state.ConfigManager);
   const { user, isGuest, token: reduxToken } = useSelector((state: RootState) => state.AuthManager);
+  const userId = user?.id;
+  const userOnboardingStep = user?.onboardingStep;
+  const [isChallengeStateHydrated, setIsChallengeStateHydrated] = React.useState(false);
 
   // Ensure we fetch user data if we have a token but no user object, or always to refresh session
   const shouldFetchUser = !!reduxToken && !isGuest;
   const { data, isLoading: isLoadingUser } = useGetUserQuery(
     shouldFetchUser ? {} : skipToken
   );
-  const [guestSignIn, { isLoading: isGuestSigningIn }] = useGuestOnboardingMutation();
+  const [guestSignIn] = useGuestOnboardingMutation();
   const navigationHandledRef = useRef(false);
   const lastOnboardingStepRef = useRef<number | undefined>(user?.onboardingStep);
   const lastTokenRef = useRef<string | null | undefined>(reduxToken);
+  const lastChallengeCodeRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    loadPredictionChallenges()
+      .then(state => {
+        if (!isMounted) {
+          return;
+        }
+        dispatch(setPendingPredictionChallenge(state.pendingPredictionChallenge));
+        dispatch(setJoinedPredictionChallenges(state.joinedPredictionChallenges));
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsChallengeStateHydrated(true);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [dispatch]);
 
   // Update user data when fetched
   useEffect(() => {
     if (data?.data) {
-      const prevStep = user?.onboardingStep;
+      const prevStep = userOnboardingStep;
       dispatch(updateUser(data.data));
       // Only reset navigation flag if onboarding step changed or we don't have a user yet
-      if (prevStep !== data.data.onboardingStep || !user || !user.id) {
+      if (prevStep !== data.data.onboardingStep || !userId) {
         navigationHandledRef.current = false;
       }
     }
-  }, [data, dispatch]);
+  }, [data, dispatch, userId, userOnboardingStep]);
 
   useEffect(() => {
     const handleNavigation = async () => {
+      if (!isChallengeStateHydrated) {
+        return;
+      }
+
       // If a deep link is being handled by App.tsx, skip the default navigation
       // to avoid resetting the stack to the home screen.
       if ((globalThis as any).__isDeepLinkHandling) {
@@ -70,6 +111,38 @@ export default function Application() {
       // }
 
       const token = reduxToken || await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
+      const challengeCode = pendingPredictionChallenge?.challengeCode;
+      const clearPendingChallenge = async () => {
+        if (!challengeCode) {
+          return;
+        }
+
+        lastChallengeCodeRef.current = challengeCode;
+        dispatch(setPendingPredictionChallenge(null));
+        try {
+          await updateStoredPredictionChallenges(current => ({
+            ...current,
+            pendingPredictionChallenge: null,
+          }));
+        } catch {
+          if (__DEV__) {
+            console.warn('[Application] prediction_challenge_pending_clear_failed');
+          }
+        }
+      };
+      const navigateToMain = () => {
+        navigateAndSimpleReset('MainStack');
+        if (!challengeCode) {
+          return;
+        }
+
+        setTimeout(() => {
+          navigationRef.navigate('MainStack', {
+            screen: 'PredictionScreen',
+            params: { challengeCode },
+          } as never);
+        }, 0);
+      };
 
       // If we are waiting for user data but have a token, don't navigate yet
       if (token && (isLoadingUser || !user || !user.id) && !isGuest) {
@@ -91,27 +164,28 @@ export default function Application() {
               platform: Platform.OS,
               deviceId,
               deviceModel,
+              ...(challengeCode ? { challengeCode } : {}),
             };
             if (fcmToken) {
               payload.fcmToken = fcmToken;
             }
 
-            console.log("Guest First Flow : ", payload);
             const res = await guestSignIn(payload).unwrap();
-            console.log("res-------------res-------------res", res);
 
             if (res?.success && res?.data) {
               dispatch(setUserData(res?.data));
               await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, res?.data?.accessToken);
               dispatch(setGuest(true));
-              FirebaseAnalytics.logLogin('guest');
-              FirebaseAnalytics.logGuestLogin();
-              navigateAndSimpleReset('MainStack');
+              trackEvent('auth_guest_auto_login_event');
+              await clearPendingChallenge();
+              navigateToMain();
             } else {
               navigateAndSimpleReset('AuthStack');
             }
-          } catch (error) {
-            console.log('Guest auto-login error:', error);
+          } catch {
+            if (__DEV__) {
+              console.warn('[Application] guest_auto_login_failed');
+            }
             navigateAndSimpleReset('AuthStack');
           }
         }
@@ -122,13 +196,14 @@ export default function Application() {
       navigationHandledRef.current = true;
       lastOnboardingStepRef.current = user?.onboardingStep; // Update with current user's onboarding step
       lastTokenRef.current = reduxToken;
-
-      if (isGuest) {
-        navigateAndSimpleReset('MainStack');
-        return;
+      if (challengeCode) {
+        await clearPendingChallenge();
       }
 
-      const currentOnboardingStep = user?.onboardingStep;
+      if (isGuest) {
+        navigateToMain();
+        return;
+      }
 
       // NOTE: Backend now auto-generates username — SetUsernameScreen redirect is disabled.
       // To re-enable this flow, uncomment the block below:
@@ -157,12 +232,31 @@ export default function Application() {
       //   navigateAndSimpleReset('MainStack');
       // }
 
-      navigateAndSimpleReset('MainStack');
+      navigateToMain();
     };
-    if (!navigationHandledRef.current || lastOnboardingStepRef.current !== user?.onboardingStep || lastTokenRef.current !== reduxToken) {
+    const hasNewPendingChallenge = Boolean(
+      pendingPredictionChallenge?.challengeCode &&
+        pendingPredictionChallenge.challengeCode !== lastChallengeCodeRef.current,
+    );
+    if (
+      !navigationHandledRef.current ||
+      lastOnboardingStepRef.current !== user?.onboardingStep ||
+      lastTokenRef.current !== reduxToken ||
+      hasNewPendingChallenge
+    ) {
       handleNavigation();
     }
-  }, [user, isLoadingUser, isGuest, reduxToken, navReady]);
+  }, [
+    user,
+    isLoadingUser,
+    isGuest,
+    reduxToken,
+    navReady,
+    isChallengeStateHydrated,
+    pendingPredictionChallenge,
+    dispatch,
+    guestSignIn,
+  ]);
 
   useEffect(() => {
     if (navReady) {

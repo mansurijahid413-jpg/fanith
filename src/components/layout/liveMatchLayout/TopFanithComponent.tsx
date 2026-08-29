@@ -14,6 +14,7 @@ import { IMAGES } from '@/assets';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { ms, s, vs } from '@/utils/responsive.utils';
 import { navigate } from '@/utils/navigation.utils';
+import NeonBorder from '@/components/common/NeonBorder';
 import type { LeaderboardData, LeaderboardUser } from '@/service/rtkQuery/endpoints/pointsEndpoints';
 import {
   getCompactLeaderboardUsers,
@@ -165,6 +166,7 @@ const LeaderboardRow = ({ item, currentUserPoints, showDelta, themeColor }: Lead
           <Text style={styles.deltaText}>▲{delta}</Text>
         )}
       </View>
+      {isCurrentUser && <NeonBorder borderRadius={s(13)} />}
     </TouchableOpacity>
   );
 };
@@ -268,18 +270,9 @@ const createStyle = (themeColor: themeType, isCurrentUser = false) =>
       paddingHorizontal: s(8),
       paddingVertical: vs(5),
       borderRadius: s(13),
-      borderWidth: StyleSheet.hairlineWidth,
+      borderWidth: 0.7,
       borderColor: themeColor.gray,
       backgroundColor: themeColor.primaryLight,
-      ...(isCurrentUser && {
-        borderWidth: 2,
-        borderColor: '#ff5b5b',
-        shadowColor: '#ff5b5b',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.95,
-        shadowRadius: 9,
-        elevation: 7,
-      }),
     },
     rankText: {
       color: themeColor.text,

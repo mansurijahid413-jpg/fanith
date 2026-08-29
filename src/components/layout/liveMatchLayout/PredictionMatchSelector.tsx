@@ -20,10 +20,10 @@ interface PredictionMatchSelectorProps {
 }
 
 const PREDICTION_RULES = [
-  'Answer 3 questions per match, free — no entry cost',
-  '15 FP for each correct answer',
-  '+15 bonus if all 3 are correct — 60 FP max per match',
-  'Locks at match start — no edits after that',
+  'Answer every question before locking your prediction',
+  'Fanith points are shown on each question',
+  'Predictions lock at the time shown for the match',
+  'Locked predictions cannot be changed or deleted',
 ];
 
 const TOOLTIP_WIDTH = SCREEN_WIDTH * 0.9;

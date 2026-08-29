@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Application from './src/navigations/Applicaton';
@@ -6,25 +6,32 @@ import { Provider, useDispatch, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/lib/integration/react';
 import { persistor, store } from './src/store';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { useColorScheme, Appearance, Linking } from 'react-native';
+import { useColorScheme, Appearance, Linking, StyleSheet } from 'react-native';
 import { setSystemTheme } from './src/store/ThemeSlice';
 import { ToastProvider } from 'react-native-toast-notifications';
 import { initAds } from '@/utils/ads';
 import { SocketProvider } from '@/service/socket';
 import { initializeNotificationService } from '@/utils/notificationSrevice';
 import { navigationRef } from '@/utils/navigation.utils';
-import { AppEventsLogger, Settings } from 'react-native-fbsdk-next';
+import { Settings } from 'react-native-fbsdk-next';
 import { checkRetentionEvents } from '@/utils/helper.utils';
 import * as Clarity from '@microsoft/react-native-clarity'
-import { setReferralCode } from './src/store/ConfigSlice';
+import {
+  setPendingPredictionChallenge,
+  setReferralCode,
+} from './src/store/ConfigSlice';
 import { initAnalytics, trackAuthStateChange } from '@/utils/analytics';
+import {
+  getPredictionChallengeCodeFromUrl,
+  updateStoredPredictionChallenges,
+} from '@/utils/predictionChallenge.utils';
 
 
 
 function ThemeInitializer() {
   const systemTheme = useColorScheme();
   const dispatch = useDispatch();
-  const hasNavigated = useRef(false);
+  const [isInitialLinkResolved, setIsInitialLinkResolved] = useState(false);
   const { isGuest, token } = useSelector((state: any) => state.AuthManager);
 
   useEffect(() => {
@@ -44,7 +51,7 @@ function ThemeInitializer() {
 
   useEffect(() => {
     dispatch(setSystemTheme(systemTheme));
-  }, [systemTheme]);
+  }, [dispatch, systemTheme]);
 
   useEffect(() => {
     Settings.initializeSDK();
@@ -69,16 +76,38 @@ function ThemeInitializer() {
     });
 
     return () => sub.remove();
-  }, []);
+  }, [dispatch]);
 
 
-  const handleDeepLink = async (url: string | null) => {
+  const handleDeepLink = useCallback(async (url: string | null) => {
     if (!url) return;
-    console.log('Deep link received:', url);
 
     let postId: string | undefined;
     let referralCode: string | undefined;
     let roomIdParams: { matchId: string; team: string; supportedTeamId: string } | undefined;
+    const challengeCode = getPredictionChallengeCodeFromUrl(url);
+
+    if (challengeCode) {
+      const pendingPredictionChallenge = {
+        challengeCode,
+        receivedAt: new Date().toISOString(),
+      };
+      dispatch(setPendingPredictionChallenge(pendingPredictionChallenge));
+      try {
+        await updateStoredPredictionChallenges(current => ({
+          ...current,
+          pendingPredictionChallenge,
+        }));
+      } catch {
+        if (__DEV__) {
+          console.warn('[App] prediction_challenge_link_storage_failed');
+        }
+      }
+      if (__DEV__) {
+        console.debug('[App] prediction_challenge_link_received');
+      }
+      return;
+    }
 
     const customSchemePostMatch = url.match(/fanithapp:\/\/post\/([^/?]+)/);
     if (customSchemePostMatch) {
@@ -124,10 +153,10 @@ function ThemeInitializer() {
         }
 
         const state = store.getState();
-        const token = state.AuthManager.token;
+        const authToken = state.AuthManager.token;
 
         if (referralCode) {
-          if (token) {
+          if (authToken) {
             console.log('User already logged in, navigating to FeedScreen');
             navigationRef.navigate('MainStack' as any, {
               screen: 'DrawerStack',
@@ -151,7 +180,7 @@ function ThemeInitializer() {
         }
 
         if (postId) {
-          if (!token) {
+          if (!authToken) {
             navigationRef.navigate('AuthStack' as any);
             return;
           }
@@ -165,7 +194,7 @@ function ThemeInitializer() {
         }
 
         if (roomIdParams) {
-          if (!token) {
+          if (!authToken) {
             navigationRef.navigate('AuthStack' as any);
             return;
           }
@@ -183,15 +212,18 @@ function ThemeInitializer() {
 
       navigateToDestination();
     }
-  };
+  }, [dispatch]);
 
 
   useEffect(() => {
     const initDeepLink = async () => {
-      const initialUrl = await Linking.getInitialURL();
-      console.log('initialUrl : ', initialUrl);
-      if (initialUrl) {
-        await handleDeepLink(initialUrl);
+      try {
+        const initialUrl = await Linking.getInitialURL();
+        if (initialUrl) {
+          await handleDeepLink(initialUrl);
+        }
+      } finally {
+        setIsInitialLinkResolved(true);
       }
     };
     // LogBox.ignoreAllLogs();
@@ -199,27 +231,25 @@ function ThemeInitializer() {
 
     // Handle deep link when app is already running (warm start)
     const linkingSubscription = Linking.addEventListener('url', ({ url }) => {
-      if (!hasNavigated.current) {
-        handleDeepLink(url);
-      }
+      handleDeepLink(url);
     });
 
     // Cleanup on unmount
     return () => {
       linkingSubscription.remove();
     };
-  }, []);
+  }, [handleDeepLink]);
 
   return (
     <SocketProvider>
-      <Application />
+      {isInitialLinkResolved ? <Application /> : null}
     </SocketProvider>
   );
 }
 
 export default function App() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <Provider store={store}>
           <PersistGate persistor={persistor}>
@@ -234,3 +264,7 @@ export default function App() {
     </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+});

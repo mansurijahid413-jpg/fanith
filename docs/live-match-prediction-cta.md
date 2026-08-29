@@ -2,15 +2,15 @@
 
 ## Business behavior
 
-The Home live-match carousel shows the prediction call-to-action only for the focused upcoming-match card. Upcoming cards display a calendar/date and clock/time row, plus a dimmed locked countdown. Live cards and off-screen upcoming cards do not show the prediction CTA.
+The Home live-match carousel pre-renders the prediction call-to-action for the focused upcoming-match card and its immediate neighbors. This keeps card height and CTA placement stable while swiping. The CTA is available only when the match start time is after now and no more than 24 hours away. Upcoming cards display a calendar/date and clock/time row, plus a dimmed locked countdown. Live, past, invalid-date, more-than-24-hour-away, and upcoming cards outside the immediate carousel range do not show the prediction CTA.
 
 ## Implementation
 
-`src/components/layout/liveMatchLayout/MatchCard.tsx` derives visibility from `!isLive && isActive`. `LiveMatches.tsx` updates `isActive` only after carousel momentum ends. The carousel uses a card-width snap interval and matching side padding, keeping the settled card centered.
+`src/components/layout/liveMatchLayout/MatchCard.tsx` derives visibility from `!isLive && isPredictionCtaVisible && isUpcomingWithinPredictionWindow`. `LiveMatches.tsx` marks the focused card plus one neighbor on each side as CTA-visible, before carousel momentum ends. The carousel uses a card-width snap interval and matching side padding, keeping the settled card centered.
 
 ## Motion behavior
 
-The CTA expands with a 260ms ease-out and collapses with a 180ms ease-in. It remains mounted until the exit animation ends, preventing an abrupt removal while users swipe between cards. The animation begins only after the card has snapped into position.
+The initially focused CTA expands with a 260ms ease-out. Pre-rendered neighbor CTAs render immediately at their final size and opacity, so they are already present before reaching center. A CTA remains mounted through its 180ms exit animation when it leaves the immediate carousel range.
 
 ## Prediction entry flow
 

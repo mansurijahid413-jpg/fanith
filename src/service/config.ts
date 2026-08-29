@@ -14,6 +14,8 @@ export const DEEP_LINK_URL = IS_PROD
 //   ? 'https://live.fanith.com/api/v1/'
 //   : 'https://47xd5c27-4000.inc1.devtunnels.ms/api/v1/';
 
+// console.log("BASE_URL------->", BASE_URL)
+
 // export const DEEP_LINK_URL = IS_PROD
 //   ? 'https://live.fanith.com/'
 //   : 'https://47xd5c27-4000.inc1.devtunnels.ms/';
@@ -172,7 +174,18 @@ export const ENDPOINTS = {
   points: {
     GET_POINT_LEADERBOARD: 'points/leaderboard',
     GET_NEAR_ME_POINT_LEADERBOARD: 'points/leaderboard/near-me',
-  }
+  },
+  matchPredictions: {
+    UPCOMING: 'match-predictions/upcoming',
+    PENDING: 'match-predictions/pending',
+    RESULTS: 'match-predictions/results',
+    SUBMIT: (setId: string) => `match-predictions/${setId}/submit`,
+    CREATE_CHALLENGE: (setId: string) => `match-predictions/${setId}/challenge`,
+    CHALLENGE_TARGET: (challengeCode: string) =>
+      `match-predictions/challenges/${challengeCode}`,
+    CHALLENGE_LEADERBOARD: (challengeCode: string) =>
+      `match-predictions/challenges/${challengeCode}/leaderboard`,
+  },
 };
 
 export enum LeaderboardPeriod {

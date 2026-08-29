@@ -67,6 +67,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [hasMovedCarousel, setHasMovedCarousel] = useState(false);
   const [showTeamModal, setShowTeamModal] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState<any>(null);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -89,6 +90,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   // Determine what to display: live data > cached data > nothing
   const hasLiveData = data && data.length > 0;
   const displayData: any[] = hasLiveData ? data : (cachedMatches ?? []);
+
   const handleMatchPress = (item: any) => {
     if (!item.isLive) {
       return;
@@ -185,6 +187,7 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
   };
 
   const renderMatchItem = ({ item, index }: { item: any; index: number }) => {
+    const isPredictionCtaVisible = Math.abs(index - activeIndex) <= 1;
     const homeScore = item.runs?.find((r: any) => String(r.team_id) === String(item.homeTeam?.id));
     const awayScore = item.runs?.find((r: any) => String(r.team_id) === String(item.awayTeam?.id));
     const liveScore = item.liveScore;
@@ -220,6 +223,8 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       <MatchCard
         {...matchProps}
         isActive={index === activeIndex}
+        isPredictionCtaVisible={isPredictionCtaVisible}
+        shouldAnimatePredictionCta={index === activeIndex && !hasMovedCarousel}
         onPress={() => handleMatchPress(item)}
         onPredictionPress={() => handlePredictionPress(item)}
       />
@@ -288,7 +293,12 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
           const index = Math.round(
             e.nativeEvent.contentOffset.x / MATCH_CARD_SNAP_INTERVAL,
           );
-          setActiveIndex(Math.max(0, Math.min(index, displayData.length - 1)));
+          const nextActiveIndex = Math.max(0, Math.min(index, displayData.length - 1));
+
+          if (nextActiveIndex !== activeIndex) {
+            setHasMovedCarousel(true);
+            setActiveIndex(nextActiveIndex);
+          }
         }}
         contentContainerStyle={{
           paddingHorizontal: MATCH_CAROUSEL_SIDE_PADDING,

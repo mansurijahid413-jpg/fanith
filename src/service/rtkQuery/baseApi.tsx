@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { BASE_URL } from '../config';
-import { getAsyncStorage, setAsyncStorage } from '../../utils/helper.utils';
+import { getAsyncStorage } from '../../utils/helper.utils';
 import { ASYNC_KEYS } from '../../utils/content.utils';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
@@ -20,6 +20,35 @@ function buildCacheKey(args: any): string {
     return `${RTK_CACHE_PREFIX}unknown`;
   }
 }
+
+const getRequestUrl = (args: unknown): string => {
+  if (typeof args === 'string') {
+    return args;
+  }
+
+  if (args && typeof args === 'object' && 'url' in args) {
+    const url = (args as { url?: unknown }).url;
+    return typeof url === 'string' ? url : '';
+  }
+
+  return '';
+};
+
+const isPredictionChallengeRequest = (args: unknown): boolean => {
+  const requestUrl = getRequestUrl(args);
+  const isChallengePath =
+    /(^|\/)match-predictions\/challenges\//.test(requestUrl) ||
+    /(^|\/)match-predictions\/[^/]+\/challenge$/.test(requestUrl);
+  const body =
+    args && typeof args === 'object' && 'body' in args
+      ? (args as { body?: unknown }).body
+      : undefined;
+  const includesChallengeCode = Boolean(
+    body && typeof body === 'object' && 'challengeCode' in body,
+  );
+
+  return isChallengePath || includesChallengeCode;
+};
 
 /**
  * Enhanced base query with offline-first caching:
@@ -42,13 +71,23 @@ const rawBaseQuery = fetchBaseQuery({
 });
 
 const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOptions) => {
-  const cacheKey = buildCacheKey(args);
+  const isSensitiveChallengeRequest = isPredictionChallengeRequest(args);
+  const cacheKey = isSensitiveChallengeRequest ? '' : buildCacheKey(args);
 
   // Check network state
   const netState = await NetInfo.fetch();
   const isOnline = netState.isConnected && netState.isInternetReachable !== false;
 
   if (!isOnline) {
+    if (isSensitiveChallengeRequest) {
+      return {
+        error: {
+          status: 'CUSTOM_ERROR',
+          error: 'An internet connection is required to load this challenge.',
+        } as FetchBaseQueryError,
+      };
+    }
+
     // --- OFFLINE PATH: serve from AsyncStorage cache ---
     try {
       const raw = await AsyncStorage.getItem(cacheKey);
@@ -79,7 +118,14 @@ const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOp
   const startTime = Date.now();
   const result = await rawBaseQuery(args, api, extraOptions);
   const duration = Date.now() - startTime;
-  console.log(`API ENDPOINTS: ${(result?.meta?.request as any)?.url} | Duration: ${duration}ms`);
+  if (__DEV__) {
+    console.debug('[Api] request_completed', {
+      endpoint: isSensitiveChallengeRequest
+        ? 'match-predictions/challenges/[redacted]'
+        : getRequestUrl(args),
+      duration,
+    });
+  }
   // console.log("result--->", result);
   // Handle 401 Session logged out
   if (
@@ -93,7 +139,7 @@ const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOp
   }
 
   // Persist a successful response to AsyncStorage
-  if (result.data && !result.error) {
+  if (result.data && !result.error && !isSensitiveChallengeRequest) {
     try {
       const payload = {
         data: result.data,
@@ -125,5 +171,6 @@ export const baseApi = createApi({
     'NotificationCount',
     'Leaderboard',
     'Matches',
+    'MatchPredictions',
   ],
 });

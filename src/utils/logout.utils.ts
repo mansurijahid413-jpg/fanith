@@ -7,6 +7,8 @@ import { navigateAndSimpleReset } from './navigation.utils';
 import { ASYNC_KEYS } from './content.utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { authEndpoints } from '../service/rtkQuery/endpoints/authEndpoints';
+import { clearPredictionChallenges } from '../store/ConfigSlice';
+import { clearStoredPredictionChallenges } from './predictionChallenge.utils';
 
 /** Prefix used by our offline cache — must match baseApi.tsx */
 const RTK_CACHE_PREFIX = '@rtk_offline:';
@@ -62,6 +64,8 @@ export async function logoutUser(dispatch: AppDispatch): Promise<void> {
 
         // 3. Clear token from AsyncStorage
         await AsyncStorage.removeItem(ASYNC_KEYS.ACCESS_TOKEN);
+        await clearStoredPredictionChallenges();
+        dispatch(clearPredictionChallenges());
 
         // 4. Clear all offline caches (both RTK and screen-level)
         await clearAllOfflineCaches();

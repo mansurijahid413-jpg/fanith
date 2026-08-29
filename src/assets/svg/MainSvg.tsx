@@ -640,6 +640,30 @@ export const PredictionIcon = (props: SvgProps) => (
   </Svg>
 );
 
+export const PredictionPendingIcon = (props: SvgProps) => (
+  <Svg width={92} height={92} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M6 3H18M6 21H18M7 3C7 7.2 9 8.7 12 12C15 15.3 17 16.8 17 21M17 3C17 7.2 15 8.7 12 12C9 15.3 7 16.8 7 21"
+      stroke={props.stroke || props.fill || 'white'}
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export const PredictionShareIcon = (props: SvgProps) => (
+  <Svg width={32} height={32} viewBox="0 0 24 24" fill="none" {...props}>
+    <Path
+      d="M21.4 2.6L10.3 13.7M21.4 2.6L14.3 21.4L10.3 13.7M21.4 2.6L2.6 9.7L10.3 13.7"
+      stroke={props.stroke || props.fill || 'white'}
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
 export const ResultIcon = (props: SvgProps) => (
   <Svg
     width={20}

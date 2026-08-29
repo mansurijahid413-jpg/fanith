@@ -32,11 +32,12 @@ export type PredictionTeamContext = {
 };
 
 export type PredictionScreenParams = {
-  matchId: string;
-  leagueName: string;
+  matchId?: string;
+  challengeCode?: string;
+  leagueName?: string;
   startTime?: string;
-  homeTeam: PredictionTeamContext;
-  awayTeam: PredictionTeamContext;
+  homeTeam?: PredictionTeamContext;
+  awayTeam?: PredictionTeamContext;
 };
 
 export type TMainStack = {
