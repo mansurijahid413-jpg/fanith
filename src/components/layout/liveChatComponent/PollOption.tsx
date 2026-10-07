@@ -21,6 +21,10 @@ interface PollOptionProps {
   onPress: () => void;
 }
 
+interface PollOptionsGridProps {
+  children: React.ReactNode;
+}
+
 const POLL_GRADIENT = ['#FFD54F', '#FFB74D', '#F4511E', '#B71C1C'];
 
 const PollOption: React.FC<PollOptionProps> = ({
@@ -41,7 +45,7 @@ const PollOption: React.FC<PollOptionProps> = ({
       duration: 500,
       useNativeDriver: true, // GPU FAST
     }).start();
-  }, [revealed, percent]);
+  }, [revealed, percent, progress]);
 
   return (
     <TouchableOpacity
@@ -84,18 +88,73 @@ const PollOption: React.FC<PollOptionProps> = ({
   );
 };
 
+export const PollOptionsGrid: React.FC<PollOptionsGridProps> = ({ children }) => {
+  const options = React.Children.toArray(children);
+  const rows = options.reduce<React.ReactNode[][]>((result, option, index) => {
+    const rowIndex = Math.floor(index / 2);
+    result[rowIndex] ??= [];
+    result[rowIndex].push(option);
+    return result;
+  }, []);
+
+  return (
+    <View style={gridStyles.container}>
+      {rows.map((row, rowIndex) => (
+        <View
+          key={`poll-row-${rowIndex}`}
+          style={[
+            gridStyles.row,
+            rowIndex < rows.length - 1 && gridStyles.rowSpacing,
+          ]}
+        >
+          {row.map((option, optionIndex) => (
+            <View
+              key={`poll-option-${rowIndex}-${optionIndex}`}
+              style={[
+                gridStyles.optionCell,
+                row.length === 1 && gridStyles.singleOptionCell,
+              ]}
+            >
+              {option}
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+};
+
 export default React.memo(PollOption);
+
+const gridStyles = StyleSheet.create({
+  container: {
+    width: '100%',
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    columnGap: 10,
+  },
+  rowSpacing: {
+    marginBottom: 10,
+  },
+  optionCell: {
+    flex: 1,
+    minWidth: 0,
+  },
+  singleOptionCell: {
+    flexGrow: 0,
+    flexBasis: '50%',
+  },
+});
 
 const createStyle = (themeColor: themeType) =>
   StyleSheet.create({
     container: {
       backgroundColor: themeColor.primaryLight,
-      height: vs(44),
+      height: vs(40),
       borderRadius: 99,
-      marginBottom: 10,
       overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: themeColor.lightBlack + '20',
       justifyContent: 'center',
       width: '100%',
     },

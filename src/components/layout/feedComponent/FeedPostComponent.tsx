@@ -19,7 +19,7 @@ import { useToastMessage } from '@/hooks/useToastMessage';
 import { TextInput, Modal, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { CheckIcon } from '@/assets/svg/AuthSvg';
 import { TeamIcon } from '@/assets/svg/MainSvg';
-import PollOption from '../liveChatComponent/PollOption';
+import PollOption, { PollOptionsGrid } from '../liveChatComponent/PollOption';
 import TriviaOption from '../liveChatComponent/TriviaOption';
 import moment from 'moment';
 import { IMAGES } from '@/assets';
@@ -289,7 +289,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor, author }: any) => {
 
     return (
         <View style={styles.pollContainer}>
-            <View style={styles.pollOptionsContainer}>
+            <PollOptionsGrid>
                 {options.map((opt) => {
                     const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
                     return (
@@ -307,7 +307,7 @@ const PollView = memo(({ poll, styles, onVote, themeColor, author }: any) => {
                         />
                     );
                 })}
-            </View>
+            </PollOptionsGrid>
 
             <View style={styles.pollFooter}>
                 <Text style={styles.pollMeta}>

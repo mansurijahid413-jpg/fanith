@@ -6,7 +6,7 @@ import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { width } from '@/utils/helper.utils';
 import { Message } from '@/service/socket/socketService';
-import PollOption from './PollOption';
+import PollOption, { PollOptionsGrid } from './PollOption';
 import LivePoll from './LivePoll';
 import LiveTrivia from './LiveTrivia';
 import { BackIcon } from '@/assets/svg/MainSvg';
@@ -224,16 +224,18 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
           {/* 🚨 */} {message.pollData.question}
         </Text>
 
-        {message.pollData.options.map((option, index) => (
-          <PollOption
-            key={option.id}
-            label={option.text}
-            percent={option.percentage}
-            votes={option.votes}
-            revealed
-            onPress={() => onVotePoll?.(message.pollData!.messageId, index + 1)}
-          />
-        ))}
+        <PollOptionsGrid>
+          {message.pollData.options.map((option, index) => (
+            <PollOption
+              key={option.id}
+              label={option.text}
+              percent={option.percentage}
+              votes={option.votes}
+              revealed
+              onPress={() => onVotePoll?.(message.pollData!.messageId, index + 1)}
+            />
+          ))}
+        </PollOptionsGrid>
 
         <Text style={styles.pollFooter}>
           {message.pollData.totalVotes} votes • Get 50 points for your insight!

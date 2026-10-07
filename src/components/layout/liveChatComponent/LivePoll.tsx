@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Poll } from '@/service/socket/socketService';
 import { themeType } from '@/interface/theme.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import PollOption from './PollOption';
+import PollOption, { PollOptionsGrid } from './PollOption';
 import moment from 'moment';
 import { formatDuration } from '@/utils/helper.utils';
 import SponsorBanner from '../SponsorBanner';
@@ -77,7 +77,8 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
                 paddingVertical: 0,
                 paddingHorizontal: 15,
             }]}>
-                {options.map((opt) => {
+                <PollOptionsGrid>
+                    {options.map((opt) => {
                     const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
                     return (
                         <PollOption
@@ -93,7 +94,8 @@ const LivePoll: React.FC<LivePollProps | any> = ({ poll, messageId, onVote, them
                             }}
                         />
                     );
-                })}
+                    })}
+                </PollOptionsGrid>
             </View>
 
             <View style={[styles.footer, {

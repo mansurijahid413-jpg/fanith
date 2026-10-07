@@ -1,5 +1,12 @@
-import { FlatList, LayoutChangeEvent, StyleSheet, Text, View, BackHandler, Animated, TouchableOpacity } from 'react-native';
+import { FlatList, LayoutChangeEvent, StyleSheet, Text, View, BackHandler, TouchableOpacity } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withTiming,
+    Easing,
+    runOnJS,
+} from 'react-native-reanimated';
 import LottieView from 'lottie-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ANIMATION } from '@/assets/index';
@@ -25,7 +32,7 @@ import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { fontSizes, width } from '@/utils/helper.utils';
 import FeedFilterButtons from '@/components/layout/feedComponent/FeedFilterButtons';
-import { PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
+import { FeedRankingFilter, PostTypeFilter } from '@/components/modals/FeedFilterDropdown';
 import { s, vs, ms } from '@/utils/responsive.utils';
 // import AffiliateCardComponent from '@/components/layout/feedComponent/AffiliateCardComponent';
 import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
@@ -37,8 +44,8 @@ const FeedScreen = () => {
     const { isGuest } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [feedViewportHeight, setFeedViewportHeight] = useState(0);
-    const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<PostTypeFilter>('All Post');
-    const [selectedEventTag, setSelectedEventTag] = useState<string | undefined>(undefined);
+    const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<PostTypeFilter>('General');
+    const [selectedFeedRanking, setSelectedFeedRanking] = useState<FeedRankingFilter>('For You');
     const [selectedPostType, setSelectedPostType] = useState<string | undefined>(undefined);
     const [selectedFeedType, setSelectedFeedType] = useState<string | undefined>(undefined);
     const [activePostId, setActivePostId] = useState<string | null>(null);
@@ -62,39 +69,88 @@ const FeedScreen = () => {
     const isFeedScrolling = useRef(false);
     const activeVideoIdRef = useRef<string | null>(null);
 
+    // --- Collapsible Marquees (Score & Flash Update) on Scroll ---
+    const marqueeAnim = useSharedValue(1);
+    const marqueeHeight = useSharedValue(0);
+    const isMarqueeVisible = useRef(true);
+    const prevScrollY = useRef(0);
+    const scrollAccumulator = useRef(0);
+
+    const showMarquee = useCallback(() => {
+        if (!isMarqueeVisible.current) {
+            isMarqueeVisible.current = true;
+            marqueeAnim.value = withTiming(1, {
+                duration: 250,
+                easing: Easing.out(Easing.cubic),
+            });
+        }
+    }, [marqueeAnim]);
+
+    const hideMarquee = useCallback(() => {
+        if (isMarqueeVisible.current) {
+            isMarqueeVisible.current = false;
+            marqueeAnim.value = withTiming(0, {
+                duration: 250,
+                easing: Easing.out(Easing.cubic),
+            });
+        }
+    }, [marqueeAnim]);
+
+    const handleMarqueeContentLayout = useCallback((e: LayoutChangeEvent) => {
+        const h = e.nativeEvent.layout.height;
+        if (h > 0 && isMarqueeVisible.current && Math.abs(h - marqueeHeight.value) > 1) {
+            marqueeHeight.value = h;
+        }
+    }, [marqueeHeight]);
+
+    const marqueeAnimatedStyle = useAnimatedStyle(() => {
+        if (marqueeHeight.value === 0) {
+            return {
+                opacity: marqueeAnim.value,
+            };
+        }
+
+        return {
+            height: marqueeHeight.value * marqueeAnim.value,
+            opacity: marqueeAnim.value,
+            transform: [
+                {
+                    translateY: (marqueeAnim.value - 1) * 8,
+                },
+            ],
+        };
+    });
+
     // --- Swipe-up hint (first-time only) ---
     const SWIPE_HINT_KEY = 'feed_vertical_swipe_hint_seen';
     const [showSwipeHint, setShowSwipeHint] = useState(false);
-    const swipeHintOpacity = useRef(new Animated.Value(0)).current;
+    const swipeHintOpacity = useSharedValue(0);
+    const swipeHintAnimatedStyle = useAnimatedStyle(() => ({
+        opacity: swipeHintOpacity.value,
+    }));
+
+    const dismissSwipeHint = useCallback(() => {
+        swipeHintOpacity.value = withTiming(0, { duration: 300 }, (finished) => {
+            if (finished) {
+                runOnJS(setShowSwipeHint)(false);
+            }
+        });
+        AsyncStorage.setItem(SWIPE_HINT_KEY, 'true');
+    }, [swipeHintOpacity]);
 
     useEffect(() => {
         AsyncStorage.getItem(SWIPE_HINT_KEY).then((value) => {
             if (value === null) {
                 // First time — show the hint
                 setShowSwipeHint(true);
-                Animated.timing(swipeHintOpacity, {
-                    toValue: 1,
-                    duration: 300,
-                    useNativeDriver: true,
-                }).start();
+                swipeHintOpacity.value = withTiming(1, { duration: 300 });
 
-                // Auto-dismiss after 2.5 s
+                // Auto-dismiss after 3.5 s
                 const timer = setTimeout(() => dismissSwipeHint(), 3500);
                 return () => clearTimeout(timer);
             }
         });
-    }, []);
-
-    const dismissSwipeHint = useCallback(() => {
-        Animated.timing(swipeHintOpacity, {
-            toValue: 0,
-            duration: 300,
-            useNativeDriver: true,
-        }).start(() => {
-            setShowSwipeHint(false);
-            AsyncStorage.setItem(SWIPE_HINT_KEY, 'true');
-        });
-    }, [swipeHintOpacity]);
+    }, [dismissSwipeHint, swipeHintOpacity]);
     // -----------------------------------------
 
 
@@ -107,7 +163,6 @@ const FeedScreen = () => {
         postType: selectedPostType,
         feedType: selectedFeedType,
         beforeId,
-        eventTag: selectedEventTag && selectedEventTag !== 'All Tag' ? selectedEventTag : undefined,
     });
 
 
@@ -237,6 +292,8 @@ const FeedScreen = () => {
     const clearActiveVideo = useCallback(() => {
         feedItemLayouts.current.clear();
         feedScrollOffset.current = 0;
+        prevScrollY.current = 0;
+        scrollAccumulator.current = 0;
         isFeedScrolling.current = false;
         activeVideoIdRef.current = null;
         setActiveVideoId(null);
@@ -248,75 +305,69 @@ const FeedScreen = () => {
         setIsRefreshing(true);
         setBeforeId(undefined);
         clearActiveVideo();
+        showMarquee();
         await Promise.all([refetch(), refetchUser()]);
         setIsRefreshing(false);
         flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-    }, [clearActiveVideo, refetch, refetchUser]);
+    }, [clearActiveVideo, refetch, refetchUser, showMarquee]);
 
-    const handlePostTypeFilterChange = (type: PostTypeFilter) => {
+    const resetFeedForFilterChange = () => {
         setBeforeId(undefined);
         clearActiveVideo();
+        scrollDepthFired.current.clear();
+        showMarquee();
         flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+    };
+
+    const handlePostTypeFilterChange = (type: PostTypeFilter) => {
+        if (type === 'Trending') {
+            handleFeedRankingChange('Trending');
+            return;
+        }
+
+        resetFeedForFilterChange();
         setSelectedPostTypeFilter(type);
 
-        // Map display label → analytics filter_type string
+        if (__DEV__) {
+            console.debug('[FeedScreen] content_filter_changed', { postType: type });
+        }
+
         const filterTypeMap: Partial<Record<PostTypeFilter, string>> = {
             'All Post': 'all',
+            'General': 'general',
             'Memes': 'meme',
             'Polls': 'poll',
             'Trivia': 'trivia',
-            'Trending': 'trending',
             'Stats': 'stat',
             'News': 'news',
             'Analysis': 'analysis',
             'Images': 'image',
             'Videos': 'video',
         };
-        const filterType = filterTypeMap[type] || type.toLowerCase();
-        FirebaseAnalytics.logFeedFilterApplied(filterType);
+        FirebaseAnalytics.logFeedFilterApplied(filterTypeMap[type] || type.toLowerCase());
 
-        // Reset scroll depth so checkpoints can re-fire for the new content set
-        scrollDepthFired.current.clear();
+        const postTypeMap: Partial<Record<PostTypeFilter, string>> = {
+            'Memes': 'MEME',
+            'Polls': 'POLL',
+            'Trivia': 'TRIVIA',
+            'Stats': 'STATS',
+            'News': 'NEWS',
+            'Analysis': 'ANALYSIS',
+            'Images': 'IMAGES',
+            'Videos': 'VIDEOS',
+        };
 
-        if (type === 'All Post') {
-            setSelectedPostType(undefined);
-            setSelectedFeedType(undefined);
-        } else if (type === 'Memes') {
-            setSelectedPostType('MEME');
-            setSelectedFeedType('HOT');
-        } else if (type === 'Polls') {
-            setSelectedPostType('POLL');
-            setSelectedFeedType(undefined);
-        } else if (type === 'Trivia') {
-            setSelectedPostType('TRIVIA');
-            setSelectedFeedType(undefined);
-        } else if (type === 'Trending') {
-            setSelectedPostType(undefined);
-            setSelectedFeedType('TRENDING');
-        } else if (type === 'Stats') {
-            setSelectedPostType('STATS');
-            setSelectedFeedType(undefined);
-        } else if (type === 'News') {
-            setSelectedPostType('NEWS');
-            setSelectedFeedType(undefined);
-        } else if (type === 'Analysis') {
-            setSelectedPostType('ANALYSIS');
-            setSelectedFeedType(undefined);
-        } else if (type === 'Images') {
-            setSelectedPostType('IMAGES');
-            setSelectedFeedType(undefined);
-        } else if (type === 'Videos') {
-            setSelectedPostType('VIDEOS');
-            setSelectedFeedType(undefined);
-        }
+        setSelectedPostType(postTypeMap[type]);
     };
 
-    const handleEventTagChange = (tag: string) => {
-        setBeforeId(undefined);
-        clearActiveVideo();
-        scrollDepthFired.current.clear();
-        flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
-        setSelectedEventTag(tag === 'All Tag' ? undefined : tag);
+    const handleFeedRankingChange = (ranking: FeedRankingFilter) => {
+        resetFeedForFilterChange();
+        setSelectedFeedRanking(ranking);
+        setSelectedFeedType(ranking === 'Trending' ? 'TRENDING' : undefined);
+        if (__DEV__) {
+            console.debug('[FeedScreen] ranking_filter_changed', { ranking });
+        }
+        FirebaseAnalytics.logFeedFilterApplied(ranking === 'Trending' ? 'trending' : 'for_you');
     };
 
     const loadMore = useCallback(() => {
@@ -396,13 +447,36 @@ const FeedScreen = () => {
     }, [feedListData, updateActiveVideo]);
 
     /**
-     * Tracks scroll depth and promotes the video with the largest visible area.
+     * Tracks scroll depth, directional hide/show for marquees, and promotes video.
      */
     const handleFeedScroll = useCallback((e: any) => {
         const offsetY = e.nativeEvent.contentOffset.y;
+        const dy = offsetY - prevScrollY.current;
+        prevScrollY.current = offsetY;
         feedScrollOffset.current = offsetY;
 
         const maxScroll = scrollableContentHeight.current;
+
+        // Collapsible marquees visibility on scroll
+        if (offsetY <= 20) {
+            scrollAccumulator.current = 0;
+            showMarquee();
+        } else if (maxScroll > 0 && offsetY >= maxScroll - 10) {
+            // Ignore bounce at the bottom edge on iOS
+        } else {
+            // Reset accumulator if scroll direction inverted
+            if ((dy > 0 && scrollAccumulator.current < 0) || (dy < 0 && scrollAccumulator.current > 0)) {
+                scrollAccumulator.current = 0;
+            }
+            scrollAccumulator.current += dy;
+
+            if (scrollAccumulator.current > 25 && offsetY > 40) {
+                hideMarquee();
+            } else if (scrollAccumulator.current < -25) {
+                showMarquee();
+            }
+        }
+
         if (maxScroll <= 0) return;
 
         const pct = (offsetY / maxScroll) * 100;
@@ -413,14 +487,19 @@ const FeedScreen = () => {
                 FirebaseAnalytics.logScrollDepth(checkpoint);
             }
         });
-    }, []);
+    }, [hideMarquee, showMarquee]);
 
     const settleActiveVideo = useCallback((e: any) => {
         const offsetY = e.nativeEvent.contentOffset.y;
         feedScrollOffset.current = offsetY;
+        prevScrollY.current = offsetY;
         isFeedScrolling.current = false;
+        if (offsetY <= 20) {
+            scrollAccumulator.current = 0;
+            showMarquee();
+        }
         updateActiveVideo(offsetY);
-    }, [updateActiveVideo]);
+    }, [showMarquee, updateActiveVideo]);
 
     const handleFeedScrollBeginDrag = useCallback(() => {
         isFeedScrolling.current = true;
@@ -522,26 +601,32 @@ const FeedScreen = () => {
             statusBarColor={themeColor.primary}
         >
             <MainHeader
-                onSearchPress={() => navigate('SearchScreen')}
                 onNotificationPress={() => navigate('NotificationScreen')}
                 title="My Fanboard"
                 showLeft={false}
+                showSearch={false}
             />
-            {activeMatchData && (
-                <ScoreMarquee
-                    scoreText={scoreText}
-                    onPressGameRoom={handleGameRoomPress}
-                    isLocked={activeMatchData?.type !== 'LIVE'}
-                    matchType={activeMatchData?.type as any}
-                    matchId={activeMatchData?.data?.id ? String(activeMatchData.data.id) : undefined}
-                />
-            )}
-            <FlashUpdateMarquee />
+            <Animated.View style={[styles.marqueeContainer, marqueeAnimatedStyle]}>
+                <View onLayout={handleMarqueeContentLayout} style={styles.marqueeInner}>
+                    <FlashUpdateMarquee />
+                    {activeMatchData && (
+                        <ScoreMarquee
+                            scoreText={scoreText}
+                            onPressGameRoom={handleGameRoomPress}
+                            isLocked={activeMatchData?.type !== 'LIVE'}
+                            matchType={activeMatchData?.type as any}
+                            matchId={activeMatchData?.data?.id ? String(activeMatchData.data.id) : undefined}
+                        />
+                    )}
+                </View>
+            </Animated.View>
             <FeedFilterButtons
+                mode="mainFeed"
                 selectedPostType={selectedPostTypeFilter}
-                selectedEventTag={selectedEventTag}
+                selectedFeedRanking={selectedFeedRanking}
                 onPostTypeChange={handlePostTypeFilterChange}
-                onEventTagChange={handleEventTagChange}
+                onFeedRankingChange={handleFeedRankingChange}
+                onSearchPress={() => navigate('SearchScreen')}
                 handleGuestAction={handleGuestAction}
             />
 
@@ -577,7 +662,7 @@ const FeedScreen = () => {
                             initialNumToRender={6}
                             windowSize={5}
                             showsVerticalScrollIndicator={false}
-                            scrollEventThrottle={200}
+                            scrollEventThrottle={16}
                             onScroll={handleFeedScroll}
                             onScrollBeginDrag={handleFeedScrollBeginDrag}
                             onScrollEndDrag={handleFeedScrollEndDrag}
@@ -624,7 +709,7 @@ const FeedScreen = () => {
                     onPress={dismissSwipeHint}
                     style={StyleSheet.absoluteFillObject}
                 >
-                    <Animated.View style={[styles.swipeHintOverlay, { opacity: swipeHintOpacity }]}>
+                    <Animated.View style={[styles.swipeHintOverlay, swipeHintAnimatedStyle]}>
                         <View style={styles.swipeHintCard}>
                             <LottieView
                                 source={ANIMATION.swipeLeft}
@@ -658,6 +743,13 @@ const createStyle = (themeColor: themeType) =>
         mainContainer: {
             flex: 1,
             backgroundColor: themeColor.primary,
+        },
+        marqueeContainer: {
+            overflow: 'hidden',
+            width: '100%',
+        },
+        marqueeInner: {
+            width: '100%',
         },
         feedListContent: {
             paddingBottom: 0,

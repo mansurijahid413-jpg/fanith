@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import PollOption from './PollOption';
+import PollOption, { PollOptionsGrid } from './PollOption';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -55,16 +55,18 @@ const Poll: React.FC<PollProps> = ({
       <Text style={styles.timer}>⏱ {remainingTime}s left</Text>
 
       <View style={{ marginTop: 15 }}>
-        {options.map(option => (
-          <PollOption
-            key={option.id}
-            label={option.label}
-            votes={option.votes}
-            percent={(option.votes / totalVotes) * 100}
-            revealed={revealed}
-            onPress={() => setRevealed(true)}
-          />
-        ))}
+        <PollOptionsGrid>
+          {options.map(option => (
+            <PollOption
+              key={option.id}
+              label={option.label}
+              votes={option.votes}
+              percent={(option.votes / totalVotes) * 100}
+              revealed={revealed}
+              onPress={() => setRevealed(true)}
+            />
+          ))}
+        </PollOptionsGrid>
       </View>
 
       <Text style={styles.footer}>{footer}</Text>

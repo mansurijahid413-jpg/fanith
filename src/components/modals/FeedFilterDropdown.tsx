@@ -8,7 +8,6 @@ import {
     FlatList,
     ActivityIndicator,
     Modal,
-    TouchableWithoutFeedback,
     Pressable,
 } from 'react-native';
 import { useSelector } from 'react-redux';
@@ -18,18 +17,22 @@ import { useGetEventTagsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
 
-export type PostTypeFilter = 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis' | 'Images' | 'Videos';
+export type PostTypeFilter = 'All Post' | 'General' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' | 'News' | 'Analysis' | 'Images' | 'Videos';
+export type FeedRankingFilter = 'For You' | 'Trending';
 
 interface FeedFilterDropdownProps {
     visible: boolean;
     onClose: () => void;
-    filterType: 'postType' | 'eventTag';
+    filterType: 'postType' | 'eventTag' | 'feedRanking';
     selectedPostType?: PostTypeFilter;
+    selectedFeedRanking?: FeedRankingFilter;
     selectedEventTag?: string;
     onSelectPostType?: (type: PostTypeFilter) => void;
+    onSelectFeedRanking?: (type: FeedRankingFilter) => void;
     onSelectEventTag?: (tag: string) => void;
     buttonLayout?: { x: number; y: number; width: number; height: number } | any;
     excludedPostTypes?: PostTypeFilter[];
+    postTypeOptions?: PostTypeFilter[];
 }
 
 const POST_TYPE_OPTIONS: PostTypeFilter[] = [
@@ -45,8 +48,23 @@ const POST_TYPE_OPTIONS: PostTypeFilter[] = [
     'Videos',
 ];
 
+export const MAIN_FEED_POST_TYPE_OPTIONS: PostTypeFilter[] = [
+    'General',
+    'Stats',
+    'Memes',
+    'Polls',
+    'Trivia',
+    'Analysis',
+    'News',
+    'Images',
+    'Videos',
+];
+
+const FEED_RANKING_OPTIONS: FeedRankingFilter[] = ['For You', 'Trending'];
+
 const POST_TYPE_ICONS: Record<PostTypeFilter, React.FC<any>> = {
     'All Post': FEEDICONS.AllPostIcon,
+    'General': FEEDICONS.GenralIcon,
     'Trending': FEEDICONS.FireIcon,
     'Stats': FEEDICONS.StatsIcon,
     'Memes': FEEDICONS.MemeIcon,
@@ -63,11 +81,14 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
     onClose,
     filterType,
     selectedPostType = 'All Post',
+    selectedFeedRanking = 'For You',
     selectedEventTag,
     onSelectPostType,
+    onSelectFeedRanking,
     onSelectEventTag,
     buttonLayout,
     excludedPostTypes,
+    postTypeOptions,
 }) => {
     const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
@@ -98,6 +119,11 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
         onSelectEventTag?.(tag);
         onClose();
     }, [onSelectEventTag, onClose]);
+
+    const handleFeedRankingSelect = useCallback((type: FeedRankingFilter) => {
+        onSelectFeedRanking?.(type);
+        onClose();
+    }, [onSelectFeedRanking, onClose]);
 
     // Memoized render functions
     const renderPostTypeItem = useCallback(({ item }: { item: PostTypeFilter }) => {
@@ -159,6 +185,35 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
         );
     }, [selectedEventTag, styles, handleEventTagSelect]);
 
+    const renderFeedRankingItem = useCallback(({ item }: { item: FeedRankingFilter }) => {
+        const isSelected = selectedFeedRanking === item;
+        const Icon = item === 'For You' ? FEEDICONS.AllPostIcon : FEEDICONS.FireIcon;
+        const iconColor = isSelected ? themeColor.text : themeColor.lightBlack;
+
+        return (
+            <TouchableOpacity
+                style={[
+                    styles.optionItem,
+                    styles.postTypeItem,
+                    isSelected && styles.optionItemSelected,
+                ]}
+                onPress={() => handleFeedRankingSelect(item)}
+                activeOpacity={0.7}
+            >
+                <Icon stroke={iconColor} fill={item === 'Trending' ? iconColor : 'none'} width={20} height={20} />
+                <Text
+                    style={[
+                        styles.optionText,
+                        isSelected && styles.optionTextSelected,
+                        { marginLeft: 12 },
+                    ]}
+                >
+                    {item}
+                </Text>
+            </TouchableOpacity>
+        );
+    }, [handleFeedRankingSelect, selectedFeedRanking, styles, themeColor]);
+
     // Memoized event tag data
     const eventTagList = useMemo(() => [
         { name: 'All Tag', id: 'all' },
@@ -201,7 +256,7 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
                 >
                     {filterType === 'postType' ? (
                         <FlatList
-                            data={POST_TYPE_OPTIONS.filter(option => !excludedPostTypes?.includes(option))}
+                            data={(postTypeOptions || POST_TYPE_OPTIONS).filter(option => !excludedPostTypes?.includes(option))}
                             keyExtractor={(item) => item}
                             renderItem={renderPostTypeItem}
                             contentContainerStyle={styles.listContent}
@@ -210,6 +265,15 @@ const FeedFilterDropdown: React.FC<FeedFilterDropdownProps> = ({
                             initialNumToRender={6}
                             maxToRenderPerBatch={6}
                             windowSize={5}
+                        />
+                    ) : filterType === 'feedRanking' ? (
+                        <FlatList
+                            data={FEED_RANKING_OPTIONS}
+                            keyExtractor={(item) => item}
+                            renderItem={renderFeedRankingItem}
+                            contentContainerStyle={styles.listContent}
+                            showsVerticalScrollIndicator={false}
+                            style={styles.list}
                         />
                     ) : (
                         <>

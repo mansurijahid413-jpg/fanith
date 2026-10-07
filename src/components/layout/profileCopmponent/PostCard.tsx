@@ -11,7 +11,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { useFeedActions } from '@/hooks/useFeedActions';
 import { useDeletePostMutation, useUpdatePostMutation, useFlagPostMutation, useVotePollMutation, useVoteTriviaMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
-import PollOption from '../liveChatComponent/PollOption';
+import PollOption, { PollOptionsGrid } from '../liveChatComponent/PollOption';
 import TriviaOption from '../liveChatComponent/TriviaOption';
 import CustomBottomSheet from '@/components/modals/CustomBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
@@ -286,37 +286,39 @@ const PostCard: React.FC<PostCardProps> = ({ post, onCommentPress, onGuestAction
 
       {/* Poll Content */}
       {post.postType === 'POLL' && post.poll && (
-        <View style={styles.pollContainer}>
-          <View style={styles.pollOptionsContainer}>
-            {[
-              { label: post.poll.option1, votes: post.poll.option1Votes, number: 1 },
-              { label: post.poll.option2, votes: post.poll.option2Votes, number: 2 },
-              { label: post.poll.option3, votes: post.poll.option3Votes, number: 3 },
-              { label: post.poll.option4, votes: post.poll.option4Votes, number: 4 },
-            ]
-              .filter(opt => opt.label !== null && opt.label !== '')
-              .map((opt) => {
-                const totalVotes = post.poll?.totalVotes || 0;
-                const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
-                const isExpired = post.poll?.expiresAt ? (new Date(post.poll.expiresAt).getTime() <= new Date().getTime() || post.poll?.isClosed) : post.poll?.isClosed;
-                const revealed: boolean = !!(post.poll?.hasVoted || isExpired);
+          <View style={styles.pollContainer}>
+            <View style={styles.pollOptionsContainer}>
+              <PollOptionsGrid>
+                {[
+                  { label: post.poll.option1, votes: post.poll.option1Votes, number: 1 },
+                  { label: post.poll.option2, votes: post.poll.option2Votes, number: 2 },
+                  { label: post.poll.option3, votes: post.poll.option3Votes, number: 3 },
+                  { label: post.poll.option4, votes: post.poll.option4Votes, number: 4 },
+                ]
+                  .filter(opt => opt.label !== null && opt.label !== '')
+                  .map((opt) => {
+                    const totalVotes = post.poll?.totalVotes || 0;
+                    const percentage = totalVotes > 0 ? (opt.votes / totalVotes) * 100 : 0;
+                    const isExpired = post.poll?.expiresAt ? (new Date(post.poll.expiresAt).getTime() <= new Date().getTime() || post.poll?.isClosed) : post.poll?.isClosed;
+                    const revealed: boolean = !!(post.poll?.hasVoted || isExpired);
 
-                return (
-                  <PollOption
-                    key={opt.number}
-                    label={opt.label!}
-                    percent={percentage}
-                    votes={opt.votes}
-                    revealed={revealed}
-                    onPress={() => {
-                      if (!post.poll?.hasVoted && !isExpired) {
-                        handleVotePoll(opt.number as 1 | 2 | 3 | 4);
-                      }
-                    }}
-                  />
-                );
-              })}
-          </View>
+                    return (
+                      <PollOption
+                        key={opt.number}
+                        label={opt.label!}
+                        percent={percentage}
+                        votes={opt.votes}
+                        revealed={revealed}
+                        onPress={() => {
+                          if (!post.poll?.hasVoted && !isExpired) {
+                            handleVotePoll(opt.number as 1 | 2 | 3 | 4);
+                          }
+                        }}
+                      />
+                    );
+                  })}
+              </PollOptionsGrid>
+            </View>
           <View style={styles.pollFooter}>
             <Text style={styles.pollMeta}>
               {post.poll.totalVotes || 0} {post.poll.totalVotes === 1 ? 'vote' : 'votes'}
