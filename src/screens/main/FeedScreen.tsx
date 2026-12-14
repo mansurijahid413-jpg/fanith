@@ -28,6 +28,7 @@ import CommentBottomSheet from '@/components/modals/CommentBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import FeedPostSkeleton from '@/components/skelotens/FeedPostSkeleton';
 import { MatchStatusFilter, useGetAllMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import type { RoomListItem } from '@/service/rtkQuery/types/match.type';
 import TeamSelectionModal from '@/components/modals/TeamSelectionModal';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import { fontSizes, width } from '@/utils/helper.utils';
@@ -41,7 +42,7 @@ import { FeedItemLayout, getMostVisibleVideoId } from '@/utils/feedViewport.util
 
 const FeedScreen = () => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
-    const { isGuest } = useSelector((state: RootState) => state.AuthManager);
+    const { isGuest, token } = useSelector((state: RootState) => state.AuthManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [feedViewportHeight, setFeedViewportHeight] = useState(0);
     const [selectedPostTypeFilter, setSelectedPostTypeFilter] = useState<PostTypeFilter>('General');
@@ -52,7 +53,7 @@ const FeedScreen = () => {
     const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
     const [isCommentSheetOpen, setIsCommentSheetOpen] = useState(false);
     const commentSheetRef = React.useRef<BottomSheet>(null);
-    const [showTeamModal, setShowTeamModal] = useState(false);
+    const [selectedRoom, setSelectedRoom] = useState<RoomListItem | null>(null);
     const guestAuthSheetRef = useRef<BottomSheet>(null);
     const flatListRef = useRef<FlatList>(null);
 
@@ -167,87 +168,64 @@ const FeedScreen = () => {
 
 
 
-    const { data: ongoingMatches, refetch: refetchOngoing } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
+    const { data: ongoingMatchList, refetch: refetchOngoing } = useGetAllMatchesQuery({ matchStatus: MatchStatusFilter.ONGOING });
 
     const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
 
-    const allActiveMatches = useMemo(() => {
-        if (ongoingMatches && ongoingMatches.length > 0) {
-            return ongoingMatches.map((m: any) => ({ type: 'LIVE', data: m }));
-        }
-        return [];
-    }, [ongoingMatches]);
+    const ongoingMatches = ongoingMatchList?.data;
+    const matchCount = ongoingMatches?.length ?? 0;
 
     useEffect(() => {
-        if (allActiveMatches.length <= 1) {
+        if (matchCount <= 1) {
             setCurrentMatchIndex(0);
             return;
         }
 
         const interval = setInterval(() => {
-            setCurrentMatchIndex((prev) => (prev + 1) % allActiveMatches.length);
+            setCurrentMatchIndex((prev) => (prev + 1) % matchCount);
         }, 7000); // Cycle every 7 seconds
 
         return () => clearInterval(interval);
-    }, [allActiveMatches.length]);
+    }, [matchCount]);
 
-    const activeMatchData = useMemo(() => {
-        if (allActiveMatches.length === 0) return null;
-        return allActiveMatches[currentMatchIndex % allActiveMatches.length];
-    }, [allActiveMatches, currentMatchIndex]);
+    const activeMatch = matchCount ? ongoingMatches?.[currentMatchIndex % matchCount] : undefined;
 
 
     const scoreText = useMemo(() => {
-        if (!activeMatchData || activeMatchData.type !== 'LIVE') return "";
+        if (!activeMatch?.homeTeam || !activeMatch.awayTeam) return '';
+        const { homeTeam, awayTeam, liveScore, runs } = activeMatch;
+        const homeScore = liveScore?.homeTeam ?? runs?.find(run => String(run.team_id) === String(homeTeam.id));
+        const awayScore = liveScore?.awayTeam ?? runs?.find(run => String(run.team_id) === String(awayTeam.id));
+        return `${homeTeam.shortName} ${homeScore?.score ?? 0}/${homeScore?.wickets ?? 0} vs ${awayTeam.shortName} ${awayScore?.score ?? 0}/${awayScore?.wickets ?? 0}`;
+    }, [activeMatch]);
 
-        const item = activeMatchData.data;
-        const homeScore = item.runs?.find((r: any) => r.team_id == item.homeTeam.id);
-        const awayScore = item.runs?.find((r: any) => r.team_id == item.awayTeam.id);
-        const liveScore = item.liveScore;
 
-        const homeTeamScore = liveScore ? `${liveScore.homeTeam.score}/${liveScore.homeTeam.wickets}` : (homeScore ? `${homeScore.score}/${homeScore.wickets}` : '0/0');
-        const awayTeamScore = liveScore ? `${liveScore.awayTeam.score}/${liveScore.awayTeam.wickets}` : (awayScore ? `${awayScore.score}/${awayScore.wickets}` : '0/0');
-
-        return `${item.homeTeam.shortName} ${homeTeamScore} vs ${item.awayTeam.shortName} ${awayTeamScore}`;
-    }, [activeMatchData]);
-
+    const openRoom = (room: RoomListItem, team: 'teamA' | 'teamB', supportedTeamId: string | number) => {
+        navigate('LiveChat', {
+            matchId: String(room.id),
+            team,
+            teamA: room.homeTeam,
+            teamB: room.awayTeam,
+            matchTitle: room.leagueName,
+            supportedTeamId: String(supportedTeamId),
+        });
+    };
 
     const handleGameRoomPress = () => {
-        if (activeMatchData?.type === 'LIVE') {
-            const item = activeMatchData.data;
-
-            // If user already has a participation, navigate directly
-            if (item.myParticipation?.supportedTeamId) {
-                const team = item.myParticipation.supportedTeamId === item.homeTeam.id ? 'teamA' : 'teamB';
-                navigate('LiveChat', {
-                    matchId: item.id,
-                    team: team,
-                    teamA: item.homeTeam,
-                    teamB: item.awayTeam,
-                    matchTitle: item.leagueName,
-                    supportedTeamId: item.myParticipation.supportedTeamId,
-                });
-                return;
-            }
-
-            setShowTeamModal(true);
+        if (!activeMatch?.homeTeam || !activeMatch.awayTeam) return;
+        const supportedTeamId = activeMatch.myParticipation?.supportedTeamId;
+        if (supportedTeamId != null) {
+            const team = String(supportedTeamId) === String(activeMatch.homeTeam.id) ? 'teamA' : 'teamB';
+            openRoom(activeMatch, team, supportedTeamId);
+            return;
         }
+        setSelectedRoom(activeMatch);
     };
 
     const handleTeamSelect = (team: 'teamA' | 'teamB') => {
-        if (activeMatchData?.type === 'LIVE') {
-            const item = activeMatchData.data;
-            setShowTeamModal(false);
-
-            navigate('LiveChat', {
-                matchId: item.id,
-                team: team,
-                teamA: item.homeTeam,
-                teamB: item.awayTeam,
-                matchTitle: item.leagueName,
-                supportedTeamId: team === 'teamA' ? item.homeTeam.id : item.awayTeam.id,
-            });
-        }
+        if (!selectedRoom) return;
+        const supportedTeamId = team === 'teamA' ? selectedRoom.homeTeam?.id : selectedRoom.awayTeam?.id;
+        if (supportedTeamId != null) openRoom(selectedRoom, team, supportedTeamId);
     };
 
     const mergedFeedData = useMemo(() => {
@@ -299,17 +277,17 @@ const FeedScreen = () => {
         setActiveVideoId(null);
     }, []);
 
-    const { refetch: refetchUser } = useGetUserQuery(undefined);
+    const { refetch: refetchUser } = useGetUserQuery(undefined, { skip: !token || !!isGuest });
 
     const onRefresh = React.useCallback(async () => {
         setIsRefreshing(true);
         setBeforeId(undefined);
         clearActiveVideo();
         showMarquee();
-        await Promise.all([refetch(), refetchUser()]);
+        await Promise.all([refetch(), token && !isGuest ? refetchUser() : undefined]);
         setIsRefreshing(false);
         flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
-    }, [clearActiveVideo, refetch, refetchUser, showMarquee]);
+    }, [clearActiveVideo, isGuest, refetch, refetchUser, showMarquee, token]);
 
     const resetFeedForFilterChange = () => {
         setBeforeId(undefined);
@@ -585,6 +563,10 @@ const FeedScreen = () => {
         useCallback(() => {
             const activeFilter = route.params?.activeFilter;
             if (activeFilter) {
+                if (activeFilter === 'Trending') {
+                    setSelectedPostTypeFilter('General');
+                    setSelectedPostType(undefined);
+                }
                 handlePostTypeFilterChange(activeFilter);
                 // Clear the param so re-focusing the tab later doesn't re-trigger
                 navigation.setParams({ activeFilter: undefined });
@@ -609,13 +591,13 @@ const FeedScreen = () => {
             <Animated.View style={[styles.marqueeContainer, marqueeAnimatedStyle]}>
                 <View onLayout={handleMarqueeContentLayout} style={styles.marqueeInner}>
                     <FlashUpdateMarquee />
-                    {activeMatchData && (
+                    {activeMatch && (
                         <ScoreMarquee
                             scoreText={scoreText}
                             onPressGameRoom={handleGameRoomPress}
-                            isLocked={activeMatchData?.type !== 'LIVE'}
-                            matchType={activeMatchData?.type as any}
-                            matchId={activeMatchData?.data?.id ? String(activeMatchData.data.id) : undefined}
+                            isLocked={false}
+                            matchType="LIVE"
+                            matchId={String(activeMatch.id)}
                         />
                     )}
                 </View>
@@ -684,20 +666,12 @@ const FeedScreen = () => {
                 ref={guestAuthSheetRef}
             />
 
-            {activeMatchData?.type === 'LIVE' && (
+            {selectedRoom && (
                 <TeamSelectionModal
-                    visible={showTeamModal}
-                    onClose={() => setShowTeamModal(false)}
-                    teamA={{
-                        name: activeMatchData.data.homeTeam.name,
-                        shortName: activeMatchData.data.homeTeam.shortName,
-                        logo: { uri: activeMatchData.data.homeTeam.logoUrl }
-                    }}
-                    teamB={{
-                        name: activeMatchData.data.awayTeam.name,
-                        shortName: activeMatchData.data.awayTeam.shortName,
-                        logo: { uri: activeMatchData.data.awayTeam.logoUrl }
-                    }}
+                    visible
+                    onClose={() => setSelectedRoom(null)}
+                    teamA={selectedRoom.homeTeam}
+                    teamB={selectedRoom.awayTeam}
                     onSelectTeam={handleTeamSelect}
                 />
             )}

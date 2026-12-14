@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, TouchableOpacity, Linking, ViewStyle } from 're
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
-import { fontFamily } from '@/utils/fontIcon.utils';
 import { ms, s, vs } from '@/utils/responsive.utils';
 import FastImage from '@d11/react-native-fast-image';
 
@@ -36,7 +35,11 @@ const SponsorBanner: React.FC<SponsorBannerProps> = ({ sponsor, containerStyle }
 
     const handlePress = () => {
         if (sponsor.url) {
-            Linking.openURL(sponsor.url).catch(err => console.error("Couldn't load page", err));
+            Linking.openURL(sponsor.url).catch(() => {
+                if (__DEV__) {
+                    console.warn('[SponsorBanner] sponsor_link_open_failed', { reason: 'open_url_rejected' });
+                }
+            });
         }
     };
 
@@ -45,6 +48,7 @@ const SponsorBanner: React.FC<SponsorBannerProps> = ({ sponsor, containerStyle }
             style={[styles.container, containerStyle]}
             onPress={handlePress}
             activeOpacity={0.8}
+            accessibilityRole="link"
         >
             <Text style={styles.sponsoredByText}>Sponsored by</Text>
             <View style={styles.sponsorContent}>
@@ -91,6 +95,7 @@ const createStyle = (themeColor: themeType) =>
             marginRight: s(2),
         },
         sponsorContent: {
+            flexShrink: 1,
             flexDirection: 'row',
             alignItems: 'center',
         },
@@ -103,8 +108,7 @@ const createStyle = (themeColor: themeType) =>
             color: '#000000',
             fontWeight: '700',
             fontSize: ms(10),
-            maxWidth: '80%',
-
+            flexShrink: 1,
         },
     });
 

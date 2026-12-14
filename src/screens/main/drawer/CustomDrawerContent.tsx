@@ -20,7 +20,7 @@ import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { SocialIcon } from '@/assets/svg/DrawerIcon';
 import { resetUser, setGuest } from '@/store/AuthSlice';
-import { navigateAndSimpleReset } from '@/utils/navigation.utils';
+import { navigationRef } from '@/utils/navigation.utils';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { baseApi } from '@/service/rtkQuery/baseApi';
 import { disconnectSocket } from '@/service/socket/socketService';
@@ -106,7 +106,14 @@ const CustomDrawerContent = ({ navigation }: any) => {
                 <TouchableOpacity
                     style={styles.menuItem}
                     activeOpacity={0.7}
-                    onPress={() => logoutUser(dispatch)}
+                    onPress={() => {
+                        if (isGuest) {
+                            navigation.dispatch(DrawerActions.closeDrawer());
+                            if (navigationRef.isReady()) navigationRef.navigate('AuthStack', { screen: 'MainAuthScreen' });
+                        } else {
+                            void logoutUser(dispatch);
+                        }
+                    }}
                 >
                     <View style={styles.iconContainer}>
                         <SocialIcon

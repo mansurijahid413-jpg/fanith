@@ -1,7 +1,6 @@
 import { createApi, fetchBaseQuery, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
 import { BASE_URL } from '../config';
-import { getAsyncStorage } from '../../utils/helper.utils';
-import { ASYNC_KEYS } from '../../utils/content.utils';
+import type { RootState } from '@/store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 
@@ -12,12 +11,12 @@ const RTK_CACHE_PREFIX = '@rtk_offline:';
 const RTK_CACHE_TTL_MS = 10 * 60 * 1000;
 
 /** Build a deterministic storage key from the request args */
-function buildCacheKey(args: any): string {
+function buildCacheKey(args: any, scope: string): string {
   try {
     const str = typeof args === 'string' ? args : JSON.stringify(args);
-    return `${RTK_CACHE_PREFIX}${str}`;
+    return `${RTK_CACHE_PREFIX}${scope}:${str}`;
   } catch {
-    return `${RTK_CACHE_PREFIX}unknown`;
+    return `${RTK_CACHE_PREFIX}${scope}:unknown`;
   }
 }
 
@@ -61,8 +60,19 @@ const isPredictionChallengeRequest = (args: unknown): boolean => {
  */
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: BASE_URL,
-  prepareHeaders: async headers => {
-    const token = await getAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN);
+  prepareHeaders: (headers, { endpoint, getState }) => {
+    if (endpoint === 'sendMobileOtp' || endpoint === 'guestOnboarding') {
+      headers.delete('authorization');
+      return headers;
+    }
+
+    const session = (getState() as RootState).AuthManager;
+    const guestUpgrade = endpoint === 'verifyMobileOtp' ||
+      endpoint === 'googleSignIn' || endpoint === 'appleSignIn';
+    const token = guestUpgrade
+      ? (session.isGuest ? session.token : null)
+      : session.token;
+    headers.delete('authorization');
     if (token) {
       headers.set('authorization', `Bearer ${token}`);
     }
@@ -71,19 +81,29 @@ const rawBaseQuery = fetchBaseQuery({
 });
 
 const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOptions) => {
+  const requestUrl = getRequestUrl(args);
+  const isAuthRequest = /^\/?auth\//.test(requestUrl);
+  const session = (api.getState() as RootState).AuthManager;
+  const requestToken = session.token;
+  const scope = requestToken && session.user?.id
+    ? `${session.isGuest ? 'guest' : 'member'}:${session.user.id}`
+    : 'anonymous';
   const isSensitiveChallengeRequest = isPredictionChallengeRequest(args);
-  const cacheKey = isSensitiveChallengeRequest ? '' : buildCacheKey(args);
+  const canCache = !isAuthRequest && !isSensitiveChallengeRequest;
+  const cacheKey = canCache ? buildCacheKey(args, scope) : '';
 
   // Check network state
   const netState = await NetInfo.fetch();
   const isOnline = netState.isConnected && netState.isInternetReachable !== false;
 
   if (!isOnline) {
-    if (isSensitiveChallengeRequest) {
+    if (!canCache) {
       return {
         error: {
           status: 'CUSTOM_ERROR',
-          error: 'An internet connection is required to load this challenge.',
+          error: isAuthRequest
+            ? 'Connect to the internet to continue.'
+            : 'An internet connection is required to load this challenge.',
         } as FetchBaseQueryError,
       };
     }
@@ -94,10 +114,9 @@ const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOp
       if (raw) {
         const { data, expiresAt } = JSON.parse(raw);
         const isExpired = Date.now() > expiresAt;
-        console.log(
-          `[OfflineCache] OFFLINE — serving ${isExpired ? 'STALE' : 'fresh'} cache for:`,
-          typeof args === 'string' ? args : (args as any)?.url,
-        );
+        if (__DEV__) {
+          console.debug('[OfflineCache] cache_hit', { isExpired, endpoint: api.endpoint });
+        }
         // Return cached data — RTK Query treats this as a successful response
         return { data };
       }
@@ -122,13 +141,15 @@ const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOp
     console.debug('[Api] request_completed', {
       endpoint: isSensitiveChallengeRequest
         ? 'match-predictions/challenges/[redacted]'
-        : getRequestUrl(args),
+        : api.endpoint,
       duration,
+      status: result.error?.status ?? 'success',
     });
   }
-  // console.log("result--->", result);
-  // Handle 401 Session logged out
+  const currentToken = (api.getState() as RootState).AuthManager.token;
+  const sessionChanged = requestToken !== currentToken;
   if (
+    !isAuthRequest && requestToken && !sessionChanged &&
     result?.error &&
     result.error.status === 401 &&
     ((result.error.data as any)?.message === 'Session has been logged out' ||
@@ -139,7 +160,7 @@ const baseQueryWithOfflineCache: typeof rawBaseQuery = async (args, api, extraOp
   }
 
   // Persist a successful response to AsyncStorage
-  if (result.data && !result.error && !isSensitiveChallengeRequest) {
+  if (result.data && !result.error && canCache && !sessionChanged) {
     try {
       const payload = {
         data: result.data,

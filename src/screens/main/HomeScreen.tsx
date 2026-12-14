@@ -1,7 +1,8 @@
 import { ScrollView, StyleSheet, RefreshControl } from 'react-native'
-import React, { useMemo, useCallback, useRef, useEffect } from 'react'
-import { useFocusEffect } from '@react-navigation/native';
-import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import React, { useMemo, useCallback, useRef } from 'react'
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { vs } from '@/utils/responsive.utils';
 
 import { navigate } from '@/utils/navigation.utils';
 import { themeType } from '../../interface/theme.type'
@@ -10,79 +11,91 @@ import SafeAreaWrapper from '../../components/hoc/SafeAreaWrapper';
 import { RootState } from '@/store';
 import MainHeader from '@/components/headers/MainHeader';
 import LiveMatches from '@/components/layout/liveMatchLayout/LiveMatches';
+import Matchday from '@/components/layout/liveMatchLayout/Matchday';
 import HotFeedComponent from '@/components/layout/liveMatchLayout/HotFeedComponent';
+import type { SpotlightPost } from '@/components/layout/liveMatchLayout/HomeFeedCard';
+import type { TBottomTabStack } from '@/interface/navigation.type';
 import FanTribeLeaderBoardComponent from '@/components/layout/liveMatchLayout/FanTribeLeaderBoardComponent';
 import TopFanithComponent from '@/components/layout/liveMatchLayout/TopFanithComponent';
 import TrendingPlayerComponent from '@/components/layout/liveMatchLayout/TrendingPlayerComponent';
-import { MatchStatusFilter, useGetAllMatchesQuery, useGetLiveMatchesQuery, useGetUpcomingMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
-import { useGetFeedQuery, useGetUserPostsQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import { MatchStatusFilter, useGetAllMatchesQuery } from '@/service/rtkQuery/endpoints/matchEndpoints';
+import type { Sport } from '@/service/rtkQuery/types/match.type';
+import {
+  useGetPendingMatchPredictionsQuery,
+  useGetUpcomingMatchPredictionsQuery,
+} from '@/service/rtkQuery/endpoints/matchPredictionEndpoints';
+import { useGetFeedQuery } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useGetUserQuery } from '@/service/rtkQuery/endpoints/authEndpoints';
 import { useGetNearMePointLeaderboardQuery, useGetPointLeaderboardQuery } from '@/service/rtkQuery/endpoints/pointsEndpoints';
 import { LeaderboardPeriod } from '@/service/config';
 import { useGetPlayerLeaderboardQuery, useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
-import { MetaEvents } from '@/utils/metaEvents';
 
 const HomeScreen = () => {
+  const navigation = useNavigation<BottomTabNavigationProp<TBottomTabStack, 'HomeScreen'>>();
   const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const { isGuest, user, token } = useSelector((state: RootState) => state.AuthManager);
-  // console.log("tokenpppp------->", token);
-
-
-
-
-
+  const { isGuest, token } = useSelector((state: RootState) => state.AuthManager);
   const guestAuthSheetRef = useRef<BottomSheet>(null);
   const {
     data: liveData,
     isLoading: isLiveLoading,
     isFetching: isLiveFetching,
-    isError: isLiveError,
-    error: liveError,
     refetch: refetchLive,
   } = useGetAllMatchesQuery({
     matchStatus: MatchStatusFilter.ONGOING,
   });
 
-  // console.log("liveData----0>", liveError);
-
-
   const {
     data: upcomingMatchesData,
     isLoading: upcomingMatchesLoading,
     isFetching: upcomingFetching,
+    isError: isUpcomingError,
     refetch: refetchUpcoming,
   } = useGetAllMatchesQuery({
     matchStatus: MatchStatusFilter.SCHEDULED,
   });
 
 
-  console.log("upcomingMatchesData----0>", upcomingMatchesData);
+  const {
+    currentData: upcomingPredictions,
+    isError: isPredictionAvailabilityError,
+    isFetching: isPredictionAvailabilityFetching,
+    refetch: refetchUpcomingPredictions,
+  } = useGetUpcomingMatchPredictionsQuery(undefined, { skip: !token });
+  const {
+    currentData: pendingPredictions,
+    isFetching: isPendingPredictionFetching,
+    refetch: refetchPendingPredictions,
+  } = useGetPendingMatchPredictionsQuery(undefined, { skip: !token });
 
   const { data: userPostsData, isLoading: userPostsLoading, isFetching: userPostsFetching, refetch: refetchUserPosts } = useGetFeedQuery({
     feedType: 'TRENDING',
   });
+  const spotlightPosts = useMemo(() => {
+    const posts: SpotlightPost[] = Array.isArray(userPostsData?.data) ? userPostsData.data : [];
+    return posts.filter(post => post.postType !== 'POLL' && post.postType !== 'TRIVIA').slice(0, 5);
+  }, [userPostsData?.data]);
 
+  const roomSport = liveData?.data?.[0]?.sport ?? upcomingMatchesData?.data?.[0]?.sport;
+  const leaderboardSport: Sport = roomSport === 'FOOTBALL' ? 'FOOTBALL' : 'CRICKET';
   const {
-    data: teamLeaderboardData,
+    currentData: teamLeaderboardData,
     isLoading: isTeamLeaderboardLoading,
-    isFetching: isTeamLeaderboardFetching,
     refetch: refetchTeamLeaderboard
-  } = useGetTeamLeaderboardQuery();
+  } = useGetTeamLeaderboardQuery({ sport: leaderboardSport });
 
   const {
     data: playerLeaderboardData,
     isLoading: isPlayerLeaderboardLoading,
-    isFetching: isPlayerLeaderboardFetching,
     refetch: refetchPlayerLeaderboard
   } = useGetPlayerLeaderboardQuery();
 
 
   const {
     refetch: refetchUser
-  } = useGetUserQuery(undefined);
+  } = useGetUserQuery(undefined, { skip: !token || !!isGuest });
 
   const {
     data: nearLeaderboardData,
@@ -105,26 +118,30 @@ const HomeScreen = () => {
     limit: 20,
   });
 
+  const refreshPredictions = useCallback(() => {
+    if (token) {
+      refetchUpcomingPredictions();
+      refetchPendingPredictions();
+    }
+  }, [token, refetchUpcomingPredictions, refetchPendingPredictions]);
+
   const onRefresh = useCallback(() => {
     refetchLive();
     refetchUpcoming();
+    refreshPredictions();
     refetchUserPosts();
-    refetchUser();
+    if (token && !isGuest) refetchUser();
     refetchNearLeaderboard();
     refetchLeaderboard();
     refetchTeamLeaderboard();
     refetchPlayerLeaderboard();
-  }, [refetchLive, refetchUpcoming, refetchUserPosts, refetchUser, refetchNearLeaderboard, refetchLeaderboard, refetchTeamLeaderboard, refetchPlayerLeaderboard]);
+  }, [token, isGuest, refetchLive, refetchUpcoming, refreshPredictions, refetchUserPosts, refetchUser, refetchNearLeaderboard, refetchLeaderboard, refetchTeamLeaderboard, refetchPlayerLeaderboard]);
 
-  const isRefreshing = isLiveFetching || upcomingFetching || isNearLeaderboardFetching || isGlobalLeaderboardFetching;
+  const isRefreshing = isLiveFetching || upcomingFetching || (userPostsFetching && !userPostsLoading) || isPredictionAvailabilityFetching || isPendingPredictionFetching || isNearLeaderboardFetching || isGlobalLeaderboardFetching;
 
 
 
-  const mergedMatches = useMemo(() => {
-    const live = Array.isArray(liveData) ? liveData.map(m => ({ ...m, isLive: true })) : [];
-    const upcoming = Array.isArray(upcomingMatchesData) ? upcomingMatchesData.map(m => ({ ...m, isLive: false })) : [];
-    return [...live, ...upcoming];
-  }, [liveData, upcomingMatchesData]);
+  const liveMatches = useMemo(() => liveData?.data?.slice(0, 5).map(match => ({ ...match, isLive: true })), [liveData]);
 
 
 
@@ -136,7 +153,8 @@ const HomeScreen = () => {
     useCallback(() => {
       refetchLive();
       refetchUpcoming();
-    }, [refetchLive, refetchUpcoming])
+      refreshPredictions();
+    }, [refetchLive, refetchUpcoming, refreshPredictions])
   );
 
 
@@ -165,12 +183,21 @@ const HomeScreen = () => {
           />
         }
       >
-        <LiveMatches data={mergedMatches.slice(0, 5)} isLoading={isLiveLoading || upcomingMatchesLoading} />
+        <LiveMatches data={liveMatches} isLoading={isLiveLoading} />
+        <Matchday
+          matches={upcomingMatchesData?.data}
+          predictions={token && !isPredictionAvailabilityError ? upcomingPredictions?.data : undefined}
+          pendingPredictions={token ? pendingPredictions?.data : undefined}
+          isLoading={upcomingMatchesLoading}
+          isError={isUpcomingError}
+        />
         <HotFeedComponent
-          data={userPostsData?.data?.filter((item: any) => item.postType !== 'POLL' && item.postType !== 'TRIVIA').slice(0, 5)}
+          data={spotlightPosts}
+          sport={userPostsData?.sport}
           isLoading={userPostsLoading}
-          isFetching={userPostsFetching}
-          refetch={refetchUserPosts}
+          onViewAll={() => navigation.navigate('FeedScreen', { activeFilter: 'Trending' })}
+          onGuestAction={handleGuestAction}
+          onReactionChange={refetchUserPosts}
         />
         <TopFanithComponent
           nearData={nearLeaderboardData?.data}
@@ -182,7 +209,7 @@ const HomeScreen = () => {
         <FanTribeLeaderBoardComponent
           data={teamLeaderboardData?.data?.teams || []}
           isLoading={isTeamLeaderboardLoading}
-          onSeeAll={() => navigate('FanPediaScreen', { isFromHome: true, initialMode: 'team' })}
+          onSeeAll={() => navigation.navigate('FanPediaScreen', { isFromHome: true, initialMode: 'team', sport: leaderboardSport })}
         />
         <TrendingPlayerComponent
           playerLeaderboardData={playerLeaderboardData?.data || playerLeaderboardData || []}

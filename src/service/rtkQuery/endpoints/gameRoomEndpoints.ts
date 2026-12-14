@@ -1,6 +1,9 @@
 import { baseApi } from '../baseApi';
 import { ENDPOINTS } from '../../config';
 import { WeeklyChallengeData } from '@/components/layout/profileCopmponent/WeeklyChallengeComponent';
+import type { RoomScorecardResponse } from '../types/scorecard.type';
+import type { Sport } from '../types/match.type';
+import type { RoomSquadResponse } from '../types/squad.type';
 
 export interface Sponsor {
     logoUrl?: string;
@@ -9,9 +12,40 @@ export interface Sponsor {
     id?: string;
 }
 
+export type MatchInfoState = 'UPCOMING' | 'LIVE' | 'DELAYED' | 'COMPLETED' | 'ABANDONED';
+
+export interface RoomMatchInfo {
+    matchTitle: string;
+    series: string | null;
+    venue: string | null;
+    venueCity: string | null;
+    startTime: string | null;
+    state: MatchInfoState;
+    statusText: string | null;
+    toss: {
+        wonTeamId: string;
+        wonTeamName: string;
+        wonTeamShortName: string;
+        decision: 'batting' | 'bowling' | null;
+        text: string;
+    } | null;
+    officials: {
+        onFieldUmpires: string[];
+        tvUmpire: string | null;
+        matchReferee: string | null;
+    } | null;
+    weather: string | null;
+}
+
 export interface RoomInfo {
     id: string;
     matchId: string;
+    sport?: Sport;
+    leagueName?: string | null;
+    seasonName?: string | null;
+    venue?: string | null;
+    startTime?: string | null;
+    matchInfo?: RoomMatchInfo | null;
     teamACount: number;
     teamBCount: number;
     teamAPoints?: number;
@@ -27,6 +61,7 @@ export interface RoomInfo {
         logoUrl: string;
         score?: string;
         wickets?: number;
+        overs?: string | number | null;
         colorCode?: string;
     };
     awayTeam?: {
@@ -36,6 +71,7 @@ export interface RoomInfo {
         logoUrl: string;
         score?: string;
         wickets?: number;
+        overs?: string | number | null;
         colorCode?: string;
         color?: string;
     };
@@ -165,20 +201,22 @@ export interface Sticker {
     name: string;
 }
 
+interface RoomPaginationMeta {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrevious: boolean;
+}
+
 export interface PaginatedStickersResponse {
     success: boolean;
     statusCode: number;
     message: string;
     data: {
         data: Sticker[];
-        meta: {
-            total: number;
-            page: number;
-            limit: number;
-            totalPages: number;
-            hasNext: boolean;
-            hasPrevious: boolean;
-        };
+        meta: RoomPaginationMeta;
     };
     timestamp: string;
 }
@@ -196,7 +234,45 @@ export interface StickerCategoriesResponse {
     timestamp: string;
 }
 
-const gameRoomEndpoints = baseApi.injectEndpoints({
+export interface RoomRankingUser {
+    userId: string;
+    rank: number;
+    username: string;
+    points: number;
+    fullName?: string | null;
+    profileImage?: string | null;
+    currentBadgeImageUrl?: string | null;
+    isCurrentUser?: boolean;
+}
+
+export type TribeFollowStatus = 'NONE' | 'FOLLOWING' | 'REQUESTED';
+
+export interface RoomTribeUser extends RoomRankingUser {
+    fullName: string | null;
+    profileImage: string | null;
+    followStatus: TribeFollowStatus;
+    isFollowing: boolean;
+    isCurrentUser: boolean;
+}
+
+interface RoomTribePage {
+    data: RoomTribeUser[];
+    meta: RoomPaginationMeta;
+}
+
+interface RoomLeaderboardResponse {
+    data: RoomRankingUser[] | { topUsers: RoomRankingUser[]; currentUser?: RoomRankingUser | null };
+}
+
+interface RoomCoupon {
+    rank: number;
+    amount?: number | string | null;
+    imageUrl?: string | null;
+    brandImageUrl?: string | null;
+    brandName: string;
+}
+
+export const gameRoomEndpoints = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // Get room info by matchId
         getRoomInfo: builder.query<RoomInfo, string>({
@@ -204,6 +280,15 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 url: ENDPOINTS.gameRoom.GET_ROOM_INFO(matchId),
                 method: 'GET',
             }),
+            transformResponse: (response: RoomInfo | { data: RoomInfo }) => 'data' in response ? response.data : response,
+        }),
+
+        getRoomScorecard: builder.query<RoomScorecardResponse, string>({
+            query: roomId => ({ url: ENDPOINTS.gameRoom.GET_ROOM_SCORECARD(roomId), method: 'GET' }),
+        }),
+
+        getRoomSquad: builder.query<RoomSquadResponse, string>({
+            query: roomId => ({ url: ENDPOINTS.gameRoom.GET_ROOM_SQUAD(roomId), method: 'GET' }),
         }),
 
         // Join a room
@@ -302,7 +387,7 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 };
             },
         }),
-        getGameRoomLeaderboard: builder.query<{ data: any[] }, { roomId: string }>(
+        getGameRoomLeaderboard: builder.query<RoomLeaderboardResponse, { roomId: string }>(
             {
                 query: ({ roomId }) => ({
                     url: ENDPOINTS.user.GET_GAMEROOM_LEADERBOARD(roomId),
@@ -310,6 +395,19 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 }),
             }
         ),
+        getRoomTribe: builder.infiniteQuery<RoomTribePage, { roomId: string; teamId: string; visitId: string }, number>({
+            keepUnusedDataFor: 0,
+            infiniteQueryOptions: {
+                initialPageParam: 1,
+                getNextPageParam: ({ meta }) => meta.hasNext ? meta.page + 1 : undefined,
+            },
+            query: ({ queryArg: { roomId, teamId }, pageParam }) => ({
+                url: ENDPOINTS.gameRoom.GET_ROOM_TRIBE(roomId, teamId),
+                method: 'GET',
+                params: { page: pageParam, limit: 20 },
+            }),
+            transformResponse: (response: { data: RoomTribePage }) => response.data,
+        }),
         getOtherUserStreakInfo: builder.query<{ data: any[] }, { userId: string }>(
             {
                 query: ({ userId }) => ({
@@ -334,7 +432,7 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 }),
             }
         ),
-        setReminder: builder.mutation<{ success: boolean; message: string }, string>({
+        setReminder: builder.mutation<{ success: boolean; message: string; data?: { reminderEnabled: boolean } }, string>({
             query: (roomId) => ({
                 url: ENDPOINTS.gameRoom.ROOM_REMINDER(roomId),
                 method: 'POST',
@@ -346,7 +444,7 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getRoomCoupons: builder.query<any, string>({
+        getRoomCoupons: builder.query<{ data: RoomCoupon[] }, string>({
             query: (roomId) => ({
                 url: ENDPOINTS.gameRoom.GET_ROOM_COUPONS(roomId),
                 method: 'GET',
@@ -357,6 +455,8 @@ const gameRoomEndpoints = baseApi.injectEndpoints({
 
 export const {
     useGetRoomInfoQuery,
+    useLazyGetRoomScorecardQuery,
+    useGetRoomSquadQuery,
     useJoinRoomMutation,
     useGetMessagesQuery,
     useGetStickersQuery,
@@ -373,6 +473,7 @@ export const {
     useGetEventTagsQuery,
     useLazyGetEventTagsQuery,
     useGetGameRoomLeaderboardQuery,
+    useGetRoomTribeInfiniteQuery,
     useGetOtherUserStreakInfoQuery,
     useGetCategoryPointBreakdownQuery,
     useGetWeeklyChallengeQuery,

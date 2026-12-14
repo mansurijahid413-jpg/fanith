@@ -1,8 +1,9 @@
-import type { PredictionQuestion } from '@/service/rtkQuery/types/matchPrediction.type';
+import type { PendingPredictionSet, PredictionQuestion, UpcomingPredictionSet } from '@/service/rtkQuery/types/matchPrediction.type';
 import {
   areAllPredictionQuestionsAnswered,
   createPredictionAnswers,
   findInitialPredictionSet,
+  findSubmittedPredictionSet,
   getPredictionApiMessage,
   getPredictionApiStatus,
   getPredictionCountdown,
@@ -247,6 +248,23 @@ describe('match prediction utilities', () => {
 
     expect(findInitialPredictionSet(sets, 'two')?.setId).toBe('second');
     expect(findInitialPredictionSet(sets, 'missing')?.setId).toBe('first');
+  });
+
+  it('finds saved picks only for the requested set, including after it leaves Upcoming', () => {
+    const pending: PendingPredictionSet = {
+      setId: 'saved', roomId: 'match', sport: 'CRICKET', matchFormat: 'T20',
+      scheduledStartTime: '2026-12-12T10:00:00Z', locksAt: '2026-12-12T09:00:00Z',
+      submittedAt: '2026-12-12T08:00:00Z', setStatus: 'LOCKED', roomStatus: 'SCHEDULED',
+      questions: [{ ...questions[0], selectedOptionKey: 'over' }],
+    };
+    const submitted: UpcomingPredictionSet = { ...pending, hasSubmitted: true };
+    const unsubmitted = { ...submitted, hasSubmitted: false };
+    const unrelated = { ...submitted, setId: 'unrelated' };
+
+    expect(findSubmittedPredictionSet('saved', [unrelated, submitted], [])).toBe(submitted);
+    expect(findSubmittedPredictionSet('saved', [unrelated, unsubmitted], [])).toBeUndefined();
+    expect(findSubmittedPredictionSet('saved', [unrelated, unsubmitted], [pending])).toEqual(submitted);
+    expect(findSubmittedPredictionSet('missing', [unrelated], [pending])).toBeUndefined();
   });
 
   it('normalizes API errors with string or array messages', () => {

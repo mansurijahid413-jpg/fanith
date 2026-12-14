@@ -1,5 +1,6 @@
 import { ENDPOINTS } from '@/service/config';
 import { baseApi } from '../baseApi';
+import type { RoomList, RoomListItem } from '../types/match.type';
 
 export enum MatchStatusFilter {
     SCHEDULED = 'scheduled',
@@ -29,12 +30,14 @@ export const matchEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getAllMatches: builder.query<any, { matchStatus?: MatchStatusFilter; page?: number; limit?: number, search?: string }>({
+        getAllMatches: builder.query<RoomList, { matchStatus?: MatchStatusFilter; page?: number; limit?: number, search?: string }>({
             query: (params) => ({
                 url: `${ENDPOINTS.matches.ALL_MATCHES}`,
                 method: 'GET',
                 params
             }),
+            transformResponse: (response: RoomListItem[] | RoomList): RoomList =>
+                Array.isArray(response) ? { data: response } : response,
             providesTags: ['Matches'],
             serializeQueryArgs: ({ endpointName, queryArgs }) => {
                 const { page, ...rest } = queryArgs;
@@ -42,7 +45,9 @@ export const matchEndpoints = baseApi.injectEndpoints({
             },
             merge: (currentCache, newItems, { arg }) => {
                 if (arg.page && arg.page > 1) {
-                    return [...(currentCache || []), ...(newItems || [])];
+                    const roomsById = new Map(currentCache.data?.map(room => [String(room.id), room]));
+                    for (const room of newItems.data) roomsById.set(String(room.id), room);
+                    return { data: Array.from(roomsById.values()), meta: newItems.meta };
                 }
                 return newItems;
             },

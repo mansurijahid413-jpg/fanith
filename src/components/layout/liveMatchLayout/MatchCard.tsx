@@ -1,48 +1,92 @@
-import { LiveMatchRectangle, PredictionIcon } from '@/assets/svg/MainSvg';
-import { VSIcon } from '@/assets/svg/GameRoomComponentSvg';
-import { CalenderIcon, LockIcon } from '@/assets/svg/AuthSvg';
-import { SING_SCREEN_SVG } from '@/assets/svg/SettingScreenSvg';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useSelector } from 'react-redux';
+import FastImage from '@d11/react-native-fast-image';
+import moment from 'moment';
+
+import { CalendarIcon, HomeMatchCardFrame, VSIcon } from '@/assets/svg/GameRoomComponentSvg';
+import GameRoomButton from '@/components/buttons/GameRoomButton';
 import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
-import React, { useMemo, useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Easing } from 'react-native';
-import { useSelector } from 'react-redux';
-import FastImage from '@d11/react-native-fast-image';
-import MaskedView from '@react-native-masked-view/masked-view';
-
-import moment from 'moment';
-import { IMAGES } from '@/assets';
-
+import { ms, s, SCREEN_WIDTH } from '@/utils/responsive.utils';
 import SponsorBanner, { Sponsor } from '../SponsorBanner';
 
+export const MATCH_CARD_WIDTH = SCREEN_WIDTH - s(50);
+export const MATCH_CARD_GAP = s(20);
+
+const BATTING_ART = require('@/assets/images/Batting.png');
+const BOWLING_ART = require('@/assets/images/bawling.png');
+const TEAM_LOGO_SIZE = s(54);
+const VERSUS_SIZE = s(44);
+const HEADER_DETAIL_MIN_HEIGHT = s(26);
+
 interface TeamInfo {
-  logo: any;
-  score?: string;
-  overs?: string;
-  shortName?: string;
-  color?: string;
+  name: string;
+  logoUrl?: string | null;
+  score: string;
+  overs: string;
+  color?: string | null;
 }
 
 interface MatchCardProps {
   teamA: TeamInfo;
   teamB: TeamInfo;
-  leagueName: string;
-  weekday: string;
+  leagueName?: string;
   isLive?: boolean;
-  status?: string;
-  statusReason?: string;
-  startTime?: string;
-  isActive?: boolean;
-  isPredictionCtaVisible?: boolean;
-  shouldAnimatePredictionCta?: boolean;
+  status?: string | null;
+  statusReason?: string | null;
+  note?: string | null;
+  startTime?: string | null;
   onPress?: () => void;
-  onPredictionPress?: () => void;
   activeSponsor?: Sponsor | null;
 }
 
-const PREDICTION_CTA_WINDOW_HOURS = 24;
+const MatchTeam = ({
+  team,
+  showScore,
+  styles,
+}: {
+  team: TeamInfo;
+  showScore: boolean;
+  styles: ReturnType<typeof createStyle>;
+}) => {
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
+  const logoUrl = team.logoUrl?.trim();
+
+  return (
+    <View style={styles.team}>
+      <View style={styles.logoSlot}>
+        {logoUrl && logoUrl !== failedLogo ? (
+          <FastImage
+            source={{ uri: logoUrl }}
+            style={styles.logo}
+            resizeMode={FastImage.resizeMode.contain}
+            onError={() => setFailedLogo(logoUrl)}
+          />
+        ) : (
+          <Text style={styles.logoPlaceholder}>{team.name.slice(0, 3).toUpperCase()}</Text>
+        )}
+      </View>
+      <Text style={styles.teamName} numberOfLines={1}>{team.name}</Text>
+      {showScore && (
+        <View style={styles.scoreRow}>
+          {(team.score || team.overs) ? (
+            <Text
+              style={styles.score}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
+              {team.score}
+              <Text style={styles.overs}>{team.overs && `${team.score ? ' ' : ''}${team.overs}`}</Text>
+            </Text>
+          ) : null}
+        </View>
+      )}
+    </View>
+  );
+};
 
 const MatchCard = ({
   teamA,
@@ -50,676 +94,289 @@ const MatchCard = ({
   leagueName,
   isLive = false,
   startTime,
-  isActive = false,
-  isPredictionCtaVisible = false,
-  shouldAnimatePredictionCta = true,
   onPress,
-  onPredictionPress,
   status,
   statusReason,
+  note,
   activeSponsor,
 }: MatchCardProps) => {
-  const { themeColor } = useSelector(
-    (state: RootState) => state.ThemeManager,
-  );
-  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+  const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyle(themeColor, isDarkTheme), [themeColor, isDarkTheme]);
+  const [now, setNow] = useState(Date.now);
+  const matchStartTime = useMemo(() => {
+    if (isLive || typeof startTime !== 'string' || !startTime.trim()) return null;
 
-  const blinkAnim = useRef(new Animated.Value(1)).current;
-  const predictionCtaAnim = useRef(new Animated.Value(0)).current;
-  const [isPredictionCtaMounted, setIsPredictionCtaMounted] = useState(false);
-
-  useEffect(() => {
-    if (isLive) {
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(blinkAnim, {
-            toValue: 0.3,
-            duration: 800,
-            useNativeDriver: true,
-          }),
-          Animated.timing(blinkAnim, {
-            toValue: 1,
-            duration: 800,
-            useNativeDriver: true,
-          }),
-        ]),
-      ).start();
-    } else {
-      blinkAnim.setValue(1);
-    }
-  }, [isLive, blinkAnim]);
-
-  // Handle score display logic like GameRoomCard
-  const showScore = isLive || status === 'ONGOING' || status === 'LIVE';
-  const now = moment();
-  const matchStartTime = moment(startTime);
-  const isUpcomingWithinPredictionWindow =
-    matchStartTime.isValid() &&
-    matchStartTime.isAfter(now) &&
-    matchStartTime.diff(now, 'hours', true) <= PREDICTION_CTA_WINDOW_HOURS;
-  const showPredictionCta =
-    !isLive && isPredictionCtaVisible && isUpcomingWithinPredictionWindow;
+    const scheduledStart = moment(startTime.trim(), [moment.ISO_8601, moment.RFC_2822], true);
+    return scheduledStart.isValid() ? scheduledStart : null;
+  }, [isLive, startTime]);
 
   useEffect(() => {
-    if (showPredictionCta) {
-      setIsPredictionCtaMounted(true);
-    }
+    if (!matchStartTime) return;
 
-    if (showPredictionCta && !shouldAnimatePredictionCta) {
-      predictionCtaAnim.setValue(1);
-      return;
-    }
+    let timeout: ReturnType<typeof setTimeout>;
+    const updateCountdown = () => {
+      const currentTime = Date.now();
+      setNow(currentTime);
 
-    const animation = Animated.timing(predictionCtaAnim, {
-      toValue: showPredictionCta ? 1 : 0,
-      duration: showPredictionCta ? 260 : 180,
-      easing: showPredictionCta
-        ? Easing.out(Easing.cubic)
-        : Easing.in(Easing.cubic),
-      useNativeDriver: false,
-    });
-
-    animation.start(({ finished }) => {
-      if (finished && !showPredictionCta) {
-        setIsPredictionCtaMounted(false);
+      const remaining = matchStartTime.valueOf() - currentTime;
+      if (remaining > 0) {
+        timeout = setTimeout(updateCountdown, Math.min(remaining, 60_000));
       }
-    });
+    };
 
-    return () => animation.stop();
-  }, [predictionCtaAnim, shouldAnimatePredictionCta, showPredictionCta]);
+    updateCountdown();
+    return () => clearTimeout(timeout);
+  }, [matchStartTime]);
 
-  const predictionCtaAnimatedStyle = {
-    opacity: predictionCtaAnim,
-    height: predictionCtaAnim.interpolate({
-      inputRange: [0, 1],
-      outputRange: [0, vs(50)],
-    }),
-    transform: [{
-      translateY: predictionCtaAnim.interpolate({
-        inputRange: [0, 1],
-        outputRange: [vs(10), 0],
-      }),
-    }],
-  };
-
-  const teamAColor = teamA.color || '#9E1D1D';
-  const teamBColor = teamB.color || '#1E5AA8';
+  const matchup = `${teamA.name} vs ${teamB.name}`;
+  const matchupTitle = leagueName?.trim() ? `${matchup} · ${leagueName.trim()}` : matchup;
+  const matchStatus = statusReason?.trim() || status?.trim() || note?.trim() || matchupTitle;
+  const showScore = isLive && Boolean(teamA.score || teamA.overs || teamB.score || teamB.overs);
+  let countdownText = 'Start time TBD';
+  if (matchStartTime) {
+    if (matchStartTime.valueOf() <= now) {
+      countdownText = 'Awaiting start';
+    } else {
+      countdownText = `Starts in ${matchStartTime.from(now, true)}`;
+    }
+  }
 
   return (
     <View style={styles.container}>
-      <View style={[styles.glowWrapper, isActive && styles.glowActive]}>
-        <View style={[styles.borderWrapper, isActive && styles.borderActive]}>
-          <View style={StyleSheet.absoluteFillObject} pointerEvents="none">
-            <FastImage
-              source={IMAGES.liveMatch}
-              style={styles.bgImage}
-              resizeMode={FastImage.resizeMode.cover}
-            />
+      <TouchableOpacity
+        accessible={isLive}
+        accessibilityRole={isLive ? 'button' : undefined}
+        activeOpacity={0.8}
+        disabled={!isLive}
+        onPress={onPress}
+        style={styles.card}
+      >
+        <View style={styles.frameLayer} pointerEvents="none">
+          <HomeMatchCardFrame
+            homeColor={teamA.color}
+            awayColor={teamB.color}
+            surfaceColor={themeColor.primary}
+            width="100%"
+            height="100%"
+            preserveAspectRatio="none"
+          />
+        </View>
+
+        <View style={styles.artwork} pointerEvents="none" accessible={false}>
+          <View style={styles.batting}>
+            <Image source={BATTING_ART} style={styles.artworkImage} resizeMode="contain" />
           </View>
+          <View style={styles.bowling}>
+            <Image source={BOWLING_ART} style={styles.artworkImage} resizeMode="contain" />
+          </View>
+        </View>
 
-          <TouchableOpacity
-            style={styles.card}
-            onPress={onPress}
-            activeOpacity={0.7}
-          >
-            <View style={styles.teamPanelLayer} pointerEvents="none">
-              <View style={styles.homeTeamPanel}>
-                {teamA.logo && teamA.logo.uri ? (
-                  <MaskedView
-                    style={styles.teamLogoBackground}
-                    maskElement={
-                      <LiveMatchRectangle
-                        width="100%"
-                        height="100%"
-                        preserveAspectRatio="none"
-                        fill="#FFFFFF"
-                        fillOpacity={1}
-                      />
-                    }
-                  >
-                    <FastImage
-                      source={teamA.logo}
-                      style={styles.teamLogoBackgroundImage}
-                      resizeMode="contain"
-                    />
-                  </MaskedView>
-                ) : null}
-                <LiveMatchRectangle
-                  width="90%"
-                  height="100%"
-                  preserveAspectRatio="none"
-                  fill={teamAColor}
-                  fillOpacity={0.38}
-                />
-              </View>
-              <View style={styles.awayTeamPanel}>
-                {teamB.logo && teamB.logo.uri ? (
-                  <MaskedView
-                    style={styles.teamLogoBackground}
-                    maskElement={
-                      <LiveMatchRectangle
-                        width="100%"
-                        height="100%"
-                        preserveAspectRatio="none"
-                        fill="#FFFFFF"
-                        fillOpacity={1}
-                      />
-                    }
-                  >
-                    <FastImage
-                      source={teamB.logo}
-                      style={[
-                        styles.teamLogoBackgroundImage,
-                        styles.awayTeamLogoBackgroundImage,
-                      ]}
-                      resizeMode="contain"
-                    />
-                  </MaskedView>
-                ) : null}
-                <LiveMatchRectangle
-                  width="90%"
-                  height="100%"
-                  preserveAspectRatio="none"
-                  fill={teamBColor}
-                  fillOpacity={0.38}
-                />
-              </View>
+        <View style={styles.heading}>
+          {isLive && (
+            <View style={styles.liveIndicator}>
+              <View style={styles.liveDot} />
+              <Text style={styles.liveLabel}>LIVE</Text>
             </View>
-
-            <View style={styles.header}>
-              <Text style={styles.headerText} numberOfLines={1}>
-                {teamA.shortName} vs {teamB.shortName} - {leagueName}
+          )}
+          <Text style={styles.title} numberOfLines={2}>
+            {isLive ? matchStatus : matchupTitle}
+          </Text>
+          {matchStartTime && (
+            <View style={styles.dateRow}>
+              <CalendarIcon width={s(15)} height={s(15)} fill={themeColor.text} />
+              <Text style={styles.dateText}>
+                {matchStartTime.format('ddd, MMM D · h:mm A')}
               </Text>
             </View>
-            {activeSponsor && <SponsorBanner sponsor={activeSponsor} containerStyle={{
-            }} />}
-
-            <View style={styles.contentRow}>
-              <View style={[styles.teamSide, styles.homeTeamSide]}>
-                <View style={styles.logoCircle}>
-                  {teamA.logo && teamA.logo.uri ? (
-                    <FastImage source={teamA.logo} style={styles.logoInside} resizeMode="contain" />
-                  ) : (
-                    <Text style={styles.teamNamePlaceholder}>{teamA?.shortName}</Text>
-                  )}
-                </View>
-                <Text style={styles.teamName} numberOfLines={1}>
-                  {teamA.shortName}
-                </Text>
-                <View style={styles.scoreContainer}>
-                  {showScore && (teamA.score || teamA.overs) && (
-                    <>
-                      <Text style={styles.scoreText}>
-                        {teamA.score}
-                      </Text>
-                      <Text style={styles.oversText}>{teamA.overs}</Text>
-                    </>
-                  )}
-                </View>
-              </View>
-
-              <View style={styles.middleCol}>
-                <VSIcon
-                  width={s(36)}
-                  height={s(36)}
-                  fill={themeColor.white}
-                />
-                {isLive ? (
-                  <Animated.View style={[styles.liveStatus, { opacity: blinkAnim }]}>
-                    <View style={styles.liveDot} />
-                    <Text style={styles.liveStatusText}>LIVE</Text>
-                  </Animated.View>
-                ) : (
-                  <View style={styles.upcomingStatus}>
-                    <Text style={styles.upcomingStatusText}>UPCOMING</Text>
-                  </View>
-                )}
-
-              </View>
-
-
-              <View style={[styles.teamSide, styles.awayTeamSide]}>
-                <View style={styles.logoCircle}>
-                  {teamB.logo && teamB.logo.uri ? (
-                    <FastImage source={teamB.logo} style={styles.logoInside} resizeMode="contain" />
-                  ) : (
-                    <Text style={styles.teamNamePlaceholder}>{teamB?.shortName}</Text>
-                  )}
-                </View>
-                <Text style={styles.teamName} numberOfLines={1}>
-                  {teamB.shortName}
-                </Text>
-                <View style={styles.scoreContainer}>
-                  {showScore && (teamB.score || teamB.overs) && (
-                    <>
-                      <Text style={styles.scoreText}>
-                        {teamB.score}
-                      </Text>
-                      <Text style={styles.oversText}>{teamB.overs}</Text>
-                    </>
-                  )}
-                </View>
-              </View>
-            </View>
-
-
-            {isLive ? (
-              <View style={styles.statusContainer}>
-                <Text style={styles.statusText}>
-                  {statusReason || status || ''}
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.upcomingDateTimeContainer}>
-                <View style={styles.upcomingDateTimeItem}>
-                  <CalenderIcon
-                    width={s(18)}
-                    height={s(18)}
-                    fill={themeColor.white}
-                    fillOpacity={1}
-                  />
-                  <Text style={styles.upcomingDateTimeText}>
-                    {moment(startTime).format('MMM Do')}
-                  </Text>
-                </View>
-                <View style={styles.upcomingDateTimeItem}>
-                  <SING_SCREEN_SVG.ClockIcon
-                    width={s(18)}
-                    height={s(18)}
-                  />
-                  <Text style={styles.upcomingDateTimeText}>
-                    {moment(startTime).format('h.mm a')}
-                  </Text>
-                </View>
-              </View>
-            )}
-
-            <View style={styles.buttonWrapper}>
-              <View style={[styles.actionButton, !isLive && styles.upcomingActionButton]}>
-                {!isLive && (
-                  <View
-                    style={styles.upcomingLockOverlay}
-                    pointerEvents="none"
-                  >
-                    <LockIcon
-                      width={s(24)}
-                      height={s(24)}
-                      fill="#C98F94"
-                      fillOpacity={1}
-                    />
-                  </View>
-                )}
-                <Text style={[
-                  styles.actionButtonText,
-                  !isLive && styles.upcomingActionButtonText,
-                ]}>
-                  {isLive ? 'Enter Fan Room' : `Starts in ${moment(startTime).fromNow(true)}`}
-                </Text>
-              </View>
-            </View>
-
-            {isPredictionCtaMounted && (
-              <Animated.View
-                style={[
-                  styles.predictionCtaAnimatedWrapper,
-                  predictionCtaAnimatedStyle,
-                ]}
-              >
-                <View style={styles.predictionRow}>
-                  <View style={styles.predictionCopy}>
-                    <PredictionIcon
-                      width={s(31)}
-                      height={s(31)}
-                      style={styles.predictionIcon}
-                    />
-                    <View style={styles.predictionTextWrapper}>
-                      <Text style={styles.predictionTitle}>Today&apos;s Prediction</Text>
-                      <Text style={styles.predictionSubtitle} numberOfLines={1}>
-                        Start your prediction · Win up to 60 FPts
-                      </Text>
-                    </View>
-                  </View>
-                  <TouchableOpacity
-                    style={styles.predictButton}
-                    onPress={onPredictionPress}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    accessibilityLabel="Start prediction"
-                  >
-                    <Text style={styles.predictButtonText}>Predict</Text>
-                  </TouchableOpacity>
-                </View>
-              </Animated.View>
-            )}
-          </TouchableOpacity>
+          )}
         </View>
-      </View>
+
+        <View style={styles.matchup}>
+          <MatchTeam team={teamA} showScore={showScore} styles={styles} />
+          <VSIcon width={VERSUS_SIZE} height={VERSUS_SIZE} fill={themeColor.text} style={styles.versus} />
+          <MatchTeam team={teamB} showScore={showScore} styles={styles} />
+        </View>
+
+        <GameRoomButton
+          title={isLive ? 'ENTER FAN ROOM' : countdownText}
+          isLocked={!isLive}
+          inlineLock={!isLive}
+          height="100%"
+          style={styles.roomButton}
+        />
+      </TouchableOpacity>
+
+      {activeSponsor?.isActive && (
+        <View style={styles.sponsorOverlay} pointerEvents="box-none">
+          <SponsorBanner sponsor={activeSponsor} containerStyle={styles.sponsorPill} />
+        </View>
+      )}
     </View>
   );
 };
 
 export default MatchCard;
 
-const createStyle = (themeColor: themeType) =>
-  StyleSheet.create({
+const createStyle = (themeColor: themeType, isDarkTheme: boolean) => {
+  const liveGreen = isDarkTheme ? '#86EFAC' : '#166534';
+
+  return StyleSheet.create({
     container: {
-      width: SCREEN_WIDTH - s(50),
-      marginRight: s(20),
-    },
-    glowWrapper: {
-      borderRadius: s(20),
-      elevation: 0,
-    },
-    glowActive: {
-      shadowColor: themeColor.text,
-      borderColor: themeColor.text,
-      shadowOffset: { width: 0, height: vs(4) },
-      shadowOpacity: 0.5,
-      shadowRadius: s(10),
-    },
-    borderWrapper: {
-      borderRadius: s(17),
-      borderWidth: 1,
-      borderColor: 'transparent',
-      overflow: 'hidden',
-      backgroundColor: 'transparent',
-    },
-    borderActive: {
-      borderColor: '#FFFFFF',
-      shadowColor: '#DC3545',
-      shadowOffset: { width: 0, height: vs(1) },
-      shadowOpacity: 0.8,
-      shadowRadius: s(8),
-      elevation: 5,
+      alignSelf: 'flex-start',
+      width: MATCH_CARD_WIDTH,
+      marginRight: MATCH_CARD_GAP,
+      paddingBottom: s(16),
     },
     card: {
-      backgroundColor: 'transparent',
-      borderRadius: s(15),
-      position: 'relative',
-      width: '100%',
-      borderWidth: 0,
-      overflow: 'hidden',
-      paddingTop: vs(31),
+      minHeight: s(196),
+      justifyContent: 'space-between',
+      paddingHorizontal: s(17),
+      paddingTop: s(18),
+      paddingBottom: s(13),
+      rowGap: s(5),
     },
-    teamPanelLayer: {
+    frameLayer: {
       position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      height: vs(108),
+      top: -s(7),
+      bottom: -s(7),
+      left: -s(7),
+      right: -s(7),
     },
-    homeTeamPanel: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      width: '48%',
-      height: '100%',
-    },
-    awayTeamPanel: {
-      position: 'absolute',
-      top: 0,
-      right: 0,
-      width: '48%',
-      height: '100%',
-      transform: [{ scaleX: -1 }],
-    },
-    teamLogoBackground: {
-      position: 'absolute',
-      width: '90%',
-      height: '100%',
-      top: 0,
-      left: 0,
-      opacity: 0.28,
-    },
-    teamLogoBackgroundImage: {
-      width: '100%',
-      height: '115%',
-    },
-    awayTeamLogoBackgroundImage: {
-      transform: [{ scaleX: -1 }],
-    },
-    bgImage: {
-      width: '100%',
-      height: '100%',
-    },
-    header: {
-      position: 'absolute',
-      top: vs(8),
-      left: 0,
-      right: 0,
-      zIndex: 5,
+    heading: {
       alignItems: 'center',
       paddingHorizontal: s(10),
+      rowGap: s(4),
     },
-    headerText: {
-      color: themeColor.white,
-      fontFamily: fontFamily.semifont,
-      fontSize: ms(14),
-      textAlign: 'center',
-      includeFontPadding: false,
-      marginBottom: vs(3)
-    },
-    contentRow: {
+    liveIndicator: {
+      alignSelf: 'flex-start',
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
-      marginTop: vs(2),
-      paddingHorizontal: s(5),
-    },
-    teamSide: {
-      alignItems: 'center',
-      flex: 1,
-      zIndex: 2,
-      top: vs(20)
-    },
-    homeTeamSide: {
-      transform: [{ translateX: s(48) }],
-    },
-    awayTeamSide: {
-      transform: [{ translateX: -s(48) }],
-    },
-    teamName: {
-      color: '#FFFFFF',
-      fontFamily: fontFamily.boldfont,
-      fontSize: ms(12),
-      includeFontPadding: false,
-      marginBottom: vs(2),
-    },
-    scoreContainer: {
-      minHeight: vs(25),
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    logoCircle: {
-      width: s(38),
-      height: s(38),
-      borderRadius: s(25),
-      backgroundColor: themeColor.white,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginBottom: vs(2),
-      overflow: 'hidden',
-    },
-    logoInside: {
-      width: '75%',
-      height: '75%',
-    },
-    teamNamePlaceholder: {
-      fontSize: ms(14),
-      fontFamily: fontFamily.boldfont,
-      color: themeColor.black,
-      includeFontPadding: false,
-    },
-    middleCol: {
-      alignItems: 'center',
-      justifyContent: 'center',
-      flex: 1,
-    },
-    liveStatus: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginTop: vs(4),
+      minHeight: HEADER_DETAIL_MIN_HEIGHT,
+      columnGap: s(4),
     },
     liveDot: {
-      width: s(7),
-      height: s(7),
-      borderRadius: s(4),
-      backgroundColor: '#00B012',
-      marginRight: s(4),
+      width: s(6),
+      height: s(6),
+      borderRadius: s(3),
+      backgroundColor: liveGreen,
     },
-    liveStatusText: {
-      color: '#00B012',
+    liveLabel: {
+      color: liveGreen,
       fontFamily: fontFamily.boldfont,
-      fontSize: ms(12),
-      includeFontPadding: false,
+      fontSize: ms(11),
     },
-    upcomingStatus: {
+    title: {
+      color: themeColor.text,
+      fontFamily: fontFamily.semifont,
+      fontSize: ms(13),
+      textAlign: 'center',
+    },
+    dateRow: {
       flexDirection: 'row',
       alignItems: 'center',
-      marginTop: vs(4),
+      minHeight: HEADER_DETAIL_MIN_HEIGHT,
+      columnGap: s(5),
     },
-    upcomingStatusText: {
-      color: '#FFB800',
+    dateText: {
+      flexShrink: 1,
+      color: themeColor.text,
+      fontFamily: fontFamily.mediumfont,
+      fontSize: ms(12),
+    },
+    matchup: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      paddingHorizontal: s(25),
+      columnGap: s(5),
+    },
+    versus: {
+      marginTop: (TEAM_LOGO_SIZE - VERSUS_SIZE) / 2,
+    },
+    artwork: {
+      position: 'absolute',
+      top: '12.5%',
+      bottom: '12.5%',
+      left: s(20),
+      right: s(20),
+      opacity: isDarkTheme ? 0.72 : 0.55,
+    },
+    batting: {
+      position: 'absolute',
+      left: 0,
+      top: 0,
+      height: '100%',
+      aspectRatio: 163 / 339,
+    },
+    bowling: {
+      position: 'absolute',
+      right: 0,
+      top: 0,
+      height: '100%',
+      aspectRatio: 169 / 148,
+    },
+    artworkImage: {
+      width: '100%',
+      height: '100%',
+    },
+    team: {
+      flex: 1,
+      alignItems: 'center',
+      minWidth: 0,
+      rowGap: s(2),
+    },
+    logoSlot: {
+      width: TEAM_LOGO_SIZE,
+      height: TEAM_LOGO_SIZE,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    logo: {
+      width: '100%',
+      height: '100%',
+    },
+    logoPlaceholder: {
+      color: themeColor.text,
       fontFamily: fontFamily.boldfont,
-      fontSize: ms(10),
-      includeFontPadding: false,
+      fontSize: ms(13),
     },
-    scoreText: {
-      color: '#FFFFFF',
+    teamName: {
+      maxWidth: '100%',
+      color: themeColor.text,
+      fontFamily: fontFamily.boldfont,
+      fontSize: ms(12),
+    },
+    scoreRow: {
+      minHeight: s(19),
+      maxWidth: '100%',
+      justifyContent: 'center',
+    },
+    score: {
+      color: themeColor.text,
       fontFamily: fontFamily.boldfont,
       fontSize: ms(16),
-      includeFontPadding: false,
+      textAlign: 'center',
     },
-    oversText: {
-      color: 'rgba(255,255,255,0.7)',
+    overs: {
       fontFamily: fontFamily.mediumfont,
       fontSize: ms(11),
-      includeFontPadding: false,
     },
-    statusContainer: {
-      alignItems: 'center',
-      marginTop: vs(4),
-      marginBottom: vs(8),
+    roomButton: {
+      width: '83%',
+      height: s(54),
+      marginVertical: -s(6),
     },
-    statusText: {
-      color: '#FFFFFF',
-      fontFamily: fontFamily.mediumfont,
-      fontSize: ms(12),
-      includeFontPadding: false,
-    },
-    upcomingDateTimeContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
+    sponsorOverlay: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      minHeight: s(32),
       justifyContent: 'center',
-      columnGap: s(9),
-      marginTop: vs(4),
-      marginBottom: vs(8),
     },
-    upcomingDateTimeItem: {
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    upcomingDateTimeText: {
-      color: themeColor.white,
-      fontFamily: fontFamily.mediumfont,
-      fontSize: ms(13),
-      fontStyle: 'italic',
-      includeFontPadding: false,
-      marginLeft: s(5),
-    },
-    buttonWrapper: {
-      alignItems: 'center',
-      marginBottom: vs(10),
-    },
-    actionButton: {
-      backgroundColor: themeColor.secondery,
-      borderRadius: s(9),
-      height: vs(38),
-      paddingHorizontal: s(25),
-      width: '88%',
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: vs(2) },
-      shadowOpacity: 0.2,
-      shadowRadius: s(2.5),
-      elevation: 4,
-    },
-    upcomingActionButton: {
-      backgroundColor: 'rgba(157, 28, 38, 0.56)',
-      position: 'relative',
-      shadowOpacity: 0,
-      elevation: 0,
-    },
-    upcomingLockOverlay: {
-      ...StyleSheet.absoluteFillObject,
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 1,
-    },
-    actionButtonText: {
-      color: themeColor.white,
-      fontFamily: fontFamily.semifont,
-      fontSize: ms(14),
-      includeFontPadding: false,
-    },
-    upcomingActionButtonText: {
-      color: 'rgba(255, 255, 255, 0.32)',
-    },
-    predictionCtaAnimatedWrapper: {
-      overflow: 'hidden',
-    },
-    predictionRow: {
-      minHeight: vs(50),
-      paddingHorizontal: s(12),
-      paddingVertical: vs(8),
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      columnGap: s(10),
-      backgroundColor: 'rgba(10, 12, 18, 0.88)',
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: 'rgba(255, 255, 255, 0.16)',
-    },
-    predictionCopy: {
-      flex: 1,
-      minWidth: 0,
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    predictionIcon: {
-      marginRight: s(9),
-    },
-    predictionTextWrapper: {
-      flex: 1,
-    },
-    predictionTitle: {
-      color: themeColor.white,
-      fontFamily: fontFamily.semifont,
-      fontSize: ms(14),
-      includeFontPadding: false,
-    },
-    predictionSubtitle: {
-      color: 'rgba(255, 255, 255, 0.68)',
-      fontFamily: fontFamily.mediumfont,
-      fontSize: ms(8),
-      includeFontPadding: false,
-      marginTop: vs(2),
-    },
-    predictButton: {
-      minWidth: s(82),
-      height: vs(35),
-      borderRadius: s(20),
-      backgroundColor: '#A51F27',
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingHorizontal: s(16),
-    },
-    predictButtonText: {
-      color: themeColor.white,
-      fontFamily: fontFamily.semifont,
-      fontSize: ms(14),
-      includeFontPadding: false,
+    sponsorPill: {
+      maxWidth: '76%',
+      borderRadius: s(24),
+      paddingVertical: s(3),
     },
   });
+};

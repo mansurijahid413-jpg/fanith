@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Pressable, Modal, ViewToken, BackHandler, AppState, AppStateStatus, Image } from 'react-native';
+import { StyleSheet, Text, View, FlatList, ActivityIndicator, Alert, TouchableOpacity, Modal, ViewToken, BackHandler, AppState, AppStateStatus, Keyboard, Platform } from 'react-native';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { useChatOfflineCache } from '@/hooks/useOfflineCache';
 import { TLiveChatStackProps } from '@/interface/navigation.type';
 import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
@@ -7,13 +8,11 @@ import { useSelector, useDispatch } from 'react-redux';
 import { RootState } from '@/store';
 import { markAsVoted } from '@/store/GameRoomSlice';
 import { themeType } from '@/interface/theme.type';
-import StackHeader from '@/components/headers/StackHeader';
-import CustomTopTabs from '@/components/headers/CustomTopTabs';
-import { s, vs, ms, mvs, SCREEN_WIDTH } from '@/utils/responsive.utils';
-import FandomLeaderBoard from '@/components/layout/fanithComponent/FandomLeaderBoard';
+import { s, vs, ms } from '@/utils/responsive.utils';
 import { useSocket } from '@/service/socket/SocketContext';
 import ChatBubble from '@/components/layout/liveChatComponent/ChatBubble';
 import ChatInput from '@/components/layout/liveChatComponent/ChatInput';
+import RoomMatchCenter from '@/components/layout/liveChatComponent/RoomMatchCenter';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import CreateContentBottomSheet from '@/components/modals/CreateContentBottomSheet';
 import {
@@ -21,35 +20,35 @@ import {
   useJoinRoomMutation,
   RoomInfo,
   useLazyGetOldGameRoomMessagesQuery,
-  useGetGameRoomLeaderboardQuery,
   Sticker,
-  useGetRoomCouponsQuery,
 } from '@/service/rtkQuery/endpoints/gameRoomEndpoints';
 import { Message } from '@/service/socket/socketService';
-import { Platform } from 'react-native';
-import { TeamCounts, PollData, FinalLeaderboard } from '@/service/socket';
-import LiveScoreHeader from '@/components/headers/LiveScoreHeader';
+import { TeamCounts, FinalLeaderboard } from '@/service/socket';
+import LiveScoreHeader, { type LiveScoreData } from '@/components/headers/LiveScoreHeader';
 import { BackArrow } from '@/assets/svg/AuthSvg';
-import { InviteIcon, PollIcon } from '@/assets/svg/LiveChatSVg';
-import { KeyboardAvoidingView, KeyboardBackgroundView } from 'react-native-keyboard-controller';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import GuestAuthBottomSheet from '@/components/modals/GuestAuthBottomSheet';
 import BottomSheet from '@gorhom/bottom-sheet';
 import TopThreeFandomPlayer from '@/components/layout/fanithComponent/TopThreeFandomPlayer';
-import { fontSizes, useShareLiveChat, hasSeenLeaderboardModal, markLeaderboardModalSeen } from '@/utils/helper.utils';
-import { CloseIcon } from '@/assets/svg/UploadSvg';
+import { useShareLiveChat, hasSeenLeaderboardModal, markLeaderboardModalSeen } from '@/utils/helper.utils';
+import { ChevronDown, CloseIcon } from '@/assets/svg/UploadSvg';
 import { navigate } from '@/utils/navigation.utils';
 import DoublePointsBanner, { DoublePointsHourData } from '@/components/layout/liveChatComponent/DoublePointsBanner';
 import FirstShoutBanner, { FirstShoutData } from '@/components/layout/liveChatComponent/FirstShoutBanner';
-import TugOfWarChatSpeed from '@/components/layout/liveChatComponent/TugOfWarComp';
-import { ShareIcon } from '@/assets/svg/FeedSvg';
 import ReactionsBottomSheet from '@/components/modals/ReactionsBottomSheet';
-import { TrophyIcon } from '@/assets/svg/GameRoomComponentSvg';
 import { showLoading, hideLoading } from '@/store/ConfigSlice';
 import { uploadFileToS3 } from '@/utils/s3Upload.utils';
 import { useGetPresignedUrlMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
 import { useToastMessage } from '@/hooks/useToastMessage';
+import { RoomPollsAndTrivia } from './AllPollAndTrivia';
+import RoomFanPoints, { type RoomFanPointsTab } from './RoomFanPoints';
 
-const tabsArray = ['DISCUSSION', 'F POINT'];
+const roomTabs = [
+  { id: 'discussion', label: 'Discussion' },
+  { id: 'polls', label: 'Polls & Trivia' },
+  { id: 'matchCenter', label: 'Match Center' },
+] as const;
+type RoomTab = (typeof roomTabs)[number]['id'];
 
 const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const { themeColor, isDarkTheme } = useSelector(
@@ -59,7 +58,11 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const { votedItemIds } = useSelector((state: RootState) => state.GameRoomManager);
   const { user, isGuest } = useSelector((state: RootState) => state.AuthManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const [activeTab, setActiveTab] = useState(0);
+  const [fanPointsTab, setFanPointsTab] = useState<RoomFanPointsTab | null>(null);
+  const [roomTab, setRoomTab] = useState<RoomTab>('discussion');
+  const showingFanPoints = fanPointsTab !== null;
+  const showingDiscussion = !showingFanPoints && roomTab === 'discussion';
+  const showingChatBanners = showingDiscussion || showingFanPoints;
   const flatListRef = useRef<FlatList>(null);
   const initialScrollDone = useRef(false);
   const [isInitialScrollDone, setIsInitialScrollDone] = useState(false);
@@ -130,7 +133,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [isInitializing, setIsInitializing] = useState(true);
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
-  const [matchScore, setMatchScore] = useState<any>(null);
+  const [matchScore, setMatchScore] = useState<LiveScoreData | null>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [newMessagesCount, setNewMessagesCount] = useState(0);
   const scrollOffset = useRef(0);
@@ -162,8 +165,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
   const [joinRoom] = useJoinRoomMutation();
   const [getOldGameRoomMessages, { isLoading: isOldMessagesLoading }] = useLazyGetOldGameRoomMessagesQuery();
   const [hasNoMoreOldMessages, setHasNoMoreOldMessages] = useState(false);
-  const { data: leaderboardData } = useGetGameRoomLeaderboardQuery({ roomId: roomInfo?.id || '' }, { skip: !roomInfo?.id });
-  const { data: roomCouponsData } = useGetRoomCouponsQuery(roomInfo?.id || '', { skip: !roomInfo?.id });
   const [getPresignedUrl] = useGetPresignedUrlMutation();
   const { showError, showSuccess } = useToastMessage();
 
@@ -194,9 +195,6 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     onFirstShoutEarned,
     createMediaPost,
   } = useSocket();
-
-  console.log("roomCouponsData-------->", roomCouponsData);
-
 
   // Memoized message transformation function
   const transformMessage = useCallback((msg: any, allMessages?: Message[]): Message => {
@@ -350,11 +348,13 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
               code: roomInfoResult.homeTeam?.shortName,
               score: roomInfoResult.homeTeam?.score || '0',
               wickets: roomInfoResult.homeTeam?.wickets || 0,
+              overs: roomInfoResult.homeTeam?.overs,
             },
             awayTeam: {
               code: roomInfoResult.awayTeam?.shortName,
               score: roomInfoResult.awayTeam?.score || '0',
               wickets: roomInfoResult.awayTeam?.wickets || 0,
+              overs: roomInfoResult.awayTeam?.overs,
             },
             status: roomInfoResult.statusReason || roomInfoResult.status,
             note: roomInfoResult.statusReason || roomInfoResult.status,
@@ -591,8 +591,14 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     return () => sub.remove();
   }, [connectSocket, socketJoinRoom, getOldGameRoomMessages, mergeIncomingMessages, scrollToLatest]);
 
-  // Hardware back handler: if on tab 1, go back to tab 0 instead of leaving the screen
-  useEffect(() => {
+  const returnToDiscussion = useCallback(() => {
+    if (showingDiscussion) return false;
+    setFanPointsTab(null);
+    setRoomTab('discussion');
+    return true;
+  }, [showingDiscussion]);
+
+  useFocusEffect(useCallback(() => {
     const backAction = () => {
       if (isReactionsSheetOpen) {
         reactionsSheetRef.current?.close();
@@ -609,10 +615,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         return true;
       }
 
-      if (activeTab === 1) {
-        setActiveTab(0);
-        return true; // Prevent default back behaviour
-      }
+      if (returnToDiscussion()) return true;
 
       if (isHome || isFromNotification) {
         navigation.navigate('DrawerStack', {
@@ -627,7 +630,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', backAction);
     return () => backHandler.remove();
-  }, [activeTab, isHome, isFromNotification, navigation, isReactionsSheetOpen, isGuestAuthSheetOpen, isBottomSheetVisible]);
+  }, [returnToDiscussion, isHome, isFromNotification, navigation, isReactionsSheetOpen, isGuestAuthSheetOpen, isBottomSheetVisible]));
 
   // Setup real-time socket listeners
   useEffect(() => {
@@ -1681,59 +1684,17 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
     );
   };
 
-  const MEDAL_EMOJIS = ['🥇', '🥈', '🥉'];
+  const openFanPoints = () => {
+    Keyboard.dismiss();
+    setActiveReplyId(null);
+    setFanPointsTab('leaderboard');
+  };
 
-  const renderRewardsBanner = () => {
-    const coupons: any[] = roomCouponsData?.data ?? [];
-    if (!coupons || coupons.length === 0) return null;
-
-    console.log("coupons------>", coupons);
-
-
-    return (
-      <View style={styles.rewardsBanner}>
-        {/* LEFT — Trophy + Title */}
-        <View style={styles.rewardsBannerLeft}>
-          <TrophyIcon width={s(48)} height={s(48)} />
-          <Text style={styles.rewardsBannerLeftTitle}>{'TOP FANS\nWIN REWARDS'}</Text>
-        </View>
-
-        {/* RIGHT — Coupon rows */}
-        <View style={styles.rewardsBannerRight}>
-          {coupons.slice(0, 3).map((coupon: any, idx: number) => {
-            const medal = MEDAL_EMOJIS[idx] ?? `#${coupon.rank}`;
-            return (
-              <View key={`coupon-${idx}`} style={styles.rewardRow}>
-                {/* Medal */}
-                <Text style={styles.medalEmoji}>{medal}</Text>
-
-                {/* Amount */}
-                {coupon.amount != null && (
-                  <Text style={styles.rewardAmount}>{`: ₹${coupon.amount}`}</Text>
-                )}
-
-                {/* Brand logo */}
-                {(coupon.imageUrl || coupon.brandImageUrl) ? (
-                  <Image
-                    source={{ uri: coupon.imageUrl || coupon.brandImageUrl }}
-                    style={styles.brandLogoSmall}
-                    resizeMode="cover"
-                  />
-                ) : null}
-
-                {/* Brand name */}
-                <Text style={styles.rewardAmount} numberOfLines={1}>
-                  {coupon.brandName}
-                </Text>
-
-                {/* "Coupon" label */}
-                {/* <Text style={styles.couponLabel}>Coupon</Text> */}
-              </View>
-            );
-          })}
-        </View>
-      </View>
-    );
+  const selectRoomTab = (tab: RoomTab) => {
+    if (tab === roomTab) return;
+    Keyboard.dismiss();
+    setActiveReplyId(null);
+    setRoomTab(tab);
   };
 
   const renderFinalLeaderboardModal = () => {
@@ -1784,7 +1745,7 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
                   await markLeaderboardModalSeen(String(roomInfo.id));
                 }
                 setShowFinalLeaderboard(false);
-                setActiveTab(1);
+                openFanPoints();
               }}
             >
               <Text style={styles.viewFullLeaderboardText}>View Full Leaderboard</Text>
@@ -1803,17 +1764,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
       statusBarColor={themeColor.primary}
     >
       <LiveScoreHeader
-        scoreText=""
         data={matchScore}
-        BackIcon={BackArrow}
-        PollIcon={PollIcon}
-        InviteIcon={InviteIcon}
+        homeCode={roomInfo?.homeTeam?.shortName || teamAData?.shortName}
+        awayCode={roomInfo?.awayTeam?.shortName || teamBData?.shortName}
+        showingFanPoints={showingFanPoints}
         onBackPress={() => {
-          // If user is on Tab 1 (F POINT), go back to Tab 0 (DISCUSSION) first
-          if (activeTab === 1) {
-            setActiveTab(0);
-            return;
-          }
+          if (returnToDiscussion()) return;
           if (isHome || isFromNotification) {
             navigation.navigate('DrawerStack', {
               screen: 'TabStack',
@@ -1823,8 +1779,12 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
             navigation.goBack();
           }
         }}
-        onPollPress={() => {
-          navigation.navigate('AllPollAndTrivia', { roomId: roomInfo?.id || '' })
+        onToggleView={() => {
+          if (showingFanPoints) {
+            returnToDiscussion();
+          } else {
+            openFanPoints();
+          }
         }}
         onInvitePress={() => {
           if (matchId && selectedTeam && supportedTeamId) {
@@ -1839,44 +1799,89 @@ const LiveChat = ({ navigation, route }: TLiveChatStackProps) => {
         }}
       />
       {renderChatHeader()}
-      <CustomTopTabs
-        tabs={tabsArray}
-        activeIndex={activeTab}
-        onTabChange={(index) => {
-          setActiveTab(index);
-          setActiveReplyId(null);
-        }}
-        style={{
-          width: SCREEN_WIDTH * 0.7,
-          alignSelf: 'center',
-          borderBottomWidth: 0,
-        }}
-        tabButtonStyles={{ paddingTop: vs(6), paddingBottom: vs(2) }}
-        deviceWidth={SCREEN_WIDTH * 0.7}
-      />
+      {!showingFanPoints && (
+        <View style={styles.roomTabs} accessibilityRole="tablist">
+          {roomTabs.map(tab => {
+            const selected = tab.id === roomTab;
+            const color = selected ? themeColor.text : themeColor.extraLightText;
+            return (
+              <TouchableOpacity
+                key={tab.id}
+                accessibilityRole="tab"
+                accessibilityLabel={tab.label}
+                accessibilityState={{ selected }}
+                onPress={() => selectRoomTab(tab.id)}
+                style={styles.roomTab}
+              >
+                <Text style={[styles.roomTabLabel, { color }]} numberOfLines={1} adjustsFontSizeToFit>{tab.label}</Text>
+                {tab.id === 'matchCenter' && <ChevronDown color={color} />}
+                {selected && <View style={styles.roomTabIndicator} />}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
 
-      <View style={{ flex: 1 }}>
-        {activeFirstShout && (
+      <View style={styles.chatContainer}>
+        {showingChatBanners && activeFirstShout && (
           <FirstShoutBanner
             data={activeFirstShout}
             activeSponsor={roomInfo?.activeSponsor}
             onRemove={() => setActiveFirstShout(null)}
           />
         )}
-        {activeDoublePointsHour && (
+        {showingChatBanners && activeDoublePointsHour && (
           <DoublePointsBanner
             data={activeDoublePointsHour}
             activeSponsor={roomInfo?.activeSponsor}
             onRemove={() => setActiveDoublePointsHour(null)}
           />
         )}
-        {activeTab === 0 && renderLiveFeed()}
-        {activeTab === 1 && (
-          <View style={{ flex: 1 }}>
-            {renderRewardsBanner()}
-            <FandomLeaderBoard data={(leaderboardData?.data as any)?.topUsers || leaderboardData?.data || []} style={{ backgroundColor: themeColor.primary }} />
+        <View style={styles.chatContainer}>
+          <View
+            style={[styles.chatContainer, !showingDiscussion && styles.hiddenChat]}
+            pointerEvents={showingDiscussion ? 'auto' : 'none'}
+            accessibilityElementsHidden={!showingDiscussion}
+            importantForAccessibility={showingDiscussion ? 'auto' : 'no-hide-descendants'}
+          >
+            {renderLiveFeed()}
           </View>
-        )}
+          {!showingFanPoints && roomTab === 'polls' && (
+            <View style={styles.roomSection}>
+              {roomInfo?.id ? (
+                <RoomPollsAndTrivia key={roomInfo.id} roomId={roomInfo.id} />
+              ) : (
+                <View style={styles.centerContainer}>
+                  {isInitializing || isRoomInfoLoading ? (
+                    <ActivityIndicator color={themeColor.secondery} />
+                  ) : (
+                    <Text style={styles.errorSubText}>Polls and trivia are unavailable for this room.</Text>
+                  )}
+                </View>
+              )}
+            </View>
+          )}
+          {!showingFanPoints && roomTab === 'matchCenter' && (
+            <View style={styles.roomSection}>
+              <RoomMatchCenter
+                roomId={roomInfo?.id ? String(roomInfo.id) : undefined}
+                matchId={matchId ? String(matchId) : undefined}
+                matchTitle={route.params?.matchTitle}
+                loadingRoom={isInitializing || isRoomInfoLoading}
+                onSignIn={handleGuestAction}
+              />
+            </View>
+          )}
+          <RoomFanPoints
+            key={JSON.stringify([roomInfo?.id, user?.id, isGuest])}
+            activeTab={fanPointsTab}
+            room={roomInfo}
+            loadingRoom={isInitializing || isRoomInfoLoading}
+            onTabChange={setFanPointsTab}
+            onProfilePress={handleProfilePress}
+            onSignIn={handleGuestAction}
+          />
+        </View>
       </View>
 
       <CreateContentBottomSheet
@@ -1912,6 +1917,42 @@ const createStyle = (themeColor: themeType) =>
     },
     chatContainer: {
       flex: 1,
+    },
+    hiddenChat: {
+      opacity: 0,
+    },
+    roomTabs: {
+      flexDirection: 'row',
+      paddingHorizontal: s(13),
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: themeColor.gray,
+    },
+    roomTab: {
+      flex: 1,
+      minHeight: 42,
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: s(4),
+    },
+    roomTabLabel: {
+      flexShrink: 1,
+      fontFamily: fontFamily.semifont,
+      fontSize: ms(12),
+      textTransform: 'uppercase',
+    },
+    roomTabIndicator: {
+      position: 'absolute',
+      bottom: -StyleSheet.hairlineWidth,
+      left: s(6),
+      right: s(6),
+      height: 3,
+      borderRadius: 2,
+      backgroundColor: themeColor.text,
+    },
+    roomSection: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: themeColor.primary,
     },
     offlineBanner: {
       backgroundColor: '#B91C1C',
@@ -2158,67 +2199,5 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.secondery,
       fontSize: ms(11),
       fontFamily: fontFamily.semifont,
-    },
-    /* ── Rewards Banner ───────────────────────────────────────── */
-    rewardsBanner: {
-      marginHorizontal: s(14),
-      marginTop: vs(12),
-      marginBottom: vs(6),
-      borderRadius: s(16),
-      borderWidth: 1.5,
-      borderColor: '#960018',
-      overflow: 'hidden',
-      flexDirection: 'row',
-    },
-    rewardsBannerLeft: {
-      flex: 0.42,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingVertical: vs(16),
-      paddingHorizontal: s(8),
-    },
-    rewardsBannerLeftTitle: {
-      color: themeColor.text,
-      fontFamily: fontFamily.boldfont,
-      fontSize: ms(13),
-      textAlign: 'center',
-      marginTop: vs(6),
-      lineHeight: ms(18),
-      letterSpacing: 0.5,
-    },
-    rewardsBannerRight: {
-      flex: 0.58,
-      paddingVertical: vs(10),
-      paddingHorizontal: s(10),
-      justifyContent: 'center',
-      gap: vs(6),
-    },
-    rewardRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: themeColor.primaryLight,
-      borderRadius: s(20),
-      paddingVertical: vs(6),
-      paddingHorizontal: s(10),
-      gap: s(6),
-    },
-    medalEmoji: {
-      fontSize: ms(16),
-    },
-    rewardAmount: {
-      color: themeColor.text,
-      fontSize: ms(13),
-      fontFamily: fontFamily.boldfont,
-    },
-    brandLogoSmall: {
-      width: s(20),
-      height: s(20),
-      borderRadius: s(10),
-      backgroundColor: themeColor.gray
-    },
-    couponLabel: {
-      color: themeColor.lightBlack,
-      fontSize: ms(11),
-      fontFamily: fontFamily.normalfont,
     },
   });

@@ -15,7 +15,7 @@ const initialState: initialStateType = {
   user: {},
   onBoarding: true,
   profilePhotoSkipped: false,
-  isGuest: false,
+  isGuest: true,
 };
 
 const authSlice = createSlice({
@@ -25,12 +25,12 @@ const authSlice = createSlice({
     setUserData: (state, { payload }) => {
       state.token = payload.accessToken;
       state.user = payload.user;
-      state.isGuest = false;
+      state.isGuest = payload.isGuest === true;
     },
     resetUser: state => {
       state.token = null;
       state.user = {};
-      state.isGuest = false;
+      state.isGuest = true;
     },
     setProfilePhotoSkipped: (state, { payload }) => {
       state.profilePhotoSkipped = payload;
@@ -47,10 +47,9 @@ const authSlice = createSlice({
     builder.addMatcher(
       authEndpoints.endpoints.getUser.matchFulfilled,
       (state, { payload }) => {
-        state.user = payload?.data;
-        // Don't override isGuest if user is already a guest (preserve persisted value)
-        if (!state.isGuest) {
-          state.isGuest = false;
+        if (state.token && !state.isGuest && payload?.data?.id &&
+            (!state.user?.id || state.user.id === payload.data.id)) {
+          state.user = payload.data;
         }
       },
     );

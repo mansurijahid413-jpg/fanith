@@ -17,6 +17,7 @@ import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScr
 import InterNaltionalTeamLeaderBoard from './TeamPideaAcreens/InterNaltionalTeamLeaderBoard';
 import PlayerPediaList from '@/components/layout/playerPediaComponent/PlayerPediaList';
 import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import type { Sport } from '@/service/rtkQuery/types/match.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { TeamIcon, UserIcon } from '@/assets/svg/MainSvg';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
@@ -33,14 +34,14 @@ export default function FanPediaScreen() {
     const navigation = useNavigation<any>();
     const route = useRoute<any>();
     const { isFromHome, initialMode } = route.params || {};
+    const sport: Sport = route.params?.sport === 'FOOTBALL' ? 'FOOTBALL' : 'CRICKET';
 
     const [pediaMode, setPediaMode] = useState<PediaMode>(initialMode || 'team');
     const [activeTeamTab, setActiveTeamTab] = useState(0);
 
     const {
-        data: teamLeaderboardData,
-        isLoading: isTeamLeaderboardLoading,
-    } = useGetTeamLeaderboardQuery();
+        currentData: teamLeaderboardData,
+    } = useGetTeamLeaderboardQuery({ sport });
 
     // Handle initial mode from params
     useEffect(() => {
@@ -145,7 +146,7 @@ export default function FanPediaScreen() {
                     </View>
                     <View style={{ flex: 1, marginBottom: vs(60) }}>
                         {activeTeamTab === 0 && (
-                            <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />
+                            <TeamPediaLeaderBoard key={sport} data={teamLeaderboardData?.data} sport={sport} />
                         )}
                         {activeTeamTab === 1 && <TeamPediaPointTableScreen />}
                         {activeTeamTab === 2 && <InterNaltionalTeamLeaderBoard />}

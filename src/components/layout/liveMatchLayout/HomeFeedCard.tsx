@@ -1,211 +1,278 @@
 import { IMAGES } from '@/assets';
-import { PollIcon } from '@/assets/svg/LiveChatSVg';
-import { HomeIcon } from '@/assets/svg/MainSvg';
-import { themeType } from '@/interface/theme.type';
-import { RootState } from '@/store';
+import { FEEDICONS } from '@/assets/svg/FeedSvg';
+import { useToastMessage } from '@/hooks/useToastMessage';
+import type { themeType } from '@/interface/theme.type';
+import { useLikePostMutation, useUnlikePostMutation } from '@/service/rtkQuery/endpoints/feedEndpoints';
+import type { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
+import { useSharePost } from '@/utils/helper.utils';
 import FastImage from '@d11/react-native-fast-image';
-import React, { useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
-import Video from 'react-native-video';
+import moment from 'moment';
+import React, { useMemo, useRef, useState } from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import Video, { ViewType } from 'react-native-video';
 import { useSelector } from 'react-redux';
 
-/* 🔹 API BASED FEED ITEM */
-export interface FeedItem {
+export interface SpotlightPost {
   id: string;
-  caption: string;
-  mediaUrl?: string;
-  mediaType?: 'IMAGE' | 'VIDEO' | 'POLL' | 'GIF';
+  postType: string;
+  sport?: string;
+  caption?: string | null;
+  mediaUrl?: string | null;
+  mediaType?: 'IMAGE' | 'GIF' | 'VIDEO' | null;
   createdAt: string;
-  author: {
-    fullName: string;
-    username: string;
-    profilePhoto: string;
-  };
+  author?: {
+    fullName?: string | null;
+    username?: string | null;
+    profilePhoto?: string | null;
+  } | null;
+  likeCount?: number;
+  commentCount?: number;
+  viewCount?: number;
+  isLikedByUser?: boolean;
+  isPinned?: boolean;
 }
 
 interface HomeFeedCardProps {
-  item: FeedItem;
-  onPress?: () => void;
+  item: SpotlightPost;
+  width: number;
+  onPress: () => void;
+  onGuestAction: () => void;
+  onReactionChange: () => Promise<unknown>;
 }
 
-const HomeFeedCard = ({ item, onPress }: HomeFeedCardProps) => {
-  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const isPoll = item.postType === 'POLL';
-  const hasMedia = !!item.mediaUrl || isPoll;
+const countFormatter = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const formatCount = (value: number) => countFormatter.format(value).toLowerCase();
 
+const HomeFeedCard = ({ item, width, onPress, onGuestAction, onReactionChange }: HomeFeedCardProps) => {
+  const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+  const { isGuest } = useSelector((state: RootState) => state.AuthManager);
+  const styles = useMemo(() => createStyles(themeColor, isDarkTheme), [themeColor, isDarkTheme]);
+  const [likePost] = useLikePostMutation();
+  const [unlikePost] = useUnlikePostMutation();
+  const { sharePost } = useSharePost();
+  const { showError } = useToastMessage();
+  const reactionPending = useRef(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string>();
+  const [failedMediaUrl, setFailedMediaUrl] = useState<string>();
+  const [isUpdatingReaction, setIsUpdatingReaction] = useState(false);
+  const { author, caption, mediaUrl, mediaType, createdAt, likeCount, commentCount, viewCount } = item;
+  const avatarUrl = author?.profilePhoto?.trim();
+  const authorName = author?.fullName?.trim() || author?.username?.trim() || 'Unknown fan';
+  const postDate = moment(createdAt, moment.ISO_8601, true);
+  const timestamp = postDate.isAfter() ? postDate.format('D MMM YYYY') : postDate.fromNow();
+  const previewUrl = mediaUrl?.trim();
+  const canShowMedia = !!previewUrl && failedMediaUrl !== previewUrl;
+  const isImage = mediaType === 'IMAGE' || mediaType === 'GIF';
+  const isVideo = mediaType === 'VIDEO';
+  const reactionColor = item.isLikedByUser ? styles.activeReaction.color : themeColor.text;
+
+  const handleReaction = async () => {
+    if (isGuest) {
+      onGuestAction();
+      return;
+    }
+    if (reactionPending.current) return;
+
+    reactionPending.current = true;
+    setIsUpdatingReaction(true);
+    try {
+      const react = item.isLikedByUser ? unlikePost : likePost;
+      await react(item.id).unwrap();
+      await onReactionChange();
+    } catch {
+      if (__DEV__) console.warn('[HomeFeedCard] reaction_update_failed');
+      showError('Could not update your reaction. Try again.');
+    } finally {
+      reactionPending.current = false;
+      setIsUpdatingReaction(false);
+    }
+  };
 
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.9} onPress={onPress}>
-
-
-      {hasMedia && (
-        <View style={styles.leftImageContainer}>
-
-          {/* IMAGE */}
-          {item.mediaUrl && item.mediaType === 'IMAGE' && (
-            <FastImage
-              source={{ uri: item.mediaUrl }}
-              style={styles.mainImage}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-          )}
-          {item.mediaUrl && item.mediaType === 'GIF' && (
-            <FastImage
-              source={{ uri: item.mediaUrl }}
-              style={styles.mainImage}
-              resizeMode={FastImage.resizeMode.cover}
-            />
-          )}
-
-          {/* VIDEO */}
-          {item.mediaUrl && item.mediaType === 'VIDEO' && (
-            <Video
-              source={{ uri: item.mediaUrl }}
-              style={styles.mainImage}
-              paused
-              resizeMode="cover"
-            />
-          )}
-        </View>
-      )}
-
-      {/* 🔹 RIGHT CONTENT */}
-      <View style={[styles.rightContent, !hasMedia && styles.fullWidth]}>
-
-        {/* TEXT / CAPTION */}
-        {!!item.caption && (
-          <Text style={styles.description} numberOfLines={3}>
-            {item.caption}
-          </Text>
-        )}
-
-        {/* USER INFO */}
-        <View style={styles.userInfo}>
+    <View style={[styles.card, { width }]}>
+      <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={onPress} style={styles.post}>
+        <View style={styles.authorRow}>
           <FastImage
-            source={item.author.profilePhoto ? { uri: item.author.profilePhoto } : IMAGES.normalUser}
+            source={avatarUrl && failedAvatarUrl !== avatarUrl ? { uri: avatarUrl } : IMAGES.normalUser}
+            onError={avatarUrl ? () => setFailedAvatarUrl(avatarUrl) : undefined}
             style={styles.avatar}
           />
-          <View>
-            <Text style={styles.userName} numberOfLines={1}>{item.author.fullName}</Text>
-            <Text style={styles.userHandle} numberOfLines={1}>
-              @{item.author.username}
-            </Text>
+          <View style={styles.authorInfo}>
+            <Text style={styles.authorName} numberOfLines={1}>{authorName}</Text>
+            {postDate.isValid() && (
+              <Text style={styles.timestamp} numberOfLines={1}>{`· ${timestamp}`}</Text>
+            )}
+            {item.isPinned === true && (
+              <Svg accessible accessibilityLabel="Pinned post" width={16} height={16} viewBox="0 0 24 24">
+                <Path fill={themeColor.text} d="M16 2l6 6-3.5 1-4 4-.5 4-3.2-3.2L5 19.6 3.4 18l5.8-5.8L6 9l4-.5 4-4L16 2z" />
+              </Svg>
+            )}
           </View>
         </View>
+        {!!caption?.trim() && <Text style={styles.caption} numberOfLines={3}>{caption}</Text>}
+        {canShowMedia && (isImage || isVideo) && (
+          <View style={styles.media}>
+            {isImage ? (
+              <FastImage
+                source={{ uri: previewUrl }}
+                onError={() => setFailedMediaUrl(previewUrl)}
+                style={StyleSheet.absoluteFill}
+                resizeMode={FastImage.resizeMode.cover}
+              />
+            ) : (
+              <>
+                <Video
+                  source={{ uri: previewUrl }}
+                  onError={() => setFailedMediaUrl(previewUrl)}
+                  style={StyleSheet.absoluteFill}
+                  resizeMode="cover"
+                  viewType={ViewType.TEXTURE}
+                  paused
+                  muted
+                />
+                <View pointerEvents="none" style={styles.playBadge}>
+                  <Svg width={17} height={17} viewBox="0 0 24 24">
+                    <Path fill="#fff" d="M8 5v14l11-7z" />
+                  </Svg>
+                </View>
+              </>
+            )}
+          </View>
+        )}
+      </TouchableOpacity>
+      <View style={styles.footer}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`${item.isLikedByUser ? 'Remove reaction' : 'React'}${likeCount == null ? '' : `, ${likeCount} reactions`}`}
+          accessibilityState={{ selected: !!item.isLikedByUser, disabled: isUpdatingReaction }}
+          style={styles.metric}
+          disabled={isUpdatingReaction}
+          onPress={handleReaction}
+        >
+          <FEEDICONS.FireIcon stroke={reactionColor} fill={item.isLikedByUser ? reactionColor : undefined} />
+          {likeCount != null && <Text style={[styles.count, { color: reactionColor }]}>{formatCount(likeCount)}</Text>}
+        </TouchableOpacity>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={commentCount == null ? 'Open comments' : `Open comments, ${commentCount} comments`}
+          style={styles.metric}
+          onPress={onPress}
+        >
+          <FEEDICONS.CommentIcon fill={themeColor.text} />
+          {commentCount != null && <Text style={styles.count}>{formatCount(commentCount)}</Text>}
+        </TouchableOpacity>
+        {viewCount != null && (
+          <View accessible accessibilityLabel={`${viewCount} views`} style={styles.metric}>
+            <FEEDICONS.ViewIcon stroke={themeColor.text} />
+            <Text style={styles.count}>{formatCount(viewCount)}</Text>
+          </View>
+        )}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Share post"
+          style={styles.share}
+          onPress={() => sharePost(item.id, caption || '')}
+        >
+          <FEEDICONS.ShareIcon stroke={themeColor.text} />
+        </TouchableOpacity>
       </View>
-    </TouchableOpacity>
+    </View>
   );
 };
 
 export default HomeFeedCard;
 
-/* 🔹 STYLES */
-const createStyle = (themeColor: themeType) =>
+const createStyles = (themeColor: themeType, isDarkTheme: boolean) =>
   StyleSheet.create({
     card: {
+      backgroundColor: isDarkTheme ? '#13161C' : themeColor.primary,
+      borderWidth: 1,
+      borderColor: isDarkTheme ? '#393D46' : '#D9DADE',
+      borderRadius: 17,
+      paddingHorizontal: 10,
+      paddingTop: 8,
+      paddingBottom: 1,
+    },
+    post: {
+      gap: 7,
+    },
+    authorRow: {
       flexDirection: 'row',
-      backgroundColor: themeColor.primaryLight,
+      alignItems: 'center',
+      gap: 9,
+    },
+    avatar: {
+      width: 32,
+      height: 32,
       borderRadius: 16,
-      overflow: 'hidden',
-      width: '86%',
-      alignSelf: 'center',
-      height: 150,
-      marginBottom: 8,
     },
-
-    leftImageContainer: {
-      width: '45%',
-      height: '100%',
+    authorInfo: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      columnGap: 5,
     },
-
-    mainImage: {
-      width: '100%',
-      height: '100%',
+    authorName: {
+      color: themeColor.text,
+      fontFamily: fontFamily.semifont,
+      fontSize: 14,
+      flexShrink: 1,
     },
-
-    videoBadge: {
-      position: 'absolute',
-      top: 8,
-      right: 8,
-      backgroundColor: 'rgba(0,0,0,0.6)',
-      borderRadius: 12,
-      paddingHorizontal: 6,
-      paddingVertical: 2,
-    },
-
-    videoText: {
-      color: '#fff',
+    timestamp: {
+      color: isDarkTheme ? '#C4C7D1' : themeColor.lightBlack,
+      fontFamily: fontFamily.normalfont,
       fontSize: 12,
-      fontFamily: fontFamily.boldfont,
     },
-
-    rightContent: {
-      width: '55%',
-      padding: 12,
+    caption: {
+      color: themeColor.text,
+      fontFamily: fontFamily.normalfont,
+      fontSize: 14,
+      marginHorizontal: 2,
+    },
+    media: {
+      aspectRatio: 2.12,
+      marginHorizontal: 4,
+      borderRadius: 8,
+      backgroundColor: themeColor.primaryLight,
+      overflow: 'hidden',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    playBadge: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: 'rgba(0,0,0,0.65)',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    footer: {
+      flexDirection: 'row',
+      alignItems: 'center',
       justifyContent: 'space-between',
+      gap: 4,
     },
-
-    fullWidth: {
-      width: '100%',
+    metric: {
+      minHeight: 44,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
     },
-
-    description: {
+    count: {
       color: themeColor.text,
       fontFamily: fontFamily.mediumfont,
       fontSize: 14,
-      lineHeight: 20,
     },
-
-    userInfo: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginTop: 8,
+    activeReaction: {
+      color: isDarkTheme ? '#E76B6B' : themeColor.secondery,
     },
-
-    avatar: {
-      width: 36,
-      height: 36,
-      borderRadius: 18,
-      marginRight: 10,
-      borderWidth: 1,
-      borderColor: themeColor.white,
+    share: {
+      minWidth: 44,
+      minHeight: 44,
+      alignItems: 'flex-end',
+      justifyContent: 'center',
     },
-
-    userName: {
-      color: themeColor.text,
-      fontFamily: fontFamily.boldfont,
-      fontSize: 14,
-      width: '100%',
-    },
-
-    userHandle: {
-      color: themeColor.extraLightText,
-      fontFamily: fontFamily.normalfont,
-      fontSize: 12,
-      width: '100%',
-    },
-    // pollIconContainer: {
-    //   height: 50,
-    //   width: 50,
-    //   justifyContent: 'center',
-    //   alignItems: 'center',
-    //   backgroundColor: 'red'
-    // },
-    // pollIconWrapper: {
-    //   position: 'absolute',
-    //   top: 0,
-    //   left: 0,
-    //   right: 0,
-    //   bottom: 0,
-    //   justifyContent: 'center',
-    //   alignItems: 'center',
-    // },
-
   });

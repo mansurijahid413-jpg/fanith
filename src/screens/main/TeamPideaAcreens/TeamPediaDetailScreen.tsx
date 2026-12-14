@@ -36,8 +36,6 @@ import {
   useGetTeamPostsQuery,
   useGetPlayerStatesQuery,
 } from '@/service/rtkQuery/endpoints/commonENdpoints';
-import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
-import TeamPediaLeaderBoard from './TeamPediaLeaderBoard';
 import TeamPlayerDetailScreen from '@/components/layout/profileCopmponent/TeamPlayerDetailScreen';
 import PlayerStatsScreen from '@/components/layout/profileCopmponent/PlayerStatsScreen';
 import { skipToken } from '@reduxjs/toolkit/query';
@@ -120,7 +118,7 @@ const StickyTabs = memo(({ activeTab, setActiveTab, styles, tabs }: any) => (
 StickyTabs.displayName = 'StickyTabs';
 
 /* ---------------- Tab Content ---------------- */
-const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading, playerStats, teamLeaderboardData, selectedPostTypeFilter, selectedEventTag, onPostTypeFilterChange, onEventTagChange }: any) => {
+const TabContent = memo(({ activeTab, themeColor, playerData, postsData, onCommentPress, onGuestAction, isGuest, isPostsLoading, playerStats, selectedPostTypeFilter, selectedEventTag, onPostTypeFilterChange, onEventTagChange }: any) => {
   if (activeTab === 0)
     return <TeamPlayerDetailScreen playerData={playerData} />;
   if (activeTab === 1) return <ProfileFeedComponent postsData={postsData} onCommentPress={onCommentPress} onGuestAction={onGuestAction} isGuest={isGuest} isLoading={isPostsLoading} selectedPostTypeFilter={selectedPostTypeFilter} selectedEventTag={selectedEventTag} onPostTypeFilterChange={onPostTypeFilterChange} onEventTagChange={onEventTagChange} />;
@@ -205,7 +203,6 @@ const TeamPediaDetailScreen = ({
   const { data: playerPostsResponse, isLoading: isPlayerPostsLoading } = useGetPlayerPostsQuery(playerId ? { playerId: playerId as string, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag } : skipToken);
   const { data: teamPostsResponse, isLoading: isTeamPostsLoading, refetch } = useGetTeamPostsQuery(teamId ? { teamId: teamId as string, postType: selectedPostType, feedType: selectedFeedType, eventTag: selectedEventTag } : skipToken);
   const { data: playerStatesResponse, isLoading: isPlayerStatesLoading } = useGetPlayerStatesQuery(playerId ? (playerId as string) : skipToken);
-  const { data: teamLeaderboardData } = useGetTeamLeaderboardQuery(teamId ? undefined : skipToken);
 
   const currentTabs = useMemo(() => {
     return teamId ? teamTabsArray : tabsArray;
@@ -437,7 +434,6 @@ const TeamPediaDetailScreen = ({
           isGuest={isGuest}
           isPostsLoading={isPostsLoading}
           playerStats={playerStatesResponse}
-          teamLeaderboardData={teamLeaderboardData}
           selectedPostTypeFilter={selectedPostTypeFilter}
           selectedEventTag={selectedEventTag}
           onPostTypeFilterChange={handlePostTypeFilterChange}

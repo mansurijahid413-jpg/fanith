@@ -19,7 +19,7 @@ import OneToOneChatScreen from '@/screens/main/drawer/profileScreens/OneToOneCha
 import AllMessageScreen from '@/screens/main/drawer/profileScreens/AllMessageScreen';
 import FeedUploadScreen from '@/screens/main/UploadScreens.tsx/FeedUploadScreen';
 import TeamSelectionScreen from '@/screens/CommonScreen/TeamSelectionScreen';
-import { connectSocket, offEvent, onNewMessage, onTeamCounts, roomJoined } from '@/service/socket/socketService';
+import { connectSocket } from '@/service/socket/socketService';
 import AllPollAndTrivia from '@/screens/main/LiveFeedScreens/AllPollAndTrivia';
 import SearchScreen from '@/screens/main/SearchScreen';
 import OtherUserProfileDetail from '@/screens/main/drawer/profileScreens/OtherUserProfileDetail';
@@ -51,11 +51,9 @@ const MainNavigator = createNativeStackNavigator<TMainStack>();
 
 export default function MainStack() {
   const dispatch = useDispatch();
-  const { isGuest, user } = useSelector((state: RootState) => state.AuthManager);
+  const { isGuest, token, user } = useSelector((state: RootState) => state.AuthManager);
   const welcomeNotifFiredRef = useRef(false);
   const welcomeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  console.log("user------>", user);
 
   // --- In-App Review: prompt after 5 logged-in app opens ---
   const APP_OPEN_COUNT_KEY = 'app_open_count';
@@ -144,16 +142,12 @@ export default function MainStack() {
   // ----------------------------------------------------------
 
   useEffect(() => {
-    connectSocket();
-
-    onNewMessage(msg => {
-      console.log('📩 New Message:', msg);
-    });
-
-    return () => {
-      offEvent('message:new');
-    };
-  }, []);
+    if (token) {
+      void connectSocket().catch(() => {
+        if (__DEV__) console.warn('[Socket] connection_failed');
+      });
+    }
+  }, [token]);
 
   return (
     <MainNavigator.Navigator

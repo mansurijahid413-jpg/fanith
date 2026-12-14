@@ -2,6 +2,7 @@ import { io, Socket } from 'socket.io-client';
 import { BASE_URL } from '../config';
 import { getAsyncStorage } from '@/utils/helper.utils';
 import { ASYNC_KEYS } from '@/utils/content.utils';
+import type { CricketScorecard } from '../rtkQuery/types/scorecard.type';
 
 /* ===================== TYPES ===================== */
 
@@ -143,6 +144,17 @@ let socket: Socket | null = null;
 let flashSocket: Socket | null = null;
 let isConnecting = false;
 let isFlashConnecting = false;
+const roomConnectListeners = new Set<(connection: Socket) => void>();
+const roomStatusListeners = new Set<(event: MatchInfoEvent) => void>();
+const flashUpdateListeners = new Set<(event: MatchInfoEvent | MatchInfoEvent[]) => void>();
+
+interface MatchInfoEvent {
+    type?: string;
+    matchId?: string | number;
+    roomId?: string | number;
+    updates?: MatchInfoEvent[];
+    data?: { matchId?: string | number; roomId?: string | number };
+}
 
 const MAX_RECONNECT_ATTEMPTS = Infinity; // never give up
 const RECONNECT_DELAY = 1000;
@@ -245,6 +257,11 @@ export const connectFlashSocket = async (): Promise<Socket> => {
         timeout: 10000,
     });
 
+    const connection = flashSocket;
+    connection.on('flash:update', (event: MatchInfoEvent | MatchInfoEvent[]) => {
+        if (flashSocket === connection) flashUpdateListeners.forEach(listener => listener(event));
+    });
+
     flashSocket.on('disconnect', reason => {
         console.log('🔌 Flash Disconnected:', reason);
     });
@@ -277,18 +294,27 @@ export const connectFlashSocket = async (): Promise<Socket> => {
 /* ===================== CORE LISTENERS ===================== */
 
 const setupCoreListeners = () => {
-    if (!socket) return;
+    const connection = socket;
+    if (!connection) return;
 
-    socket.on('disconnect', reason => {
+    connection.on('connect', () => {
+        if (socket === connection) roomConnectListeners.forEach(listener => listener(connection));
+    });
+
+    connection.on('room:status', (event: MatchInfoEvent) => {
+        if (socket === connection) roomStatusListeners.forEach(listener => listener(event));
+    });
+
+    connection.on('disconnect', reason => {
         console.log('🔌 Disconnected:', reason);
     });
 
-    socket.on('connect_error', err => {
+    connection.on('connect_error', err => {
         console.error('❌ Socket error:', err.message);
     });
 
     // Fired by socket.io after every successful reconnection
-    socket.on('reconnect', (attempt: number) => {
+    connection.on('reconnect', (attempt: number) => {
         console.log(`🔄 Socket reconnected after ${attempt} attempt(s)`);
     });
 };
@@ -299,6 +325,69 @@ export const onReconnect = (cb: (attempt: number) => void) => {
 
 export const offReconnect = (cb?: (attempt: number) => void) => {
     cb ? socket?.off('reconnect', cb) : socket?.off('reconnect');
+};
+
+export const watchRoomMatchInfo = (matchId: string, roomId: string | undefined, refresh: () => void) => {
+    const matchesRoom = (event: MatchInfoEvent | null | undefined) => {
+        const id = event?.matchId ?? event?.data?.matchId ?? event?.roomId ?? event?.data?.roomId;
+        return id == null || String(id) === matchId || String(id) === roomId;
+    };
+    const onStatus = (event: MatchInfoEvent) => {
+        if (matchesRoom(event)) refresh();
+    };
+    const onFlash = (event: MatchInfoEvent | MatchInfoEvent[]) => {
+        const updates = Array.isArray(event) ? event : Array.isArray(event?.updates) ? event.updates : [event];
+        if (updates.some(update => update?.type === 'TOSS_RESULT' && matchesRoom(update))) refresh();
+    };
+
+    roomStatusListeners.add(onStatus);
+    flashUpdateListeners.add(onFlash);
+    connectFlashSocket().catch(() => {
+        if (__DEV__) console.debug('[RoomMatchInfo] flash_connection_failed');
+    });
+
+    return () => {
+        roomStatusListeners.delete(onStatus);
+        flashUpdateListeners.delete(onFlash);
+    };
+};
+
+export const watchRoomScorecard = (
+    roomId: string,
+    onUpdate: (scorecard: CricketScorecard) => void,
+    refresh: () => void,
+) => {
+    let subscribedSocket: Socket | null = null;
+
+    const detach = () => {
+        if (!subscribedSocket) return;
+        subscribedSocket.off('scorecard:updated', onUpdate);
+        if (subscribedSocket.connected) {
+            subscribedSocket.emit('scorecard:unsubscribe', { roomId });
+            if (__DEV__) console.debug('[RoomScorecard] socket_unsubscribed');
+        }
+        subscribedSocket = null;
+    };
+
+    const subscribe = (connection: Socket) => {
+        if (subscribedSocket !== connection) {
+            detach();
+            subscribedSocket = connection;
+            connection.on('scorecard:updated', onUpdate);
+        }
+        connection.emit('scorecard:subscribe', { roomId });
+        if (__DEV__) console.debug('[RoomScorecard] socket_subscribed');
+        refresh();
+    };
+
+    roomConnectListeners.add(subscribe);
+    if (socket?.connected) subscribe(socket);
+    else refresh();
+
+    return () => {
+        roomConnectListeners.delete(subscribe);
+        detach();
+    };
 };
 
 /* ===================== EMITTERS ===================== */

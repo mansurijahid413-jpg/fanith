@@ -1,6 +1,7 @@
 import type {
   MatchPredictionResultSet,
   MatchPredictionAnswer,
+  PendingPredictionSet,
   PredictionMatchSummary,
   PredictionOption,
   PredictionQuestion,
@@ -345,6 +346,18 @@ export const findInitialPredictionSet = (
   routeMatchId: string,
 ): UpcomingPredictionSet | undefined =>
   predictionSets.find(set => set.roomId === routeMatchId) ?? predictionSets[0];
+
+export const findSubmittedPredictionSet = (
+  setId: string,
+  upcomingSets: UpcomingPredictionSet[],
+  pendingSets: PendingPredictionSet[],
+): UpcomingPredictionSet | undefined => {
+  const upcomingSet = upcomingSets.find(set => set.setId === setId && set.hasSubmitted);
+  if (upcomingSet) return upcomingSet;
+
+  const pendingSet = pendingSets.find(set => set.setId === setId);
+  return pendingSet ? { ...pendingSet, hasSubmitted: true } : undefined;
+};
 
 export const getPredictionApiStatus = (error: unknown): number | undefined => {
   if (

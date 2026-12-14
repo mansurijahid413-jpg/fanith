@@ -32,6 +32,8 @@ export const ENDPOINTS = {
     LOGIN: 'auth/login',
     SEND_LOGIN_OTP: 'auth/send-login-otp',
     VERIFY_LOGIN_OTP: 'auth/verify-login-otp',
+    SEND_MOBILE_OTP: 'auth/mobile/send-otp',
+    VERIFY_MOBILE_OTP: 'auth/mobile/verify-otp',
     UPDATE_PROFILE_PHOTO: (id: string | any) => `users/${id}/profile-photo`,
     GET_PROFILE_PHOTO_PRESIGNED: (id: string) => `users/${id}/profile-photo/presigned-url`,
     CONFIRM_PROFILE_PHOTO: (id: string) => `users/${id}/profile-photo/confirm`,
@@ -75,6 +77,9 @@ export const ENDPOINTS = {
   },
   gameRoom: {
     GET_ROOM_INFO: (matchId: string) => `rooms/match/${matchId}`,
+    GET_ROOM_SCORECARD: (roomId: string) => `rooms/${encodeURIComponent(roomId)}/scorecard`,
+    GET_ROOM_SQUAD: (roomId: string) => `rooms/${encodeURIComponent(roomId)}/squad`,
+    GET_ROOM_TRIBE: (roomId: string, teamId: string) => `rooms/${encodeURIComponent(roomId)}/tribe/${encodeURIComponent(teamId)}`,
     JOIN_ROOM: (roomId: string) => `rooms/${roomId}/join`,
     GET_MESSAGES: (roomId: string) => `rooms/${roomId}/messages`,
     GET_STICKERS: (roomId: string) => `rooms/${roomId}/stickers`,

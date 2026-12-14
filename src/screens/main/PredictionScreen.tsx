@@ -47,6 +47,7 @@ import {
   areAllPredictionQuestionsAnswered,
   createPredictionAnswers,
   findInitialPredictionSet,
+  findSubmittedPredictionSet,
   getPredictionApiMessage,
   getPredictionApiStatus,
   getPredictionCountdown,
@@ -99,6 +100,7 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
   const { showError, showInfo, showSuccess } = useToastMessage();
   const challengeCode = route.params?.challengeCode;
   const isChallengeMode = Boolean(challengeCode);
+  const submittedSetId = isChallengeMode ? undefined : route.params?.submittedSetId;
   const {
     data: upcomingResponse,
     isError,
@@ -138,7 +140,7 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
     isLoading: isPendingLoading,
     refetch: refetchPending,
   } = useGetPendingMatchPredictionsQuery(undefined, {
-    skip: activeTab !== 'results',
+    skip: activeTab !== 'results' && !submittedSetId,
   });
   // console.log("pendingResponse---------d--->", pendingResponse);
 
@@ -177,13 +179,17 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
   const expiredResultSetIdsRef = useRef(new Set<string>());
 
   const predictionSets = useMemo<UpcomingPredictionSet[]>(
-    () =>
-      isChallengeMode
-        ? challengeResponse?.data
-          ? [challengeResponse.data]
-          : []
-        : upcomingResponse?.data ?? [],
-    [challengeResponse?.data, isChallengeMode, upcomingResponse?.data],
+    () => {
+      if (isChallengeMode) {
+        return challengeResponse?.data ? [challengeResponse.data] : [];
+      }
+      const upcomingSets = upcomingResponse?.data ?? [];
+      if (!submittedSetId) return upcomingSets;
+
+      const submittedSet = findSubmittedPredictionSet(submittedSetId, upcomingSets, pendingResponse?.data ?? []);
+      return submittedSet ? [submittedSet] : [];
+    },
+    [challengeResponse?.data, isChallengeMode, pendingResponse?.data, submittedSetId, upcomingResponse?.data],
   );
   const resultSets = useMemo<MatchPredictionResultSet[]>(
     () => resultsResponse?.data ?? [],
@@ -214,7 +220,8 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
       return;
     }
     refreshUpcomingPredictions();
-  }, [isChallengeMode, refreshChallengePrediction, refreshUpcomingPredictions]);
+    if (submittedSetId) refetchPending().catch(() => undefined);
+  }, [isChallengeMode, refetchPending, refreshChallengePrediction, refreshUpcomingPredictions, submittedSetId]);
   const refreshPredictionResults = useCallback(() => {
     Promise.all([refetchResults(), refetchPending()]).catch(() => undefined);
   }, [refetchPending, refetchResults]);
@@ -306,9 +313,14 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
     !isReadOnly &&
     allQuestionsAnswered &&
     !isSubmitting;
-  const isPredictionLoading = isChallengeMode ? isChallengeLoading : isLoading;
-  const isPredictionError = isChallengeMode ? isChallengeError : isError;
-  const isPredictionFetching = isChallengeMode ? isChallengeFetching : isFetching;
+  let isPredictionLoading = isChallengeMode ? isChallengeLoading : isLoading;
+  let isPredictionError = isChallengeMode ? isChallengeError : isError;
+  let isPredictionFetching = isChallengeMode ? isChallengeFetching : isFetching;
+  if (submittedSetId) {
+    isPredictionLoading = !selectedSet && (isLoading || isPendingLoading);
+    isPredictionError = !selectedSet && (isError || isPendingError);
+    isPredictionFetching = isFetching || isPendingFetching;
+  }
 
   useEffect(() => {
     if (!selectedSetId && initialSet) {
@@ -610,6 +622,12 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
   const handleViewMyPredictions = useCallback(() => {
     if (selectedPendingPredictionSet) {
       setSelectedSetId(selectedPendingPredictionSet.setId);
+      if (submittedSetId) {
+        navigation.setParams({
+          matchId: selectedPendingPredictionSet.roomId,
+          submittedSetId: selectedPendingPredictionSet.setId,
+        });
+      }
     }
     setActiveTab('predict');
     if (__DEV__) {
@@ -617,7 +635,7 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
         pendingCount: pendingPredictionSets.length,
       });
     }
-  }, [pendingPredictionSets.length, selectedPendingPredictionSet]);
+  }, [navigation, pendingPredictionSets.length, selectedPendingPredictionSet, submittedSetId]);
 
   const handleShareResult = useCallback((predictionResult: MatchPredictionResultSet) => {
     setResultShareTarget(predictionResult);
@@ -884,9 +902,11 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
     if (predictionSets.length === 0) {
       return (
         <View style={styles.emptyState}>
-          <Text style={styles.emptyTitle}>No predictions are open</Text>
+          <Text style={styles.emptyTitle}>
+            {submittedSetId ? 'Prediction unavailable' : 'No predictions are open'}
+          </Text>
           <Text style={styles.emptyCopy}>
-            Check back when the next match is available.
+            {submittedSetId ? 'Check the Results tab for this match.' : 'Check back when the next match is available.'}
           </Text>
         </View>
       );
@@ -907,7 +927,7 @@ const PredictionScreen = ({ navigation, route }: PredictionScreenProps) => {
         <View style={styles.sectionGap}>
           <PredictionCountdown countdown={countdown} themeColor={themeColor} />
         </View>
-        <Text style={styles.sectionTitle}>Predict all the questions</Text>
+        <Text style={styles.sectionTitle}>{submittedSetId ? 'Your picks' : 'Predict all the questions'}</Text>
         <View style={styles.questions}>
           {sortedQuestions.map(question => (
             <PredictionQuestionCard

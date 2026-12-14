@@ -271,3 +271,29 @@ export const InviteIcon = (props: SvgProps) => (
     </Svg>
 );
 
+export const RoomCrownIcon = (props: SvgProps) => (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+        <Path
+            d="M2 8.5L7.8 11.5L12 4L16.2 11.5L22 8.5L19 18H5L2 8.5Z"
+            fill="#FFD068"
+            stroke="#E99A47"
+            strokeWidth={1.3}
+            strokeLinejoin="round"
+        />
+        <Path d="M5.5 21H18.5" stroke="#E99A47" strokeWidth={1.4} strokeLinecap="round" />
+    </Svg>
+);
+
+export const RoomDiscussionIcon = (props: SvgProps) => (
+    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" {...props}>
+        <Path
+            d="M12 3C17.5 3 22 6.7 22 11.2S17.5 19.5 12 19.5C10.8 19.5 9.6 19.3 8.6 19L3.5 21L4.7 16.6C3 15.1 2 13.2 2 11.2C2 6.7 6.5 3 12 3Z"
+            fill="#FFD068"
+            stroke="#E99A47"
+            strokeWidth={1.2}
+            strokeLinejoin="round"
+        />
+        <Path d="M7 11.3H7.1M12 11.3H12.1M17 11.3H17.1" stroke="#88541E" strokeWidth={1.8} strokeLinecap="round" />
+    </Svg>
+);
+

@@ -1,18 +1,14 @@
 import React, { forwardRef, useMemo } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import BottomSheet from '@gorhom/bottom-sheet';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
 import { themeType } from '@/interface/theme.type';
 import CustomBottomSheet from './CustomBottomSheet';
 import CustomButton from '../buttons/CustomButton';
 import { navigationRef } from '@/utils/navigation.utils';
-import { CommonActions } from '@react-navigation/native';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { FEEDICONS } from '@/assets/svg/FeedSvg';
-import { resetUser } from '@/store/AuthSlice';
-import { setAsyncStorage } from '@/utils/helper.utils';
-import { ASYNC_KEYS } from '@/utils/content.utils';
 
 interface GuestAuthBottomSheetProps {
     onClose?: () => void;
@@ -23,30 +19,11 @@ const GuestAuthBottomSheet = forwardRef<BottomSheet, GuestAuthBottomSheetProps>(
     ({ onClose, onChange }, ref) => {
         const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
         const styles = useMemo(() => createStyles(themeColor), [themeColor]);
-        const dispatch = useDispatch();
 
-        const handleLogin = async () => {
-            (ref as any).current?.close();
-            dispatch(resetUser());
-            await setAsyncStorage(ASYNC_KEYS.ACCESS_TOKEN, '');
+        const handleLogin = () => {
+            (ref as React.RefObject<BottomSheet>)?.current?.close();
             if (navigationRef.isReady()) {
-                navigationRef.dispatch(
-                    CommonActions.reset({
-                        index: 0,
-                        routes: [
-                            {
-                                name: 'AuthStack',
-                                state: {
-                                    index: 1,
-                                    routes: [
-                                        { name: 'InitialAuthScreen' },
-                                        { name: 'MainAuthScreen' },
-                                    ],
-                                },
-                            },
-                        ],
-                    })
-                );
+                navigationRef.navigate('AuthStack', { screen: 'MainAuthScreen' });
             }
         };
 

@@ -1,155 +1,126 @@
-import { themeType } from '@/interface/theme.type';
-import { RootState } from '@/store';
+import { RIghtArrowIcon } from '@/assets/svg/SettingScreenSvg';
+import type { themeType } from '@/interface/theme.type';
+import type { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { ms, s, vs, SCREEN_WIDTH } from '@/utils/responsive.utils';
-
-import React, { useMemo, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { useSelector } from 'react-redux';
-import HomeFeedCard from './HomeFeedCard';
-import HotFeedSkeleton from '../../skelotens/HotFeedSkeleton';
 import { navigate } from '@/utils/navigation.utils';
-import { InfoIcon } from '@/assets/svg/MainSvg';
-import Tooltip from 'react-native-walkthrough-tooltip';
+import React, { useMemo } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { useSelector } from 'react-redux';
+import HotFeedSkeleton from '../../skelotens/HotFeedSkeleton';
+import HomeFeedCard, { type SpotlightPost } from './HomeFeedCard';
 
-const HotFeedComponent = ({
-  data,
-  isLoading,
-  isFetching,
-  refetch
-}: {
-  data: any[];
+interface HotFeedComponentProps {
+  data: SpotlightPost[];
+  sport?: string;
   isLoading: boolean;
-  isFetching: boolean;
-  refetch: () => void;
-}) => {
-  const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
-  const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const ref = useRef<ICarouselInstance>(null);
-  const [showTooltip, setShowTooltip] = useState(false);
+  onViewAll: () => void;
+  onGuestAction: () => void;
+  onReactionChange: () => Promise<unknown>;
+}
 
-  if (isLoading && (!data || data.length === 0)) {
-    return (
-      <View style={styles.container}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5), paddingHorizontal: s(20) }}>
-          <Text style={[styles.title, { paddingHorizontal: 0 }]}>Fanboard Spotlight</Text>
-          <Tooltip
-            isVisible={showTooltip}
-            content={
-              <View>
-                <Text style={styles.tooltipText}>
-                  Most talked-about posts from fans like you. The more reactions and comments a post gets, the higher it trends here. Post something in the feed — yours could be next.{' '}
-                  {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
-                </Text>
-              </View>
-            }
-            placement="bottom"
-            onClose={() => setShowTooltip(false)}
-            backgroundColor="transparent"
-            contentStyle={styles.tooltipContent}
-          >
-            <TouchableOpacity onPress={() => setShowTooltip(true)} style={{ marginTop: vs(2) }}>
-              <InfoIcon />
-            </TouchableOpacity>
-          </Tooltip>
-        </View>
-        <HotFeedSkeleton />
-      </View>
-    );
-  }
+const GUTTER = 12;
+const CARD_GAP = 10;
 
-  if (!data || data.length === 0) {
-    return null;
-  }
+const HotFeedComponent = ({ data, sport, isLoading, onViewAll, onGuestAction, onReactionChange }: HotFeedComponentProps) => {
+  const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+  const styles = useMemo(() => createStyles(themeColor, isDarkTheme), [themeColor, isDarkTheme]);
+  const { width } = useWindowDimensions();
+  const cardWidth = width - GUTTER * 2 - (data.length > 1 ? CARD_GAP : 0);
+  const sportLabel = (sport || data[0]?.sport)?.trim().toUpperCase();
+  const accentColor = styles.viewAllLabel.color;
+
+  if (!isLoading && data.length === 0) return null;
 
   return (
     <View style={styles.container}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5), paddingHorizontal: s(20) }}>
-        <Text style={[styles.title, { paddingHorizontal: 0 }]}>Fanboard Spotlight</Text>
-        <Tooltip
-          isVisible={showTooltip}
-          content={
-            <View>
-              <Text style={styles.tooltipText}>
-                Most talked-about posts from fans like you. The more reactions and comments a post gets, the higher it trends here. Post something in the feed — yours could be next.{' '}
-                {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
-              </Text>
-            </View>
-          }
-          placement="bottom"
-          onClose={() => setShowTooltip(false)}
-          backgroundColor="transparent"
-          contentStyle={styles.tooltipContent}
+      <View style={styles.header}>
+        <View style={styles.heading}>
+          <Text accessibilityRole="header" style={styles.title}>Today’s Shouts</Text>
+          <Text style={styles.subtitle}>
+            {sportLabel ? `${sportLabel} · COMMUNITY SPOTLIGHT` : 'COMMUNITY SPOTLIGHT'}
+          </Text>
+        </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="View all trending shouts"
+          style={styles.viewAll}
+          onPress={onViewAll}
         >
-          <TouchableOpacity onPress={() => setShowTooltip(true)} hitSlop={20} style={{ marginTop: vs(2) }}>
-            <InfoIcon />
-          </TouchableOpacity>
-        </Tooltip>
+          <Text style={styles.viewAllLabel}>View All</Text>
+          <RIghtArrowIcon fill={accentColor} />
+        </TouchableOpacity>
       </View>
-      <View style={{ alignItems: 'center' }}>
-        <Carousel
-          loop
-          width={SCREEN_WIDTH}
-          height={150}
-          autoPlay
-          autoPlayInterval={2500}
-          data={data}
-          ref={ref}
-          scrollAnimationDuration={1000}
-          renderItem={({ item }) => (
-            <HomeFeedCard item={item} onPress={() => navigate('PostDetailScreen', { postId: item.id, isHome: true })} />
-          )}
-          mode="parallax"
-          modeConfig={{
-            parallaxScrollingScale: 0.89,
-            parallaxScrollingOffset: ms(90),
-            // parallaxAdjacentItemScale: 0.,
-          }}
-          vertical={false}
-          onConfigurePanGesture={g => {
-            'worklet';
-            g.activeOffsetY([-999999, 999999]);
-            g.activeOffsetX([-20, 20]);
-          }}
-        />
-      </View>
+      {data.length === 0 ? (
+        <HotFeedSkeleton width={cardWidth} />
+      ) : (
+        <ScrollView
+          horizontal
+          nestedScrollEnabled
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={cardWidth + CARD_GAP}
+          decelerationRate="fast"
+          scrollEnabled={data.length > 1}
+          contentContainerStyle={styles.cards}
+        >
+          {data.map(item => (
+            <HomeFeedCard
+              key={item.id}
+              item={item}
+              width={cardWidth}
+              onPress={() => navigate('PostDetailScreen', { postId: item.id, isHome: true })}
+              onGuestAction={onGuestAction}
+              onReactionChange={onReactionChange}
+            />
+          ))}
+        </ScrollView>
+      )}
     </View>
   );
 };
 
 export default HotFeedComponent;
 
-const createStyle = (themeColor: themeType) =>
+const createStyles = (themeColor: themeType, isDarkTheme: boolean) =>
   StyleSheet.create({
     container: {
-      marginTop: vs(10),
-      width: SCREEN_WIDTH,
+      marginTop: 18,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 12,
+      marginHorizontal: GUTTER,
+      marginBottom: 8,
+    },
+    heading: {
+      flex: 1,
     },
     title: {
-      fontSize: ms(16),
-      fontFamily: fontFamily.semifont,
       color: themeColor.text,
-      marginBottom: vs(5),
-      paddingHorizontal: s(20),
+      fontFamily: fontFamily.semifont,
+      fontSize: 21,
     },
-    tooltipContent: {
-      backgroundColor: '#1c1c1ede',
-      padding: ms(12),
-      width: ms(250),
-      borderWidth: 1,
-      borderColor: themeColor.gray,
-      borderRadius: 10
+    subtitle: {
+      color: themeColor.lightBlack,
+      fontFamily: fontFamily.boldfont,
+      fontSize: 11,
+      marginTop: 1,
     },
-    tooltipText: {
-      color: '#FFFFFF',
-      fontFamily: fontFamily.mediumfont,
-      fontSize: ms(12),
-      lineHeight: ms(18),
+    viewAll: {
+      minHeight: 44,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 7,
+      marginTop: -6,
     },
-    watchVideoText: {
-      color: themeColor.secondery,
-      fontFamily: fontFamily.mediumfont,
-      textDecorationLine: 'underline',
+    viewAllLabel: {
+      color: isDarkTheme ? '#E76B6B' : themeColor.secondery,
+      fontFamily: fontFamily.boldfont,
+      fontSize: 14,
+    },
+    cards: {
+      alignItems: 'flex-start',
+      columnGap: CARD_GAP,
+      paddingHorizontal: GUTTER,
     },
   });

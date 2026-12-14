@@ -139,13 +139,6 @@ function ThemeInitializer() {
     }
 
     if (postId || referralCode || roomIdParams) {
-      if (typeof globalThis !== 'undefined') {
-        (globalThis as any).__isDeepLinkHandling = true;
-        // Reset after 5 seconds to allow normal navigation logic to resume
-        setTimeout(() => {
-          (globalThis as any).__isDeepLinkHandling = false;
-        }, 5000);
-      }
       const navigateToDestination = () => {
         if (!navigationRef.isReady()) {
           setTimeout(navigateToDestination, 100);
@@ -153,11 +146,10 @@ function ThemeInitializer() {
         }
 
         const state = store.getState();
-        const authToken = state.AuthManager.token;
+        const { token: authToken, isGuest } = state.AuthManager;
 
         if (referralCode) {
-          if (authToken) {
-            console.log('User already logged in, navigating to FeedScreen');
+          if (authToken && !isGuest) {
             navigationRef.navigate('MainStack' as any, {
               screen: 'DrawerStack',
               params: {
@@ -170,18 +162,13 @@ function ThemeInitializer() {
             return;
           }
           store.dispatch(setReferralCode(referralCode));
-          navigationRef.navigate('AuthStack' as any, {
-            screen: 'SignUpScreen',
-            params: {
-              referralCode: referralCode
-            }
-          });
+          navigationRef.navigate('AuthStack', { screen: 'MainAuthScreen' });
           return;
         }
 
         if (postId) {
           if (!authToken) {
-            navigationRef.navigate('AuthStack' as any);
+            navigationRef.navigate('AuthStack', { screen: 'MainAuthScreen' });
             return;
           }
           navigationRef.navigate('MainStack' as any, {
@@ -195,7 +182,7 @@ function ThemeInitializer() {
 
         if (roomIdParams) {
           if (!authToken) {
-            navigationRef.navigate('AuthStack' as any);
+            navigationRef.navigate('AuthStack', { screen: 'MainAuthScreen' });
             return;
           }
           navigationRef.navigate('MainStack' as any, {

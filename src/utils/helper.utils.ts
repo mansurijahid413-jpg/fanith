@@ -321,16 +321,9 @@ export const handleNotificationNavigation = (
 export const useSharePost = () => {
   const [sharePostMutation] = useSharePostMutation();
   const sharePost = async (postId: string, postCaption: string) => {
-    console.log("postId", postId);
-    console.log("postCaption", postCaption);
+    if (!postId) return;
 
-    console.log("hereeee2");
     try {
-      if (!postId) {
-        console.log('sharePost: postId missing');
-        return;
-      }
-
       const postUrl = `${DEEP_LINK_URL}post/${postId}`;
 
       const message = postCaption
@@ -348,8 +341,8 @@ export const useSharePost = () => {
         await sharePostMutation(postId).unwrap()
       }
     } catch (err: any) {
-      if (err?.message !== 'User did not share') {
-        console.log('Error sharing post ----->', err);
+      if (__DEV__ && err?.message !== 'User did not share') {
+        console.warn('[SharePost] share_failed');
       }
     }
   };

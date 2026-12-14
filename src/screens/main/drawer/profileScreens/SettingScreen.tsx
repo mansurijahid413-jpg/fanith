@@ -26,6 +26,7 @@ import { CloseIcon } from '@/assets/svg/UploadSvg';
 import { baseApi } from '@/service/rtkQuery/baseApi';
 import { disconnectSocket } from '@/service/socket/socketService';
 import { logoutUser } from '@/utils/logout.utils';
+import { navigationRef } from '@/utils/navigation.utils';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
@@ -108,7 +109,11 @@ const SettingScreen = ({ navigation }: TSettingScreenStackProps) => {
   };
 
   const handleLogout = () => {
-    logoutUser(dispatch);
+    if (isGuest) {
+      if (navigationRef.isReady()) navigationRef.navigate('AuthStack', { screen: 'MainAuthScreen' });
+      return;
+    }
+    void logoutUser(dispatch);
   };
 
   const handleConfirmDelete = async () => {

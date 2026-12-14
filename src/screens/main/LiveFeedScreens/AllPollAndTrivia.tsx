@@ -1,6 +1,9 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { StyleSheet, View, FlatList, ActivityIndicator, Text } from 'react-native';
 import { useSelector, useDispatch } from 'react-redux';
+import type { StackScreenProps } from '@react-navigation/stack';
+import type { TMainStack } from '@/interface/navigation.type';
+import type { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { markAsVoted } from '@/store/GameRoomSlice';
 import {
@@ -17,40 +20,55 @@ import SafeAreaWrapper from '@/components/hoc/SafeAreaWrapper';
 import StackHeader from '@/components/headers/StackHeader';
 import { width } from '@/utils/helper.utils';
 import { fontFamily } from '@/utils/fontIcon.utils';
-import { s, vs, ms, mvs } from '@/utils/responsive.utils';
+import { s, vs } from '@/utils/responsive.utils';
 
 const tabsArray = ['POLLS', 'TRIVIA'];
 
-const AllPollAndTrivia = ({ navigation, route }: any) => {
+const AllPollAndTrivia = ({ navigation, route }: StackScreenProps<TMainStack, 'AllPollAndTrivia'>) => {
     const { themeColor, isDarkTheme } = useSelector((state: RootState) => state.ThemeManager);
+    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const paramsRoomId = route.params?.roomId as string | { id?: string } | undefined;
+    const roomId = typeof paramsRoomId === 'object' ? paramsRoomId?.id : paramsRoomId;
+
+    return (
+        <SafeAreaWrapper
+            useSafeArea
+            StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
+            style={styles.mainContainer}
+            statusBarColor={themeColor.primary}
+        >
+            <StackHeader title="Polls & Trivia" onBackPress={navigation.goBack} titleColor={themeColor.text} />
+            <RoomPollsAndTrivia key={roomId} roomId={roomId} />
+        </SafeAreaWrapper>
+    );
+};
+
+export const RoomPollsAndTrivia = ({ roomId = '' }: { roomId?: string }) => {
+    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
     const dispatch = useDispatch();
     const { votedItemIds } = useSelector((state: RootState) => state.GameRoomManager);
     const styles = useMemo(() => createStyle(themeColor), [themeColor]);
     const [activeTab, setActiveTab] = useState(0);
-    const paramsRoomId = route?.params?.roomId;
-    const roomId = typeof paramsRoomId === 'object' ? paramsRoomId?.id || '' : paramsRoomId;
-
-    const [limit] = useState(10);
     const [pollPage, setPollPage] = useState(1);
     const [triviaPage, setTriviaPage] = useState(1);
 
     const [polls, setPolls] = useState<Poll[]>([]);
     const [trivias, setTrivias] = useState<Trivia[]>([]);
     const {
-        data: pollsDataResponse,
+        currentData: pollsDataResponse,
         isLoading: isPollsLoading,
         isFetching: isPollsFetching
     } = useGetAllPollsQuery(
-        { roomId, limit, page: pollPage },
+        { roomId, page: pollPage },
         { skip: !roomId || activeTab !== 0 }
     );
 
     const {
-        data: triviaDataResponse,
+        currentData: triviaDataResponse,
         isLoading: isTriviaLoading,
         isFetching: isTriviaFetching
     } = useGetAllTriviaQuery(
-        { roomId, limit, page: triviaPage },
+        { roomId, page: triviaPage },
         { skip: !roomId || activeTab !== 1 }
     );
 
@@ -59,9 +77,6 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
 
     const triviaData = triviaDataResponse?.data;
     const triviaMeta = triviaDataResponse?.meta;
-
-    // console.log('pollsData----->', pollsDataResponse);
-    // console.log('triviaData---d', triviaDataResponse);
 
     const { votePoll, voteTrivia, onPollUpdated, onTriviaUpdated, offEvent } = useSocket();
 
@@ -89,7 +104,6 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
     // Socket listeners for real-time updates
     useEffect(() => {
         const handlePollUpdated = (pollUpdate: any) => {
-            console.log('🗳️ Poll updated list:', pollUpdate);
             setPolls(prev => prev.map(p => {
                 // Check if update matches poll id directly or via messageId/pollId
                 const isMatch = p.id === pollUpdate.id || p.id === pollUpdate.pollId || p.id === pollUpdate.messageId;
@@ -101,7 +115,6 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
         };
 
         const handleTriviaUpdated = (triviaUpdate: any) => {
-            console.log('🧠 Trivia updated list:', triviaUpdate);
             setTrivias(prev => prev.map(t => {
                 const isMatch = t.id === triviaUpdate.id || t.id === triviaUpdate.triviaId || t.id === triviaUpdate.messageId;
                 if (isMatch) {
@@ -118,7 +131,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
             offEvent('poll:updated', handlePollUpdated);
             offEvent('trivia:updated', handleTriviaUpdated);
         };
-    }, [onPollUpdated, onTriviaUpdated, offEvent, votedItemIds]);
+    }, [onPollUpdated, onTriviaUpdated, offEvent]);
 
 
     const handleVotePoll = (messageId: string, optionNumber: number) => {
@@ -187,17 +200,7 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
 
 
     return (
-        <SafeAreaWrapper
-            useSafeArea
-            StatusBarStyle={isDarkTheme ? 'light-content' : 'dark-content'}
-            style={styles.mainContainer}
-            statusBarColor={themeColor.primary}
-        >
-            <StackHeader
-                title="Polls & Trivia"
-                onBackPress={() => navigation.goBack()}
-                titleColor={themeColor.text}
-            />
+        <View style={styles.mainContainer}>
             <CustomTopTabs
                 tabs={tabsArray}
                 onTabChange={setActiveTab}
@@ -230,13 +233,13 @@ const AllPollAndTrivia = ({ navigation, route }: any) => {
                     />
                 )}
             </View>
-        </SafeAreaWrapper>
+        </View>
     );
 };
 
 export default AllPollAndTrivia;
 
-const createStyle = (themeColor: any) =>
+const createStyle = (themeColor: themeType) =>
     StyleSheet.create({
         mainContainer: {
             flex: 1,

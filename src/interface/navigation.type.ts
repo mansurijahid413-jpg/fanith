@@ -3,6 +3,7 @@ import {
   CompositeScreenProps,
 } from '@react-navigation/native';
 import { StackScreenProps } from '@react-navigation/stack';
+import type { Sport } from '@/service/rtkQuery/types/match.type';
 
 export type TRootStack = {
   SplashScreen: undefined;
@@ -15,7 +16,7 @@ export type TBottomTabStack = {
   HomeScreen: undefined;
   FeedScreen: { initialPost?: any; activeFilter?: 'All Post' | 'Trending' | 'Stats' | 'Memes' | 'Polls' | 'Trivia' };
   GameRoomScreen: undefined;
-  FanPediaScreen: { isFromHome?: boolean } | undefined;
+  FanPediaScreen: { isFromHome?: boolean; initialMode?: 'team' | 'player'; sport?: Sport } | undefined;
   FanithScreen: undefined;
 };
 
@@ -33,6 +34,7 @@ export type PredictionTeamContext = {
 
 export type PredictionScreenParams = {
   matchId?: string;
+  submittedSetId?: string;
   challengeCode?: string;
   leagueName?: string;
   startTime?: string;
@@ -125,6 +127,7 @@ export type TMainStack = {
 export type TAuthStack = {
   InitialAuthScreen: undefined;
   MainAuthScreen: undefined;
+  VerifyMobileOtpScreen: { mobile: string; referralCode?: string; resendAt: number; expiresAt: number };
   SignUpScreen: { referralCode?: string } | undefined;
   VerifyOtpSCreen: { identifier?: string; type: string };
   SetPasswordScreen: { userId?: string; isForgot?: boolean, verificationToken?: string };
@@ -147,6 +150,7 @@ export type TMainAuthScreenStackProps = StackScreenProps<
   TAuthStack,
   'MainAuthScreen'
 >;
+export type TVerifyMobileOtpScreenProps = StackScreenProps<TAuthStack, 'VerifyMobileOtpScreen'>;
 export type TSignUpScreenStackProps = StackScreenProps<
   TAuthStack,
   'SignUpScreen'

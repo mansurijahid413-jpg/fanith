@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
-import MatchCard from './MatchCard';
+import MatchCard, { MATCH_CARD_GAP, MATCH_CARD_WIDTH } from './MatchCard';
 import { themeType } from '@/interface/theme.type';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store';
@@ -15,29 +15,20 @@ import { MetaEvents } from '@/utils/metaEvents';
 import { InfoIcon } from '@/assets/svg/MainSvg';
 import Tooltip from 'react-native-walkthrough-tooltip';
 import { FirebaseAnalytics } from '@/utils/firebaseAnalytics';
-import { createPredictionScreenParams } from '@/utils/predictionNavigation.utils';
+import type { RoomListItem } from '@/service/rtkQuery/types/match.type';
+
+type LiveMatch = RoomListItem & { isLive: boolean };
 
 /** Cache TTL for live-matches list: 5 minutes */
 const LIVE_MATCHES_CACHE_TTL = 5 * 60 * 1000;
 
 interface LiveMatchesProps {
-  data: any[];
+  data?: LiveMatch[];
   isLoading: boolean;
 }
 
-const HOME_TEAM_FALLBACK_COLOR = '#9E1D1D';
-const AWAY_TEAM_FALLBACK_COLOR = '#1E5AA8';
-const MATCH_CARD_WIDTH = SCREEN_WIDTH - s(50);
-const MATCH_CARD_GAP = s(20);
 const MATCH_CARD_SNAP_INTERVAL = MATCH_CARD_WIDTH + MATCH_CARD_GAP;
 const MATCH_CAROUSEL_SIDE_PADDING = (SCREEN_WIDTH - MATCH_CARD_WIDTH) / 2;
-
-const getTeamColor = (colorCode: unknown, fallback: string) => {
-  if (typeof colorCode !== 'string') return fallback;
-
-  const color = colorCode.trim();
-  return /^#[0-9a-f]{3,8}$/i.test(color) ? color : fallback;
-};
 
 const formatTeamScore = (liveTeamScore: any, matchScore: any) => {
   const scoreData = liveTeamScore || matchScore;
@@ -66,32 +57,25 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [hasMovedCarousel, setHasMovedCarousel] = useState(false);
   const [showTeamModal, setShowTeamModal] = useState(false);
-  const [selectedMatch, setSelectedMatch] = useState<any>(null);
+  const [selectedMatch, setSelectedMatch] = useState<LiveMatch | null>(null);
   const [showTooltip, setShowTooltip] = useState(false);
 
   // ─── Offline cache ────────────────────────────────────────────────────────
   const {
     cachedData: cachedMatches,
     writeCache: writeMatchesCache,
-    isCacheLoading: isMatchesCacheLoading,
-  } = useOfflineCache<any[]>('live-matches-list', { ttl: LIVE_MATCHES_CACHE_TTL });
+    isCacheExpired: isMatchesCacheExpired,
+  } = useOfflineCache<LiveMatch[]>('live-matches-list', { ttl: LIVE_MATCHES_CACHE_TTL });
 
-  // Write fresh data to cache whenever it arrives from the API
   useEffect(() => {
-    if (data && data.length > 0) {
-      writeMatchesCache(data);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+    if (data) writeMatchesCache(data);
+  }, [data, writeMatchesCache]);
 
-  // Determine what to display: live data > cached data > nothing
-  const hasLiveData = data && data.length > 0;
-  const displayData: any[] = hasLiveData ? data : (cachedMatches ?? []);
+  // Older cache entries can contain scheduled fixtures.
+  const displayData = data ?? (isMatchesCacheExpired ? [] : cachedMatches?.filter(match => match.isLive === true) ?? []);
 
-  const handleMatchPress = (item: any) => {
+  const handleMatchPress = (item: LiveMatch) => {
     if (!item.isLive) {
       return;
     }
@@ -112,18 +96,18 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         logo: { uri: item.awayTeam?.logoUrl },
       };
 
-      const team = item.myParticipation.supportedTeamId === teamA.id ? 'teamA' : 'teamB';
-      MetaEvents.logJoinFanRoom(item.id);
+      const team = String(item.myParticipation.supportedTeamId) === String(teamA.id) ? 'teamA' : 'teamB';
+      MetaEvents.logJoinFanRoom(String(item.id));
       // Track: user entering game room (direct path — already has team participation)
       FirebaseAnalytics.logGameroomEntry(String(item.id), 'live');
 
       navigate('LiveChat', {
-        matchId: item.id,
+        matchId: String(item.id),
         team: team,
         teamA: teamA,
         teamB: teamB,
         matchTitle: item.leagueName,
-        supportedTeamId: item.myParticipation.supportedTeamId,
+        supportedTeamId: String(item.myParticipation.supportedTeamId),
         isHome: true,
       });
       return;
@@ -131,27 +115,6 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
 
     setSelectedMatch(item);
     setShowTeamModal(true);
-  };
-
-  const handlePredictionPress = (item: any) => {
-    const predictionParams = createPredictionScreenParams(item);
-
-    if (!predictionParams) {
-      if (__DEV__) {
-        console.warn('[LiveMatches] prediction_entry_skipped', {
-          reason: 'missing_match_id',
-        });
-      }
-      return;
-    }
-
-    if (__DEV__) {
-      console.debug('[LiveMatches] prediction_entry_requested', {
-        matchId: predictionParams.matchId,
-      });
-    }
-
-    navigate('PredictionScreen', predictionParams);
   };
 
   const handleTeamSelect = (team: 'teamA' | 'teamB') => {
@@ -171,72 +134,64 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       shortName: selectedMatch.awayTeam?.shortName,
       logo: { uri: selectedMatch.awayTeam?.logoUrl },
     };
-    MetaEvents.logJoinFanRoom(selectedMatch.id);
+    const supportedTeamId = team === 'teamA' ? teamA.id : teamB.id;
+    if (supportedTeamId == null) return;
+    MetaEvents.logJoinFanRoom(String(selectedMatch.id));
     // Track: user entering game room (team-selection modal path)
     FirebaseAnalytics.logGameroomEntry(String(selectedMatch.id), 'live');
 
     navigate('LiveChat', {
-      matchId: selectedMatch.id,
+      matchId: String(selectedMatch.id),
       team: team,
       teamA: teamA,
       teamB: teamB,
       matchTitle: selectedMatch.leagueName,
-      supportedTeamId: team === 'teamA' ? teamA.id : teamB.id,
+      supportedTeamId: String(supportedTeamId),
       isHome: true,
     });
   };
 
-  const renderMatchItem = ({ item, index }: { item: any; index: number }) => {
-    const isPredictionCtaVisible = Math.abs(index - activeIndex) <= 1;
-    const homeScore = item.runs?.find((r: any) => String(r.team_id) === String(item.homeTeam?.id));
-    const awayScore = item.runs?.find((r: any) => String(r.team_id) === String(item.awayTeam?.id));
-    const liveScore = item.liveScore;
+  const renderMatchItem = ({ item }: { item: LiveMatch }) => {
+    const { homeTeam, awayTeam, liveScore } = item;
+    const homeScore = item.runs?.find(run => String(run.team_id) === String(homeTeam?.id));
+    const awayScore = item.runs?.find(run => String(run.team_id) === String(awayTeam?.id));
 
     const homeTeamScore = formatTeamScore(liveScore?.homeTeam, homeScore);
     const awayTeamScore = formatTeamScore(liveScore?.awayTeam, awayScore);
 
     const matchProps = {
       teamA: {
-        logo: item.homeTeam.logoUrl ? { uri: item.homeTeam.logoUrl } : null,
+        logoUrl: homeTeam?.logoUrl,
         score: homeTeamScore.score,
         overs: homeTeamScore.overs,
-        shortName: item?.homeTeam?.shortName,
-        color: getTeamColor(item?.homeTeam?.colorCode, HOME_TEAM_FALLBACK_COLOR),
+        name: homeTeam?.shortName?.trim() || homeTeam?.name?.trim() || 'Home',
+        color: homeTeam?.colorCode,
       },
       teamB: {
-        logo: item.awayTeam.logoUrl ? { uri: item.awayTeam.logoUrl } : null,
+        logoUrl: awayTeam?.logoUrl,
         score: awayTeamScore.score,
         overs: awayTeamScore.overs,
-        shortName: item?.awayTeam?.shortName,
-        color: getTeamColor(item?.awayTeam?.colorCode, AWAY_TEAM_FALLBACK_COLOR),
+        name: awayTeam?.shortName?.trim() || awayTeam?.name?.trim() || 'Away',
+        color: awayTeam?.colorCode,
       },
-      leagueName: item.leagueName,
-      weekday: new Date(item.startTime).toLocaleDateString('en-US', { weekday: 'short' }),
+      leagueName: item.leagueName ?? undefined,
       isLive: item.isLive,
       startTime: item.startTime,
-      status: item.status || item.note,
+      status: item.status,
       statusReason: item.statusReason,
+      note: item.note,
       activeSponsor: item.activeSponsor,
     };
 
     return (
       <MatchCard
         {...matchProps}
-        isActive={index === activeIndex}
-        isPredictionCtaVisible={isPredictionCtaVisible}
-        shouldAnimatePredictionCta={index === activeIndex && !hasMovedCarousel}
         onPress={() => handleMatchPress(item)}
-        onPredictionPress={() => handlePredictionPress(item)}
       />
     );
   };
 
-  // Show skeleton only when loading AND no data at all (live or cached)
-  if (isLoading && displayData.length === 0 && isMatchesCacheLoading) {
-    return <LiveMatchSkeleton />;
-  }
-
-  if (isLoading && displayData.length === 0 && !isMatchesCacheLoading) {
+  if (isLoading && displayData.length === 0) {
     return <LiveMatchSkeleton />;
   }
 
@@ -254,14 +209,14 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
       )} */}
       {displayData.length > 0 && (
         <View style={styles.headerRow}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: s(5) }}>
+          <View style={styles.titleRow}>
             <Text style={styles.title}>Live Match</Text>
             <Tooltip
               isVisible={showTooltip}
               content={
                 <View>
                   <Text style={styles.tooltipText}>
-                    Live match action happens here. Fans of both teams come together to react, predict, and talk cricket in real time. Join the Game Room to share your take and earn points.{' '}
+                    Live match action happens here. Fans of both teams come together to react and talk cricket in real time. Join the Game Room to share your take and earn points.{' '}
                     {/* <Text style={styles.watchVideoText}>Watch Video</Text> */}
                   </Text>
                 </View>
@@ -289,17 +244,6 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         horizontal
         decelerationRate="fast"
         disableIntervalMomentum
-        onMomentumScrollEnd={e => {
-          const index = Math.round(
-            e.nativeEvent.contentOffset.x / MATCH_CARD_SNAP_INTERVAL,
-          );
-          const nextActiveIndex = Math.max(0, Math.min(index, displayData.length - 1));
-
-          if (nextActiveIndex !== activeIndex) {
-            setHasMovedCarousel(true);
-            setActiveIndex(nextActiveIndex);
-          }
-        }}
         contentContainerStyle={{
           paddingHorizontal: MATCH_CAROUSEL_SIDE_PADDING,
         }}
@@ -313,16 +257,8 @@ const LiveMatches: React.FC<LiveMatchesProps> = ({ data, isLoading }) => {
         <TeamSelectionModal
           visible={showTeamModal}
           onClose={() => setShowTeamModal(false)}
-          teamA={{
-            name: selectedMatch.homeTeam?.name,
-            shortName: selectedMatch.homeTeam?.shortName,
-            logo: { uri: selectedMatch.homeTeam?.logoUrl },
-          }}
-          teamB={{
-            name: selectedMatch.awayTeam?.name,
-            shortName: selectedMatch.awayTeam?.shortName,
-            logo: { uri: selectedMatch.awayTeam?.logoUrl },
-          }}
+          teamA={selectedMatch.homeTeam}
+          teamB={selectedMatch.awayTeam}
           onSelectTeam={handleTeamSelect}
         />
       )}
@@ -357,6 +293,11 @@ const createStyle = (themeColor: themeType) =>
       justifyContent: 'space-between',
       marginBottom: vs(12),
       paddingHorizontal: s(16),
+    },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: s(5),
     },
     title: {
       fontSize: ms(18),

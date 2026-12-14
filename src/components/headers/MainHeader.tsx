@@ -49,18 +49,18 @@ const MainHeader: React.FC<MainHeaderProps> = ({
 }) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  const { isGuest } = useSelector((state: RootState) => state.AuthManager);
+  const { isGuest, token } = useSelector((state: RootState) => state.AuthManager);
   const { user } = useSelector((state: RootState) => state.AuthManager);
   const displayName = userName?.trim() || user?.username || 'Guest User';
   const showTitleOnly = Boolean(title) && !showLeft;
   const [imageViewerVisible, setImageViewerVisible] = useState(false);
 
-  const { data: unreadData } = useGetUnreadCountQuery();
+  const { data: unreadData } = useGetUnreadCountQuery(undefined, { skip: !token || !!isGuest });
   const unreadCount = unreadData?.data?.count || 0;
 
 
   // Use the query to subscribe to User tag updates
-  useGetUserQuery(undefined, { skip: isGuest });
+  useGetUserQuery(undefined, { skip: !token || !!isGuest });
 
 
 

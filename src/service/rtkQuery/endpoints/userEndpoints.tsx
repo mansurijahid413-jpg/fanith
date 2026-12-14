@@ -1,5 +1,6 @@
 import { ENDPOINTS } from '@/service/config';
 import { baseApi } from '../baseApi';
+import type { Sport } from '../types/match.type';
 
 export const userEndpoints = baseApi.injectEndpoints({
     endpoints: builder => ({
@@ -199,11 +200,11 @@ export const userEndpoints = baseApi.injectEndpoints({
                 method: 'GET',
             }),
         }),
-        getTeamLeaderboard: builder.query<any, { page?: number; limit?: number } | void>({
-            query: (params) => ({
+        getTeamLeaderboard: builder.query<any, { sport: Sport; page?: number; limit?: number }>({
+            query: ({ sport, page = 1, limit = 20 }) => ({
                 url: ENDPOINTS.user.GET_TEAM_LEADERBOARD,
                 method: 'GET',
-                params: params ? { page: params.page, limit: params.limit } : undefined
+                params: { page, limit, sport },
             }),
         }),
         getPlayerLeaderboard: builder.query<any, { page?: number; limit?: number } | void>({

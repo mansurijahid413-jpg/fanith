@@ -1,9 +1,25 @@
 import { ENDPOINTS } from '../../config';
 import { baseApi } from '../baseApi';
-import { RegisterRequest, VerifyOtpRequest } from '../types/auth.type';
+import type {
+  AuthResponse,
+  AuthSession,
+  GuestSignInRequest,
+  MobileOtpTiming,
+  ProviderSignInRequest,
+  RegisterRequest,
+  SendMobileOtpRequest,
+  VerifyMobileOtpRequest,
+  VerifyOtpRequest,
+} from '../types/auth.type';
 
 export const authEndpoints = baseApi.injectEndpoints({
   endpoints: builder => ({
+    sendMobileOtp: builder.mutation<AuthResponse<MobileOtpTiming>, SendMobileOtpRequest>({
+      query: body => ({ url: ENDPOINTS.auth.SEND_MOBILE_OTP, method: 'POST', body }),
+    }),
+    verifyMobileOtp: builder.mutation<AuthResponse<AuthSession>, VerifyMobileOtpRequest>({
+      query: body => ({ url: ENDPOINTS.auth.VERIFY_MOBILE_OTP, method: 'POST', body }),
+    }),
     register: builder.mutation<any, RegisterRequest>({
       query: userData => ({
         url: ENDPOINTS.auth.REGISTER,
@@ -91,21 +107,22 @@ export const authEndpoints = baseApi.injectEndpoints({
         body: userData,
       }),
     }),
-    guestOnboarding: builder.mutation<any, any>({
+    guestOnboarding: builder.mutation<AuthResponse<AuthSession>, GuestSignInRequest>({
       query: userData => ({
         url: ENDPOINTS.auth.GUEST_ONBOARDING,
         method: 'POST',
         body: userData,
+        timeout: 10000,
       }),
     }),
-    googleSignIn: builder.mutation<any, any>({
+    googleSignIn: builder.mutation<AuthResponse<AuthSession>, ProviderSignInRequest>({
       query: userData => ({
         url: ENDPOINTS.auth.GOOGLE_SIGNIN,
         method: 'POST',
         body: userData,
       }),
     }),
-    appleSignIn: builder.mutation<any, any>({
+    appleSignIn: builder.mutation<AuthResponse<AuthSession>, ProviderSignInRequest>({
       query: userData => ({
         url: ENDPOINTS.auth.APPLE_SIGNIN,
         method: 'POST',
@@ -210,12 +227,15 @@ export const authEndpoints = baseApi.injectEndpoints({
       query: () => ({
         url: ENDPOINTS.auth.LOGOUT,
         method: 'POST',
+        timeout: 3000,
       }),
     }),
   }),
 });
 
 export const {
+  useSendMobileOtpMutation,
+  useVerifyMobileOtpMutation,
   useRegisterMutation,
   useVerifyOtpMutation,
   useSetPasswordMutation,

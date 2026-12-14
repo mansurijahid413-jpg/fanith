@@ -1,131 +1,123 @@
-import {
-    View,
-    Text,
-    StyleSheet,
-    TouchableOpacity,
-    Platform,
-} from 'react-native';
 import React, { memo, useMemo } from 'react';
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useSelector } from 'react-redux';
-import { RootState } from '@/store';
-import { themeType } from '@/interface/theme.type';
-import { ms, s, vs } from '@/utils/responsive.utils';
-import { LiveIcon } from '@/assets/svg/GameRoomComponentSvg';
 import TextTicker from 'react-native-text-ticker';
+import { LiveIcon } from '@/assets/svg/GameRoomComponentSvg';
+import { InviteIcon, RoomCrownIcon, RoomDiscussionIcon } from '@/assets/svg/LiveChatSVg';
 import { HeaderNavBackIcon } from '@/assets/svg/MainSvg';
+import type { themeType } from '@/interface/theme.type';
+import type { RootState } from '@/store';
+import { ms, s, vs } from '@/utils/responsive.utils';
 
-interface LiveScoreHeaderProps {
-    scoreText?: string;
-    data?: any;
-    showLiveDot?: boolean;
-    onBackPress?: () => void;
-    onPollPress?: () => void;
-    onInvitePress?: () => void;
-    BackIcon: React.FC<any>;
-    PollIcon: React.FC<any>;
-    InviteIcon: React.FC<any>;
+interface ScoreTeam {
+    code?: string | null;
+    shortName?: string | null;
+    score?: string | number | null;
+    wickets?: string | number | null;
+    overs?: string | number | null;
 }
 
-const LiveScoreHeader: React.FC<LiveScoreHeaderProps> = ({
-    scoreText,
+export interface LiveScoreData {
+    homeTeam?: ScoreTeam | null;
+    awayTeam?: ScoreTeam | null;
+    teamA?: ScoreTeam | null;
+    teamB?: ScoreTeam | null;
+    status?: string | null;
+    note?: string | null;
+    matchStatus?: string | null;
+}
+
+interface LiveScoreHeaderProps {
+    data?: LiveScoreData | null;
+    homeCode?: string;
+    awayCode?: string;
+    showingFanPoints: boolean;
+    onBackPress: () => void;
+    onToggleView: () => void;
+    onInvitePress: () => void;
+}
+
+const LiveScoreHeader = ({
     data,
-    showLiveDot = true,
+    homeCode,
+    awayCode,
+    showingFanPoints,
     onBackPress,
-    onPollPress,
+    onToggleView,
     onInvitePress,
-    BackIcon,
-    PollIcon,
-    InviteIcon,
-}) => {
-    const { themeColor } = useSelector(
-        (state: RootState) => state.ThemeManager
+}: LiveScoreHeaderProps) => {
+    const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
+    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const isCompleted = [data?.matchStatus, data?.status].some(
+        status => typeof status === 'string' && status.toUpperCase() === 'COMPLETED',
     );
 
-    const styles = useMemo(() => createStyle(themeColor), [themeColor]);
+    const score = useMemo(() => {
+        if (!data) return null;
+        const { homeTeam, awayTeam, teamA, teamB, status, note } = data;
+        const statusNote = typeof status === 'string' && status.includes('Target') ? status : note || status;
+        if (isCompleted) return statusNote;
 
-    /**
-     * Build a flat string from the score data so TextTicker can display it.
-     * We keep it as a single string to guarantee single-line behaviour.
-     */
-    const scoreString = useMemo(() => {
-        if (data) {
-            const { homeTeam, awayTeam, status, note, matchStatus } = data;
-            const isCompleted =
-                matchStatus === 'COMPLETED' ||
-                status === 'COMPLETED' ||
-                (typeof status === 'string' &&
-                    status.toLowerCase() === 'completed');
+        const scoreText = (team: ScoreTeam | null | undefined, fallbackCode?: string) => {
+            const code = team?.code || team?.shortName || fallbackCode;
+            return (
+                <>
+                    {code && <Text style={styles.teamCode}>{code} </Text>}
+                    {team?.score ?? '0'}/{team?.wickets ?? 0}
+                    {team?.overs != null && team.overs !== '' && <Text style={styles.overs}> ({team.overs})</Text>}
+                </>
+            );
+        };
 
-            if (isCompleted) {
-                return note || status || '';
-            }
-
-            const home = `${homeTeam?.code || ''} ${homeTeam?.score || '0'}/${homeTeam?.wickets || 0}`;
-            const away = `${awayTeam?.code || ''} ${awayTeam?.score || '0'}/${awayTeam?.wickets || 0}`;
-            const statusNote =
-                typeof status === 'string' && status.includes('Target')
-                    ? status
-                    : note || status || '';
-
-            return `${home}  |  ${away}${statusNote ? `  |  ${statusNote}` : ''}`;
-        }
-
-        return scoreText || '';
-    }, [data, scoreText]);
+        return (
+            <>
+                {scoreText(homeTeam ?? teamA, homeCode)}
+                <Text style={styles.separator}> | </Text>
+                {scoreText(awayTeam ?? teamB, awayCode)}
+                {statusNote && <Text style={styles.separator}> | </Text>}
+                {statusNote}
+            </>
+        );
+    }, [data, homeCode, awayCode, isCompleted, styles]);
 
     return (
         <View style={styles.container}>
-            {/* ---------- BACK BUTTON ---------- */}
-            <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={onBackPress}
-                style={{
-                    justifyContent: 'center',
-                    alignItems: 'flex-start',
-                    marginRight: 8,
-                    padding: 8,
-                    borderWidth: 1,
-                    borderRadius: 50,
-                    borderColor: themeColor.secondery,
-                }}
-            >
-                <HeaderNavBackIcon width={12} height={12} fill={themeColor.text} />
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={onBackPress} style={styles.control}>
+                <View style={styles.backCircle}>
+                    <HeaderNavBackIcon width={13} height={17} fill={themeColor.text} />
+                </View>
             </TouchableOpacity>
 
-            {/* ---------- SCORE SECTION ---------- */}
             <View style={styles.scoreWrapper}>
-                <LiveIcon />
-
-                <TextTicker
-                    style={styles.scoreText}
-                    loop
-                    bounce={false}
-                    scrollSpeed={60}      // 🔥 constant speed (px/sec)
-                    repeatSpacer={100}    // spacing between loops
-                    marqueeDelay={0}      // no delay
-                    numberOfLines={1}     // single line
-                    ellipsizeMode="clip"
-                >
-                    {scoreString}
-                </TextTicker>
+                {data && !isCompleted && <LiveIcon width={18} height={18} />}
+                <View style={styles.marquee}>
+                    <TextTicker
+                        style={styles.scoreText}
+                        loop
+                        bounce={false}
+                        isInteraction={false}
+                        scrollSpeed={45}
+                        repeatSpacer={45}
+                        marqueeDelay={600}
+                        numberOfLines={1}
+                        ellipsizeMode="clip"
+                    >
+                        {score}
+                    </TextTicker>
+                </View>
             </View>
 
-            {/* ---------- POLL BUTTON ---------- */}
             <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={onPollPress}
-                style={styles.iconWrapper}
+                accessibilityRole="button"
+                accessibilityLabel={showingFanPoints ? 'Back to discussion' : 'Open Fan Points'}
+                onPress={onToggleView}
+                style={styles.control}
             >
-                <PollIcon width={24} height={24} />
+                {showingFanPoints ? <RoomDiscussionIcon /> : <RoomCrownIcon />}
             </TouchableOpacity>
 
-            {/* ---------- INVITE BUTTON ---------- */}
-            <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={onInvitePress}
-                style={[styles.iconWrapper, { marginBottom: s(5) }]}
-            >
-                <InviteIcon width={24} height={24} fill={themeColor.secondery} />
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Share room" onPress={onInvitePress} style={styles.control}>
+                <InviteIcon width={24} height={24} fill={themeColor.text} />
             </TouchableOpacity>
         </View>
     );
@@ -138,37 +130,48 @@ const createStyle = (themeColor: themeType) =>
         container: {
             flexDirection: 'row',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            backgroundColor: themeColor.primary,
-            paddingHorizontal: s(5),
-            borderRadius: s(14),
-            marginTop: Platform.OS === 'ios' ? vs(10) : vs(6),
+            marginTop: Platform.OS === 'ios' ? vs(8) : vs(4),
+            paddingHorizontal: s(6),
         },
-
-        iconWrapper: {
-            width: s(30),
-            height: s(30),
+        control: {
+            width: 40,
+            height: 44,
             alignItems: 'center',
             justifyContent: 'center',
         },
-
+        backCircle: {
+            width: 32,
+            height: 32,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 16,
+            borderWidth: 1.5,
+            borderColor: themeColor.secondery,
+        },
         scoreWrapper: {
+            flex: 1,
+            minWidth: 0,
+            minHeight: 42,
             flexDirection: 'row',
             alignItems: 'center',
-            paddingHorizontal: s(8),
-            columnGap: s(5),
-            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-            borderRadius: s(14),
-            height: s(40),
-            width: '72%',
-            borderWidth: 1,
-            borderColor: themeColor.gray + '40',
+            marginLeft: s(4),
+            paddingHorizontal: s(10),
+            columnGap: s(6),
+            backgroundColor: themeColor.primaryLight,
+            borderRadius: 12,
             overflow: 'hidden',
         },
-
+        marquee: {
+            flex: 1,
+            minWidth: 0,
+            overflow: 'hidden',
+        },
         scoreText: {
             color: themeColor.text,
             fontSize: ms(13),
-            fontWeight: '400',
+            fontWeight: '500',
         },
+        teamCode: { fontWeight: '800' },
+        overs: { color: themeColor.lightBlack },
+        separator: { color: themeColor.secondery, fontWeight: '800' },
     });

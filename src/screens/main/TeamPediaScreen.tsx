@@ -10,6 +10,7 @@ import CustomTopTabs from '@/components/headers/CustomTopTabs';
 import TeamPediaPointTableScreen from './TeamPideaAcreens/TeamPediaPointTableScreen';
 import TeamPediaLeaderBoard from './TeamPideaAcreens/TeamPediaLeaderBoard';
 import { useGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import type { Sport } from '@/service/rtkQuery/types/match.type';
 import InterNaltionalTeamLeaderBoard from './TeamPideaAcreens/InterNaltionalTeamLeaderBoard';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
@@ -25,8 +26,9 @@ const TeamPediaScreen = () => {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { isFromHome } = route.params || {};
+  const sport: Sport = route.params?.sport === 'FOOTBALL' ? 'FOOTBALL' : 'CRICKET';
   const [activeTab, setActiveTab] = useState(0);
-  const { data: teamLeaderboardData, isLoading: isTeamLeaderboardLoading, isFetching: isTeamLeaderboardFetching } = useGetTeamLeaderboardQuery();
+  const { currentData: teamLeaderboardData } = useGetTeamLeaderboardQuery({ sport });
 
   // Hardware back handler
   useEffect(() => {
@@ -75,7 +77,7 @@ const TeamPediaScreen = () => {
       </View>
       <View style={{ flex: 1, marginBottom: vs(60) }}>
         <>
-          {activeTab === 0 && <TeamPediaLeaderBoard data={teamLeaderboardData?.data || []} />}
+          {activeTab === 0 && <TeamPediaLeaderBoard key={sport} data={teamLeaderboardData?.data} sport={sport} />}
           {activeTab === 1 && <TeamPediaPointTableScreen />}
           {activeTab === 2 && <InterNaltionalTeamLeaderBoard />}
         </>

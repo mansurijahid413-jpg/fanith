@@ -4,51 +4,80 @@ import { themeType } from '@/interface/theme.type';
 import { RootState } from '@/store';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import React, { useMemo } from 'react';
-import { TouchableOpacity, Text, View, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, View, StyleSheet, StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useSelector } from 'react-redux';
 
 interface Props {
   title: string;
-  onPress: () => void;
+  onPress?: () => void;
   isLocked?: boolean;
+  inlineLock?: boolean;
   width?: string | number;
   height?: string | number;
+  style?: StyleProp<ViewStyle>;
+  titleStyle?: StyleProp<TextStyle>;
 }
 
 const GameRoomButton = ({
   title,
   onPress,
   isLocked = false,
+  inlineLock = false,
   width = '100%',
   height = 60,
+  style,
+  titleStyle,
 }: Props) => {
-  const { themeColor, isDarkTheme } = useSelector(
+  const { themeColor } = useSelector(
     (state: RootState) => state.ThemeManager,
   );
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
-  return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      onPress={!isLocked ? onPress : undefined}
-      style={styles.button}
-    >
+  const buttonStyle = [styles.button, style];
+  const lock = isLocked ? <LockIcon fill="white" width={20} height={20} fillOpacity={1} /> : null;
+  const content = (
+    <>
       <GameRoomButtonSvg
         width={width}
         height={height}
         style={StyleSheet.absoluteFillObject}
       />
 
-      <View style={styles.contentContainer}>
-        <Text style={[styles.title, { opacity: isLocked ? 0.4 : 1 }]}>
+      <View style={[styles.contentContainer, inlineLock && styles.inlineContent]}>
+        {inlineLock && lock}
+        <Text
+          style={[
+            styles.title,
+            titleStyle,
+            isLocked && !inlineLock && styles.lockedTitle,
+            inlineLock && styles.inlineTitle,
+          ]}
+          numberOfLines={inlineLock ? 1 : undefined}
+          adjustsFontSizeToFit={inlineLock}
+        >
           {title}
         </Text>
 
-        {isLocked && (
-          <View style={styles.lockContainer}>
-            <LockIcon fill="white" width={20} height={20} fillOpacity={1} />
-          </View>
+        {lock && !inlineLock && (
+          <View style={styles.lockContainer}>{lock}</View>
         )}
       </View>
+    </>
+  );
+
+  if (!onPress) {
+    return <View style={buttonStyle}>{content}</View>;
+  }
+
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isLocked }}
+      activeOpacity={0.8}
+      disabled={isLocked}
+      onPress={onPress}
+      style={buttonStyle}
+    >
+      {content}
     </TouchableOpacity>
   );
 };
@@ -66,6 +95,17 @@ const createStyle = (themeColor: themeType) =>
       color: themeColor.white,
       fontSize: 16,
       fontFamily: fontFamily.normalfont,
+    },
+    lockedTitle: {
+      opacity: 0.4,
+    },
+    inlineContent: {
+      flexDirection: 'row',
+      columnGap: 6,
+      paddingHorizontal: 16,
+    },
+    inlineTitle: {
+      flexShrink: 1,
     },
     lockContainer: {
       position: 'absolute',

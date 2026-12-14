@@ -56,8 +56,7 @@ import { s, vs, ms, mvs } from '@/utils/responsive.utils';
 
 const updateProfileValidationSchema = Yup.object().shape({
   fullName: Yup.string()
-    .required('Full name is required')
-    .min(3, 'Too short')
+    .test('name-length', 'Too short', value => !value?.trim() || value.trim().length >= 3)
     .max(50, 'Full name cannot exceed 50 characters'),
   username: Yup.string()
     .required('Username is required')
@@ -77,7 +76,6 @@ const UpdateProfileScreen = () => {
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
   const { user } = useSelector((state: RootState) => state.AuthManager);
 
-  console.log("user----->", user);
 
 
   const dispatch = useDispatch();
@@ -153,7 +151,7 @@ const UpdateProfileScreen = () => {
 
   const initialValues = {
     fullName: user?.fullName || '',
-    username: user?.username?.toLowerCase() || '',
+    username: user?.username || '',
     email: user?.email || '',
     mobile: user?.mobile ? user.mobile.slice(-10) : '',
     countryCode: user?.mobile ? user.mobile.slice(0, -10) : '+91',
@@ -292,11 +290,16 @@ const UpdateProfileScreen = () => {
 
       // 3. Update Profile Data
       const updateData: any = {
-        fullName: values.fullName,
-        username: values.username,
         bio: values.bio,
         isPublic: user?.isPublic ?? true,
       };
+
+      if (values.fullName.trim() !== (user?.fullName ?? '')) {
+        updateData.fullName = values.fullName.trim();
+      }
+      if (values.username !== (user?.username ?? '')) {
+        updateData.username = values.username.trim().toLowerCase();
+      }
 
       if (values.dob && !user?.dob) {
         const [day, month, year] = values.dob.split('/');
@@ -312,9 +315,6 @@ const UpdateProfileScreen = () => {
       //   updateData.mobile = currentMobile;
       // 
 
-      console.log("updateData--------->", updateData);
-
-
       const res = await updateProfile({ userId, body: updateData }).unwrap();
 
       if (res.success) {
@@ -324,6 +324,11 @@ const UpdateProfileScreen = () => {
       }
     } catch (error: any) {
       const msg = error?.data?.message || 'Failed to update profile';
+      if (error?.status === 409 && values.username !== (user?.username ?? '') &&
+          (error?.data?.code === 'USERNAME_TAKEN' || /username/i.test(msg))) {
+        setErrors({ username: msg });
+        return;
+      }
       showError(msg);
       if (error?.data?.errors) {
         if (Array.isArray(error.data.errors)) {
@@ -445,7 +450,7 @@ const UpdateProfileScreen = () => {
                     placeholder="Enter username"
                     value={values.username}
                     onChangeText={handleChange('username')}
-                    errorMsg={touched.username ? errors.username : ''}
+                    errorMsg={errors.username}
                     maxLength={15}
                     containerStyle={{ backgroundColor: themeColor.primary, borderWidth: 1, borderColor: themeColor.lightBlack, borderRadius: s(8) }}
 

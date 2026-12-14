@@ -1,37 +1,19 @@
-# Live match prediction CTA
+# Home match cards and prediction entry
 
-## Business behavior
+## Home match cards
 
-The Home live-match carousel pre-renders the prediction call-to-action for the focused upcoming-match card and its immediate neighbors. This keeps card height and CTA placement stable while swiping. The CTA is available only when the match start time is after now and no more than 24 hours away. Upcoming cards display a calendar/date and clock/time row, plus a dimmed locked countdown. Live, past, invalid-date, more-than-24-hour-away, and upcoming cards outside the immediate carousel range do not show the prediction CTA.
+Home shows ongoing fixtures in the Live Match carousel and upcoming fixtures in Matchday. Both sections use the same frame. The home team color appears on the left and the away team color appears on the right. Missing or invalid colors use red and blue, respectively.
+
+Live cards show the match status, team names, and available scores with overs. The status reason takes precedence, followed by the status, match note, and matchup title. Tapping the card or **Enter Fan Room** opens the fan room for users with a supported team. Other users choose a team first.
+
+## Matchday
+
+The five tabs cover today and the following four days in the device’s time zone. Today is selected by default. Each tab shows only its date’s upcoming fixtures, ordered by kickoff. An empty date shows **No upcoming matches on this day**. A fixture needs a valid future kickoff to appear on a date tab. Active sponsors retain a link below their fixture.
+
+**Predict** appears when the fixture’s room has an unsubmitted prediction set with questions and a future lock time. Tapping it opens that fixture in the existing prediction flow. Fixtures remain visible when predictions are unavailable, already submitted, or locked. Matchday checks the deadline again on tap.
 
 ## Implementation
 
-`src/components/layout/liveMatchLayout/MatchCard.tsx` derives visibility from `!isLive && isPredictionCtaVisible && isUpcomingWithinPredictionWindow`. `LiveMatches.tsx` marks the focused card plus one neighbor on each side as CTA-visible, before carousel momentum ends. The carousel uses a card-width snap interval and matching side padding, keeping the settled card centered.
+`HomeScreen.tsx` loads the ongoing and scheduled match feeds and the existing upcoming-predictions query. Home refreshes those feeds on focus and pull-to-refresh. `LiveMatches.tsx` filters legacy cache entries to live fixtures. A successful empty live response clears the carousel.
 
-## Motion behavior
-
-The initially focused CTA expands with a 260ms ease-out. Pre-rendered neighbor CTAs render immediately at their final size and opacity, so they are already present before reaching center. A CTA remains mounted through its 180ms exit animation when it leaves the immediate carousel range.
-
-## Prediction entry flow
-
-```text
-Focused upcoming match
-  |
-  v
-Predict CTA
-  |
-  v
-PredictionScreen
-  |
-  +-- Predict / Results visual tab state
-  |
-  +-- Select Match to Predict information tooltip
-```
-
-The CTA passes the selected match ID, league/start time, and both teams' IDs, names, short names, colors, and logo URLs. This preserves the selected-match context for the upcoming selector and API without persisting data locally.
-
-## Current boundary
-
-`PredictionScreen` intentionally contains only the top tab UI and the selector heading/tooltip. Tabs change visual state only. It makes no API request, stores no prediction, and renders no match carousel, questions, countdown, scoring, lock, or submit action.
-
-The existing `AllPredictionScreen` remains a separate, read-only history view and is not used as the CTA destination. A missing match ID prevents navigation and emits only a dev-only reason code; logs never include team names, URLs, or user data.
+`Matchday.tsx` renders the date tabs, fixture cards, and Predict button. `matchday.utils.ts` handles date filtering and matches prediction availability to room IDs. `GameRoomComponentSvg.tsx` provides the shared frame.

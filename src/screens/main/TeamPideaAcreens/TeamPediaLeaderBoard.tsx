@@ -7,6 +7,7 @@ import TopThreeLeaderboard from '@/components/layout/teamPediaComponent/TopThree
 import { SearchIcon } from '@/assets/svg/MainSvg';
 import { useLazySearchTeamsQuery } from '@/service/rtkQuery/endpoints/commonENdpoints';
 import { useLazyGetTeamLeaderboardQuery } from '@/service/rtkQuery/endpoints/userEndpoints';
+import type { Sport } from '@/service/rtkQuery/types/match.type';
 import { fontFamily } from '@/utils/fontIcon.utils';
 import { navigate } from '@/utils/navigation.utils';
 import { s, vs, ms, mvs } from '@/utils/responsive.utils';
@@ -26,12 +27,13 @@ interface Team {
 }
 
 interface Props {
-  data: {
+  data?: {
     teams: Team[];
   };
+  sport: Sport;
 }
 
-const TeamPediaLeaderBoard = ({ data }: Props) => {
+const TeamPediaLeaderBoard = ({ data, sport }: Props) => {
   const { themeColor } = useSelector((state: RootState) => state.ThemeManager);
   const styles = useMemo(() => createStyle(themeColor), [themeColor]);
 
@@ -91,7 +93,7 @@ const TeamPediaLeaderBoard = ({ data }: Props) => {
 
   const fetchLeaderboardData = async (pageNum: number) => {
     try {
-      const res = await getTeamLeaderboard({ page: pageNum, limit }).unwrap();
+      const res = await getTeamLeaderboard({ page: pageNum, limit, sport }).unwrap();
       const newItems = res?.data?.teams || res?.teams || res?.data || res || [];
       setLeaderboardData(prev => [...prev, ...newItems]);
       if (newItems.length < limit) {
@@ -110,7 +112,7 @@ const TeamPediaLeaderBoard = ({ data }: Props) => {
         fetchSearchData(searchQuery.trim(), nextPage);
         return nextPage;
       });
-    } else if (!isSearchingMode && searchQuery.trim().length === 0 && hasMoreLeaderboard && !isLeaderboardFetching) {
+    } else if (!isSearchingMode && searchQuery.trim().length === 0 && leaderboardData.length >= limit && hasMoreLeaderboard && !isLeaderboardFetching) {
       const nextPage = Math.ceil(leaderboardData.length / limit) + 1;
       fetchLeaderboardData(nextPage);
     }
